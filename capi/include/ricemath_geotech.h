@@ -177,6 +177,24 @@ typedef struct {
     double l;
 } rm_geotech_effective_footing_result;
 
+/* One slice of a slip mass: weight in N per m, width in m, alpha and phi in rad, u and c in Pa. */
+typedef struct {
+    double weight;
+    double width;
+    double alpha;
+    double u;
+    double c;
+    double phi;
+} rm_geotech_slice;
+
+/* The result of the Bishop iteration; `converged` and `low_m_a` are 0 or 1. */
+typedef struct {
+    double factor;
+    uint32_t iterations;
+    int32_t converged;
+    int32_t low_m_a;
+} rm_geotech_bishop_outcome;
+
 /* The size in bytes of the settings block of the caller. */
 size_t rm_geotech_settings_size(void);
 
@@ -245,6 +263,21 @@ int32_t rm_geotech_terzaghi_bearing_capacity_with(const void* settings, double c
 
 /* Terzaghi bearing capacity with the settings and a calibration set of Table 5-2 given by its key (a text). An unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`. */
 int32_t rm_geotech_terzaghi_bearing_capacity_table(const void* settings, const char* set_key, size_t set_key_len, double c, double q, double gamma, double b, double phi, int32_t shape, int32_t local_shear, rm_geotech_bearing* out, rm_geotech_detail* detail);
+
+/* Safety factor of the ordinary method of slices (Fellenius) for `n` slices. */
+int32_t rm_geotech_fellenius_slices(const rm_geotech_slice* slices, size_t n, double* out, rm_geotech_detail* detail);
+
+/* Safety factor of the simplified Bishop method for `n` slices (iteration limit and tolerance). */
+int32_t rm_geotech_bishop_simplified_slices(const rm_geotech_slice* slices, size_t n, uint32_t max_iterations, double tolerance, rm_geotech_bishop_outcome* out, rm_geotech_detail* detail);
+
+/* Cut a circle under a straight slope into `n` slices in the buffer of the caller (angles in rad). */
+int32_t rm_geotech_circle_slices(double height, double beta, double xc, double yc, double radius, double x_left, double x_right, double gamma, double c, double phi, double ru, rm_geotech_slice* out, size_t n, rm_geotech_detail* detail);
+
+/* Total capacity: the sum of `n` side resistances (N) and the tip resistance (N). */
+int32_t rm_geotech_pile_total_capacity(const double* side, size_t n, double tip, double* out, rm_geotech_detail* detail);
+
+/* Magnitude scaling factor with a named exponent set given by its key (a text). An unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`. */
+int32_t rm_geotech_magnitude_scaling_factor_set(double m, const char* set_key, size_t set_key_len, double* out, rm_geotech_detail* detail);
 
 /* Void ratio from the porosity. */
 int32_t rm_geotech_void_ratio_from_porosity(double porosity, double* out, rm_geotech_detail* detail);
@@ -401,6 +434,99 @@ int32_t rm_geotech_gross_factor_of_safety(double q_ult, double q_applied, double
 
 /* Net factor of safety. */
 int32_t rm_geotech_net_factor_of_safety(double q_ult, double q_applied, double q0, double* out, rm_geotech_detail* detail);
+
+/* Stress under a point load, Pa (load in N; r and z in m). */
+int32_t rm_geotech_point_load_stress(double load, double r, double z, double* out, rm_geotech_detail* detail);
+
+/* Stress under a line load, Pa (load in N/m; x and z in m). */
+int32_t rm_geotech_line_load_stress(double load, double x, double z, double* out, rm_geotech_detail* detail);
+
+/* Stress at the distance x from the centre line of a strip of width b, Pa. */
+int32_t rm_geotech_strip_load_stress(double q, double x, double z, double b, double* out, rm_geotech_detail* detail);
+
+/* Stress under the centre of a circular load of radius a, Pa. */
+int32_t rm_geotech_circular_load_stress(double q, double z, double a, double* out, rm_geotech_detail* detail);
+
+/* Stress at the distance r from the centre of a circular load of radius a, Pa. */
+int32_t rm_geotech_circular_load_stress_at(double q, double z, double r, double a, double* out, rm_geotech_detail* detail);
+
+/* Stress under the corner of a rectangular load b by l, Pa. */
+int32_t rm_geotech_rectangular_corner_stress(double q, double b, double l, double z, double* out, rm_geotech_detail* detail);
+
+/* Stress under the point (x, y) of a rectangular load b by l, Pa. */
+int32_t rm_geotech_rectangular_load_stress(double q, double b, double l, double x, double y, double z, double* out, rm_geotech_detail* detail);
+
+/* Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa). */
+int32_t rm_geotech_primary_consolidation_settlement(double h, double e0, double cc, double cr, double sigma0, double d_sigma, double pc, double* out, rm_geotech_detail* detail);
+
+/* Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m). */
+int32_t rm_geotech_consolidation_time_factor(double cv, double t, double h_dr, double* out, rm_geotech_detail* detail);
+
+/* Average degree of consolidation from the time factor (Terzaghi series). */
+int32_t rm_geotech_degree_of_consolidation(double tv, double* out, rm_geotech_detail* detail);
+
+/* Time factor from the average degree of consolidation. */
+int32_t rm_geotech_time_factor_from_degree(double u, double* out, rm_geotech_detail* detail);
+
+/* Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor. */
+int32_t rm_geotech_degree_of_consolidation_at_depth(double z_over_h, double tv, double* out, rm_geotech_detail* detail);
+
+/* Degree of consolidation by the two short hand forms. */
+int32_t rm_geotech_degree_of_consolidation_hand(double tv, double* out, rm_geotech_detail* detail);
+
+/* Immediate elastic settlement, m (q and es in Pa; b in m). */
+int32_t rm_geotech_immediate_elastic_settlement(double q, double b, double es, double nu, double influence, double* out, rm_geotech_detail* detail);
+
+/* Influence factor at the corner of a flexible rectangle on a deep layer. */
+int32_t rm_geotech_corner_influence_factor(double l_over_b, double* out, rm_geotech_detail* detail);
+
+/* Influence factor at the centre of a flexible rectangle on a deep layer. */
+int32_t rm_geotech_centre_influence_factor(double l_over_b, double* out, rm_geotech_detail* detail);
+
+/* Secondary compression settlement, m (h in m; t1 and t2 in the same time unit). */
+int32_t rm_geotech_secondary_compression_settlement(double c_alpha, double e_p, double h, double t1, double t2, double* out, rm_geotech_detail* detail);
+
+/* Safety factor of an infinite slope (beta and phi in rad; h in m; gamma in N/m3; c in Pa). */
+int32_t rm_geotech_infinite_slope_safety(double beta, double h, double gamma, double c, double phi, double* out, rm_geotech_detail* detail);
+
+/* Safety factor of an infinite slope with a water table at the part m of the depth. */
+int32_t rm_geotech_infinite_slope_safety_water(double beta, double h, double gamma, double gamma_sat, double gamma_w, double c, double phi, double m, double* out, rm_geotech_detail* detail);
+
+/* Side resistance by the alpha method, N (cu in Pa; p and l in m). */
+int32_t rm_geotech_pile_alpha_side(double alpha, double cu, double p, double l, double* out, rm_geotech_detail* detail);
+
+/* The beta factor from the earth pressure coefficient k and the friction angle delta (rad). */
+int32_t rm_geotech_pile_beta(double k, double delta, double* out, rm_geotech_detail* detail);
+
+/* Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m). */
+int32_t rm_geotech_pile_beta_side(double beta, double sigma_v_eff, double p, double l, double* out, rm_geotech_detail* detail);
+
+/* Tip resistance, N (area in m2; c and sigma_v_eff in Pa). */
+int32_t rm_geotech_pile_tip(double area, double c, double nc, double sigma_v_eff, double nq, double* out, rm_geotech_detail* detail);
+
+/* Allowable load from the ultimate load and the factor of safety. */
+int32_t rm_geotech_pile_allowable_load(double q_ult, double fs, double* out, rm_geotech_detail* detail);
+
+/* The alpha factor from su and the atmospheric pressure pa (both in Pa), Eq. 6-9. */
+int32_t rm_geotech_pile_alpha_transition(double su, double pa, double coefficient, double exponent, double* out, rm_geotech_detail* detail);
+
+/* Capacity of the block of a pile group, N (b, l and z in m). */
+int32_t rm_geotech_pile_block_capacity(double b, double l, double z, double side_shear, double base_resistance, double* out, rm_geotech_detail* detail);
+
+/* Capacity of a pile group of n piles, N (the smaller of the single piles and the block). */
+int32_t rm_geotech_pile_group_capacity(double n, double single, double efficiency, double block, double* out, rm_geotech_detail* detail);
+
+/* Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction. */
+int32_t rm_geotech_cyclic_stress_ratio(double a_max_over_g, double sigma_v, double sigma_v_eff, double r_d, double* out, rm_geotech_detail* detail);
+
+/* Cyclic stress ratio with the settings (equivalent_stress_fraction). */
+int32_t rm_geotech_cyclic_stress_ratio_with(const void* settings, double a_max_over_g, double sigma_v, double sigma_v_eff, double r_d, double* out, rm_geotech_detail* detail);
+
+/* Magnitude scaling factor (M/7.5)^n. */
+int32_t rm_geotech_magnitude_scaling_factor(double m, double n, double* out, rm_geotech_detail* detail);
+
+/* Factor of safety against liquefaction crr75 msf / csr. */
+int32_t rm_geotech_liquefaction_safety(double crr75, double msf, double csr, double* out, rm_geotech_detail* detail);
 
 #ifdef __cplusplus
 }

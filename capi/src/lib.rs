@@ -681,5 +681,8 @@ pub unsafe extern "C" fn rm_geotech_settings_info(
     }
 }
 
+#[macro_use]
 mod calls;
+mod calls_more;
 pub use calls::*;
+pub use calls_more::*;
