@@ -445,7 +445,7 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_u(
             let o = tri!(out_ptr(out), detail);
             let sh = tri!(terzaghi_shape(shape), detail);
             let r = (|| {
-                Ok(bearing::terzaghi_bearing_capacity_u(
+                bearing::terzaghi_bearing_capacity_u(
                     st,
                     to_measured(c, "c")?,
                     to_measured(q, "q")?,
@@ -454,7 +454,7 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_u(
                     to_measured(phi, "phi")?,
                     sh,
                     local_shear != 0,
-                )?)
+                )
             })();
             report_u(r, o, detail)
         })
