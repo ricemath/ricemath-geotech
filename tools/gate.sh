@@ -59,6 +59,9 @@ echo "== C smoke test"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech-capi
 smoke_dir="$(mktemp -d)"
 cc -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -Icapi/include capi/tests/smoke.c target/debug/libricemath_geotech_capi.a -lpthread -ldl -lm -o "$smoke_dir/smoke"
+echo "== C example: output compared with capi/examples/batch.expected"
+cc -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -Icapi/include capi/examples/batch.c target/debug/libricemath_geotech_capi.a -lpthread -ldl -lm -o "$smoke_dir/batch"
+"$smoke_dir/batch" | diff - capi/examples/batch.expected
 "$smoke_dir/smoke"
 echo "== microcontroller: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then

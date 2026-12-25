@@ -1,0 +1,100 @@
+# C library
+
+The crate `ricemath-geotech-capi` (folder `capi/`) gives the library to C. The header is
+`capi/include/ricemath_geotech.h`. It is written by `tools/gen_capi.py`; do not edit it. The Rust
+functions are the reference: each C call gives the same bits as its Rust function. The function
+list, formulas and units are in [pages/functions.md](pages/functions.md).
+
+## Build and link
+
+```sh
+cargo build --release -p ricemath-geotech-capi
+cc -std=c99 -Icapi/include main.c target/release/libricemath_geotech_capi.a -lpthread -ldl -lm -o main
+```
+
+`target/release/` also has the shared library `libricemath_geotech_capi.so`. Add
+`--features simd` to the build to switch on the feature `simd` of the root crate. The results have
+the same bits.
+
+## The settings block
+
+All calls with the suffix `_with` and the batch calls with settings take a settings block. The caller
+owns the block:
+
+1. Get `rm_geotech_settings_size()` and `rm_geotech_settings_align()`.
+2. Give an aligned block of that size (for example `malloc(size + align)`, then round up).
+3. Call `rm_geotech_settings_default(block, &detail)`.
+
+Change values with `rm_geotech_settings_set`, `_set_fraction`, `_set_named` or `rm_geotech_settings_apply_yaml`.
+The `.yml` text has the form:
+
+```yaml
+geotech:
+  constants.speed_of_light: 3e8
+```
+
+`apply_yaml` gives the number of applied keys. After an error no setting changes, and the detail has the
+line of the text. `rm_geotech_settings_yaml` writes the full settings as text (call it with a null buffer
+to get the size in `needed`). `rm_geotech_settings_fingerprint` gives a 64-bit fingerprint. A block is
+read-only during a call: threads may share one, or each thread may have its own.
+
+## Read a status
+
+Each call returns an `int32_t`. `RM_GEOTECH_OK` (0) is success. Other values are the `RM_GEOTECH_ERR_*`
+constants of the header, for example `ERR_NULL_POINTER` (1), `ERR_OUT_OF_RANGE` (3), `ERR_NOT_FINITE` (4),
+`ERR_UNAVAILABLE` (7), `ERR_MISALIGNED` (9), `ERR_LENGTH` (12) and the config errors (32 and up).
+The last argument `rm_geotech_detail* detail` may be null. When it is not null, a call writes `kind` (the
+status), `argument` (the name of the invalid input, a text with a final zero byte) and, for config
+errors, `line`, `start`, `end`. After an error, the result buffers are unchanged, except in a batch call
+with an invalid element (see below).
+
+## Calls
+
+- Plain: `rm_geotech_<name>(a, b, ..., &out, &detail)`. Inputs are `double`, SI units (m, kg, s, N, Pa,
+  rad). Angles are in radians. A result is a `double*` or a record struct.
+- With settings: `rm_geotech_<name>_with(settings, a, b, ..., &out, &detail)`.
+- With uncertainty: `_u` takes an `rm_geotech_measured` (value, std_dev) for each input and gives an
+  `rm_geotech_uncertain`. `_propagate` takes `values`, `std_devs`, a correlation matrix row by row (or
+  null) and a gradient buffer (or null).
+- Batch: below.
+
+For the inputs, units and results of each plain function, read its entry in
+[pages/functions.md](pages/functions.md); the C call has the same arguments in the same order, and the result
+goes through the out pointer. Slices (for example the slices of a slope) are a pointer and a length.
+
+## Batch calls
+
+Form: one `const double*` for each input, one `size_t len`, the results in `double* out` (room for `len`
+numbers), `size_t* bad_index` (may be null) and the detail.
+
+| Call | Inputs (SI) | Result |
+|---|---|---|
+| `rm_geotech_void_ratio_from_porosity_batch` | `porosity` (-) | void ratio (-) |
+| `rm_geotech_effective_vertical_stress_batch` | `total_stress`, `pore_pressure` (Pa) | effective stress (Pa) |
+| `rm_geotech_darcy_velocity_batch` | `permeability` (m/s), `gradient` (-) | velocity (m/s) |
+| `rm_geotech_critical_hydraulic_gradient_batch` | `specific_gravity`, `void_ratio` (-) | gradient (-) |
+| `rm_geotech_unit_weight_dry_batch` (settings first) | `specific_gravity`, `void_ratio` (-) | unit weight (N/m3) |
+| `rm_geotech_unit_weight_saturated_batch` (settings first) | `specific_gravity`, `void_ratio` (-) | unit weight (N/m3) |
+| `rm_geotech_mohr_coulomb_shear_strength_batch` | `cohesion`, `effective_stress` (Pa), `friction_angle` (rad) | strength (Pa) |
+
+Rules:
+
+- Each result has the bits of the plain function for that element.
+- An element with an invalid input gets NaN. The call returns the status of the plain function for the
+  first such element and writes its index to `bad_index`. The other elements have their results.
+- A length that no slice can have gives `RM_GEOTECH_ERR_LENGTH`; a null pointer with `len > 0` gives
+  `RM_GEOTECH_ERR_NULL_POINTER`. In both cases `out` is unchanged. `len == 0` is a success and reads no pointer.
+- Each input and `out` must have `len` elements. The C boundary cannot check this; the Rust function
+  `ricemath_geotech::batch` gives a typed length error for slices of unequal length.
+- The calls allocate no memory and may run on many threads, each thread with its own `out` buffer.
+
+## Example
+
+`capi/examples/batch.c` sets one setting from a `.yml` text, calls `rm_geotech_unit_weight_dry_batch` on
+four samples (the last has an invalid void ratio) and shows a pointer error. The gate builds it,
+runs it and compares the output with `capi/examples/batch.expected`.
+
+```sh
+cc -std=c99 -Icapi/include capi/examples/batch.c target/debug/libricemath_geotech_capi.a -lpthread -ldl -lm -o batch
+./batch
+```
