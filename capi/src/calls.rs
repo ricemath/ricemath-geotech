@@ -218,34 +218,178 @@ pub struct rm_geotech_equivalent_permeability_result {
     pub across: f64,
 }
 
-export_scalar!(rm_geotech_void_ratio_from_porosity, "Void ratio from the porosity.", soil::void_ratio_from_porosity, [porosity]);
-export_scalar!(rm_geotech_porosity_from_void_ratio, "Porosity from the void ratio.", soil::porosity_from_void_ratio, [void_ratio]);
-export_scalar!(rm_geotech_void_ratio_from_volumes, "Void ratio from the void and solid volumes, m3.", soil::void_ratio_from_volumes, [void_volume, solid_volume]);
-export_scalar!(rm_geotech_porosity_from_volumes, "Porosity from the void and total volumes, m3.", soil::porosity_from_volumes, [void_volume, total_volume]);
-export_scalar!(rm_geotech_degree_of_saturation, "Degree of saturation from the water and void volumes, m3.", soil::degree_of_saturation, [water_volume, void_volume]);
-export_scalar!(rm_geotech_water_content, "Water content from the water and solid masses, kg.", soil::water_content, [water_mass, solid_mass]);
-export_scalar!(rm_geotech_saturation_from_water_content, "Degree of saturation from the water content, specific gravity and void ratio.", soil::saturation_from_water_content, [water_content, specific_gravity, void_ratio]);
-export_scalar!(rm_geotech_unit_weight_dry, "Dry unit weight, N/m3.", soil::unit_weight_dry, [specific_gravity, void_ratio]);
-export_scalar_with!(rm_geotech_unit_weight_dry_with, "Dry unit weight, N/m3, with the settings.", soil::unit_weight_dry_with, [specific_gravity, void_ratio]);
-export_scalar!(rm_geotech_unit_weight_moist, "Moist unit weight, N/m3.", soil::unit_weight_moist, [specific_gravity, void_ratio, saturation]);
-export_scalar_with!(rm_geotech_unit_weight_moist_with, "Moist unit weight, N/m3, with the settings.", soil::unit_weight_moist_with, [specific_gravity, void_ratio, saturation]);
-export_scalar!(rm_geotech_unit_weight_saturated, "Saturated unit weight, N/m3.", soil::unit_weight_saturated, [specific_gravity, void_ratio]);
-export_scalar_with!(rm_geotech_unit_weight_saturated_with, "Saturated unit weight, N/m3, with the settings.", soil::unit_weight_saturated_with, [specific_gravity, void_ratio]);
-export_scalar!(rm_geotech_unit_weight_buoyant, "Buoyant unit weight, N/m3.", soil::unit_weight_buoyant, [specific_gravity, void_ratio]);
-export_scalar_with!(rm_geotech_unit_weight_buoyant_with, "Buoyant unit weight, N/m3, with the settings.", soil::unit_weight_buoyant_with, [specific_gravity, void_ratio]);
-export_record!(rm_geotech_unit_weights, "The four unit weights from Gs, e and S.", soil::unit_weights, [gs, e, s], rm_geotech_unit_weights_result);
-export_record_with!(rm_geotech_unit_weights_with, "The four unit weights with the settings.", soil::unit_weights_with, [gs, e, s], rm_geotech_unit_weights_result);
-export_scalar!(rm_geotech_relative_density_value, "Relative density as a number.", soil::relative_density_value, [void_ratio, e_max, e_min]);
-export_record!(rm_geotech_relative_density, "Relative density with the flag for a value outside 0 to 1.", soil::relative_density, [e, e_max, e_min], rm_geotech_relative_density_result);
-export_scalar!(rm_geotech_effective_vertical_stress, "Effective vertical stress, Pa.", soil::effective_vertical_stress, [total_stress, pore_pressure]);
-export_scalar!(rm_geotech_darcy_velocity, "Darcy velocity, m/s.", soil::darcy_velocity, [permeability, gradient]);
-export_scalar!(rm_geotech_darcy_flow, "Darcy flow, m3/s.", soil::darcy_flow, [permeability, gradient, area]);
-export_scalar!(rm_geotech_seepage_velocity, "Seepage velocity, m/s.", soil::seepage_velocity, [permeability, gradient, porosity]);
-export_record!(rm_geotech_darcy_seepage, "Darcy velocity, flow and seepage velocity.", soil::darcy_seepage, [k, i, area, porosity], rm_geotech_seepage);
-export_scalar!(rm_geotech_critical_hydraulic_gradient, "Critical hydraulic gradient.", soil::critical_hydraulic_gradient, [specific_gravity, void_ratio]);
-export_scalar!(rm_geotech_exit_gradient_safety, "Safety factor against the exit gradient.", soil::exit_gradient_safety, [critical_gradient, exit_gradient]);
-export_scalar!(rm_geotech_mohr_coulomb_shear_strength, "Mohr-Coulomb shear strength, Pa.", soil::mohr_coulomb_shear_strength, [cohesion, effective_stress, friction_angle]);
-export_scalar!(rm_geotech_mohr_coulomb_safety, "Mohr-Coulomb safety factor.", soil::mohr_coulomb_safety, [major_stress, minor_stress, cohesion, friction_angle]);
+export_scalar!(
+    rm_geotech_void_ratio_from_porosity,
+    "Void ratio from the porosity.",
+    soil::void_ratio_from_porosity,
+    [porosity]
+);
+export_scalar!(
+    rm_geotech_porosity_from_void_ratio,
+    "Porosity from the void ratio.",
+    soil::porosity_from_void_ratio,
+    [void_ratio]
+);
+export_scalar!(
+    rm_geotech_void_ratio_from_volumes,
+    "Void ratio from the void and solid volumes, m3.",
+    soil::void_ratio_from_volumes,
+    [void_volume, solid_volume]
+);
+export_scalar!(
+    rm_geotech_porosity_from_volumes,
+    "Porosity from the void and total volumes, m3.",
+    soil::porosity_from_volumes,
+    [void_volume, total_volume]
+);
+export_scalar!(
+    rm_geotech_degree_of_saturation,
+    "Degree of saturation from the water and void volumes, m3.",
+    soil::degree_of_saturation,
+    [water_volume, void_volume]
+);
+export_scalar!(
+    rm_geotech_water_content,
+    "Water content from the water and solid masses, kg.",
+    soil::water_content,
+    [water_mass, solid_mass]
+);
+export_scalar!(
+    rm_geotech_saturation_from_water_content,
+    "Degree of saturation from the water content, specific gravity and void ratio.",
+    soil::saturation_from_water_content,
+    [water_content, specific_gravity, void_ratio]
+);
+export_scalar!(
+    rm_geotech_unit_weight_dry,
+    "Dry unit weight, N/m3.",
+    soil::unit_weight_dry,
+    [specific_gravity, void_ratio]
+);
+export_scalar_with!(
+    rm_geotech_unit_weight_dry_with,
+    "Dry unit weight, N/m3, with the settings.",
+    soil::unit_weight_dry_with,
+    [specific_gravity, void_ratio]
+);
+export_scalar!(
+    rm_geotech_unit_weight_moist,
+    "Moist unit weight, N/m3.",
+    soil::unit_weight_moist,
+    [specific_gravity, void_ratio, saturation]
+);
+export_scalar_with!(
+    rm_geotech_unit_weight_moist_with,
+    "Moist unit weight, N/m3, with the settings.",
+    soil::unit_weight_moist_with,
+    [specific_gravity, void_ratio, saturation]
+);
+export_scalar!(
+    rm_geotech_unit_weight_saturated,
+    "Saturated unit weight, N/m3.",
+    soil::unit_weight_saturated,
+    [specific_gravity, void_ratio]
+);
+export_scalar_with!(
+    rm_geotech_unit_weight_saturated_with,
+    "Saturated unit weight, N/m3, with the settings.",
+    soil::unit_weight_saturated_with,
+    [specific_gravity, void_ratio]
+);
+export_scalar!(
+    rm_geotech_unit_weight_buoyant,
+    "Buoyant unit weight, N/m3.",
+    soil::unit_weight_buoyant,
+    [specific_gravity, void_ratio]
+);
+export_scalar_with!(
+    rm_geotech_unit_weight_buoyant_with,
+    "Buoyant unit weight, N/m3, with the settings.",
+    soil::unit_weight_buoyant_with,
+    [specific_gravity, void_ratio]
+);
+export_record!(
+    rm_geotech_unit_weights,
+    "The four unit weights from Gs, e and S.",
+    soil::unit_weights,
+    [gs, e, s],
+    rm_geotech_unit_weights_result
+);
+export_record_with!(
+    rm_geotech_unit_weights_with,
+    "The four unit weights with the settings.",
+    soil::unit_weights_with,
+    [gs, e, s],
+    rm_geotech_unit_weights_result
+);
+export_scalar!(
+    rm_geotech_relative_density_value,
+    "Relative density as a number.",
+    soil::relative_density_value,
+    [void_ratio, e_max, e_min]
+);
+export_record!(
+    rm_geotech_relative_density,
+    "Relative density with the flag for a value outside 0 to 1.",
+    soil::relative_density,
+    [e, e_max, e_min],
+    rm_geotech_relative_density_result
+);
+export_scalar!(
+    rm_geotech_effective_vertical_stress,
+    "Effective vertical stress, Pa.",
+    soil::effective_vertical_stress,
+    [total_stress, pore_pressure]
+);
+export_scalar!(
+    rm_geotech_darcy_velocity,
+    "Darcy velocity, m/s.",
+    soil::darcy_velocity,
+    [permeability, gradient]
+);
+export_scalar!(
+    rm_geotech_darcy_flow,
+    "Darcy flow, m3/s.",
+    soil::darcy_flow,
+    [permeability, gradient, area]
+);
+export_scalar!(
+    rm_geotech_seepage_velocity,
+    "Seepage velocity, m/s.",
+    soil::seepage_velocity,
+    [permeability, gradient, porosity]
+);
+export_record!(
+    rm_geotech_darcy_seepage,
+    "Darcy velocity, flow and seepage velocity.",
+    soil::darcy_seepage,
+    [k, i, area, porosity],
+    rm_geotech_seepage
+);
+export_scalar!(
+    rm_geotech_critical_hydraulic_gradient,
+    "Critical hydraulic gradient.",
+    soil::critical_hydraulic_gradient,
+    [specific_gravity, void_ratio]
+);
+export_scalar!(
+    rm_geotech_exit_gradient_safety,
+    "Safety factor against the exit gradient.",
+    soil::exit_gradient_safety,
+    [critical_gradient, exit_gradient]
+);
+export_scalar!(
+    rm_geotech_mohr_coulomb_shear_strength,
+    "Mohr-Coulomb shear strength, Pa.",
+    soil::mohr_coulomb_shear_strength,
+    [cohesion, effective_stress, friction_angle]
+);
+export_scalar!(
+    rm_geotech_mohr_coulomb_safety,
+    "Mohr-Coulomb safety factor.",
+    soil::mohr_coulomb_safety,
+    [major_stress, minor_stress, cohesion, friction_angle]
+);
 
 /// The slices of the caller as Rust slices, or a status.
 unsafe fn slice_pair<'a>(
@@ -420,22 +564,104 @@ impl From<wall::CoulombCoefficients> for rm_geotech_earth_pressure_coefficients 
     }
 }
 
-export_scalar!(rm_geotech_rankine_ka, "Rankine active coefficient (phi and beta in rad).", wall::rankine_ka, [phi, beta]);
-export_scalar!(rm_geotech_rankine_kp, "Rankine passive coefficient (phi and beta in rad).", wall::rankine_kp, [phi, beta]);
-export_record!(rm_geotech_rankine_coefficients, "Rankine active and passive coefficients (phi and beta in rad).", wall::rankine_coefficients, [phi, beta], rm_geotech_earth_pressure_coefficients);
-export_scalar!(rm_geotech_rankine_tension_crack_depth, "Depth of the tension crack, m.", wall::rankine_tension_crack_depth, [c, gamma, ka]);
-export_scalar!(rm_geotech_coulomb_ka, "Coulomb active coefficient (angles in rad).", wall::coulomb_ka, [phi, delta, beta, theta]);
-export_scalar!(rm_geotech_coulomb_kp, "Coulomb passive coefficient (angles in rad).", wall::coulomb_kp, [phi, delta, beta, theta]);
-export_record!(rm_geotech_coulomb_coefficients, "Coulomb active and passive coefficients (angles in rad).", wall::coulomb_coefficients, [phi, delta, beta, theta], rm_geotech_earth_pressure_coefficients);
-export_scalar!(rm_geotech_at_rest_coefficient, "At-rest coefficient from the friction angle (rad) and the OCR.", wall::at_rest_coefficient, [phi, ocr]);
-export_scalar!(rm_geotech_mononobe_okabe_ka, "Mononobe-Okabe active coefficient (angles in rad).", wall::mononobe_okabe_ka, [phi, delta, beta, theta, kh, kv]);
-export_scalar!(rm_geotech_mononobe_okabe_kp, "Mononobe-Okabe passive coefficient (angles in rad).", wall::mononobe_okabe_kp, [phi, delta, beta, theta, kh, kv]);
-export_scalar!(rm_geotech_mononobe_okabe_force, "Mononobe-Okabe active force, N/m.", wall::mononobe_okabe_force, [phi, delta, beta, theta, kh, kv, gamma, h]);
-export_scalar!(rm_geotech_overturning_safety_factor, "Safety factor against overturning.", wall::overturning_safety_factor, [resisting_moment, overturning_moment]);
-export_scalar!(rm_geotech_sliding_safety_factor, "Safety factor against sliding.", wall::sliding_safety_factor, [vertical, base_friction, adhesion, b, passive, horizontal]);
-export_scalar!(rm_geotech_eccentricity, "Eccentricity of the base resultant, m.", wall::eccentricity, [b, resisting_moment, overturning_moment, vertical]);
-export_scalar!(rm_geotech_base_pressure_max, "Largest base pressure, Pa.", wall::base_pressure_max, [vertical, b, e]);
-export_scalar!(rm_geotech_base_pressure_min, "Smallest base pressure, Pa.", wall::base_pressure_min, [vertical, b, e]);
+export_scalar!(
+    rm_geotech_rankine_ka,
+    "Rankine active coefficient (phi and beta in rad).",
+    wall::rankine_ka,
+    [phi, beta]
+);
+export_scalar!(
+    rm_geotech_rankine_kp,
+    "Rankine passive coefficient (phi and beta in rad).",
+    wall::rankine_kp,
+    [phi, beta]
+);
+export_record!(
+    rm_geotech_rankine_coefficients,
+    "Rankine active and passive coefficients (phi and beta in rad).",
+    wall::rankine_coefficients,
+    [phi, beta],
+    rm_geotech_earth_pressure_coefficients
+);
+export_scalar!(
+    rm_geotech_rankine_tension_crack_depth,
+    "Depth of the tension crack, m.",
+    wall::rankine_tension_crack_depth,
+    [c, gamma, ka]
+);
+export_scalar!(
+    rm_geotech_coulomb_ka,
+    "Coulomb active coefficient (angles in rad).",
+    wall::coulomb_ka,
+    [phi, delta, beta, theta]
+);
+export_scalar!(
+    rm_geotech_coulomb_kp,
+    "Coulomb passive coefficient (angles in rad).",
+    wall::coulomb_kp,
+    [phi, delta, beta, theta]
+);
+export_record!(
+    rm_geotech_coulomb_coefficients,
+    "Coulomb active and passive coefficients (angles in rad).",
+    wall::coulomb_coefficients,
+    [phi, delta, beta, theta],
+    rm_geotech_earth_pressure_coefficients
+);
+export_scalar!(
+    rm_geotech_at_rest_coefficient,
+    "At-rest coefficient from the friction angle (rad) and the OCR.",
+    wall::at_rest_coefficient,
+    [phi, ocr]
+);
+export_scalar!(
+    rm_geotech_mononobe_okabe_ka,
+    "Mononobe-Okabe active coefficient (angles in rad).",
+    wall::mononobe_okabe_ka,
+    [phi, delta, beta, theta, kh, kv]
+);
+export_scalar!(
+    rm_geotech_mononobe_okabe_kp,
+    "Mononobe-Okabe passive coefficient (angles in rad).",
+    wall::mononobe_okabe_kp,
+    [phi, delta, beta, theta, kh, kv]
+);
+export_scalar!(
+    rm_geotech_mononobe_okabe_force,
+    "Mononobe-Okabe active force, N/m.",
+    wall::mononobe_okabe_force,
+    [phi, delta, beta, theta, kh, kv, gamma, h]
+);
+export_scalar!(
+    rm_geotech_overturning_safety_factor,
+    "Safety factor against overturning.",
+    wall::overturning_safety_factor,
+    [resisting_moment, overturning_moment]
+);
+export_scalar!(
+    rm_geotech_sliding_safety_factor,
+    "Safety factor against sliding.",
+    wall::sliding_safety_factor,
+    [vertical, base_friction, adhesion, b, passive, horizontal]
+);
+export_scalar!(
+    rm_geotech_eccentricity,
+    "Eccentricity of the base resultant, m.",
+    wall::eccentricity,
+    [b, resisting_moment, overturning_moment, vertical]
+);
+export_scalar!(
+    rm_geotech_base_pressure_max,
+    "Largest base pressure, Pa.",
+    wall::base_pressure_max,
+    [vertical, b, e]
+);
+export_scalar!(
+    rm_geotech_base_pressure_min,
+    "Smallest base pressure, Pa.",
+    wall::base_pressure_min,
+    [vertical, b, e]
+);
 
 /// Rankine lateral pressures and forces. `active` is 1 for the active state and 0 for the passive state.
 #[unsafe(no_mangle)]
@@ -627,14 +853,60 @@ unsafe fn bad_enum(argument: &'static str, detail: *mut rm_geotech_detail) -> i3
     unsafe { finish(s, d, detail) }
 }
 
-export_record!(rm_geotech_meyerhof_bearing_capacity, "Meyerhof bearing capacity (theta in rad).", bearing::meyerhof_bearing_capacity, [c, q, gamma, b, l, df, phi, theta], rm_geotech_bearing);
-export_record!(rm_geotech_hansen_bearing_capacity, "Hansen bearing capacity (angles in rad).", bearing::hansen_bearing_capacity, [c, q, gamma, b, l, df, phi, v, h, ca, eta, beta], rm_geotech_bearing);
-export_record!(rm_geotech_general_bearing_capacity, "General bearing capacity from the factors nc, nq, ng and the shape terms pc, pq, pg.", bearing::general_bearing_capacity, [c, q, gamma, b, nc, nq, ng, pc, pq, pg], rm_geotech_bearing);
-export_record!(rm_geotech_groundwater_bearing_correction, "Surcharge and unit weight for a water table at depth dw (m).", bearing::groundwater_bearing_correction, [gamma, gamma_sat, df, b, dw], rm_geotech_groundwater_correction);
-export_record_with!(rm_geotech_groundwater_bearing_correction_with, "The same with the settings.", bearing::groundwater_bearing_correction_with, [gamma, gamma_sat, df, b, dw], rm_geotech_groundwater_correction);
-export_record!(rm_geotech_effective_footing, "Effective footing dimensions B - 2 e_b and L - 2 e_l (m).", bearing::effective_footing, [b, l, e_b, e_l], rm_geotech_effective_footing_result);
-export_scalar!(rm_geotech_gross_factor_of_safety, "Gross factor of safety.", bearing::gross_factor_of_safety, [q_ult, q_applied]);
-export_scalar!(rm_geotech_net_factor_of_safety, "Net factor of safety.", bearing::net_factor_of_safety, [q_ult, q_applied, q0]);
+export_record!(
+    rm_geotech_meyerhof_bearing_capacity,
+    "Meyerhof bearing capacity (theta in rad).",
+    bearing::meyerhof_bearing_capacity,
+    [c, q, gamma, b, l, df, phi, theta],
+    rm_geotech_bearing
+);
+export_record!(
+    rm_geotech_hansen_bearing_capacity,
+    "Hansen bearing capacity (angles in rad).",
+    bearing::hansen_bearing_capacity,
+    [c, q, gamma, b, l, df, phi, v, h, ca, eta, beta],
+    rm_geotech_bearing
+);
+export_record!(
+    rm_geotech_general_bearing_capacity,
+    "General bearing capacity from the factors nc, nq, ng and the shape terms pc, pq, pg.",
+    bearing::general_bearing_capacity,
+    [c, q, gamma, b, nc, nq, ng, pc, pq, pg],
+    rm_geotech_bearing
+);
+export_record!(
+    rm_geotech_groundwater_bearing_correction,
+    "Surcharge and unit weight for a water table at depth dw (m).",
+    bearing::groundwater_bearing_correction,
+    [gamma, gamma_sat, df, b, dw],
+    rm_geotech_groundwater_correction
+);
+export_record_with!(
+    rm_geotech_groundwater_bearing_correction_with,
+    "The same with the settings.",
+    bearing::groundwater_bearing_correction_with,
+    [gamma, gamma_sat, df, b, dw],
+    rm_geotech_groundwater_correction
+);
+export_record!(
+    rm_geotech_effective_footing,
+    "Effective footing dimensions B - 2 e_b and L - 2 e_l (m).",
+    bearing::effective_footing,
+    [b, l, e_b, e_l],
+    rm_geotech_effective_footing_result
+);
+export_scalar!(
+    rm_geotech_gross_factor_of_safety,
+    "Gross factor of safety.",
+    bearing::gross_factor_of_safety,
+    [q_ult, q_applied]
+);
+export_scalar!(
+    rm_geotech_net_factor_of_safety,
+    "Net factor of safety.",
+    bearing::net_factor_of_safety,
+    [q_ult, q_applied, q0]
+);
 
 /// Terzaghi bearing capacity. `shape` is `RM_GEOTECH_SHAPE_*`; `local_shear` is 0 or 1.
 #[unsafe(no_mangle)]
@@ -692,7 +964,16 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_with(
             let Some(sh) = shape_of(shape) else {
                 return bad_enum("shape", detail);
             };
-            match bearing::terzaghi_bearing_capacity_with(st, c, q, gamma, b, phi, sh, local_shear != 0) {
+            match bearing::terzaghi_bearing_capacity_with(
+                st,
+                c,
+                q,
+                gamma,
+                b,
+                phi,
+                sh,
+                local_shear != 0,
+            ) {
                 Ok(v) => {
                     o.write(v.into());
                     RM_GEOTECH_OK
@@ -743,7 +1024,17 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_table(
                     detail,
                 );
             };
-            match bearing::terzaghi_bearing_capacity_table(st, &table, c, q, gamma, b, phi, sh, local_shear != 0) {
+            match bearing::terzaghi_bearing_capacity_table(
+                st,
+                &table,
+                c,
+                q,
+                gamma,
+                b,
+                phi,
+                sh,
+                local_shear != 0,
+            ) {
                 Ok(v) => {
                     o.write(v.into());
                     RM_GEOTECH_OK
