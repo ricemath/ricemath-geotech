@@ -14,7 +14,7 @@ from pathlib import Path
 
 import mpmath
 
-mpmath.mp.dps = 60  # noqa: vulture
+mpmath.mp.dps = 60  # noqa
 mpf = mpmath.mpf
 sin, cos, tan, sqrt, pi, atan = mpmath.sin, mpmath.cos, mpmath.tan, mpmath.sqrt, mpmath.pi, mpmath.atan
 
