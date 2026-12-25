@@ -6,6 +6,7 @@ inputs (`;` between), the value, the partial derivatives with respect to the inp
 are numerical differentiation of the formula at 50 digits (mpmath.diff). Nq of Meyerhof and Hansen is written
 as Kp exp(pi tan phi) with Kp = tan^2(pi/4 + phi/2); Nc as (Nq - 1) cot(phi) for phi > 0 and pi + 2 at 0.
 """
+import operator
 from pathlib import Path
 
 import mpmath
@@ -141,7 +142,7 @@ CASES = {
                 [(10e3, 20e3, 18e3, 2, 30, 18, 15, 1.1, 1.2, 0.9), (0, 18e3, 18e3, 2, 30, 18.4, 22.4, 1, 1, 1)]),
     "groundwater_surcharge": (gw(0), [(18e3, 20e3, 2, 1.5, 1), (18e3, 20e3, 2, 1.5, 3), (18e3, 20e3, 2, 1.5, 9)]),
     "groundwater_weight": (gw(1), [(18e3, 20e3, 2, 1.5, 1), (18e3, 20e3, 2, 1.5, 3), (18e3, 20e3, 2, 1.5, 9)]),
-    "gross_factor_of_safety": (lambda qu, qa: qu / qa, [(600e3, 200e3), (450e3, 120e3)]),
+    "gross_factor_of_safety": (operator.truediv, [(600e3, 200e3), (450e3, 120e3)]),
     "net_factor_of_safety": (lambda qu, qa, q0: (qu - q0) / (qa - q0), [(600e3, 200e3, 36e3), (450e3, 120e3, 18e3)]),
     "effective_footing_b": (lambda b, l, eb, el: b - 2 * eb, [(2, 3, 0.2, 0.1)]),
     "effective_footing_l": (lambda b, l, eb, el: l - 2 * el, [(2, 3, 0.2, 0.1)]),
@@ -159,8 +160,8 @@ for name, (fn, points) in CASES.items():
                 grad.append("0")
                 continue
 
-            def one(t, i=i):
-                y = list(x)
+            def one(t, i=i, x=x, fn=fn):
+                y = x.copy()
                 y[i] = t
                 return fn(*y)
             # at the exact switch value of a branch (phi = 0, theta = 0, H = 0) the derivative is not compared
@@ -172,8 +173,8 @@ for name, (fn, points) in CASES.items():
                 grad.append("nan")
                 continue
             direction = 1 if x[i] == 0 else 0
-            grad.append(mpmath.nstr(mpmath.diff(one, x[i], h=mpf(10) ** -20, direction=direction), 17))
-        lines.append("\t".join([name, ";".join(("inf" if v == mpmath.inf else mpmath.nstr(v, 17)) for v in x), mpmath.nstr(val, 17),
+            grad.append(str(mpmath.nstr(mpmath.diff(one, x[i], h=mpf(10) ** -20, direction=direction), 17)))
+        lines.append("\t".join([name, ";".join(("inf" if v == mpmath.inf else str(mpmath.nstr(v, 17))) for v in x), str(mpmath.nstr(val, 17)),
                                 ";".join(grad)]))
 out = ROOT / "tests/data/bearing.tsv"
 out.write_text("\n".join(lines) + "\n")
