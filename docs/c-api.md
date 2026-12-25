@@ -98,3 +98,23 @@ runs it and compares the output with `capi/examples/batch.expected`.
 cc -std=c99 -Icapi/include capi/examples/batch.c target/debug/libricemath_geotech_capi.a -lpthread -ldl -lm -o batch
 ./batch
 ```
+
+## Python package
+
+`python/` holds `pyrmathgeotech`, a ctypes package over this library. The loader looks in
+`python/pyrmathgeotech/_lib/` first, then in `target/release/` and `target/debug/` (a build from source).
+At import it reads the file that `RICEMATH_CONFIG` names, then the variables `RICEMATH_GEOTECH_*`; it never
+searches a folder. Order: defaults, file, environment, values that the program sets, `settings=` of one call.
+
+```python
+from fractions import Fraction
+import pyrmathgeotech as g
+s = g.Settings.from_file("ricemath.yml")
+s.local_shear_fraction = Fraction(2, 3)       # stays exact
+s.unit_weight_water = (9800.0, 5.0)           # value and standard deviation
+g.unit_weight_dry(2.65, 0.8, settings=s)
+```
+
+Errors are `ConfigError` or `CalculationError` (both `ValueError`) with `kind`, `line`, `key`, `reason`.
+Python only opens files and reads the environment; the C library parses the text. Not done yet: wrappers
+for the other functions (only `unit_weight_dry` is wrapped). The test is `tests/python_package.rs`.
