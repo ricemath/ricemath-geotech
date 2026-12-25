@@ -16,7 +16,7 @@
 )]
 
 use crate::error::Error;
-use crate::slope::{ANGLE, ANY, D, POS, bad, forms, nonneg, positive, propagate, value_of, within};
+use crate::slope::{ANGLE, D, POS, bad, forms, nonneg, positive, propagate, value_of, within};
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use core::f64::consts::FRAC_PI_2;
 
