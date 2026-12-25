@@ -7,6 +7,14 @@
 //! `_u` and `_propagate`. A function with a slice input has the plain and `_with` forms only, because the
 //! length of its input is not known at compile time. The derivatives are exact formulas.
 
+#![allow(
+    clippy::many_single_char_names,
+    clippy::trivially_copy_pass_by_ref,
+    clippy::neg_cmp_op_on_partial_ord,
+    clippy::needless_range_loop,
+    clippy::doc_markdown
+)]
+
 use crate::error::Error;
 use crate::settings::Settings;
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind};
@@ -996,7 +1004,7 @@ fn eval_mohr_coulomb_shear_strength(_: &Settings, v: &[f64; 3]) -> Result<Eval<3
     let [c, sigma, phi] = *v;
     at_least(c, 0.0, "cohesion")?;
     at_least(sigma, 0.0, "effective_stress")?;
-    if !(phi.is_finite() && phi >= 0.0 && phi < FRAC_PI_2) {
+    if !(0.0..FRAC_PI_2).contains(&phi) {
         return Err(out_of_range("friction_angle"));
     }
     let t = libm::tan(phi);
@@ -1027,11 +1035,11 @@ fn eval_mohr_coulomb_safety(_: &Settings, v: &[f64; 4]) -> Result<Eval<4>, Error
         return Err(out_of_range("major_stress"));
     }
     at_least(c, 0.0, "cohesion")?;
-    if !(phi.is_finite() && phi >= 0.0 && phi < FRAC_PI_2) {
+    if !(0.0..FRAC_PI_2).contains(&phi) {
         return Err(out_of_range("friction_angle"));
     }
     let (sin, cos) = (libm::sin(phi), libm::cos(phi));
-    let p = (s1 + s3) / 2.0;
+    let p = f64::midpoint(s1, s3);
     let q = (s1 - s3) / 2.0;
     let strength = c * cos + p * sin;
     let f = strength / q;
