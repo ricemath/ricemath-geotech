@@ -928,7 +928,7 @@ pub struct EquivalentPermeability {
 /// use ricemath_geotech::soil::equivalent_permeability;
 /// let p = equivalent_permeability(&[1.0, 1.0], &[1e-4, 1e-6]).unwrap();
 /// assert!((p.along - 5.05e-5).abs() < 1e-12);
-/// assert!((p.across - 2.0 / 10100.0 * 1e-0 * 1e4 * 1e-0 / 1e4 * 1e0).abs() < 1.0);
+/// assert!((p.across - 2.0 / 1_010_000.0).abs() < 1e-15);
 /// ```
 pub fn equivalent_permeability(thickness: &[f64], k: &[f64]) -> Result<EquivalentPermeability, Error> {
     if thickness.is_empty() || thickness.len() != k.len() {
