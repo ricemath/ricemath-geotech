@@ -60,7 +60,7 @@ def terzaghi(shape, local):
 
 
 def meyerhof(c, q, g, b, l, df, phi, th):
-    k, br, inc = df / b, b / l, th > 0
+    k, br, inc = df / b, (0 if l == mpmath.inf else b / l), th > 0
     ic = (1 - 2 * th / pi) ** 2
     if phi == 0:
         n = (pi + 2, 1, 0)
@@ -80,7 +80,8 @@ def meyerhof(c, q, g, b, l, df, phi, th):
 
 
 def hansen(c, q, g, b, l, df, phi, v, h, ca, eta, beta):
-    area, br = b * l, b / l
+    strip = l == mpmath.inf
+    area, br = (b, 0) if strip else (b * l, b / l)
     k = df / b if df / b < 1 else atan(df / b)
     if phi == 0:
         ic = mpf(1) / 2 - mpf(1) / 2 * sqrt(1 - h / (area * ca)) if h > 0 else 0
@@ -125,10 +126,11 @@ CASES = {
     "terzaghi_strip": (terzaghi("strip", False), [(0, 18e3, 18e3, 2, R(30)), (10e3, 20e3, 17e3, 1.5, R(25)), (25e3, 0, 18e3, 3, R(0)), (5e3, 10e3, 19e3, 2, R(41.5))]),
     "terzaghi_square_local": (terzaghi("square", True), [(10e3, 15e3, 18e3, 2, R(32)), (0, 20e3, 18e3, 1, R(20))]),
     "terzaghi_circle": (terzaghi("circle", False), [(5e3, 20e3, 18e3, 2.5, R(10.5)), (0, 18e3, 18e3, 2, R(30))]),
-    "meyerhof": (meyerhof, [(0, 18e3, 18e3, 2, 2, 0, R(30), 0), (10e3, 20e3, 18e3, 2, 4, 1.5, R(30), 0),
+    "meyerhof": (meyerhof, [(0, 18e3, 18e3, 2, 2, 0, R(30), 0), (0, 18e3, 18e3, 2, mpmath.inf, 0, R(30), 0), (10e3, 20e3, 18e3, 2, 4, 1.5, R(30), 0),
                             (10e3, 20e3, 18e3, 2, 4, 1.5, R(30), R(10)), (50e3, 10e3, 18e3, 1.5, 3, 1, 0, 0),
                             (50e3, 10e3, 18e3, 1.5, 3, 1, 0, R(10)), (3e3, 20e3, 17e3, 2, 2.5, 0.8, R(5), 0)]),
-    "hansen": (hansen, [(0, 18e3, 18e3, 2, 1e6, 0, R(30), 1, 0, 0, 0, 0),
+    "hansen": (hansen, [(0, 18e3, 18e3, 2, mpmath.inf, 0, R(30), 1, 0, 0, 0, 0),
+                        (4e3, 18e3, 18e3, 2, mpmath.inf, 1, R(30), 5e5, 8e4, 0, 0, 0),
                         (10e3, 20e3, 18e3, 2, 3, 1, R(28), 1e6, 0, 0, 0, 0),
                         (10e3, 20e3, 18e3, 2, 3, 1, R(28), 1e6, 1.5e5, 2e3, R(5), R(10)),
                         (5e3, 30e3, 18e3, 2, 2, 3, R(35), 8e5, 1e5, 0, R(3), 0),
@@ -153,6 +155,10 @@ for name, (fn, points) in CASES.items():
         val = fn(*x)
         grad = []
         for i in range(len(x)):
+            if x[i] == mpmath.inf:
+                grad.append("0")
+                continue
+
             def one(t, i=i):
                 y = list(x)
                 y[i] = t
@@ -163,7 +169,7 @@ for name, (fn, points) in CASES.items():
                 continue
             direction = 1 if x[i] == 0 else 0
             grad.append(mpmath.nstr(mpmath.diff(one, x[i], h=mpf(10) ** -20, direction=direction), 17))
-        lines.append("\t".join([name, ";".join(mpmath.nstr(v, 17) for v in x), mpmath.nstr(val, 17),
+        lines.append("\t".join([name, ";".join(("inf" if v == mpmath.inf else mpmath.nstr(v, 17)) for v in x), mpmath.nstr(val, 17),
                                 ";".join(grad)]))
 out = ROOT / "tests/data/bearing.tsv"
 out.write_text("\n".join(lines) + "\n")

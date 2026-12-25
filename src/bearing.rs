@@ -477,7 +477,7 @@ fn terzaghi_run(
 ///
 /// ```
 /// use ricemath_geotech::bearing::{terzaghi_bearing_capacity, TerzaghiShape};
-/// let r = terzaghi_bearing_capacity(0.0, 18.0, 18.0, 2.0, 30f64.to_radians(), TerzaghiShape::Continuous, false).unwrap();
+/// let r = terzaghi_bearing_capacity(0.0, 18.0e3, 18.0e3, 2.0, 30f64.to_radians(), TerzaghiShape::Continuous, false).unwrap();
 /// assert!((r.nq - 22.4557416185).abs() < 1e-9);
 /// ```
 pub fn terzaghi_bearing_capacity(
@@ -600,7 +600,7 @@ fn eval_meyerhof<const K: usize>(x: &[D<K>; MEYERHOF_IN]) -> Result<Out<K>, Erro
     nonneg(x[1].v, "q")?;
     nonneg(x[2].v, "gamma")?;
     positive(x[3].v, "b")?;
-    if !(x[4].v.is_finite() && x[4].v >= x[3].v) {
+    if x[4].v.is_nan() || x[4].v < x[3].v {
         return Err(bad("l"));
     }
     nonneg(x[5].v, "df")?;
@@ -613,7 +613,7 @@ fn eval_meyerhof<const K: usize>(x: &[D<K>; MEYERHOF_IN]) -> Result<Out<K>, Erro
     let one = k::<K>(1.0);
     let (nc, nq, ng, mut sc, mut sq, dc, dq, ig);
     let kk = df / b;
-    let br = b / l;
+    let br = if l.v.is_infinite() { k(0.0) } else { b / l };
     let inclined = theta.v > 0.0;
     let ic = powi(one - k::<K>(2.0 / PI) * theta, 2); // exact-ok: 2/pi is the angle scale of Table 5-6
     if phi.v == 0.0 {
@@ -666,7 +666,7 @@ fn eval_meyerhof<const K: usize>(x: &[D<K>; MEYERHOF_IN]) -> Result<Out<K>, Erro
 ///
 /// ```
 /// use ricemath_geotech::bearing::meyerhof_bearing_capacity;
-/// let r = meyerhof_bearing_capacity(0.0, 18.0, 18.0, 2.0, 2.0, 0.0, 30f64.to_radians(), 0.0).unwrap();
+/// let r = meyerhof_bearing_capacity(0.0, 18.0e3, 18.0e3, 2.0, 2.0, 0.0, 30f64.to_radians(), 0.0).unwrap();
 /// assert!((r.ng - 15.668040821).abs() < 1e-8);
 /// ```
 #[allow(clippy::too_many_arguments)]
@@ -731,7 +731,9 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
     nonneg(x[1].v, "q")?;
     nonneg(x[2].v, "gamma")?;
     positive(x[3].v, "b")?;
-    positive(x[4].v, "l")?;
+    if x[4].v.is_nan() || x[4].v <= 0.0 {
+        return Err(bad("l"));
+    }
     nonneg(x[5].v, "df")?;
     angle(x[6].v, "phi")?;
     positive(x[7].v, "v")?;
@@ -741,8 +743,10 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
     angle(x[11].v, "beta")?;
     let (b, l, df, phi, v, h, ca, eta, beta) = (x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11]);
     let one = k::<K>(1.0);
-    let area = b * l;
-    let br = b / l;
+    // A strip has `l` infinite: B/L is 0 and the loads and the area are for one metre of length.
+    let strip = l.v.is_infinite();
+    let area = if strip { b } else { b * l };
+    let br = if strip { k(0.0) } else { b / l };
     // k = Df/B for Df/B < 1, atan(Df/B) in radians otherwise (printed form; the two meet with a step at 1).
     let ratio_db = df / b;
     let kk = if ratio_db.v < 1.0 { ratio_db } else { atan(ratio_db) };
@@ -801,7 +805,7 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
 
 /// Brinch Hansen (1970) bearing capacity (Tables 5-7 and 5-8, Eq. 5-15 to 5-21).
 ///
-/// `c`, `q` (Pa), `gamma` (N/m^3), `b` and `l` (m), `df` depth (m), `phi` (rad; 0 is the undrained branch with
+/// `c`, `q` (Pa), `gamma` (N/m^3), `b` and `l` (m; `l` = infinity is a strip, with the loads for one metre of length), `df` depth (m), `phi` (rad; 0 is the undrained branch with
 /// the additive factor of Eq. 5-21), `v` vertical and `h` horizontal load (N), `ca` base adhesion (Pa),
 /// `eta` base tilt and `beta` ground slope (rad). The horizontal load acts along `b`; to check the other
 /// direction give `b` and `l` swapped. Pass `df = 0` for no depth factor. The c factors of Table 5-8 come from the
@@ -812,8 +816,8 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
 ///
 /// ```
 /// use ricemath_geotech::bearing::hansen_bearing_capacity;
-/// let r = hansen_bearing_capacity(0.0, 18.0, 18.0, 2.0, 1.0e6, 0.0, 30f64.to_radians(), 1.0, 0.0, 0.0, 0.0, 0.0).unwrap();
-/// assert!((r.q_ult - 602.47685006).abs() < 1e-6);
+/// let r = hansen_bearing_capacity(0.0, 18.0e3, 18.0e3, 2.0, f64::INFINITY, 0.0, 30f64.to_radians(), 1.0, 0.0, 0.0, 0.0, 0.0).unwrap();
+/// assert!((r.q_ult - 602.47685006e3).abs() < 1e-4);
 /// ```
 #[allow(clippy::too_many_arguments)]
 pub fn hansen_bearing_capacity(
