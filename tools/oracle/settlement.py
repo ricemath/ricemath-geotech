@@ -87,16 +87,18 @@ def tfac(cv, t, h):
 
 
 def series(t):
-    return 1 - mpmath.fsum(2 / ((2 * k + 1) * pi / 2) ** 2 * exp(-(((2 * k + 1) * pi / 2) ** 2) * t) for k in range(3000))
+    return 1 - mpmath.fsum(2 / ((2 * k + 1) * pi / 2) ** 2 * exp(-(((2 * k + 1) * pi / 2) ** 2) * t) for k in range(1200))
 
 
 def series_z(zh, t):
     return 1 - mpmath.fsum(2 / ((2 * k + 1) * pi / 2) * sin((2 * k + 1) * pi / 2 * zh) * exp(-(((2 * k + 1) * pi / 2) ** 2) * t)
-                           for k in range(3000))
+                           for k in range(1200))
 
 
 def inverse(u):
-    return mpmath.findroot(lambda t: series(t) - u, mpf(u) ** 2 * pi / 4 if u < 0.6 else mpf(1))
+    u = mpf(u)
+    start = u**2 * pi / 4 if u < mpf('0.6') else -log((1 - u) * pi**2 / 8) / (pi**2 / 4)
+    return mpmath.findroot(lambda t: series(t) - u, start)
 
 
 def hand(t):
