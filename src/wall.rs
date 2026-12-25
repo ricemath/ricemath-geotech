@@ -314,12 +314,9 @@ const ANGLE: (f64, f64) = (0.0, FRAC_PI_2);
 
 /// The plain call and the forms `_u` and `_propagate` of a function with a fixed list of inputs.
 macro_rules! forms {
-    ($(#[$m:meta])* $plain:ident, $u:ident, $prop:ident, $eval:ident, $n:literal,
+    ($plain:item, $u:ident, $prop:ident, $eval:ident, $n:literal,
      [$($a:ident : $lim:expr),+]) => {
-        $(#[$m])*
-        pub fn $plain($($a: f64),+) -> Result<f64, Error> {
-            value_of(&[$($a),+], $eval)
-        }
+        $plain
 
         /// The same with a standard deviation for each input.
         ///
@@ -394,8 +391,10 @@ forms! {
     /// let ka = rankine_ka(30.0_f64.to_radians(), 0.0).unwrap();
     /// assert!((ka - 1.0 / 3.0).abs() < 1e-12);
     /// ```
-    rankine_ka, rankine_ka_u, rankine_ka_propagate, eval_rankine_ka, 2,
-    [phi: ANGLE, beta: ANGLE]
+    pub fn rankine_ka(phi: f64, beta: f64) -> Result<f64, Error> {
+        value_of(&[phi, beta], eval_rankine_ka)
+    },
+    rankine_ka_u, rankine_ka_propagate, eval_rankine_ka, 2, [phi: ANGLE, beta: ANGLE]
 }
 
 forms! {
@@ -412,8 +411,10 @@ forms! {
     /// let kp = rankine_kp(30.0_f64.to_radians(), 0.0).unwrap();
     /// assert!((kp - 3.0).abs() < 1e-12);
     /// ```
-    rankine_kp, rankine_kp_u, rankine_kp_propagate, eval_rankine_kp, 2,
-    [phi: ANGLE, beta: ANGLE]
+    pub fn rankine_kp(phi: f64, beta: f64) -> Result<f64, Error> {
+        value_of(&[phi, beta], eval_rankine_kp)
+    },
+    rankine_kp_u, rankine_kp_propagate, eval_rankine_kp, 2, [phi: ANGLE, beta: ANGLE]
 }
 
 /// Active and passive Rankine coefficients.
@@ -462,8 +463,10 @@ forms! {
     /// let z = rankine_tension_crack_depth(10_000.0, 18_000.0, 1.0 / 3.0).unwrap();
     /// assert!((z - 2.0 * 10_000.0 / (18_000.0 * (1.0_f64 / 3.0).sqrt())).abs() < 1e-12);
     /// ```
-    rankine_tension_crack_depth, rankine_tension_crack_depth_u, rankine_tension_crack_depth_propagate,
-    eval_crack, 3, [c: POS, gamma: POS, ka: POS]
+    pub fn rankine_tension_crack_depth(c: f64, gamma: f64, ka: f64) -> Result<f64, Error> {
+        value_of(&[c, gamma, ka], eval_crack)
+    },
+    rankine_tension_crack_depth_u, rankine_tension_crack_depth_propagate, eval_crack, 3, [c: POS, gamma: POS, ka: POS]
 }
 
 /// One of the results of [`rankine_lateral_force`], for the `_u` and `_propagate` forms.
@@ -737,8 +740,10 @@ forms! {
     /// let ka = coulomb_ka(phi, 0.0, 0.0, 0.0).unwrap();
     /// assert!((ka - 1.0 / 3.0).abs() < 1e-12); // equal to the Rankine value
     /// ```
-    coulomb_ka, coulomb_ka_u, coulomb_ka_propagate, eval_coulomb_ka, 4,
-    [phi: ANGLE, delta: ANGLE, beta: ANY, theta: ANY]
+    pub fn coulomb_ka(phi: f64, delta: f64, beta: f64, theta: f64) -> Result<f64, Error> {
+        value_of(&[phi, delta, beta, theta], eval_coulomb_ka)
+    },
+    coulomb_ka_u, coulomb_ka_propagate, eval_coulomb_ka, 4, [phi: ANGLE, delta: ANGLE, beta: ANY, theta: ANY]
 }
 
 forms! {
@@ -756,8 +761,10 @@ forms! {
     /// let kp = coulomb_kp(phi, 0.0, 0.0, 0.0).unwrap();
     /// assert!((kp - 3.0).abs() < 1e-12);
     /// ```
-    coulomb_kp, coulomb_kp_u, coulomb_kp_propagate, eval_coulomb_kp, 4,
-    [phi: ANGLE, delta: ANGLE, beta: ANY, theta: ANY]
+    pub fn coulomb_kp(phi: f64, delta: f64, beta: f64, theta: f64) -> Result<f64, Error> {
+        value_of(&[phi, delta, beta, theta], eval_coulomb_kp)
+    },
+    coulomb_kp_u, coulomb_kp_propagate, eval_coulomb_kp, 4, [phi: ANGLE, delta: ANGLE, beta: ANY, theta: ANY]
 }
 
 /// Active and passive Coulomb coefficients.
@@ -814,8 +821,10 @@ forms! {
     /// let k0 = at_rest_coefficient(30.0_f64.to_radians(), 4.0).unwrap();
     /// assert!((k0 - 1.0).abs() < 1e-12);
     /// ```
-    at_rest_coefficient, at_rest_coefficient_u, at_rest_coefficient_propagate, eval_at_rest, 2,
-    [phi: ANGLE, ocr: (1.0, f64::INFINITY)]
+    pub fn at_rest_coefficient(phi: f64, ocr: f64) -> Result<f64, Error> {
+        value_of(&[phi, ocr], eval_at_rest)
+    },
+    at_rest_coefficient_u, at_rest_coefficient_propagate, eval_at_rest, 2, [phi: ANGLE, ocr: (1.0, f64::INFINITY)]
 }
 
 fn eval_mo<const N: usize>(passive: bool, x: &[D<N>; 6]) -> Result<D<N>, Error> {
@@ -854,8 +863,10 @@ forms! {
     /// let k = mononobe_okabe_ka(phi, 0.0, 0.0, 0.0, 0.0, 0.0).unwrap();
     /// assert!((k - coulomb_ka(phi, 0.0, 0.0, 0.0).unwrap()).abs() < 1e-12);
     /// ```
-    mononobe_okabe_ka, mononobe_okabe_ka_u, mononobe_okabe_ka_propagate, eval_mo_ae, 6,
-    [phi: ANGLE, delta: ANGLE, beta: ANY, theta: ANY, kh: POS, kv: (-1.0, 1.0)]
+    pub fn mononobe_okabe_ka(phi: f64, delta: f64, beta: f64, theta: f64, kh: f64, kv: f64) -> Result<f64, Error> {
+        value_of(&[phi, delta, beta, theta, kh, kv], eval_mo_ae)
+    },
+    mononobe_okabe_ka_u, mononobe_okabe_ka_propagate, eval_mo_ae, 6, [phi: ANGLE, delta: ANGLE, beta: ANY, theta: ANY, kh: POS, kv: (-1.0, 1.0)]
 }
 
 forms! {
@@ -872,8 +883,10 @@ forms! {
     /// let k = mononobe_okabe_kp(phi, 0.0, 0.0, 0.0, 0.0, 0.0).unwrap();
     /// assert!((k - coulomb_kp(phi, 0.0, 0.0, 0.0).unwrap()).abs() < 1e-12);
     /// ```
-    mononobe_okabe_kp, mononobe_okabe_kp_u, mononobe_okabe_kp_propagate, eval_mo_pe, 6,
-    [phi: ANGLE, delta: ANGLE, beta: ANY, theta: ANY, kh: POS, kv: (-1.0, 1.0)]
+    pub fn mononobe_okabe_kp(phi: f64, delta: f64, beta: f64, theta: f64, kh: f64, kv: f64) -> Result<f64, Error> {
+        value_of(&[phi, delta, beta, theta, kh, kv], eval_mo_pe)
+    },
+    mononobe_okabe_kp_u, mononobe_okabe_kp_propagate, eval_mo_pe, 6, [phi: ANGLE, delta: ANGLE, beta: ANY, theta: ANY, kh: POS, kv: (-1.0, 1.0)]
 }
 
 fn eval_mo_force(x: &[D<8>; 8]) -> Result<D<8>, Error> {
@@ -899,8 +912,10 @@ forms! {
     /// let f = mononobe_okabe_force(0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 18_000.0, 4.0).unwrap();
     /// assert!(f > 0.0);
     /// ```
-    mononobe_okabe_force, mononobe_okabe_force_u, mononobe_okabe_force_propagate, eval_mo_force, 8,
-    [phi: ANGLE, delta: ANGLE, beta: ANY, theta: ANY, kh: POS, kv: (-1.0, 1.0), gamma: POS, h: POS]
+    pub fn mononobe_okabe_force(phi: f64, delta: f64, beta: f64, theta: f64, kh: f64, kv: f64, gamma: f64, h: f64) -> Result<f64, Error> {
+        value_of(&[phi, delta, beta, theta, kh, kv, gamma, h], eval_mo_force)
+    },
+    mononobe_okabe_force_u, mononobe_okabe_force_propagate, eval_mo_force, 8, [phi: ANGLE, delta: ANGLE, beta: ANY, theta: ANY, kh: POS, kv: (-1.0, 1.0), gamma: POS, h: POS]
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -924,8 +939,10 @@ forms! {
     /// use ricemath_geotech::wall::overturning_safety_factor;
     /// assert_eq!(overturning_safety_factor(300.0, 100.0).unwrap(), 3.0);
     /// ```
-    overturning_safety_factor, overturning_safety_factor_u, overturning_safety_factor_propagate,
-    eval_overturning, 2, [resisting_moment: POS, overturning_moment: POS]
+    pub fn overturning_safety_factor(resisting_moment: f64, overturning_moment: f64) -> Result<f64, Error> {
+        value_of(&[resisting_moment, overturning_moment], eval_overturning)
+    },
+    overturning_safety_factor_u, overturning_safety_factor_propagate, eval_overturning, 2, [resisting_moment: POS, overturning_moment: POS]
 }
 
 fn eval_sliding(x: &[D<6>; 6]) -> Result<D<6>, Error> {
@@ -955,8 +972,10 @@ forms! {
     /// let f = sliding_safety_factor(100.0, 0.0, 0.0, 2.0, 50.0, 100.0).unwrap();
     /// assert_eq!(f, 0.5);
     /// ```
-    sliding_safety_factor, sliding_safety_factor_u, sliding_safety_factor_propagate, eval_sliding, 6,
-    [vertical: POS, base_friction: ANGLE, adhesion: POS, b: POS, passive: POS, horizontal: POS]
+    pub fn sliding_safety_factor(vertical: f64, base_friction: f64, adhesion: f64, b: f64, passive: f64, horizontal: f64) -> Result<f64, Error> {
+        value_of(&[vertical, base_friction, adhesion, b, passive, horizontal], eval_sliding)
+    },
+    sliding_safety_factor_u, sliding_safety_factor_propagate, eval_sliding, 6, [vertical: POS, base_friction: ANGLE, adhesion: POS, b: POS, passive: POS, horizontal: POS]
 }
 
 fn eval_eccentricity(x: &[D<4>; 4]) -> Result<D<4>, Error> {
@@ -979,8 +998,10 @@ forms! {
     /// use ricemath_geotech::wall::eccentricity;
     /// assert_eq!(eccentricity(4.0, 400.0, 100.0, 200.0).unwrap(), 0.5);
     /// ```
-    eccentricity, eccentricity_u, eccentricity_propagate, eval_eccentricity, 4,
-    [b: POS, resisting_moment: POS, overturning_moment: POS, vertical: POS]
+    pub fn eccentricity(b: f64, resisting_moment: f64, overturning_moment: f64, vertical: f64) -> Result<f64, Error> {
+        value_of(&[b, resisting_moment, overturning_moment, vertical], eval_eccentricity)
+    },
+    eccentricity_u, eccentricity_propagate, eval_eccentricity, 4, [b: POS, resisting_moment: POS, overturning_moment: POS, vertical: POS]
 }
 
 fn eval_q_max(x: &[D<3>; 3]) -> Result<D<3>, Error> {
@@ -1017,8 +1038,10 @@ forms! {
     /// use ricemath_geotech::wall::base_pressure_max;
     /// assert_eq!(base_pressure_max(100.0, 2.0, 0.0).unwrap(), 50.0);
     /// ```
-    base_pressure_max, base_pressure_max_u, base_pressure_max_propagate, eval_q_max, 3,
-    [vertical: POS, b: POS, e: ANY]
+    pub fn base_pressure_max(vertical: f64, b: f64, e: f64) -> Result<f64, Error> {
+        value_of(&[vertical, b, e], eval_q_max)
+    },
+    base_pressure_max_u, base_pressure_max_propagate, eval_q_max, 3, [vertical: POS, b: POS, e: ANY]
 }
 
 fn eval_q_min(x: &[D<3>; 3]) -> Result<D<3>, Error> {
@@ -1048,8 +1071,10 @@ forms! {
     /// use ricemath_geotech::wall::base_pressure_min;
     /// assert_eq!(base_pressure_min(100.0, 2.0, 0.0).unwrap(), 50.0);
     /// ```
-    base_pressure_min, base_pressure_min_u, base_pressure_min_propagate, eval_q_min, 3,
-    [vertical: POS, b: POS, e: ANY]
+    pub fn base_pressure_min(vertical: f64, b: f64, e: f64) -> Result<f64, Error> {
+        value_of(&[vertical, b, e], eval_q_min)
+    },
+    base_pressure_min_u, base_pressure_min_propagate, eval_q_min, 3, [vertical: POS, b: POS, e: ANY]
 }
 
 /// A force on the wall, per m of wall length, with its position about the toe.
