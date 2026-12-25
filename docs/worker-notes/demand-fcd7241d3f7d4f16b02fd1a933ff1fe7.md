@@ -1,1 +1,2 @@
 Plan: perl/ dist Math::RiceMath::Geotech via FFI::Platypus; gen with tools/gen_perl.py from header; tests; gate steps. FFI::Platypus absent here so perl tests cannot run; gate step must fail loudly if missing.
+t+6m: read python pkg; design: gen_perl.py -> perl/lib/Math/RiceMath/Geotech/Functions.pm (plain-number fns, propagate for uncertain); runtime Geotech.pm, Error.pm, Settings.pm. FFI::Platypus not installed here: perl tests cannot run locally; gate fails loud if missing.
