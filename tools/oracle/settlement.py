@@ -151,7 +151,7 @@ for name, (f, points) in CASES.items():
     for pt in points:
         x = [mpf(v) for v in pt]
         n = len(x)
-        mpmath.mp.dps = 30 if name in ("circular_load_stress_at",) else 40
+        mpmath.mp.dps = 30 if name == "circular_load_stress_at" else 40
         value = f(*x)
         grad = []
         for i in range(n):
