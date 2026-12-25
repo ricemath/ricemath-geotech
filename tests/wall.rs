@@ -387,13 +387,8 @@ fn warnings_and_unavailable() {
     // beta = phi: the derivative of the square root is not finite
     let r = rankine_ka_u(phi, Measured::exact(deg(30.0)));
     assert!(matches!(r, Err(UncertainError::Unavailable(_))));
-    assert!(matches!(
-        rankine_ka_u(
-            Measured::exact(deg(30.0)),
-            Measured::new(0.1, -1.0).map_or(Measured::exact(0.1), |m| m)
-        ),
-        Ok(_)
-    ));
+    let r = rankine_ka_propagate(&[deg(30.0), 0.1], &[f64::NAN, 0.0], None);
+    assert!(matches!(r, Err(UncertainError::BadStdDev { input: "phi" })));
     assert!(Measured::new(1.0, -1.0).is_err());
     let bad = [[1.0, 0.5], [0.4, 1.0]];
     let r = rankine_ka_propagate(&[deg(30.0), 0.1], &[0.01, 0.01], Some(&bad));

@@ -7,3 +7,4 @@
 - Exact numbers stay exact: `spec/exact.md`, module `exact`, fractions `p/q` in config text, `Settings::set_fraction` and the gate check `tools/check_exact_numbers.py`.
 - Module `soil`: phase relations, unit weights, effective and layered stress, Darcy seepage, critical gradient and Mohr-Coulomb strength, with the setting `unit_weight_water`.
 - Module `bearing`: Terzaghi, Meyerhof and Brinch Hansen bearing capacity, the general form, the groundwater correction, effective footing and factors of safety, with the setting `local_shear_fraction` and the calibration set `ufc_table_5_2`.
+- Module `wall`: Rankine, Coulomb, at-rest and Mononobe-Okabe earth pressure coefficients, Rankine lateral force with the tension zone, and gravity wall stability with the base pressure.

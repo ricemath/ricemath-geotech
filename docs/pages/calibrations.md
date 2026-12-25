@@ -15,3 +15,5 @@ set is data that a function takes as an argument (`UfcTable52`, `terzaghi_bearin
 field in `Settings`, and config text cannot select it. The function interpolates ln Ng between the nodes and is
 linear from 0 between 0 and 2 degrees. The other columns of the table are not shipped; the Meyerhof and
 Hansen functions compute their N values from formulas.
+
+The module `wall` ships no calibration set: its formulas hold no fitted number.

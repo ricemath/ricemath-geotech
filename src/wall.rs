@@ -19,7 +19,8 @@
     clippy::too_many_arguments,
     clippy::needless_range_loop,
     clippy::doc_markdown,
-    clippy::suboptimal_flops
+    clippy::suboptimal_flops,
+    clippy::neg_cmp_op_on_partial_ord
 )]
 
 use crate::error::Error;
