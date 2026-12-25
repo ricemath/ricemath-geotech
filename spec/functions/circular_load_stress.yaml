@@ -1,0 +1,9 @@
+name: circular_load_stress
+signature: pub fn circular_load_stress(q: f64, z: f64, a: f64) -> Result<f64, Error>
+formula: "q (1 - (1 + (a/z)^2)^-1.5)"
+units: "q (Pa), z, a (m); result Pa"
+range: "z > 0, a > 0"
+errors: "OutOfRange q, z, a"
+settings: "none"
+derivatives: "1 - w; -a/z d/da; 3 q (a/z) (1 + (a/z)^2)^-2.5 / z"
+citation: "derived from the Boussinesq point load on an elastic half space (the equations of the task text, derived again; no source text read); read: none"

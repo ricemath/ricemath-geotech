@@ -1,0 +1,9 @@
+name: immediate_elastic_settlement
+signature: pub fn immediate_elastic_settlement(q: f64, b: f64, es: f64, nu: f64, influence: f64) -> Result<f64, Error>
+formula: "q B (1 - nu^2) I / Es"
+units: "q (Pa), b (m), es (Pa)"
+range: "b, es > 0, 0 <= nu <= 0.5, influence >= 0"
+errors: "OutOfRange q, b, es, nu, influence"
+settings: "none"
+derivatives: "product rule"
+citation: "derived from the elastic half space; read: none"

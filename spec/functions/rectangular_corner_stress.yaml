@@ -1,0 +1,9 @@
+name: rectangular_corner_stress
+signature: pub fn rectangular_corner_stress(q: f64, b: f64, l: f64, z: f64) -> Result<f64, Error>
+formula: "q I; I = (2 m n sqrt(V)/(V + m^2 n^2) (V + 1)/V + atan2(2 m n sqrt(V), V - m^2 n^2))/(4 pi); m = b/z, n = l/z, V = m^2 + n^2 + 1"
+units: "q (Pa), b, l, z (m); result Pa"
+range: "b, l, z > 0; I < 0.25"
+errors: "OutOfRange q, b, l, z"
+settings: "none"
+derivatives: "dI/db = z^3 l (2 l^2 + 3 c^2)/(2 pi c^4 (c^2 + l^2)^1.5), c^2 = b^2 + z^2; d/dl by symmetry; d/dz from homogeneity"
+citation: "derived from the Boussinesq point load on an elastic half space (the equations of the task text, derived again; no source text read); read: none"

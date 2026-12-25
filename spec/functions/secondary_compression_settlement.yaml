@@ -1,0 +1,9 @@
+name: secondary_compression_settlement
+signature: pub fn secondary_compression_settlement(c_alpha: f64, e_p: f64, h: f64, t1: f64, t2: f64) -> Result<f64, Error>
+formula: "Ca H/(1 + ep) log10(t2/t1)"
+units: "h (m), t1, t2 (same unit)"
+range: "c_alpha, e_p, h >= 0, t1 > 0, t2 >= t1"
+errors: "OutOfRange c_alpha, e_p, h, t1, t2"
+settings: "none"
+derivatives: "product rule; -Ca H/((1 + ep) ln(10) t1); Ca H/((1 + ep) ln(10) t2)"
+citation: "derived from the definition of Ca; read: none"

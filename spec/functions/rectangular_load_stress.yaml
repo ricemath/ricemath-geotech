@@ -1,0 +1,9 @@
+name: rectangular_load_stress
+signature: pub fn rectangular_load_stress(q: f64, b: f64, l: f64, x: f64, y: f64, z: f64) -> Result<f64, Error>
+formula: "q (I(b-x, l-y) + I(x, l-y) + I(b-x, y) + I(x, y)) with signed corner rectangles"
+units: "q (Pa), b, l, x, y, z (m); result Pa"
+range: "b, l, z > 0; x, y any"
+errors: "OutOfRange q, b, l, x, y, z"
+settings: "none"
+derivatives: "sum of the signed corner derivatives; d/dz from homogeneity"
+citation: "derived from the Boussinesq point load on an elastic half space (the equations of the task text, derived again; no source text read); read: none"

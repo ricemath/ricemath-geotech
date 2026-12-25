@@ -1,0 +1,9 @@
+name: circular_load_stress_at
+signature: pub fn circular_load_stress_at(q: f64, z: f64, r: f64, a: f64) -> Result<f64, Error>
+formula: "q/(2 pi) integral over psi of a (a - r cos psi) h(R^2) d psi, h = (1 - (1 + R^2/z^2)^-1.5)/R^2, R^2 = a^2 + r^2 - 2 a r cos psi (the point load integrated over the disc)"
+units: "q (Pa), z, r, a (m); result Pa"
+range: "z > 0, r >= 0, a > 0; error 1e-11 q for z >= 0.02 a"
+errors: "OutOfRange q, z, r, a"
+settings: "none"
+derivatives: "d/da and d/dr are ring integrals of the point load kernel; d/dz from homogeneity of degree 0"
+citation: "derived from the Boussinesq point load on an elastic half space (the equations of the task text, derived again; no source text read); read: none"

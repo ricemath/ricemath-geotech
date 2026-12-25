@@ -1,0 +1,9 @@
+name: degree_of_consolidation_hand
+signature: pub fn degree_of_consolidation_hand(tv: f64) -> Result<f64, Error>
+formula: "sqrt(4 T/pi) for U < 0.6; U = 1 - 10^((1.781 - T)/0.933 - 2) above"
+units: "tv (no unit)"
+range: "tv >= 0; largest difference from the series in the expansion note"
+errors: "OutOfRange tv"
+settings: "none"
+derivatives: "1/sqrt(pi T); ln(10) 10^(...)/0.933; Unavailable within 2 standard deviations of the seam (step in value)"
+citation: "the two short forms of the task text; read: none"

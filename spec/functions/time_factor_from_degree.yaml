@@ -1,0 +1,9 @@
+name: time_factor_from_degree
+signature: pub fn time_factor_from_degree(u: f64) -> Result<f64, Error>
+formula: "T with degree_of_consolidation(T) = u (Newton with a bracket)"
+units: "u (no unit)"
+range: "0 <= u < 1"
+errors: "OutOfRange u"
+settings: "none"
+derivatives: "implicit derivative 1/(dU/dT)"
+citation: "derived from the definition of the quantity and the Terzaghi series (the equations of the task text, derived again; no source text read); read: none"
