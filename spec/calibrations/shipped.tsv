@@ -43,3 +43,6 @@ ufc_table_5_2	ng_terzaghi.50	1150	0	-	UFC 3-220-20 (16 January 2025); read: dire
 ufc_table_5_2	scatter	0	0	-	UFC 3-220-20 (16 January 2025); read: direct	Table 5-2, printed page 289: rows 0 to 50 deg
 ufc_table_5_2	valid_min.phi	0	0	rad	UFC 3-220-20 (16 January 2025); read: direct	Table 5-2, printed page 289: rows 0 to 50 deg
 ufc_table_5_2	valid_max.phi	0.8726646259971648	0	rad	UFC 3-220-20 (16 January 2025); read: direct	Table 5-2, printed page 289: rows 0 to 50 deg
+ufc_eq_6_9	coefficient	0.28	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Eq. 6-9, printed page 416 (file page 454)
+ufc_eq_6_9	exponent	-0.44	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Eq. 6-9, printed page 416 (file page 454)
+ufc_eq_6_9	exponent_magnitude	0.44	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Eq. 6-9, printed page 416 (file page 454); the printed exponent is minus this number

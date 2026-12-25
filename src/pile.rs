@@ -205,7 +205,7 @@ fn eval_alpha_transition(x: &[D<2>; 2]) -> Result<D<2>, Error> {
     // su, pa
     positive(x[0].v, "su")?;
     positive(x[1].v, "pa")?;
-    Ok((x[0] / x[1]).pow(D::c(-0.44)) * 0.28)
+    Ok((x[0] / x[1]).pow(D::c(-0.44)) * 0.28) // numbers of Eq. 6-9: see spec/calibrations/shipped.tsv
 }
 
 forms! {

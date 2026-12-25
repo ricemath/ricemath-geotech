@@ -218,7 +218,7 @@ When not to use this: a slope, pile or earthquake decision for a real site; use 
 
 This module gives the axial capacity of one pile and of a pile group from the definitions in UFC 3-220-20, chapter 6: side resistance by the alpha method (clay) and the beta method (effective stress), tip resistance, the sum, the allowable load and the group capacity. It is for students and engineers who check a pile by hand. The empirical factors (`alpha`, `beta`, `Nc`, `Nq`, the group efficiency, the factor of safety) are arguments with no default.
 
-Worked example: a pile of perimeter 1.2 m and length 10 m in clay with cu = 50 kPa, alpha = 0.6 (standard deviation 0.1) and a tip area of 0.1 m^2 with Nc = 9 (cu has a standard deviation of 8 kPa) has a nominal capacity of 0.6 x 50 kPa x 1.2 x 10 + 0.1 x 9 x 50 kPa = 405 kN; the standard deviation is 95 kN (linear propagation, with cu shared by both terms).
+Worked example: a pile of perimeter 1.2 m and length 10 m in clay with cu = 50 kPa, alpha = 0.6 (standard deviation 0.1) and a tip area of 0.1 m^2 with Nc = 9 (cu has a standard deviation of 8 kPa) has a nominal capacity of 0.6 x 50 kPa x 1.2 x 10 + 0.1 x 9 x 50 kPa = 405 kN; the standard deviation is 88 kN (linear propagation, with cu shared by both terms).
 
 ```rust
 use ricemath_geotech::pile::{pile_alpha_side, pile_tip, pile_total_capacity};

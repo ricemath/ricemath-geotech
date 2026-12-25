@@ -493,7 +493,7 @@ pub struct BishopOutcome {
     pub low_m_a: bool,
 }
 
-const M_A_LIMIT: f64 = 0.2;
+const M_A_LIMIT: f64 = 0.2; // exact-ok: limit of the Bishop m_a warning (a limit of an algorithm)
 
 fn check_slices(slices: &[Slice]) -> Result<(), Error> {
     if slices.is_empty() {
