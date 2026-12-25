@@ -41,7 +41,10 @@ impl fmt::Display for BatchError {
                 argument,
                 expected,
                 found,
-            } => write!(f, "input `{argument}` has length {found}, expected {expected}"),
+            } => write!(
+                f,
+                "input `{argument}` has length {found}, expected {expected}"
+            ),
         }
     }
 }
@@ -94,189 +97,264 @@ fn merge(first: &mut Option<ElementError>, found: kernel::First, base: usize) {
     }
 }
 
-macro_rules! batch1 {
-    ($(#[$m:meta])* $name:ident, $plain:path, $a:ident) => {
-        $(#[$m])*
-        ///
-        /// # Errors
-        /// `BatchError::LengthMismatch` when an input slice and the result slice differ in length.
-        /// An element with an invalid input gets NaN; the `Ok` value holds the first such index and
-        /// the error of the plain function.
-        pub fn $name($a: &[f64], out: &mut [f64]) -> BatchResult {
-            check(stringify!($a), $a, out)?;
-            let mut first = None;
-            let mut base = 0;
-            for (o, a) in out.chunks_mut(kernel::CHUNK).zip($a.chunks(kernel::CHUNK)) {
-                merge(&mut first, kernel::chunk1(a, o, $plain), base);
-                base += o.len();
-            }
-            Ok(first)
-        }
-    };
+/// Void ratio from the porosity, for each element: `soil::void_ratio_from_porosity`.
+///
+/// ```
+/// use ricemath_geotech::batch::void_ratio_from_porosity_batch;
+/// let mut out = [0.0; 2];
+/// void_ratio_from_porosity_batch(&[0.5, 0.2], &mut out).unwrap();
+/// assert_eq!(out[0], 1.0);
+/// ```
+///
+/// # Errors
+/// `BatchError::LengthMismatch` when an input slice and the result slice differ in length.
+/// An element with an invalid input gets NaN; the `Ok` value holds the first such index and
+/// the error of the plain function.
+pub fn void_ratio_from_porosity_batch(porosity: &[f64], out: &mut [f64]) -> BatchResult {
+    check("porosity", porosity, out)?;
+    let mut first = None;
+    let mut base = 0;
+    for (o, c0) in out
+        .chunks_mut(kernel::CHUNK)
+        .zip(porosity.chunks(kernel::CHUNK))
+    {
+        merge(
+            &mut first,
+            kernel::chunk1(c0, o, soil::void_ratio_from_porosity),
+            base,
+        );
+        base += o.len();
+    }
+    Ok(first)
 }
 
-macro_rules! batch2 {
-    ($(#[$m:meta])* $name:ident, $plain:path, $a:ident, $b:ident) => {
-        $(#[$m])*
-        ///
-        /// # Errors
-        /// `BatchError::LengthMismatch` when an input slice and the result slice differ in length.
-        /// An element with an invalid input gets NaN; the `Ok` value holds the first such index and
-        /// the error of the plain function.
-        pub fn $name($a: &[f64], $b: &[f64], out: &mut [f64]) -> BatchResult {
-            check(stringify!($a), $a, out)?;
-            check(stringify!($b), $b, out)?;
-            let mut first = None;
-            let mut base = 0;
-            for ((o, a), b) in out
-                .chunks_mut(kernel::CHUNK)
-                .zip($a.chunks(kernel::CHUNK))
-                .zip($b.chunks(kernel::CHUNK))
-            {
-                merge(&mut first, kernel::chunk2(a, b, o, $plain), base);
-                base += o.len();
-            }
-            Ok(first)
-        }
-    };
+/// Effective vertical stress, for each element: `soil::effective_vertical_stress`.
+///
+/// ```
+/// use ricemath_geotech::batch::effective_vertical_stress_batch;
+/// let mut out = [0.0; 1];
+/// effective_vertical_stress_batch(&[100e3], &[30e3], &mut out).unwrap();
+/// assert_eq!(out[0], 70e3);
+/// ```
+///
+/// # Errors
+/// `BatchError::LengthMismatch` when an input slice and the result slice differ in length.
+/// An element with an invalid input gets NaN; the `Ok` value holds the first such index and
+/// the error of the plain function.
+pub fn effective_vertical_stress_batch(
+    total_stress: &[f64],
+    pore_pressure: &[f64],
+    out: &mut [f64],
+) -> BatchResult {
+    check("total_stress", total_stress, out)?;
+    check("pore_pressure", pore_pressure, out)?;
+    let mut first = None;
+    let mut base = 0;
+    for ((o, c0), c1) in out
+        .chunks_mut(kernel::CHUNK)
+        .zip(total_stress.chunks(kernel::CHUNK))
+        .zip(pore_pressure.chunks(kernel::CHUNK))
+    {
+        merge(
+            &mut first,
+            kernel::chunk2(c0, c1, o, soil::effective_vertical_stress),
+            base,
+        );
+        base += o.len();
+    }
+    Ok(first)
 }
 
-macro_rules! batch2s {
-    ($(#[$m:meta])* $name:ident, $plain:path, $a:ident, $b:ident) => {
-        $(#[$m])*
-        ///
-        /// # Errors
-        /// `BatchError::LengthMismatch` when an input slice and the result slice differ in length.
-        /// An element with an invalid input, or settings with a unit weight of water that is not above
-        /// 0, gets NaN; the `Ok` value holds the first such index and the error of the plain function.
-        pub fn $name(settings: &Settings, $a: &[f64], $b: &[f64], out: &mut [f64]) -> BatchResult {
-            check(stringify!($a), $a, out)?;
-            check(stringify!($b), $b, out)?;
-            let mut first = None;
-            let mut base = 0;
-            for ((o, a), b) in out
-                .chunks_mut(kernel::CHUNK)
-                .zip($a.chunks(kernel::CHUNK))
-                .zip($b.chunks(kernel::CHUNK))
-            {
-                merge(&mut first, kernel::chunk2(a, b, o, |x, y| $plain(settings, x, y)), base);
-                base += o.len();
-            }
-            Ok(first)
-        }
-    };
+/// Darcy velocity, for each element: `soil::darcy_velocity`.
+///
+/// ```
+/// use ricemath_geotech::batch::darcy_velocity_batch;
+/// let mut out = [0.0; 1];
+/// darcy_velocity_batch(&[1e-5], &[0.5], &mut out).unwrap();
+/// assert_eq!(out[0], 5e-6);
+/// ```
+///
+/// # Errors
+/// `BatchError::LengthMismatch` when an input slice and the result slice differ in length.
+/// An element with an invalid input gets NaN; the `Ok` value holds the first such index and
+/// the error of the plain function.
+pub fn darcy_velocity_batch(
+    permeability: &[f64],
+    gradient: &[f64],
+    out: &mut [f64],
+) -> BatchResult {
+    check("permeability", permeability, out)?;
+    check("gradient", gradient, out)?;
+    let mut first = None;
+    let mut base = 0;
+    for ((o, c0), c1) in out
+        .chunks_mut(kernel::CHUNK)
+        .zip(permeability.chunks(kernel::CHUNK))
+        .zip(gradient.chunks(kernel::CHUNK))
+    {
+        merge(
+            &mut first,
+            kernel::chunk2(c0, c1, o, soil::darcy_velocity),
+            base,
+        );
+        base += o.len();
+    }
+    Ok(first)
 }
 
-macro_rules! batch3 {
-    ($(#[$m:meta])* $name:ident, $plain:path, $a:ident, $b:ident, $c:ident) => {
-        $(#[$m])*
-        ///
-        /// # Errors
-        /// `BatchError::LengthMismatch` when an input slice and the result slice differ in length.
-        /// An element with an invalid input gets NaN; the `Ok` value holds the first such index and
-        /// the error of the plain function.
-        pub fn $name($a: &[f64], $b: &[f64], $c: &[f64], out: &mut [f64]) -> BatchResult {
-            check(stringify!($a), $a, out)?;
-            check(stringify!($b), $b, out)?;
-            check(stringify!($c), $c, out)?;
-            let mut first = None;
-            let mut base = 0;
-            for (((o, a), b), c) in out
-                .chunks_mut(kernel::CHUNK)
-                .zip($a.chunks(kernel::CHUNK))
-                .zip($b.chunks(kernel::CHUNK))
-                .zip($c.chunks(kernel::CHUNK))
-            {
-                merge(&mut first, kernel::chunk3(a, b, c, o, $plain), base);
-                base += o.len();
-            }
-            Ok(first)
-        }
-    };
+/// Critical hydraulic gradient, for each element: `soil::critical_hydraulic_gradient`.
+///
+/// ```
+/// use ricemath_geotech::batch::critical_hydraulic_gradient_batch;
+/// let mut out = [0.0; 1];
+/// critical_hydraulic_gradient_batch(&[2.7], &[0.6], &mut out).unwrap();
+/// assert_eq!(out[0], 1.0625);
+/// ```
+///
+/// # Errors
+/// `BatchError::LengthMismatch` when an input slice and the result slice differ in length.
+/// An element with an invalid input gets NaN; the `Ok` value holds the first such index and
+/// the error of the plain function.
+pub fn critical_hydraulic_gradient_batch(
+    specific_gravity: &[f64],
+    void_ratio: &[f64],
+    out: &mut [f64],
+) -> BatchResult {
+    check("specific_gravity", specific_gravity, out)?;
+    check("void_ratio", void_ratio, out)?;
+    let mut first = None;
+    let mut base = 0;
+    for ((o, c0), c1) in out
+        .chunks_mut(kernel::CHUNK)
+        .zip(specific_gravity.chunks(kernel::CHUNK))
+        .zip(void_ratio.chunks(kernel::CHUNK))
+    {
+        merge(
+            &mut first,
+            kernel::chunk2(c0, c1, o, soil::critical_hydraulic_gradient),
+            base,
+        );
+        base += o.len();
+    }
+    Ok(first)
 }
 
-batch1! {
-    /// Void ratio from the porosity, for each element: `soil::void_ratio_from_porosity`.
-    ///
-    /// ```
-    /// use ricemath_geotech::batch::void_ratio_from_porosity_batch;
-    /// let mut out = [0.0; 2];
-    /// void_ratio_from_porosity_batch(&[0.5, 0.2], &mut out).unwrap();
-    /// assert_eq!(out[0], 1.0);
-    /// ```
-    void_ratio_from_porosity_batch, soil::void_ratio_from_porosity, porosity
+/// Dry unit weight, for each element: `soil::unit_weight_dry_with`.
+///
+/// ```
+/// use ricemath_geotech::batch::unit_weight_dry_batch;
+/// use ricemath_geotech::settings::Settings;
+/// let mut out = [0.0; 1];
+/// unit_weight_dry_batch(&Settings::DEFAULT, &[2.7], &[0.6], &mut out).unwrap();
+/// assert!((out[0] - 16548.721875).abs() < 1e-6);
+/// ```
+///
+/// # Errors
+/// `BatchError::LengthMismatch` when an input slice and the result slice differ in length.
+/// An element with an invalid input gets NaN; the `Ok` value holds the first such index and
+/// the error of the plain function.
+pub fn unit_weight_dry_batch(
+    settings: &Settings,
+    specific_gravity: &[f64],
+    void_ratio: &[f64],
+    out: &mut [f64],
+) -> BatchResult {
+    check("specific_gravity", specific_gravity, out)?;
+    check("void_ratio", void_ratio, out)?;
+    let mut first = None;
+    let mut base = 0;
+    for ((o, c0), c1) in out
+        .chunks_mut(kernel::CHUNK)
+        .zip(specific_gravity.chunks(kernel::CHUNK))
+        .zip(void_ratio.chunks(kernel::CHUNK))
+    {
+        merge(
+            &mut first,
+            kernel::chunk2(c0, c1, o, |x, y| soil::unit_weight_dry_with(settings, x, y)),
+            base,
+        );
+        base += o.len();
+    }
+    Ok(first)
 }
 
-batch2! {
-    /// Effective vertical stress, for each element: `soil::effective_vertical_stress`.
-    ///
-    /// ```
-    /// use ricemath_geotech::batch::effective_vertical_stress_batch;
-    /// let mut out = [0.0; 1];
-    /// effective_vertical_stress_batch(&[100e3], &[30e3], &mut out).unwrap();
-    /// assert_eq!(out[0], 70e3);
-    /// ```
-    effective_vertical_stress_batch, soil::effective_vertical_stress, total_stress, pore_pressure
+/// Saturated unit weight, for each element: `soil::unit_weight_saturated_with`.
+///
+/// ```
+/// use ricemath_geotech::batch::unit_weight_saturated_batch;
+/// use ricemath_geotech::settings::Settings;
+/// let mut out = [0.0; 1];
+/// unit_weight_saturated_batch(&Settings::DEFAULT, &[2.7], &[0.6], &mut out).unwrap();
+/// assert!((out[0] - 20226.215625).abs() < 1e-6);
+/// ```
+///
+/// # Errors
+/// `BatchError::LengthMismatch` when an input slice and the result slice differ in length.
+/// An element with an invalid input gets NaN; the `Ok` value holds the first such index and
+/// the error of the plain function.
+pub fn unit_weight_saturated_batch(
+    settings: &Settings,
+    specific_gravity: &[f64],
+    void_ratio: &[f64],
+    out: &mut [f64],
+) -> BatchResult {
+    check("specific_gravity", specific_gravity, out)?;
+    check("void_ratio", void_ratio, out)?;
+    let mut first = None;
+    let mut base = 0;
+    for ((o, c0), c1) in out
+        .chunks_mut(kernel::CHUNK)
+        .zip(specific_gravity.chunks(kernel::CHUNK))
+        .zip(void_ratio.chunks(kernel::CHUNK))
+    {
+        merge(
+            &mut first,
+            kernel::chunk2(c0, c1, o, |x, y| {
+                soil::unit_weight_saturated_with(settings, x, y)
+            }),
+            base,
+        );
+        base += o.len();
+    }
+    Ok(first)
 }
 
-batch2! {
-    /// Darcy velocity, for each element: `soil::darcy_velocity`.
-    ///
-    /// ```
-    /// use ricemath_geotech::batch::darcy_velocity_batch;
-    /// let mut out = [0.0; 1];
-    /// darcy_velocity_batch(&[1e-5], &[0.5], &mut out).unwrap();
-    /// assert_eq!(out[0], 5e-6);
-    /// ```
-    darcy_velocity_batch, soil::darcy_velocity, permeability, gradient
-}
-
-batch2! {
-    /// Critical hydraulic gradient, for each element: `soil::critical_hydraulic_gradient`.
-    ///
-    /// ```
-    /// use ricemath_geotech::batch::critical_hydraulic_gradient_batch;
-    /// let mut out = [0.0; 1];
-    /// critical_hydraulic_gradient_batch(&[2.7], &[0.6], &mut out).unwrap();
-    /// assert_eq!(out[0], 1.0625);
-    /// ```
-    critical_hydraulic_gradient_batch, soil::critical_hydraulic_gradient, specific_gravity, void_ratio
-}
-
-batch2s! {
-    /// Dry unit weight, for each element: `soil::unit_weight_dry_with`.
-    ///
-    /// ```
-    /// use ricemath_geotech::batch::unit_weight_dry_batch;
-    /// use ricemath_geotech::settings::Settings;
-    /// let mut out = [0.0; 1];
-    /// unit_weight_dry_batch(&Settings::DEFAULT, &[2.7], &[0.6], &mut out).unwrap();
-    /// assert!((out[0] - 16548.721875).abs() < 1e-6);
-    /// ```
-    unit_weight_dry_batch, soil::unit_weight_dry_with, specific_gravity, void_ratio
-}
-
-batch2s! {
-    /// Saturated unit weight, for each element: `soil::unit_weight_saturated_with`.
-    ///
-    /// ```
-    /// use ricemath_geotech::batch::unit_weight_saturated_batch;
-    /// use ricemath_geotech::settings::Settings;
-    /// let mut out = [0.0; 1];
-    /// unit_weight_saturated_batch(&Settings::DEFAULT, &[2.7], &[0.6], &mut out).unwrap();
-    /// assert!((out[0] - 20226.215625).abs() < 1e-6);
-    /// ```
-    unit_weight_saturated_batch, soil::unit_weight_saturated_with, specific_gravity, void_ratio
-}
-
-batch3! {
-    /// Mohr-Coulomb shear strength, for each element: `soil::mohr_coulomb_shear_strength`.
-    ///
-    /// ```
-    /// use ricemath_geotech::batch::mohr_coulomb_shear_strength_batch;
-    /// let mut out = [0.0; 1];
-    /// mohr_coulomb_shear_strength_batch(&[10e3], &[100e3], &[0.5], &mut out).unwrap();
-    /// assert!(out[0] > 10e3);
-    /// ```
-    mohr_coulomb_shear_strength_batch, soil::mohr_coulomb_shear_strength, cohesion, effective_stress, friction_angle
+/// Mohr-Coulomb shear strength, for each element: `soil::mohr_coulomb_shear_strength`.
+///
+/// ```
+/// use ricemath_geotech::batch::mohr_coulomb_shear_strength_batch;
+/// let mut out = [0.0; 1];
+/// mohr_coulomb_shear_strength_batch(&[10e3], &[100e3], &[0.5], &mut out).unwrap();
+/// assert!(out[0] > 10e3);
+/// ```
+///
+/// # Errors
+/// `BatchError::LengthMismatch` when an input slice and the result slice differ in length.
+/// An element with an invalid input gets NaN; the `Ok` value holds the first such index and
+/// the error of the plain function.
+pub fn mohr_coulomb_shear_strength_batch(
+    cohesion: &[f64],
+    effective_stress: &[f64],
+    friction_angle: &[f64],
+    out: &mut [f64],
+) -> BatchResult {
+    check("cohesion", cohesion, out)?;
+    check("effective_stress", effective_stress, out)?;
+    check("friction_angle", friction_angle, out)?;
+    let mut first = None;
+    let mut base = 0;
+    for (((o, c0), c1), c2) in out
+        .chunks_mut(kernel::CHUNK)
+        .zip(cohesion.chunks(kernel::CHUNK))
+        .zip(effective_stress.chunks(kernel::CHUNK))
+        .zip(friction_angle.chunks(kernel::CHUNK))
+    {
+        merge(
+            &mut first,
+            kernel::chunk3(c0, c1, c2, o, soil::mohr_coulomb_shear_strength),
+            base,
+        );
+        base += o.len();
+    }
+    Ok(first)
 }

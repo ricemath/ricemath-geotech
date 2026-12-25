@@ -1,0 +1,9 @@
+name: mohr_coulomb_shear_strength_batch
+signature: "pub fn mohr_coulomb_shear_strength_batch(cohesion: &[f64], effective_stress: &[f64], friction_angle: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>"
+formula: "result[i] = mohr_coulomb_shear_strength for each element i"
+units: "as the plain function"
+range: "as the plain function, for each element"
+errors: "BatchError::LengthMismatch; the first invalid element as ElementError (its result is NaN)"
+settings: "none"
+derivatives: "none"
+citation: "as the plain function; read: none"

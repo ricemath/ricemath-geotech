@@ -1,0 +1,9 @@
+name: unit_weight_saturated_batch
+signature: "pub fn unit_weight_saturated_batch(settings: &Settings, specific_gravity: &[f64], void_ratio: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>"
+formula: "result[i] = unit_weight_saturated_with for each element i"
+units: "as the plain function"
+range: "as the plain function, for each element"
+errors: "BatchError::LengthMismatch; the first invalid element as ElementError (its result is NaN)"
+settings: "unit_weight_water"
+derivatives: "none"
+citation: "as the plain function; read: none"
