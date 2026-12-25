@@ -88,8 +88,8 @@ def lateral(out, act):
         kept_m = mpmath.quad(lambda z: s(z) * (h - z), [0, h])
         cut = mpmath.quad(s, [lo, h]) if lo < h else mpf(0)
         cut_m = mpmath.quad(lambda z: s(z) * (h - z), [lo, h]) if lo < h else mpf(0)
-        return {"top": s(0), "bottom": s(h), "kept": kept, "arm_kept": kept_m / kept,
-                "cut": cut, "arm_cut": cut_m / cut}[out]
+        return {"top": lambda: s(0), "bottom": lambda: s(h), "kept": lambda: kept,
+                "arm_kept": lambda: kept_m / kept, "cut": lambda: cut, "arm_cut": lambda: cut_m / cut}[out]()
     return f
 
 
