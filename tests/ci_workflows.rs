@@ -33,7 +33,9 @@ fn actions_have_full_commit_ids() {
     for f in FILES.into_iter().chain(["release.yml"]) {
         for line in read(f).lines() {
             let t = line.trim_start().trim_start_matches("- ");
-            let Some(rest) = t.strip_prefix("uses:") else { continue };
+            let Some(rest) = t.strip_prefix("uses:") else {
+                continue;
+            };
             let target = rest.split('#').next().unwrap().trim();
             if target.starts_with("./") {
                 continue;
@@ -51,7 +53,10 @@ fn actions_have_full_commit_ids() {
 fn no_other_repository_and_no_old_macos() {
     for f in FILES.into_iter().chain(["release.yml"]) {
         let text = read(f);
-        assert!(!text.contains("uses: ricemath/"), "{f} calls another repository");
+        assert!(
+            !text.contains("uses: ricemath/"),
+            "{f} calls another repository"
+        );
         assert!(!text.contains("macos-13"), "{f} uses macos-13");
         assert!(!text.contains("macos-14"), "{f} uses macos-14");
     }
@@ -62,7 +67,9 @@ fn package_name(manifest_text: &str) -> String {
         .lines()
         .find(|l| l.starts_with("name = "))
         .expect("package name");
-    line.trim_start_matches("name = ").trim_matches('"').to_string()
+    line.trim_start_matches("name = ")
+        .trim_matches('"')
+        .to_string()
 }
 
 #[test]
