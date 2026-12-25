@@ -16,6 +16,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+pub mod batch;
 pub mod bearing;
 pub mod config;
 pub mod error;
