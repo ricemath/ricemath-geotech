@@ -2,6 +2,7 @@
 
 ## Unreleased
 - C library `capi/` (crate `ricemath-geotech-capi`): status codes, the settings record and the config text through `rm_geotech_*` calls, with the generated header `capi/include/ricemath_geotech.h`.
+- C library: the plain calls and the `_with` calls (settings block first) of the modules `soil`, `bearing` and `wall`. Enums are `int32_t` with named constants (`RM_GEOTECH_SHAPE_*`), a slice is a pointer and a length, and a calibration set goes in by its key (an unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`). Wall has no `_with` call because no wall function takes settings.
 
 - The rules of the library: settings with cited constants (`spec/settings.md`), uncertainty and exact numbers (`spec/uncertainty.md`), the first set of constants and the planner records of the calibrations.
 - Modules `error`, `uncertain`, `settings` and `config`: the error type, the types with uncertainty, `Settings` with the CODATA 2022 constants and the `.yml` and `.env` config text.
