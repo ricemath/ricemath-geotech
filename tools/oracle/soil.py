@@ -12,7 +12,7 @@ from pathlib import Path
 
 import mpmath
 
-setattr(mpmath.mp, "dps", 50)
+mpmath.mp.dps = 50
 mpf = mpmath.mpf
 tan, sin, cos = mpmath.tan, mpmath.sin, mpmath.cos
 
