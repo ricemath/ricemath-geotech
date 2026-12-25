@@ -772,7 +772,10 @@ impl fmt::Display for YamlText<'_> {
                 };
                 let m = (n.get)(s);
                 let cite = (n.citation)(s);
-                if let (0, Some((p, q))) = (m.std_dev().to_bits(), crate::exact::text_fraction(m.value())) {
+                if let (0, Some((p, q))) = (
+                    m.std_dev().to_bits(),
+                    crate::exact::text_fraction(m.value()),
+                ) {
                     writeln!(f, "    {name}: {p}/{q}  # {cite}")?;
                 } else {
                     writeln!(f, "    {name}: {}  # {cite}", m.value())?;

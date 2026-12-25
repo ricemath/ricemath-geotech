@@ -85,7 +85,10 @@ fn sig_digits(v: f64) -> usize {
         fn write_str(&mut self, s: &str) -> core::fmt::Result {
             let b = s.as_bytes();
             let end = self.1 + b.len();
-            self.0.get_mut(self.1..end).ok_or(core::fmt::Error)?.copy_from_slice(b);
+            self.0
+                .get_mut(self.1..end)
+                .ok_or(core::fmt::Error)?
+                .copy_from_slice(b);
             self.1 = end;
             Ok(())
         }
