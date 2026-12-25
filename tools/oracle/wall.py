@@ -14,7 +14,7 @@ from pathlib import Path
 
 import mpmath
 
-mpmath.mp.dps = 60  # noqa
+mpmath.mp.dps = max(60, mpmath.mp.dps)
 mpf = mpmath.mpf
 sin, cos, tan, sqrt, pi, atan = mpmath.sin, mpmath.cos, mpmath.tan, mpmath.sqrt, mpmath.pi, mpmath.atan
 
