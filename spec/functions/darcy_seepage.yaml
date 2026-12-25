@@ -1,0 +1,9 @@
+name: darcy_seepage
+signature: pub fn darcy_seepage(k: f64, i: f64, area: f64, porosity: f64) -> Result<struct, Error>
+formula: "velocity k i, flow k i A, seepage velocity k i/n"
+units: "m/s, m^3/s"
+range: "as the three single functions"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "see the three single functions"
+citation: "derived from the definition of the quantity (no source text read); read: none"

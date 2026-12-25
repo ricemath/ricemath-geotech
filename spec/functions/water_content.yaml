@@ -1,0 +1,9 @@
+name: water_content
+signature: pub fn water_content(water_mass: f64, solid_mass: f64) -> Result<f64, Error>
+formula: "w = mw/ms"
+units: "mw, ms (kg)"
+range: "mw >= 0, ms > 0"
+errors: "OutOfRange water_mass, solid_mass"
+settings: "none"
+derivatives: "1/ms; -mw/ms^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"

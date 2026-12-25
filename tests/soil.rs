@@ -58,7 +58,11 @@ fn no_water(_: &[f64; 0]) -> f64 {
 
 #[test]
 fn values_and_derivatives_equal_the_oracle() {
-    let text = fs::read_to_string(format!("{}/tests/data/soil.tsv", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let text = fs::read_to_string(format!(
+        "{}/tests/data/soil.tsv",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
     let rows: Vec<Vec<String>> = text
         .lines()
         .skip(1)
@@ -92,26 +96,100 @@ fn values_and_derivatives_equal_the_oracle() {
             );
         };
     }
-    plain_case!(void_ratio_from_porosity, void_ratio_from_porosity_propagate, 1, |x| void_ratio_from_porosity(x[0]).unwrap());
-    plain_case!(porosity_from_void_ratio, porosity_from_void_ratio_propagate, 1, |x| porosity_from_void_ratio(x[0]).unwrap());
-    plain_case!(void_ratio_from_volumes, void_ratio_from_volumes_propagate, 2, |x| void_ratio_from_volumes(x[0], x[1]).unwrap());
-    plain_case!(porosity_from_volumes, porosity_from_volumes_propagate, 2, |x| porosity_from_volumes(x[0], x[1]).unwrap());
-    plain_case!(degree_of_saturation, degree_of_saturation_propagate, 2, |x| degree_of_saturation(x[0], x[1]).unwrap());
-    plain_case!(water_content, water_content_propagate, 2, |x| water_content(x[0], x[1]).unwrap());
-    plain_case!(saturation_from_water_content, saturation_from_water_content_propagate, 3, |x| saturation_from_water_content(x[0], x[1], x[2]).unwrap());
-    water_case!(unit_weight_dry, unit_weight_dry_propagate, 2, |x| unit_weight_dry(x[0], x[1]).unwrap());
-    water_case!(unit_weight_moist, unit_weight_moist_propagate, 3, |x| unit_weight_moist(x[0], x[1], x[2]).unwrap());
-    water_case!(unit_weight_saturated, unit_weight_saturated_propagate, 2, |x| unit_weight_saturated(x[0], x[1]).unwrap());
-    water_case!(unit_weight_buoyant, unit_weight_buoyant_propagate, 2, |x| unit_weight_buoyant(x[0], x[1]).unwrap());
-    plain_case!(relative_density_value, relative_density_propagate, 3, |x| relative_density_value(x[0], x[1], x[2]).unwrap());
-    plain_case!(effective_vertical_stress, effective_vertical_stress_propagate, 2, |x| effective_vertical_stress(x[0], x[1]).unwrap());
-    plain_case!(darcy_velocity, darcy_velocity_propagate, 2, |x| darcy_velocity(x[0], x[1]).unwrap());
-    plain_case!(darcy_flow, darcy_flow_propagate, 3, |x| darcy_flow(x[0], x[1], x[2]).unwrap());
-    plain_case!(seepage_velocity, seepage_velocity_propagate, 3, |x| seepage_velocity(x[0], x[1], x[2]).unwrap());
-    plain_case!(critical_hydraulic_gradient, critical_hydraulic_gradient_propagate, 2, |x| critical_hydraulic_gradient(x[0], x[1]).unwrap());
-    plain_case!(exit_gradient_safety, exit_gradient_safety_propagate, 2, |x| exit_gradient_safety(x[0], x[1]).unwrap());
-    plain_case!(mohr_coulomb_shear_strength, mohr_coulomb_shear_strength_propagate, 3, |x| mohr_coulomb_shear_strength(x[0], x[1], x[2]).unwrap());
-    plain_case!(mohr_coulomb_safety, mohr_coulomb_safety_propagate, 4, |x| mohr_coulomb_safety(x[0], x[1], x[2], x[3]).unwrap());
+    plain_case!(
+        void_ratio_from_porosity,
+        void_ratio_from_porosity_propagate,
+        1,
+        |x| void_ratio_from_porosity(x[0]).unwrap()
+    );
+    plain_case!(
+        porosity_from_void_ratio,
+        porosity_from_void_ratio_propagate,
+        1,
+        |x| porosity_from_void_ratio(x[0]).unwrap()
+    );
+    plain_case!(
+        void_ratio_from_volumes,
+        void_ratio_from_volumes_propagate,
+        2,
+        |x| void_ratio_from_volumes(x[0], x[1]).unwrap()
+    );
+    plain_case!(
+        porosity_from_volumes,
+        porosity_from_volumes_propagate,
+        2,
+        |x| porosity_from_volumes(x[0], x[1]).unwrap()
+    );
+    plain_case!(
+        degree_of_saturation,
+        degree_of_saturation_propagate,
+        2,
+        |x| degree_of_saturation(x[0], x[1]).unwrap()
+    );
+    plain_case!(water_content, water_content_propagate, 2, |x| {
+        water_content(x[0], x[1]).unwrap()
+    });
+    plain_case!(
+        saturation_from_water_content,
+        saturation_from_water_content_propagate,
+        3,
+        |x| saturation_from_water_content(x[0], x[1], x[2]).unwrap()
+    );
+    water_case!(unit_weight_dry, unit_weight_dry_propagate, 2, |x| {
+        unit_weight_dry(x[0], x[1]).unwrap()
+    });
+    water_case!(unit_weight_moist, unit_weight_moist_propagate, 3, |x| {
+        unit_weight_moist(x[0], x[1], x[2]).unwrap()
+    });
+    water_case!(
+        unit_weight_saturated,
+        unit_weight_saturated_propagate,
+        2,
+        |x| unit_weight_saturated(x[0], x[1]).unwrap()
+    );
+    water_case!(unit_weight_buoyant, unit_weight_buoyant_propagate, 2, |x| {
+        unit_weight_buoyant(x[0], x[1]).unwrap()
+    });
+    plain_case!(relative_density_value, relative_density_propagate, 3, |x| {
+        relative_density_value(x[0], x[1], x[2]).unwrap()
+    });
+    plain_case!(
+        effective_vertical_stress,
+        effective_vertical_stress_propagate,
+        2,
+        |x| effective_vertical_stress(x[0], x[1]).unwrap()
+    );
+    plain_case!(darcy_velocity, darcy_velocity_propagate, 2, |x| {
+        darcy_velocity(x[0], x[1]).unwrap()
+    });
+    plain_case!(darcy_flow, darcy_flow_propagate, 3, |x| darcy_flow(
+        x[0], x[1], x[2]
+    )
+    .unwrap());
+    plain_case!(seepage_velocity, seepage_velocity_propagate, 3, |x| {
+        seepage_velocity(x[0], x[1], x[2]).unwrap()
+    });
+    plain_case!(
+        critical_hydraulic_gradient,
+        critical_hydraulic_gradient_propagate,
+        2,
+        |x| critical_hydraulic_gradient(x[0], x[1]).unwrap()
+    );
+    plain_case!(
+        exit_gradient_safety,
+        exit_gradient_safety_propagate,
+        2,
+        |x| exit_gradient_safety(x[0], x[1]).unwrap()
+    );
+    plain_case!(
+        mohr_coulomb_shear_strength,
+        mohr_coulomb_shear_strength_propagate,
+        3,
+        |x| mohr_coulomb_shear_strength(x[0], x[1], x[2]).unwrap()
+    );
+    plain_case!(mohr_coulomb_safety, mohr_coulomb_safety_propagate, 4, |x| {
+        mohr_coulomb_safety(x[0], x[1], x[2], x[3]).unwrap()
+    });
     assert_eq!(n, rows.len(), "each line of the data file is used");
     let _ = no_water;
 }
@@ -143,7 +221,9 @@ fn a_setting_changes_the_unit_weights_and_adds_its_uncertainty() {
     s.unit_weight_water = Measured::exact(-1.0);
     assert_eq!(
         unit_weight_dry_with(&s, 2.7, 0.6),
-        Err(Error::OutOfRange { argument: "unit_weight_water" })
+        Err(Error::OutOfRange {
+            argument: "unit_weight_water"
+        })
     );
 }
 
@@ -156,14 +236,29 @@ fn errors_and_flags() {
     assert_eq!(porosity_from_volumes(2.0, 1.0), bad("void_volume"));
     assert_eq!(degree_of_saturation(0.7, 0.6), bad("water_volume"));
     assert_eq!(water_content(0.1, 0.0), bad("solid_mass"));
-    assert_eq!(saturation_from_water_content(0.5, 2.7, 0.6), bad("water_content"));
+    assert_eq!(
+        saturation_from_water_content(0.5, 2.7, 0.6),
+        bad("water_content")
+    );
     assert_eq!(unit_weight_moist(2.7, 0.6, 1.5), bad("saturation"));
     assert_eq!(void_ratio_from_volumes(f64::NAN, 1.0), bad("void_volume"));
-    assert_eq!(critical_hydraulic_gradient(0.9, 0.5), bad("specific_gravity"));
+    assert_eq!(
+        critical_hydraulic_gradient(0.9, 0.5),
+        bad("specific_gravity")
+    );
     assert_eq!(exit_gradient_safety(1.0, 0.0), bad("exit_gradient"));
-    assert_eq!(mohr_coulomb_shear_strength(0.0, -1.0, 0.5), bad("effective_stress"));
-    assert_eq!(mohr_coulomb_shear_strength(0.0, 1.0, std::f64::consts::FRAC_PI_2), bad("friction_angle"));
-    assert_eq!(mohr_coulomb_safety(100.0, 100.0, 0.0, 0.5), bad("major_stress"));
+    assert_eq!(
+        mohr_coulomb_shear_strength(0.0, -1.0, 0.5),
+        bad("effective_stress")
+    );
+    assert_eq!(
+        mohr_coulomb_shear_strength(0.0, 1.0, std::f64::consts::FRAC_PI_2),
+        bad("friction_angle")
+    );
+    assert_eq!(
+        mohr_coulomb_safety(100.0, 100.0, 0.0, 0.5),
+        bad("major_stress")
+    );
     assert_eq!(seepage_velocity(1e-5, 0.5, 1.5), bad("porosity"));
     assert!(relative_density(0.6, 0.4, 0.4).is_err());
     // the saturation at the limit 1 is allowed
@@ -186,7 +281,8 @@ fn layered_stress_and_equivalent_permeability() {
     assert_eq!(p.total, 76000.0);
     assert!((p.pore - 2.0 * 9806.65).abs() < 1e-9);
     assert!((p.effective - (76000.0 - 2.0 * 9806.65)).abs() < 1e-9);
-    let dry = layered_vertical_stress(&[2.0, 3.0], &[18000.0, 20000.0], f64::INFINITY, 5.0).unwrap();
+    let dry =
+        layered_vertical_stress(&[2.0, 3.0], &[18000.0, 20000.0], f64::INFINITY, 5.0).unwrap();
     assert_eq!((dry.total, dry.pore), (96000.0, 0.0));
     let top = layered_vertical_stress(&[2.0], &[18000.0], 1.0, 0.0).unwrap();
     assert_eq!((top.total, top.pore, top.effective), (0.0, 0.0, 0.0));
@@ -224,9 +320,19 @@ fn warnings_and_bad_inputs() {
     let u = void_ratio_from_porosity_u(m(0.95, 0.04)).unwrap();
     let w = u.warning.unwrap();
     assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "porosity"));
-    assert!(void_ratio_from_porosity_u(m(0.5, 0.04)).unwrap().warning.is_none());
+    assert!(
+        void_ratio_from_porosity_u(m(0.5, 0.04))
+            .unwrap()
+            .warning
+            .is_none()
+    );
     // an exact input at the limit gives no warning
-    assert!(degree_of_saturation_u(m(0.6, 0.0), m(0.6, 0.0)).unwrap().warning.is_none());
+    assert!(
+        degree_of_saturation_u(m(0.6, 0.0), m(0.6, 0.0))
+            .unwrap()
+            .warning
+            .is_none()
+    );
     // a nominal value outside the range is an error
     assert!(void_ratio_from_porosity_u(m(1.2, 0.0)).is_err());
     // the sum of the saturation and its sd above 1
@@ -234,7 +340,9 @@ fn warnings_and_bad_inputs() {
     assert_eq!(u.warning.unwrap().input, "saturation");
     assert_eq!(
         darcy_velocity_propagate(&[1e-5, 0.5], &[-1.0, 0.0], None),
-        Err(UncertainError::BadStdDev { input: "permeability" })
+        Err(UncertainError::BadStdDev {
+            input: "permeability"
+        })
     );
     assert_eq!(
         darcy_velocity_propagate(&[1e-5, 0.5], &[0.0, f64::NAN], None),
@@ -252,7 +360,11 @@ fn correlation_is_checked_and_used() {
     assert!(rel_ok(p.output.std_dev, want, 1e-12));
     let id = effective_vertical_stress_propagate(&v, &sd, None).unwrap();
     assert!(rel_ok(id.output.std_dev, 34e6_f64.sqrt(), 1e-12));
-    for bad in [[[1.0, 0.5], [0.4, 1.0]], [[2.0, 0.0], [0.0, 1.0]], [[1.0, 1.5], [1.5, 1.0]]] {
+    for bad in [
+        [[1.0, 0.5], [0.4, 1.0]],
+        [[2.0, 0.0], [0.0, 1.0]],
+        [[1.0, 1.5], [1.5, 1.0]],
+    ] {
         assert!(matches!(
             effective_vertical_stress_propagate(&v, &sd, Some(&bad)),
             Err(UncertainError::BadCorrelation { .. })
@@ -306,16 +418,32 @@ fn monte_carlo_agrees_with_the_first_order_standard_deviation() {
         c.push(mohr_coulomb_shear_strength(10e3, sig, phi).unwrap());
     }
     let corr = [[1.0, rho], [rho, 1.0]];
-    let p = effective_vertical_stress_propagate(&[100e3, 30e3], &[2e3, 1.5e3], Some(&corr)).unwrap();
-    assert!(rel_ok(spread(&a), p.output.std_dev, 0.02), "{} {}", spread(&a), p.output.std_dev);
+    let p =
+        effective_vertical_stress_propagate(&[100e3, 30e3], &[2e3, 1.5e3], Some(&corr)).unwrap();
+    assert!(
+        rel_ok(spread(&a), p.output.std_dev, 0.02),
+        "{} {}",
+        spread(&a),
+        p.output.std_dev
+    );
     let m = |v: f64, rel: f64| Measured::new(v, v * rel).unwrap();
     let u = darcy_flow_u(m(1e-5, 0.02), m(0.5, 0.02), m(2.0, 0.02)).unwrap();
-    assert!(rel_ok(spread(&b), u.std_dev, 0.02), "{} {}", spread(&b), u.std_dev);
+    assert!(
+        rel_ok(spread(&b), u.std_dev, 0.02),
+        "{} {}",
+        spread(&b),
+        u.std_dev
+    );
     let u = mohr_coulomb_shear_strength_u(
         Measured::exact(10e3),
         m(100e3, 0.02),
         Measured::new(0.5236, 0.01).unwrap(),
     )
     .unwrap();
-    assert!(rel_ok(spread(&c), u.std_dev, 0.02), "{} {}", spread(&c), u.std_dev);
+    assert!(
+        rel_ok(spread(&c), u.std_dev, 0.02),
+        "{} {}",
+        spread(&c),
+        u.std_dev
+    );
 }

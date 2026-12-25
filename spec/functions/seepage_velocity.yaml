@@ -1,0 +1,9 @@
+name: seepage_velocity
+signature: pub fn seepage_velocity(permeability: f64, gradient: f64, porosity: f64) -> Result<f64, Error>
+formula: "vs = k i/n"
+units: "m/s"
+range: "k > 0, 0 < n <= 1"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "i/n; k/n; -k i/n^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"

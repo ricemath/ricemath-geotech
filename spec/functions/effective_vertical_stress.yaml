@@ -1,0 +1,9 @@
+name: effective_vertical_stress
+signature: pub fn effective_vertical_stress(total_stress: f64, pore_pressure: f64) -> Result<f64, Error>
+formula: "sigma' = sigma - u"
+units: "Pa"
+range: "sigma >= 0, u finite"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "1; -1"
+citation: "derived from the definition of the quantity (no source text read); read: none"

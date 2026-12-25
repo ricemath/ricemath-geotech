@@ -190,13 +190,8 @@ fn propagate<const N: usize>(
 
 /// The four forms of a function that uses the settings.
 macro_rules! forms_with {
-    ($(#[$m:meta])* $name:ident, $with:ident, $u:ident, $prop:ident, $eval:ident, $n:literal,
+    ($with:ident, $u:ident, $prop:ident, $eval:ident, $n:literal,
      [$($a:ident : $lim:expr),+]) => {
-        $(#[$m])*
-        pub fn $name($($a: f64),+) -> Result<f64, Error> {
-            $with(&Settings::DEFAULT, $($a),+)
-        }
-
         /// The same with the settings of the caller.
         ///
         /// # Errors
@@ -231,13 +226,8 @@ macro_rules! forms_with {
 
 /// The three forms of a function that uses no setting.
 macro_rules! forms_plain {
-    ($(#[$m:meta])* $name:ident, $u:ident, $prop:ident, $eval:ident, $n:literal,
+    ($u:ident, $prop:ident, $eval:ident, $n:literal,
      [$($a:ident : $lim:expr),+]) => {
-        $(#[$m])*
-        pub fn $name($($a: f64),+) -> Result<f64, Error> {
-            Ok($eval(&Settings::DEFAULT, &[$($a),+])?.value)
-        }
-
         /// The same with a standard deviation for each input.
         ///
         /// # Errors
@@ -278,18 +268,21 @@ fn eval_void_ratio_from_porosity(_: &Settings, v: &[f64; 1]) -> Result<Eval<1>, 
     eval_ok(n / d, [1.0 / (d * d)], 0.0)
 }
 
+/// Void ratio e = n/(1 - n) from the porosity n (0 up to, not including, 1).
+///
+/// # Errors
+/// `OutOfRange` for a porosity outside 0 to 1 (1 excluded).
+///
+/// ```
+/// use ricemath_geotech::soil::void_ratio_from_porosity;
+/// assert_eq!(void_ratio_from_porosity(0.5).unwrap(), 1.0);
+/// ```
+pub fn void_ratio_from_porosity(porosity: f64) -> Result<f64, Error> {
+    Ok(eval_void_ratio_from_porosity(&Settings::DEFAULT, &[porosity])?.value)
+}
+
 forms_plain! {
-    /// Void ratio e = n/(1 - n) from the porosity n (0 up to, not including, 1).
-    ///
-    /// # Errors
-    /// `OutOfRange` for a porosity outside 0 to 1 (1 excluded).
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::void_ratio_from_porosity;
-    /// assert_eq!(void_ratio_from_porosity(0.5).unwrap(), 1.0);
-    /// ```
-    void_ratio_from_porosity, void_ratio_from_porosity_u, void_ratio_from_porosity_propagate,
-    eval_void_ratio_from_porosity, 1, [porosity: (0.0, 1.0)]
+    void_ratio_from_porosity_u, void_ratio_from_porosity_propagate, eval_void_ratio_from_porosity, 1, [porosity: (0.0, 1.0)]
 }
 
 fn eval_porosity_from_void_ratio(_: &Settings, v: &[f64; 1]) -> Result<Eval<1>, Error> {
@@ -299,18 +292,21 @@ fn eval_porosity_from_void_ratio(_: &Settings, v: &[f64; 1]) -> Result<Eval<1>, 
     eval_ok(e / d, [1.0 / (d * d)], 0.0)
 }
 
+/// Porosity n = e/(1 + e) from the void ratio e.
+///
+/// # Errors
+/// `OutOfRange` for a void ratio below 0.
+///
+/// ```
+/// use ricemath_geotech::soil::porosity_from_void_ratio;
+/// assert_eq!(porosity_from_void_ratio(1.0).unwrap(), 0.5);
+/// ```
+pub fn porosity_from_void_ratio(void_ratio: f64) -> Result<f64, Error> {
+    Ok(eval_porosity_from_void_ratio(&Settings::DEFAULT, &[void_ratio])?.value)
+}
+
 forms_plain! {
-    /// Porosity n = e/(1 + e) from the void ratio e.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a void ratio below 0.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::porosity_from_void_ratio;
-    /// assert_eq!(porosity_from_void_ratio(1.0).unwrap(), 0.5);
-    /// ```
-    porosity_from_void_ratio, porosity_from_void_ratio_u, porosity_from_void_ratio_propagate,
-    eval_porosity_from_void_ratio, 1, [void_ratio: POS]
+    porosity_from_void_ratio_u, porosity_from_void_ratio_propagate, eval_porosity_from_void_ratio, 1, [void_ratio: POS]
 }
 
 fn eval_void_ratio_from_volumes(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
@@ -320,18 +316,21 @@ fn eval_void_ratio_from_volumes(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, E
     eval_ok(vv / vs, [1.0 / vs, -vv / (vs * vs)], 0.0)
 }
 
+/// Void ratio e = Vv/Vs from the volume of voids and the volume of solids (m^3).
+///
+/// # Errors
+/// `OutOfRange` for a void volume below 0 or a solid volume not above 0.
+///
+/// ```
+/// use ricemath_geotech::soil::void_ratio_from_volumes;
+/// assert_eq!(void_ratio_from_volumes(0.6, 1.0).unwrap(), 0.6);
+/// ```
+pub fn void_ratio_from_volumes(void_volume: f64, solid_volume: f64) -> Result<f64, Error> {
+    Ok(eval_void_ratio_from_volumes(&Settings::DEFAULT, &[void_volume, solid_volume])?.value)
+}
+
 forms_plain! {
-    /// Void ratio e = Vv/Vs from the volume of voids and the volume of solids (m^3).
-    ///
-    /// # Errors
-    /// `OutOfRange` for a void volume below 0 or a solid volume not above 0.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::void_ratio_from_volumes;
-    /// assert_eq!(void_ratio_from_volumes(0.6, 1.0).unwrap(), 0.6);
-    /// ```
-    void_ratio_from_volumes, void_ratio_from_volumes_u, void_ratio_from_volumes_propagate,
-    eval_void_ratio_from_volumes, 2, [void_volume: POS, solid_volume: POS]
+    void_ratio_from_volumes_u, void_ratio_from_volumes_propagate, eval_void_ratio_from_volumes, 2, [void_volume: POS, solid_volume: POS]
 }
 
 fn eval_porosity_from_volumes(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
@@ -344,18 +343,21 @@ fn eval_porosity_from_volumes(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Err
     eval_ok(vv / vt, [1.0 / vt, -vv / (vt * vt)], 0.0)
 }
 
+/// Porosity n = Vv/V from the volume of voids and the total volume (m^3).
+///
+/// # Errors
+/// `OutOfRange` for a void volume below 0 or above the total volume, or a total volume not above 0.
+///
+/// ```
+/// use ricemath_geotech::soil::porosity_from_volumes;
+/// assert_eq!(porosity_from_volumes(0.375, 1.0).unwrap(), 0.375);
+/// ```
+pub fn porosity_from_volumes(void_volume: f64, total_volume: f64) -> Result<f64, Error> {
+    Ok(eval_porosity_from_volumes(&Settings::DEFAULT, &[void_volume, total_volume])?.value)
+}
+
 forms_plain! {
-    /// Porosity n = Vv/V from the volume of voids and the total volume (m^3).
-    ///
-    /// # Errors
-    /// `OutOfRange` for a void volume below 0 or above the total volume, or a total volume not above 0.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::porosity_from_volumes;
-    /// assert_eq!(porosity_from_volumes(0.375, 1.0).unwrap(), 0.375);
-    /// ```
-    porosity_from_volumes, porosity_from_volumes_u, porosity_from_volumes_propagate,
-    eval_porosity_from_volumes, 2, [void_volume: POS, total_volume: POS]
+    porosity_from_volumes_u, porosity_from_volumes_propagate, eval_porosity_from_volumes, 2, [void_volume: POS, total_volume: POS]
 }
 
 fn eval_degree_of_saturation(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
@@ -368,19 +370,22 @@ fn eval_degree_of_saturation(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Erro
     eval_ok(vw / vv, [1.0 / vv, -vw / (vv * vv)], 0.0)
 }
 
+/// Degree of saturation S = Vw/Vv from the volume of water and the volume of voids (m^3).
+///
+/// # Errors
+/// `OutOfRange` for a water volume below 0 or above the void volume (a saturation above 1), or a void
+/// volume not above 0.
+///
+/// ```
+/// use ricemath_geotech::soil::degree_of_saturation;
+/// assert_eq!(degree_of_saturation(0.3, 0.6).unwrap(), 0.5);
+/// ```
+pub fn degree_of_saturation(water_volume: f64, void_volume: f64) -> Result<f64, Error> {
+    Ok(eval_degree_of_saturation(&Settings::DEFAULT, &[water_volume, void_volume])?.value)
+}
+
 forms_plain! {
-    /// Degree of saturation S = Vw/Vv from the volume of water and the volume of voids (m^3).
-    ///
-    /// # Errors
-    /// `OutOfRange` for a water volume below 0 or above the void volume (a saturation above 1), or a void
-    /// volume not above 0.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::degree_of_saturation;
-    /// assert_eq!(degree_of_saturation(0.3, 0.6).unwrap(), 0.5);
-    /// ```
-    degree_of_saturation, degree_of_saturation_u, degree_of_saturation_propagate,
-    eval_degree_of_saturation, 2, [water_volume: POS, void_volume: POS]
+    degree_of_saturation_u, degree_of_saturation_propagate, eval_degree_of_saturation, 2, [water_volume: POS, void_volume: POS]
 }
 
 fn eval_water_content(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
@@ -390,18 +395,21 @@ fn eval_water_content(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
     eval_ok(mw / ms, [1.0 / ms, -mw / (ms * ms)], 0.0)
 }
 
+/// Water content w = mw/ms (a ratio, not a percentage) from the mass of water and the mass of solids (kg).
+///
+/// # Errors
+/// `OutOfRange` for a water mass below 0 or a solid mass not above 0.
+///
+/// ```
+/// use ricemath_geotech::soil::water_content;
+/// assert_eq!(water_content(0.25, 1.0).unwrap(), 0.25);
+/// ```
+pub fn water_content(water_mass: f64, solid_mass: f64) -> Result<f64, Error> {
+    Ok(eval_water_content(&Settings::DEFAULT, &[water_mass, solid_mass])?.value)
+}
+
 forms_plain! {
-    /// Water content w = mw/ms (a ratio, not a percentage) from the mass of water and the mass of solids (kg).
-    ///
-    /// # Errors
-    /// `OutOfRange` for a water mass below 0 or a solid mass not above 0.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::water_content;
-    /// assert_eq!(water_content(0.25, 1.0).unwrap(), 0.25);
-    /// ```
-    water_content, water_content_u, water_content_propagate,
-    eval_water_content, 2, [water_mass: POS, solid_mass: POS]
+    water_content_u, water_content_propagate, eval_water_content, 2, [water_mass: POS, solid_mass: POS]
 }
 
 fn eval_saturation_from_water_content(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
@@ -416,19 +424,30 @@ fn eval_saturation_from_water_content(_: &Settings, v: &[f64; 3]) -> Result<Eval
     eval_ok(s, [gs / e, w / e, -s / e], 0.0)
 }
 
+/// Degree of saturation S = w Gs/e from the water content w, the specific gravity of the solids Gs and
+/// the void ratio e.
+///
+/// # Errors
+/// `OutOfRange` for a water content below 0, a Gs or e not above 0, or a result above 1.
+///
+/// ```
+/// use ricemath_geotech::soil::saturation_from_water_content;
+/// assert!((saturation_from_water_content(0.1, 2.7, 0.54).unwrap() - 0.5).abs() < 1e-12);
+/// ```
+pub fn saturation_from_water_content(
+    water_content: f64,
+    specific_gravity: f64,
+    void_ratio: f64,
+) -> Result<f64, Error> {
+    Ok(eval_saturation_from_water_content(
+        &Settings::DEFAULT,
+        &[water_content, specific_gravity, void_ratio],
+    )?
+    .value)
+}
+
 forms_plain! {
-    /// Degree of saturation S = w Gs/e from the water content w, the specific gravity of the solids Gs and
-    /// the void ratio e.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a water content below 0, a Gs or e not above 0, or a result above 1.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::saturation_from_water_content;
-    /// assert!((saturation_from_water_content(0.1, 2.7, 0.54).unwrap() - 0.5).abs() < 1e-12);
-    /// ```
-    saturation_from_water_content, saturation_from_water_content_u, saturation_from_water_content_propagate,
-    eval_saturation_from_water_content, 3, [water_content: POS, specific_gravity: POS, void_ratio: POS]
+    saturation_from_water_content_u, saturation_from_water_content_propagate, eval_saturation_from_water_content, 3, [water_content: POS, specific_gravity: POS, void_ratio: POS]
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -447,18 +466,21 @@ fn eval_unit_weight_dry(s: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
     eval_ok(gs * gw / d, [gw / d, -gs * gw / (d * d)], gs / d)
 }
 
+/// Dry unit weight Gs gw/(1 + e), N/m^3.
+///
+/// # Errors
+/// `OutOfRange` for a Gs not above 0 or a void ratio below 0.
+///
+/// ```
+/// use ricemath_geotech::soil::unit_weight_dry;
+/// assert!((unit_weight_dry(2.7, 0.6).unwrap() - 16548.721875).abs() < 1e-6);
+/// ```
+pub fn unit_weight_dry(specific_gravity: f64, void_ratio: f64) -> Result<f64, Error> {
+    unit_weight_dry_with(&Settings::DEFAULT, specific_gravity, void_ratio)
+}
+
 forms_with! {
-    /// Dry unit weight Gs gw/(1 + e), N/m^3.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a Gs not above 0 or a void ratio below 0.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::unit_weight_dry;
-    /// assert!((unit_weight_dry(2.7, 0.6).unwrap() - 16548.721875).abs() < 1e-6);
-    /// ```
-    unit_weight_dry, unit_weight_dry_with, unit_weight_dry_u, unit_weight_dry_propagate,
-    eval_unit_weight_dry, 2, [specific_gravity: POS, void_ratio: POS]
+    unit_weight_dry_with, unit_weight_dry_u, unit_weight_dry_propagate, eval_unit_weight_dry, 2, [specific_gravity: POS, void_ratio: POS]
 }
 
 fn eval_unit_weight_moist(s: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
@@ -477,18 +499,25 @@ fn eval_unit_weight_moist(s: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> 
     )
 }
 
+/// Moist unit weight (Gs + S e) gw/(1 + e), N/m^3, for the degree of saturation S (0 to 1).
+///
+/// # Errors
+/// `OutOfRange` for a Gs not above 0, a void ratio below 0 or a saturation outside 0 to 1.
+///
+/// ```
+/// use ricemath_geotech::soil::unit_weight_moist;
+/// assert!((unit_weight_moist(2.7, 0.6, 0.5).unwrap() - 18387.46875).abs() < 1e-6);
+/// ```
+pub fn unit_weight_moist(
+    specific_gravity: f64,
+    void_ratio: f64,
+    saturation: f64,
+) -> Result<f64, Error> {
+    unit_weight_moist_with(&Settings::DEFAULT, specific_gravity, void_ratio, saturation)
+}
+
 forms_with! {
-    /// Moist unit weight (Gs + S e) gw/(1 + e), N/m^3, for the degree of saturation S (0 to 1).
-    ///
-    /// # Errors
-    /// `OutOfRange` for a Gs not above 0, a void ratio below 0 or a saturation outside 0 to 1.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::unit_weight_moist;
-    /// assert!((unit_weight_moist(2.7, 0.6, 0.5).unwrap() - 18387.46875).abs() < 1e-6);
-    /// ```
-    unit_weight_moist, unit_weight_moist_with, unit_weight_moist_u, unit_weight_moist_propagate,
-    eval_unit_weight_moist, 3, [specific_gravity: POS, void_ratio: POS, saturation: UNIT]
+    unit_weight_moist_with, unit_weight_moist_u, unit_weight_moist_propagate, eval_unit_weight_moist, 3, [specific_gravity: POS, void_ratio: POS, saturation: UNIT]
 }
 
 fn eval_unit_weight_saturated(s: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
@@ -503,19 +532,21 @@ fn eval_unit_weight_saturated(s: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Err
     )
 }
 
+/// Saturated unit weight (Gs + e) gw/(1 + e), N/m^3.
+///
+/// # Errors
+/// `OutOfRange` for a Gs not above 0 or a void ratio below 0.
+///
+/// ```
+/// use ricemath_geotech::soil::unit_weight_saturated;
+/// assert!((unit_weight_saturated(2.7, 0.6).unwrap() - 20226.215625).abs() < 1e-6);
+/// ```
+pub fn unit_weight_saturated(specific_gravity: f64, void_ratio: f64) -> Result<f64, Error> {
+    unit_weight_saturated_with(&Settings::DEFAULT, specific_gravity, void_ratio)
+}
+
 forms_with! {
-    /// Saturated unit weight (Gs + e) gw/(1 + e), N/m^3.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a Gs not above 0 or a void ratio below 0.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::unit_weight_saturated;
-    /// assert!((unit_weight_saturated(2.7, 0.6).unwrap() - 20226.215625).abs() < 1e-6);
-    /// ```
-    unit_weight_saturated, unit_weight_saturated_with, unit_weight_saturated_u,
-    unit_weight_saturated_propagate, eval_unit_weight_saturated, 2,
-    [specific_gravity: POS, void_ratio: POS]
+    unit_weight_saturated_with, unit_weight_saturated_u, unit_weight_saturated_propagate, eval_unit_weight_saturated, 2, [specific_gravity: POS, void_ratio: POS]
 }
 
 fn eval_unit_weight_buoyant(s: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
@@ -530,18 +561,21 @@ fn eval_unit_weight_buoyant(s: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error
     )
 }
 
+/// Buoyant unit weight: the saturated unit weight minus gw, N/m^3.
+///
+/// # Errors
+/// `OutOfRange` for a Gs not above 0 or a void ratio below 0.
+///
+/// ```
+/// use ricemath_geotech::soil::unit_weight_buoyant;
+/// assert!((unit_weight_buoyant(2.7, 0.6).unwrap() - 10419.565625).abs() < 1e-6);
+/// ```
+pub fn unit_weight_buoyant(specific_gravity: f64, void_ratio: f64) -> Result<f64, Error> {
+    unit_weight_buoyant_with(&Settings::DEFAULT, specific_gravity, void_ratio)
+}
+
 forms_with! {
-    /// Buoyant unit weight: the saturated unit weight minus gw, N/m^3.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a Gs not above 0 or a void ratio below 0.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::unit_weight_buoyant;
-    /// assert!((unit_weight_buoyant(2.7, 0.6).unwrap() - 10419.565625).abs() < 1e-6);
-    /// ```
-    unit_weight_buoyant, unit_weight_buoyant_with, unit_weight_buoyant_u, unit_weight_buoyant_propagate,
-    eval_unit_weight_buoyant, 2, [specific_gravity: POS, void_ratio: POS]
+    unit_weight_buoyant_with, unit_weight_buoyant_u, unit_weight_buoyant_propagate, eval_unit_weight_buoyant, 2, [specific_gravity: POS, void_ratio: POS]
 }
 
 /// The four unit weights of a soil, N/m^3.
@@ -575,7 +609,12 @@ pub fn unit_weights(gs: f64, e: f64, s: f64) -> Result<UnitWeights, Error> {
 ///
 /// # Errors
 /// As [`unit_weights`].
-pub fn unit_weights_with(settings: &Settings, gs: f64, e: f64, s: f64) -> Result<UnitWeights, Error> {
+pub fn unit_weights_with(
+    settings: &Settings,
+    gs: f64,
+    e: f64,
+    s: f64,
+) -> Result<UnitWeights, Error> {
     Ok(UnitWeights {
         dry: unit_weight_dry_with(settings, gs, e)?,
         moist: unit_weight_moist_with(settings, gs, e, s)?,
@@ -635,14 +674,17 @@ fn eval_relative_density(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
     )
 }
 
+/// Relative density (e_max - e)/(e_max - e_min) as a number, not cut to 0 and 1. The function
+/// [`relative_density`] adds the flag.
+///
+/// # Errors
+/// `OutOfRange` for a negative void ratio or e_min, or an e_max that is not above e_min.
+pub fn relative_density_value(void_ratio: f64, e_max: f64, e_min: f64) -> Result<f64, Error> {
+    Ok(eval_relative_density(&Settings::DEFAULT, &[void_ratio, e_max, e_min])?.value)
+}
+
 forms_plain! {
-    /// Relative density (e_max - e)/(e_max - e_min) as a number, not cut to 0 and 1. The function
-    /// [`relative_density`] adds the flag.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a negative void ratio or e_min, or an e_max that is not above e_min.
-    relative_density_value, relative_density_u, relative_density_propagate,
-    eval_relative_density, 3, [void_ratio: POS, e_max: POS, e_min: POS]
+    relative_density_u, relative_density_propagate, eval_relative_density, 3, [void_ratio: POS, e_max: POS, e_min: POS]
 }
 
 /// A relative density and the flag that says it is outside 0 to 1.
@@ -683,18 +725,21 @@ fn eval_effective_vertical_stress(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>,
     eval_ok(sigma - u, [1.0, -1.0], 0.0)
 }
 
+/// Effective vertical stress sigma' = sigma - u, Pa. A pore pressure below 0 (suction) is allowed.
+///
+/// # Errors
+/// `OutOfRange` for a total stress below 0 or a value that is not finite.
+///
+/// ```
+/// use ricemath_geotech::soil::effective_vertical_stress;
+/// assert_eq!(effective_vertical_stress(100e3, 30e3).unwrap(), 70e3);
+/// ```
+pub fn effective_vertical_stress(total_stress: f64, pore_pressure: f64) -> Result<f64, Error> {
+    Ok(eval_effective_vertical_stress(&Settings::DEFAULT, &[total_stress, pore_pressure])?.value)
+}
+
 forms_plain! {
-    /// Effective vertical stress sigma' = sigma - u, Pa. A pore pressure below 0 (suction) is allowed.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a total stress below 0 or a value that is not finite.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::effective_vertical_stress;
-    /// assert_eq!(effective_vertical_stress(100e3, 30e3).unwrap(), 70e3);
-    /// ```
-    effective_vertical_stress, effective_vertical_stress_u, effective_vertical_stress_propagate,
-    eval_effective_vertical_stress, 2, [total_stress: POS, pore_pressure: ANY]
+    effective_vertical_stress_u, effective_vertical_stress_propagate, eval_effective_vertical_stress, 2, [total_stress: POS, pore_pressure: ANY]
 }
 
 /// Total stress, pore pressure and effective stress at a depth, Pa.
@@ -787,18 +832,21 @@ fn eval_darcy_velocity(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
     eval_ok(k * i, [i, k], 0.0)
 }
 
+/// Darcy velocity v = k i, m/s, from the permeability k (m/s) and the hydraulic gradient i.
+///
+/// # Errors
+/// `OutOfRange` for a permeability not above 0 or a gradient that is not finite.
+///
+/// ```
+/// use ricemath_geotech::soil::darcy_velocity;
+/// assert_eq!(darcy_velocity(1e-5, 0.5).unwrap(), 5e-6);
+/// ```
+pub fn darcy_velocity(permeability: f64, gradient: f64) -> Result<f64, Error> {
+    Ok(eval_darcy_velocity(&Settings::DEFAULT, &[permeability, gradient])?.value)
+}
+
 forms_plain! {
-    /// Darcy velocity v = k i, m/s, from the permeability k (m/s) and the hydraulic gradient i.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a permeability not above 0 or a gradient that is not finite.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::darcy_velocity;
-    /// assert_eq!(darcy_velocity(1e-5, 0.5).unwrap(), 5e-6);
-    /// ```
-    darcy_velocity, darcy_velocity_u, darcy_velocity_propagate,
-    eval_darcy_velocity, 2, [permeability: POS, gradient: ANY]
+    darcy_velocity_u, darcy_velocity_propagate, eval_darcy_velocity, 2, [permeability: POS, gradient: ANY]
 }
 
 fn eval_darcy_flow(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
@@ -809,18 +857,21 @@ fn eval_darcy_flow(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
     eval_ok(k * i * area, [i * area, k * area, k * i], 0.0)
 }
 
+/// Flow q = k i A, m^3/s, through the area A (m^2).
+///
+/// # Errors
+/// `OutOfRange` for a permeability or area not above 0, or a gradient that is not finite.
+///
+/// ```
+/// use ricemath_geotech::soil::darcy_flow;
+/// assert_eq!(darcy_flow(1e-5, 0.5, 2.0).unwrap(), 1e-5);
+/// ```
+pub fn darcy_flow(permeability: f64, gradient: f64, area: f64) -> Result<f64, Error> {
+    Ok(eval_darcy_flow(&Settings::DEFAULT, &[permeability, gradient, area])?.value)
+}
+
 forms_plain! {
-    /// Flow q = k i A, m^3/s, through the area A (m^2).
-    ///
-    /// # Errors
-    /// `OutOfRange` for a permeability or area not above 0, or a gradient that is not finite.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::darcy_flow;
-    /// assert_eq!(darcy_flow(1e-5, 0.5, 2.0).unwrap(), 1e-5);
-    /// ```
-    darcy_flow, darcy_flow_u, darcy_flow_propagate,
-    eval_darcy_flow, 3, [permeability: POS, gradient: ANY, area: POS]
+    darcy_flow_u, darcy_flow_propagate, eval_darcy_flow, 3, [permeability: POS, gradient: ANY, area: POS]
 }
 
 fn eval_seepage_velocity(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
@@ -835,18 +886,21 @@ fn eval_seepage_velocity(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
     eval_ok(q, [i / n, k / n, -q / n], 0.0)
 }
 
+/// Seepage velocity k i/n, m/s, through the pores of porosity n (above 0, at most 1).
+///
+/// # Errors
+/// `OutOfRange` for a permeability not above 0, a gradient that is not finite or a porosity outside 0 to 1.
+///
+/// ```
+/// use ricemath_geotech::soil::seepage_velocity;
+/// assert_eq!(seepage_velocity(1e-5, 0.5, 0.5).unwrap(), 1e-5);
+/// ```
+pub fn seepage_velocity(permeability: f64, gradient: f64, porosity: f64) -> Result<f64, Error> {
+    Ok(eval_seepage_velocity(&Settings::DEFAULT, &[permeability, gradient, porosity])?.value)
+}
+
 forms_plain! {
-    /// Seepage velocity k i/n, m/s, through the pores of porosity n (above 0, at most 1).
-    ///
-    /// # Errors
-    /// `OutOfRange` for a permeability not above 0, a gradient that is not finite or a porosity outside 0 to 1.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::seepage_velocity;
-    /// assert_eq!(seepage_velocity(1e-5, 0.5, 0.5).unwrap(), 1e-5);
-    /// ```
-    seepage_velocity, seepage_velocity_u, seepage_velocity_propagate,
-    eval_seepage_velocity, 3, [permeability: POS, gradient: ANY, porosity: UNIT]
+    seepage_velocity_u, seepage_velocity_propagate, eval_seepage_velocity, 3, [permeability: POS, gradient: ANY, porosity: UNIT]
 }
 
 /// The three results of Darcy's law.
@@ -930,7 +984,10 @@ pub struct EquivalentPermeability {
 /// assert!((p.along - 5.05e-5).abs() < 1e-12);
 /// assert!((p.across - 2.0 / 1_010_000.0).abs() < 1e-15);
 /// ```
-pub fn equivalent_permeability(thickness: &[f64], k: &[f64]) -> Result<EquivalentPermeability, Error> {
+pub fn equivalent_permeability(
+    thickness: &[f64],
+    k: &[f64],
+) -> Result<EquivalentPermeability, Error> {
     if thickness.is_empty() || thickness.len() != k.len() {
         return Err(out_of_range("thickness"));
     }
@@ -961,19 +1018,25 @@ fn eval_critical_hydraulic_gradient(_: &Settings, v: &[f64; 2]) -> Result<Eval<2
     eval_ok((gs - 1.0) / d, [1.0 / d, -(gs - 1.0) / (d * d)], 0.0)
 }
 
+/// Critical hydraulic gradient (Gs - 1)/(1 + e). It equals the buoyant unit weight over the unit weight
+/// of water.
+///
+/// # Errors
+/// `OutOfRange` for a Gs below 1 or a void ratio below 0.
+///
+/// ```
+/// use ricemath_geotech::soil::critical_hydraulic_gradient;
+/// assert_eq!(critical_hydraulic_gradient(2.7, 0.6).unwrap(), 1.0625);
+/// ```
+pub fn critical_hydraulic_gradient(specific_gravity: f64, void_ratio: f64) -> Result<f64, Error> {
+    Ok(
+        eval_critical_hydraulic_gradient(&Settings::DEFAULT, &[specific_gravity, void_ratio])?
+            .value,
+    )
+}
+
 forms_plain! {
-    /// Critical hydraulic gradient (Gs - 1)/(1 + e). It equals the buoyant unit weight over the unit weight
-    /// of water.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a Gs below 1 or a void ratio below 0.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::critical_hydraulic_gradient;
-    /// assert_eq!(critical_hydraulic_gradient(2.7, 0.6).unwrap(), 1.0625);
-    /// ```
-    critical_hydraulic_gradient, critical_hydraulic_gradient_u, critical_hydraulic_gradient_propagate,
-    eval_critical_hydraulic_gradient, 2, [specific_gravity: (1.0, NO_LIMIT), void_ratio: POS]
+    critical_hydraulic_gradient_u, critical_hydraulic_gradient_propagate, eval_critical_hydraulic_gradient, 2, [specific_gravity: (1.0, NO_LIMIT), void_ratio: POS]
 }
 
 fn eval_exit_gradient_safety(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
@@ -983,18 +1046,21 @@ fn eval_exit_gradient_safety(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Erro
     eval_ok(ic / ie, [1.0 / ie, -ic / (ie * ie)], 0.0)
 }
 
+/// Safety factor against an exit gradient: the critical gradient over the exit gradient.
+///
+/// # Errors
+/// `OutOfRange` for a critical gradient below 0 or an exit gradient not above 0.
+///
+/// ```
+/// use ricemath_geotech::soil::exit_gradient_safety;
+/// assert_eq!(exit_gradient_safety(1.0, 0.5).unwrap(), 2.0);
+/// ```
+pub fn exit_gradient_safety(critical_gradient: f64, exit_gradient: f64) -> Result<f64, Error> {
+    Ok(eval_exit_gradient_safety(&Settings::DEFAULT, &[critical_gradient, exit_gradient])?.value)
+}
+
 forms_plain! {
-    /// Safety factor against an exit gradient: the critical gradient over the exit gradient.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a critical gradient below 0 or an exit gradient not above 0.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::exit_gradient_safety;
-    /// assert_eq!(exit_gradient_safety(1.0, 0.5).unwrap(), 2.0);
-    /// ```
-    exit_gradient_safety, exit_gradient_safety_u, exit_gradient_safety_propagate,
-    eval_exit_gradient_safety, 2, [critical_gradient: POS, exit_gradient: POS]
+    exit_gradient_safety_u, exit_gradient_safety_propagate, eval_exit_gradient_safety, 2, [critical_gradient: POS, exit_gradient: POS]
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -1011,20 +1077,31 @@ fn eval_mohr_coulomb_shear_strength(_: &Settings, v: &[f64; 3]) -> Result<Eval<3
     eval_ok(c + sigma * t, [1.0, t, sigma * (1.0 + t * t)], 0.0)
 }
 
+/// Mohr-Coulomb shear strength c + sigma' tan(phi), Pa, for an effective normal stress sigma' of 0 or more.
+/// The friction angle phi is in radians, from 0 up to, not including, pi/2.
+///
+/// # Errors
+/// `OutOfRange` for a cohesion or effective stress below 0 or a friction angle outside its range.
+///
+/// ```
+/// use ricemath_geotech::soil::mohr_coulomb_shear_strength;
+/// let tau = mohr_coulomb_shear_strength(10e3, 100e3, 30.0_f64.to_radians()).unwrap();
+/// assert!((tau - 67735.026919).abs() < 1e-5);
+/// ```
+pub fn mohr_coulomb_shear_strength(
+    cohesion: f64,
+    effective_stress: f64,
+    friction_angle: f64,
+) -> Result<f64, Error> {
+    Ok(eval_mohr_coulomb_shear_strength(
+        &Settings::DEFAULT,
+        &[cohesion, effective_stress, friction_angle],
+    )?
+    .value)
+}
+
 forms_plain! {
-    /// Mohr-Coulomb shear strength c + sigma' tan(phi), Pa, for an effective normal stress sigma' of 0 or more.
-    /// The friction angle phi is in radians, from 0 up to, not including, pi/2.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a cohesion or effective stress below 0 or a friction angle outside its range.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::mohr_coulomb_shear_strength;
-    /// let tau = mohr_coulomb_shear_strength(10e3, 100e3, 30.0_f64.to_radians()).unwrap();
-    /// assert!((tau - 67735.026919).abs() < 1e-5);
-    /// ```
-    mohr_coulomb_shear_strength, mohr_coulomb_shear_strength_u, mohr_coulomb_shear_strength_propagate,
-    eval_mohr_coulomb_shear_strength, 3, [cohesion: POS, effective_stress: POS, friction_angle: FRICTION]
+    mohr_coulomb_shear_strength_u, mohr_coulomb_shear_strength_propagate, eval_mohr_coulomb_shear_strength, 3, [cohesion: POS, effective_stress: POS, friction_angle: FRICTION]
 }
 
 fn eval_mohr_coulomb_safety(_: &Settings, v: &[f64; 4]) -> Result<Eval<4>, Error> {
@@ -1049,22 +1126,33 @@ fn eval_mohr_coulomb_safety(_: &Settings, v: &[f64; 4]) -> Result<Eval<4>, Error
     eval_ok(f, [a - b, a + b, cos / q, (p * cos - c * sin) / q], 0.0)
 }
 
+/// Safety of a stress state against the Mohr-Coulomb line: the radius of the circle that touches the
+/// strength line, c cos(phi) + p sin(phi) with p = (s1 + s3)/2, over the radius of the stress circle
+/// q = (s1 - s3)/2. The stresses are effective stresses in Pa. A value below 1 means the circle crosses
+/// the line.
+///
+/// # Errors
+/// `OutOfRange` for a minor stress or cohesion below 0, a major stress that is not above the minor
+/// stress, or a friction angle outside 0 up to pi/2.
+///
+/// ```
+/// use ricemath_geotech::soil::mohr_coulomb_safety;
+/// let f = mohr_coulomb_safety(300e3, 100e3, 0.0, 30.0_f64.to_radians()).unwrap();
+/// assert!((f - 1.0).abs() < 1e-12);
+/// ```
+pub fn mohr_coulomb_safety(
+    major_stress: f64,
+    minor_stress: f64,
+    cohesion: f64,
+    friction_angle: f64,
+) -> Result<f64, Error> {
+    Ok(eval_mohr_coulomb_safety(
+        &Settings::DEFAULT,
+        &[major_stress, minor_stress, cohesion, friction_angle],
+    )?
+    .value)
+}
+
 forms_plain! {
-    /// Safety of a stress state against the Mohr-Coulomb line: the radius of the circle that touches the
-    /// strength line, c cos(phi) + p sin(phi) with p = (s1 + s3)/2, over the radius of the stress circle
-    /// q = (s1 - s3)/2. The stresses are effective stresses in Pa. A value below 1 means the circle crosses
-    /// the line.
-    ///
-    /// # Errors
-    /// `OutOfRange` for a minor stress or cohesion below 0, a major stress that is not above the minor
-    /// stress, or a friction angle outside 0 up to pi/2.
-    ///
-    /// ```
-    /// use ricemath_geotech::soil::mohr_coulomb_safety;
-    /// let f = mohr_coulomb_safety(300e3, 100e3, 0.0, 30.0_f64.to_radians()).unwrap();
-    /// assert!((f - 1.0).abs() < 1e-12);
-    /// ```
-    mohr_coulomb_safety, mohr_coulomb_safety_u, mohr_coulomb_safety_propagate,
-    eval_mohr_coulomb_safety, 4,
-    [major_stress: POS, minor_stress: POS, cohesion: POS, friction_angle: FRICTION]
+    mohr_coulomb_safety_u, mohr_coulomb_safety_propagate, eval_mohr_coulomb_safety, 4, [major_stress: POS, minor_stress: POS, cohesion: POS, friction_angle: FRICTION]
 }

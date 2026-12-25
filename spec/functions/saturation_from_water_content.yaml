@@ -1,0 +1,9 @@
+name: saturation_from_water_content
+signature: pub fn saturation_from_water_content(water_content: f64, specific_gravity: f64, void_ratio: f64) -> Result<f64, Error>
+formula: "S = w Gs/e"
+units: "all (-)"
+range: "w >= 0, Gs > 0, e > 0, S <= 1"
+errors: "OutOfRange (S above 1 names water_content)"
+settings: "none"
+derivatives: "Gs/e; w/e; -w Gs/e^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"

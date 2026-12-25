@@ -1,0 +1,9 @@
+name: darcy_flow
+signature: pub fn darcy_flow(permeability: f64, gradient: f64, area: f64) -> Result<f64, Error>
+formula: "q = k i A"
+units: "m^3/s"
+range: "k > 0, A > 0, i finite"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "i A; k A; k i"
+citation: "derived from the definition of the quantity (no source text read); read: none"

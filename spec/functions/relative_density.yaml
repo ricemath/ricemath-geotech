@@ -1,0 +1,9 @@
+name: relative_density
+signature: pub fn relative_density(void_ratio: f64, e_max: f64, e_min: f64) -> Result<struct, Error>
+formula: "Dr = (e_max - e)/(e_max - e_min); flag when Dr is outside 0 to 1"
+units: "e (-)"
+range: "e >= 0, e_min >= 0, e_max > e_min"
+errors: "OutOfRange e_max"
+settings: "none"
+derivatives: "-1/(e_max - e_min); (e - e_min)/(e_max - e_min)^2; (e_max - e)/(e_max - e_min)^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"
