@@ -5,7 +5,10 @@
 #![allow(
     clippy::unreadable_literal,
     clippy::float_cmp,
-    clippy::cast_precision_loss
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::many_single_char_names
 )]
 
 use ricemath_geotech::Error;
