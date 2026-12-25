@@ -9,11 +9,12 @@ the passive case) and reduces the weight to (1 - kv) W. For positive theta the t
 fill (the fill lies on the sloping back); this is the sign of the equations of the manual. Lateral pressures are integrated with mpmath.quad. Derivatives are numerical
 differentiation at 50 digits (mpmath.diff). Each line: name, inputs (`;`), value, gradient (`;`).
 """
+import operator
 from pathlib import Path
 
 import mpmath
 
-mpmath.mp.dps = 60
+mpmath.mp.dps = 60  # noqa: vulture
 mpf = mpmath.mpf
 sin, cos, tan, sqrt, pi, atan = mpmath.sin, mpmath.cos, mpmath.tan, mpmath.sqrt, mpmath.pi, mpmath.atan
 
@@ -82,13 +83,15 @@ def sigma(k, g, c, q, act, z):
 
 def lateral(out, act):
     def f(k, g, h, c, q):
-        s = lambda z: sigma(k, g, c, q, act, z)  # noqa: E731
+        def s(z):
+            return sigma(k, g, c, q, act, z)
+
         z0 = (2 * c * sqrt(k) - k * q) / (k * g) if act else mpf(0)
         lo = min(max(z0, mpf(0)), h)
-        kept = mpmath.quad(s, [0, h])
-        kept_m = mpmath.quad(lambda z: s(z) * (h - z), [0, h])
-        cut = mpmath.quad(s, [lo, h]) if lo < h else mpf(0)
-        cut_m = mpmath.quad(lambda z: s(z) * (h - z), [lo, h]) if lo < h else mpf(0)
+        kept = mpf(mpmath.quad(s, [0, h]))
+        kept_m = mpf(mpmath.quad(lambda z: s(z) * (h - z), [0, h]))
+        cut = mpf(mpmath.quad(s, [lo, h])) if lo < h else mpf(0)
+        cut_m = mpf(mpmath.quad(lambda z: s(z) * (h - z), [lo, h])) if lo < h else mpf(0)
         return {"top": lambda: s(0), "bottom": lambda: s(h), "kept": lambda: kept,
                 "arm_kept": lambda: kept_m / kept, "cut": lambda: cut, "arm_cut": lambda: cut_m / cut}[out]()
     return f
@@ -121,14 +124,14 @@ CASES = {
                             (35 * d, 20 * d, 0.0, -10 * d)]),
     "coulomb_kp": (passive, [(30 * d, 0.0, 0.0, 0.0), (30 * d, 15 * d, 0.0, 0.0), (32 * d, 10 * d, 10 * d, 10 * d)]),
     "at_rest_coefficient": (at_rest, [(30 * d, 4.0), (35 * d, 1.0), (25 * d, 2.5)]),
-    "mononobe_okabe_ka": (lambda *a: active(*a[:4], a[4], a[5]),
+    "mononobe_okabe_ka": (active,
                           [(30 * d, 20 * d, 0.0, 0.0, 0.2, 0.0), (30 * d, 15 * d, 5 * d, 5 * d, 0.15, 0.05),
                            (35 * d, 17 * d, 0.0, 0.0, 0.1, -0.05)]),
-    "mononobe_okabe_kp": (lambda *a: passive(*a[:4], a[4], a[5]),
+    "mononobe_okabe_kp": (passive,
                           [(30 * d, 10 * d, 0.0, 0.0, 0.2, 0.0), (35 * d, 15 * d, 0.0, 5 * d, 0.1, 0.05)]),
     "mononobe_okabe_force": (mo_force, [(30 * d, 20 * d, 0.0, 0.0, 0.2, 0.0, 18e3, 5.0),
                                          (32 * d, 15 * d, 5 * d, 5 * d, 0.1, 0.05, 19e3, 4.0)]),
-    "overturning_safety_factor": (lambda a, b: a / b, [(300e3, 100e3), (180e3, 60e3)]),
+    "overturning_safety_factor": (operator.truediv, [(300e3, 100e3), (180e3, 60e3)]),
     "sliding_safety_factor": (lambda v, f, c, b, p, h: (v * tan(f) + c * b + p) / h,
                               [(200e3, 25 * d, 5e3, 3.0, 20e3, 60e3), (150e3, 20 * d, 0.0, 2.5, 0.0, 50e3)]),
     "eccentricity": (lambda b, mr, mo, v: b / 2 - (mr - mo) / v, [(3.0, 400e3, 100e3, 200e3), (4.0, 500e3, 150e3, 180e3)]),
