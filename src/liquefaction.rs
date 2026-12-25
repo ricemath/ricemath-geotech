@@ -94,13 +94,7 @@ pub fn cyclic_stress_ratio_u(
     sigma_v_eff: Measured<f64>,
     r_d: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainError> {
-    cyclic_stress_ratio_with_u(
-        &Settings::DEFAULT,
-        a_max_over_g,
-        sigma_v,
-        sigma_v_eff,
-        r_d,
-    )
+    cyclic_stress_ratio_with_u(&Settings::DEFAULT, a_max_over_g, sigma_v, sigma_v_eff, r_d)
 }
 
 /// As [`cyclic_stress_ratio_u`] with the settings of the caller; their standard deviation counts.
