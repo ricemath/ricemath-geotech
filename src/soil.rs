@@ -76,7 +76,7 @@ fn water(s: &Settings) -> Result<f64, Error> {
 }
 
 /// Check the correlation matrix: symmetric, unit diagonal, positive semidefinite.
-fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
+pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     let tol = 1.0 / 1e9; // exact-ok: tolerance of a matrix test
     for i in 0..N {
