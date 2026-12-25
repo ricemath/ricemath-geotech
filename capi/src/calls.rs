@@ -355,3 +355,181 @@ pub unsafe extern "C" fn rm_geotech_equivalent_permeability(
         })
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// wall (no function of this module takes settings, so there are no `_with` calls)
+
+use ricemath_geotech::wall;
+
+/// The active and passive coefficients.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct rm_geotech_earth_pressure_coefficients {
+    pub ka: f64,
+    pub kp: f64,
+}
+
+/// The pressures (Pa) and forces (N/m) of a Rankine wall. `has_arm_kept` and `has_arm_cut` are 1 when the arm is defined.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct rm_geotech_lateral_force {
+    pub top_pressure: f64,
+    pub bottom_pressure: f64,
+    pub force_kept: f64,
+    pub has_arm_kept: i32,
+    pub arm_kept: f64,
+    pub force_cut: f64,
+    pub has_arm_cut: i32,
+    pub arm_cut: f64,
+}
+
+/// A force on a wall (N/m) with its arms (m).
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct rm_geotech_wall_force {
+    pub vertical: f64,
+    pub horizontal: f64,
+    pub arm_x: f64,
+    pub arm_y: f64,
+}
+
+/// The stability numbers of a retaining wall.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct rm_geotech_wall_stability {
+    pub vertical: f64,
+    pub horizontal: f64,
+    pub resisting_moment: f64,
+    pub overturning_moment: f64,
+    pub overturning: f64,
+    pub sliding: f64,
+    pub eccentricity: f64,
+    pub q_max: f64,
+    pub q_min: f64,
+}
+
+impl From<wall::RankineCoefficients> for rm_geotech_earth_pressure_coefficients {
+    fn from(k: wall::RankineCoefficients) -> Self {
+        Self { ka: k.ka, kp: k.kp }
+    }
+}
+
+impl From<wall::CoulombCoefficients> for rm_geotech_earth_pressure_coefficients {
+    fn from(k: wall::CoulombCoefficients) -> Self {
+        Self { ka: k.ka, kp: k.kp }
+    }
+}
+
+export_scalar!(rm_geotech_rankine_ka, "Rankine active coefficient (phi and beta in rad).", wall::rankine_ka, [phi, beta]);
+export_scalar!(rm_geotech_rankine_kp, "Rankine passive coefficient (phi and beta in rad).", wall::rankine_kp, [phi, beta]);
+export_record!(rm_geotech_rankine_coefficients, "Rankine active and passive coefficients (phi and beta in rad).", wall::rankine_coefficients, [phi, beta], rm_geotech_earth_pressure_coefficients);
+export_scalar!(rm_geotech_rankine_tension_crack_depth, "Depth of the tension crack, m.", wall::rankine_tension_crack_depth, [c, gamma, ka]);
+export_scalar!(rm_geotech_coulomb_ka, "Coulomb active coefficient (angles in rad).", wall::coulomb_ka, [phi, delta, beta, theta]);
+export_scalar!(rm_geotech_coulomb_kp, "Coulomb passive coefficient (angles in rad).", wall::coulomb_kp, [phi, delta, beta, theta]);
+export_record!(rm_geotech_coulomb_coefficients, "Coulomb active and passive coefficients (angles in rad).", wall::coulomb_coefficients, [phi, delta, beta, theta], rm_geotech_earth_pressure_coefficients);
+export_scalar!(rm_geotech_at_rest_coefficient, "At-rest coefficient from the friction angle (rad) and the OCR.", wall::at_rest_coefficient, [phi, ocr]);
+export_scalar!(rm_geotech_mononobe_okabe_ka, "Mononobe-Okabe active coefficient (angles in rad).", wall::mononobe_okabe_ka, [phi, delta, beta, theta, kh, kv]);
+export_scalar!(rm_geotech_mononobe_okabe_kp, "Mononobe-Okabe passive coefficient (angles in rad).", wall::mononobe_okabe_kp, [phi, delta, beta, theta, kh, kv]);
+export_scalar!(rm_geotech_mononobe_okabe_force, "Mononobe-Okabe active force, N/m.", wall::mononobe_okabe_force, [phi, delta, beta, theta, kh, kv, gamma, h]);
+export_scalar!(rm_geotech_overturning_safety_factor, "Safety factor against overturning.", wall::overturning_safety_factor, [resisting_moment, overturning_moment]);
+export_scalar!(rm_geotech_sliding_safety_factor, "Safety factor against sliding.", wall::sliding_safety_factor, [vertical, base_friction, adhesion, b, passive, horizontal]);
+export_scalar!(rm_geotech_eccentricity, "Eccentricity of the base resultant, m.", wall::eccentricity, [b, resisting_moment, overturning_moment, vertical]);
+export_scalar!(rm_geotech_base_pressure_max, "Largest base pressure, Pa.", wall::base_pressure_max, [vertical, b, e]);
+export_scalar!(rm_geotech_base_pressure_min, "Smallest base pressure, Pa.", wall::base_pressure_min, [vertical, b, e]);
+
+/// Rankine lateral pressures and forces. `active` is 1 for the active state and 0 for the passive state.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_geotech_rankine_lateral_force(
+    k: f64,
+    gamma: f64,
+    h: f64,
+    c: f64,
+    surcharge: f64,
+    active: i32,
+    out: *mut rm_geotech_lateral_force,
+    detail: *mut rm_geotech_detail,
+) -> i32 {
+    // SAFETY: the contract of this export is in the header.
+    unsafe {
+        guard(detail, || {
+            let o = tri!(out_ptr(out), detail);
+            match wall::rankine_lateral_force(k, gamma, h, c, surcharge, active != 0) {
+                Ok(v) => {
+                    o.write(rm_geotech_lateral_force {
+                        top_pressure: v.top_pressure,
+                        bottom_pressure: v.bottom_pressure,
+                        force_kept: v.force_kept,
+                        has_arm_kept: i32::from(v.arm_kept.is_some()),
+                        arm_kept: v.arm_kept.unwrap_or(0.0),
+                        force_cut: v.force_cut,
+                        has_arm_cut: i32::from(v.arm_cut.is_some()),
+                        arm_cut: v.arm_cut.unwrap_or(0.0),
+                    });
+                    RM_GEOTECH_OK
+                }
+                Err(e) => {
+                    let (s, d) = error_status(&e);
+                    finish(s, d, detail)
+                }
+            }
+        })
+    }
+}
+
+/// Stability of a retaining wall from `n` forces, the base width `b` (m), the base friction, the adhesion and the passive force.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_geotech_retaining_wall_stability(
+    forces: *const rm_geotech_wall_force,
+    n: usize,
+    b: f64,
+    base_friction: f64,
+    adhesion: f64,
+    passive: f64,
+    out: *mut rm_geotech_wall_stability,
+    detail: *mut rm_geotech_detail,
+) -> i32 {
+    // SAFETY: the contract of this export is in the header.
+    unsafe {
+        guard(detail, || {
+            if forces.is_null() {
+                return fail(RM_GEOTECH_ERR_NULL_POINTER, detail);
+            }
+            if (forces as usize) % align_of::<rm_geotech_wall_force>() != 0 {
+                return fail(RM_GEOTECH_ERR_MISALIGNED, detail);
+            }
+            let o = tri!(out_ptr(out), detail);
+            // SAFETY: the caller gives `n` readable force records at `forces`; they are aligned (checked).
+            let raw = slice::from_raw_parts(forces, n);
+            // The record has the field order of the Rust struct; build the Rust values one by one.
+            let fs: std::vec::Vec<wall::WallForce> = raw
+                .iter()
+                .map(|f| wall::WallForce {
+                    vertical: f.vertical,
+                    horizontal: f.horizontal,
+                    arm_x: f.arm_x,
+                    arm_y: f.arm_y,
+                })
+                .collect();
+            match wall::retaining_wall_stability(&fs, b, base_friction, adhesion, passive) {
+                Ok(v) => {
+                    o.write(rm_geotech_wall_stability {
+                        vertical: v.vertical,
+                        horizontal: v.horizontal,
+                        resisting_moment: v.resisting_moment,
+                        overturning_moment: v.overturning_moment,
+                        overturning: v.overturning,
+                        sliding: v.sliding,
+                        eccentricity: v.eccentricity,
+                        q_max: v.q_max,
+                        q_min: v.q_min,
+                    });
+                    RM_GEOTECH_OK
+                }
+                Err(e) => {
+                    let (s, d) = error_status(&e);
+                    finish(s, d, detail)
+                }
+            }
+        })
+    }
+}
