@@ -186,6 +186,9 @@ macro_rules! export_propagate_with {
 /// The one table of the forms that are equal: C name of `_u`, C name of `_propagate`, the two Rust functions
 /// and the inputs. It writes both exports of each row and the list `FORMS` that the tests compare with the
 /// public functions of the crate.
+/// The most inputs of one row.
+pub const MAX_INPUTS: usize = 12;
+
 macro_rules! forms_table {
     (
         plain { $(($cu:ident, $cp:ident, $fu:path, $fp:path, [$($a:ident),+]),)+ }
@@ -206,6 +209,100 @@ macro_rules! forms_table {
             $((stringify!($fu), stringify!($fp), [$(stringify!($a)),+].len(), false),)+
             $((stringify!($wfu), stringify!($wfp), [$(stringify!($wa)),+].len(), true),)+
         ];
+
+        /// The Rust `_propagate` call of the row `name` (default settings): the output and the gradient in the
+        /// first entries of the array. For the tests; `None` when the name or the length is not known.
+        #[doc(hidden)]
+        #[must_use]
+        pub fn rust_reference(
+            name: &str,
+            values: &[f64],
+            std_devs: &[f64],
+        ) -> Option<Result<(Uncertain<f64>, [f64; MAX_INPUTS]), UncertainError>> {
+            $(
+                if name == stringify!($fp) {
+                    let v: [f64; { [$(stringify!($a)),+].len() }] = values.try_into().ok()?;
+                    let s: [f64; { [$(stringify!($a)),+].len() }] = std_devs.try_into().ok()?;
+                    return Some($fp(&v, &s, None).map(|p| {
+                        let mut g = [0.0; MAX_INPUTS];
+                        g[..p.gradient.len()].copy_from_slice(&p.gradient);
+                        (p.output, g)
+                    }));
+                }
+            )+
+            $(
+                if name == stringify!($wfp) {
+                    let v: [f64; { [$(stringify!($wa)),+].len() }] = values.try_into().ok()?;
+                    let s: [f64; { [$(stringify!($wa)),+].len() }] = std_devs.try_into().ok()?;
+                    return Some($wfp(&Settings::DEFAULT, &v, &s, None).map(|p| {
+                        let mut g = [0.0; MAX_INPUTS];
+                        g[..p.gradient.len()].copy_from_slice(&p.gradient);
+                        (p.output, g)
+                    }));
+                }
+            )+
+            None
+        }
+
+        /// The C `_propagate` export of the row `name`, called with the default settings block when the row
+        /// takes one. For the tests; `None` when the name is not known.
+        #[doc(hidden)]
+        #[must_use]
+        #[allow(clippy::too_many_arguments)]
+        pub unsafe fn c_propagate(
+            name: &str,
+            values: *const f64,
+            std_devs: *const f64,
+            correlation: *const f64,
+            out: *mut rm_geotech_uncertain,
+            gradient: *mut f64,
+            detail: *mut rm_geotech_detail,
+        ) -> Option<i32> {
+            $(
+                if name == stringify!($fp) {
+                    // SAFETY: the caller keeps the contract of the export.
+                    return Some(unsafe { $cp(values, std_devs, correlation, out, gradient, detail) });
+                }
+            )+
+            $(
+                if name == stringify!($wfp) {
+                    let dflt = Settings::DEFAULT;
+                    let d: *const c_void = (&raw const dflt).cast();
+                    // SAFETY: the caller keeps the contract of the export; `d` points to valid settings.
+                    return Some(unsafe { $wcp(d, values, std_devs, correlation, out, gradient, detail) });
+                }
+            )+
+            None
+        }
+
+        /// The C `_u` export of the row whose `_propagate` function is `name`, with the default settings
+        /// block when the row takes one. `measured` has one entry for each input. For the tests.
+        #[doc(hidden)]
+        #[must_use]
+        pub unsafe fn c_u(
+            name: &str,
+            measured: &[rm_geotech_measured],
+            out: *mut rm_geotech_uncertain,
+            detail: *mut rm_geotech_detail,
+        ) -> Option<i32> {
+            $(
+                if name == stringify!($fp) {
+                    let [$($a),+]: [rm_geotech_measured; { [$(stringify!($a)),+].len() }] = measured.try_into().ok()?;
+                    // SAFETY: the caller keeps the contract of the export.
+                    return Some(unsafe { $cu($($a,)+ out, detail) });
+                }
+            )+
+            $(
+                if name == stringify!($wfp) {
+                    let [$($wa),+]: [rm_geotech_measured; { [$(stringify!($wa)),+].len() }] = measured.try_into().ok()?;
+                    let dflt = Settings::DEFAULT;
+                    let d: *const c_void = (&raw const dflt).cast();
+                    // SAFETY: the caller keeps the contract of the export; `d` points to valid settings.
+                    return Some(unsafe { $wcu(d, $($wa,)+ out, detail) });
+                }
+            )+
+            None
+        }
     };
 }
 
