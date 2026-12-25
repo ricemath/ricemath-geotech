@@ -23,3 +23,4 @@ see `spec/calibrations/README.md`.
 | Title | Address | Date | sha256 | Terms | What is used |
 |---|---|---|---|---|---|
 | CODATA recommended values of the fundamental physical constants: 2022 (Mohr, Newell, Taylor, Tiesinga) | https://arxiv.org/pdf/2409.03787 | 2026-12-25 | e28b75e78eb78978772f8bd7fb61735e62c9f7532e25d77afaf8183321c8d1a5 | arXiv e-print; the task text states the arXiv non-exclusive licence or a more open one. The file itself prints no licence line. It is read and cited; its text is not republished. | The numbers of Table XXXII for G, c, h, k, e and the Stefan-Boltzmann constant. Read: direct. |
+| https://www.wbdg.org/FFC/DOD/UFC/ufc_3_220_20_2025.pdf | 2026-12-25 | 9e4376d730b0bcae7daffb1c2afabf31a85622fb471541f0ce33eba4bcec204f | docs/sources/ufc-3-220-20-2025.pdf |
