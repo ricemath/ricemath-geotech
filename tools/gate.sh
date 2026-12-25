@@ -64,6 +64,18 @@ echo "== C example: output compared with capi/examples/batch.expected"
 cc -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -Icapi/include capi/examples/batch.c target/debug/libricemath_geotech_capi.a -lpthread -ldl -lm -o "$smoke_dir/batch"
 "$smoke_dir/batch" | diff - capi/examples/batch.expected
 "$smoke_dir/smoke"
+echo "== WebAssembly: build the file and replay the reference files and spec/config_cases.tsv"
+sh wasm/build.sh
+node wasm/tests/replay.mjs wasm/ricemath_geotech.wasm
+echo "== JavaScript package @ricemath/geotech: generated files, types (tsc strict), Node tests, user page"
+python3 tools/gen_wasm_js.py --check
+if ! command -v tsc >/dev/null 2>&1; then
+    echo "gate: missing tool: tsc (TypeScript)" >&2
+    exit 1
+fi
+tsc -p wasm/js/tsconfig.json
+node wasm/js/tests/api.test.mjs
+node wasm/js/tests/readme.test.mjs
 echo "== microcontroller: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
