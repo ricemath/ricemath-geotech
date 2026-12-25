@@ -35,7 +35,7 @@ SI everywhere: m, kg, s, N, Pa, rad, K. Another unit is in the name of the argum
 |---|---|
 | `GEOTECH-SETTINGS-AND-CONFIG-TEXT-RS` (done) | settings, cited constants and the config text forms |
 | `GEOTECH-EXACT-NUMBERS-STAY-EXACT-RS` | exact numbers: fractions in code and config text, and the gate check |
-| `GEOTECH-SOIL-PHASES-STRENGTH-AND-SEEPAGE-RS` | soil phase relations, effective stress, seepage and shear strength |
+| `GEOTECH-SOIL-PHASES-STRENGTH-AND-SEEPAGE-RS` (done) | soil phase relations, effective stress, seepage and shear strength |
 | `GEOTECH-SHALLOW-FOUNDATION-BEARING-CAPACITY-RS` | bearing capacity of shallow foundations by four methods |
 | `GEOTECH-EARTH-PRESSURE-AND-RETAINING-WALLS-RS` | earth pressure coefficients, wall forces and wall stability |
 | `GEOTECH-STRESS-UNDER-LOADS-AND-SETTLEMENT-RS` | stress increase under loads, consolidation and settlement |

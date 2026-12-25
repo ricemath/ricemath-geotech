@@ -4,6 +4,11 @@ A number that a paper measured or chose is a setting with a citation. The librar
 CODATA 2022 (`constants.gravitational_constant`, `speed_of_light`, `planck_constant`, `boltzmann_constant`,
 `elementary_charge`, `stefan_boltzmann_constant`). You can change each of them in three ways.
 
+The library has one more setting: `unit_weight_water`, in N/m^3 (default 9806.65: 1000 kg/m^3 times the standard
+gravity, exact by choice, above 0). It is a field of `Settings`, a line of a `.yml` file under `geotech:`
+(`unit_weight_water: 9810`, with `unit_weight_water_sd` for a standard deviation) and the variable
+`RICEMATH_GEOTECH_UNIT_WEIGHT_WATER`.
+
 ## 1. An attribute
 
 ```rust

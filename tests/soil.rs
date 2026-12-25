@@ -461,7 +461,15 @@ fn the_unit_weight_of_water_is_a_setting_in_config_text() {
         .unwrap();
     let m = s.get("unit_weight_water").unwrap();
     assert_eq!((m.value(), m.std_dev()), (9810.0, 5.0));
-    let back = Settings::from_yaml(&s.yaml()).unwrap();
+    let back = Settings::from_yaml(&s.yaml().to_string()).unwrap();
     assert_eq!(back, s);
     assert!(s.set("unit_weight_water", Measured::exact(0.0)).is_err());
+}
+
+#[test]
+fn the_unit_weight_of_water_is_read_from_an_env_line() {
+    let mut s = S;
+    s.apply_env_text("RICEMATH_GEOTECH_UNIT_WEIGHT_WATER=9810\n")
+        .unwrap();
+    assert_eq!(s.get("unit_weight_water").unwrap().value(), 9810.0);
 }
