@@ -16,3 +16,7 @@ packages = ["pyrmathgeotech"]
 
 [tool.setuptools.package-data]
 pyrmathgeotech = ["py.typed", "_lib/*"]
+
+[tool.vulture]
+# Result fields and enum members are public API read by callers, not by this package.
+ignore_names = ["CIRCULAR", "dry", "moist", "saturated", "buoyant", "outside_limits", "velocity", "flow", "kp", "term_c", "term_q", "term_g", "weight", "width", "arm_x", "arm_y", "overturning", "sliding", "q_max", "q_min", "NEAR_LIMIT", "OUTSIDE_CALIBRATION", "input", "warning"]

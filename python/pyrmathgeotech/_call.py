@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ctypes
 from collections.abc import Callable, Sequence
+from itertools import chain
 from typing import Any
 
 from . import _native as _n
@@ -93,7 +94,7 @@ def _run_uncertain(name, form, names, args, s, correlation, d) -> Uncertain:
             raise ValueError(f"correlation must be a {n}x{n} matrix")
         arr = (_D * n)
         values, sds = arr(*[m.value for m in measured]), arr(*[m.std_dev for m in measured])
-        corr = (_D * (n * n))(*[x for r in rows for x in r])
+        corr = (_D * (n * n))(*chain.from_iterable(rows))
         grad = arr()
         lead = form["propagate_settings"]
         types = ([ctypes.c_void_p] if lead else []) + [_DP, _DP, _DP, ctypes.POINTER(UncertainC), _DP,
