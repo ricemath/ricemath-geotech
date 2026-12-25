@@ -12,7 +12,7 @@
 //!    standard deviation.
 //! 3. The library is `no_std`, does not allocate memory and has one dependency (`libm`).
 //!
-//! Status: in development. This version has the modules `soil` and `bearing`.
+//! Status: in development. This version has the modules `soil`, `bearing` and `wall`.
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
@@ -23,6 +23,7 @@ pub mod exact;
 pub mod settings;
 pub mod soil;
 pub mod uncertain;
+pub mod wall;
 
 pub use error::Error;
 
