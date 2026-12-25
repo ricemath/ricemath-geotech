@@ -1,4 +1,6 @@
 """Checks of the function wrappers, stdlib only. Run by tests/python_functions.rs. Arguments: repo root."""
+# pyright: reportAttributeAccessIssue=false, reportOperatorIssue=false, reportArgumentType=false
+import contextlib
 import ctypes
 import math
 import os
@@ -33,7 +35,9 @@ def direct(name, vals):
 replayed, exact_checked, names = 0, 0, set()
 data = os.path.join(root, "tests", "data")
 for fname in sorted(os.listdir(data)):
-    for row in open(os.path.join(data, fname), encoding="utf-8").read().splitlines():
+    with open(os.path.join(data, fname), encoding="utf-8") as fh:
+        rows = fh.read().splitlines()
+    for row in rows:
         cols = row.split("\t")
         if len(cols) < 3 or cols[0] not in f.FORMS or f.FORMS[cols[0]]["out"] != "double":
             continue
@@ -96,16 +100,12 @@ plain = g.rankine_ka(a, b)
 ident = g.rankine_ka(a, b, correlation=[[1, 0], [0, 1]])
 assert math.isclose(plain.std_dev, ident.std_dev, rel_tol=1e-12) and len(ident.gradient) == 2
 assert g.rankine_ka(a, b, correlation=[[1, 0.9], [0.9, 1]]).std_dev != ident.std_dev
-try:
+with contextlib.suppress(ValueError):
     g.rankine_ka(a, b, correlation=[[1]])
     raise AssertionError("bad matrix")
-except ValueError:
-    pass
-try:
+with contextlib.suppress(TypeError):
     g.rankine_ka(0.5, 0.1, correlation=[[1, 0], [0, 1]])
     raise AssertionError("correlation with plain numbers")
-except TypeError:
-    pass
 assert g.Shape.SQUARE == 1 and g.Shape["CIRCULAR"].value == 2
 cal = g.calibrations()
 assert cal and all(isinstance(k, str) and v for k, v in cal.items())
