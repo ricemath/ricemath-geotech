@@ -1,3 +1,4 @@
 start: plan = read AGENTS/soil.rs patterns, read UFC pp325-334 text, write src/bearing.rs + oracle + tests + docs.
 read UFC text pp325-334; next view Table 5-8 image, write src/bearing.rs
 - 2026-12-25T20:47:43Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-43c7ab215a6a4b4baee4bb0c5af262bc.md.
+design: AD dual-number eval in src/bearing.rs; settings local_shear_fraction + set ufc_table_5_2 (Terzaghi Ng col). checking Fig 5-5 for Vesic Ng
