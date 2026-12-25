@@ -4,13 +4,15 @@ import subprocess
 import sys
 import tempfile
 import threading
+from contextlib import suppress
 from fractions import Fraction
+from pathlib import Path
 
 root = sys.argv[1]
 sys.path.insert(0, os.path.join(root, "python"))
 os.environ.pop("RICEMATH_CONFIG", None)
-import pyrmathgeotech as g  # noqa: E402
-from pyrmathgeotech import ConfigError, Settings, load_env_file  # noqa: E402
+import pyrmathgeotech as g
+from pyrmathgeotech import ConfigError, Settings, load_env_file
 
 
 def unescape(s):
@@ -48,15 +50,14 @@ assert s.local_shear_fraction == 1 / 3
 s.unit_weight_water = (9800.0, 5.0)
 assert s.unit_weight_water == (9800.0, 5.0)
 s.constants = "codata2022"
-assert s.constants.speed_of_light == 299792458 and s.constants.gravitational_constant.std_dev > 0
+assert s.constants.speed_of_light == 299792458\
+    and s.constants.gravitational_constant.std_dev > 0
 c = s.copy()
 assert c == s and c.fingerprint() == s.fingerprint() and c.fingerprint() != Settings().fingerprint()
 assert Settings().apply_yaml(s.yaml()) > 0
-try:
-    s.nonsense = 1
+with suppress(AttributeError):
+    setattr(s, "nonsense", 1)  # noqa: B010
     raise SystemExit("wrong key accepted")
-except AttributeError:
-    pass
 try:
     s.set("constants.gravity", 1)
     raise SystemExit("wrong key accepted")
@@ -67,13 +68,12 @@ except ConfigError as e:
 with tempfile.TemporaryDirectory() as tmp:
     yml = os.path.join(tmp, "ricemath.yml")
     envf = os.path.join(tmp, ".env")
-    with open(yml, "w") as f:
-        f.write("geotech:\n  unit_weight_water: 9000\n  equivalent_stress_fraction: 0.5\n")
-    with open(envf, "w") as f:
-        f.write("RICEMATH_GEOTECH_EQUIVALENT_STRESS_FRACTION=0.7\nOTHER=1\n")
-    before = dict(os.environ)
+    Path(yml).write_text(
+        "geotech:\n  unit_weight_water: 9000\n  equivalent_stress_fraction: 0.5\n")
+    Path(envf).write_text("RICEMATH_GEOTECH_EQUIVALENT_STRESS_FRACTION=0.7\nOTHER=1\n")
+    before = os.environ.copy()
     e = load_env_file(envf)
-    assert dict(os.environ) == before and e.equivalent_stress_fraction == 0.7
+    assert os.environ.copy() == before and e.equivalent_stress_fraction == 0.7
     f1 = Settings.from_file(yml)
     assert f1.unit_weight_water == 9000 and f1.equivalent_stress_fraction == 0.5
     env = {"RICEMATH_GEOTECH_EQUIVALENT_STRESS_FRACTION": "0.6", "PATH": "x"}
@@ -89,20 +89,19 @@ with tempfile.TemporaryDirectory() as tmp:
     # 4. RICEMATH_CONFIG in a new process; file, then environment
     code = ("import pyrmathgeotech as g;"
             "print(g.settings.unit_weight_water, g.settings.equivalent_stress_fraction)")
-    run_env = dict(os.environ, RICEMATH_CONFIG=yml, PYTHONPATH=os.path.join(root, "python"),
-                  RICEMATH_GEOTECH_EQUIVALENT_STRESS_FRACTION="0.6")
-    r = subprocess.run([sys.executable, "-c", code], env=run_env, capture_output=True, text=True)
+    run_env = os.environ | {"RICEMATH_CONFIG": yml, "PYTHONPATH": os.path.join(root, "python"),
+                            "RICEMATH_GEOTECH_EQUIVALENT_STRESS_FRACTION": "0.6"}
+    r = subprocess.run([sys.executable, "-c", code], env=run_env, capture_output=True, text=True, check=False)
     assert r.returncode == 0 and r.stdout.split() == ["9000.0", "0.6"], (r.stdout, r.stderr)
     # wrong file at import: names the file and the line
     bad = os.path.join(tmp, "bad.yml")
-    with open(bad, "w") as f:
-        f.write("geotech:\n  nope: 1\n")
+    Path(bad).write_text("geotech:\n  nope: 1\n")
     run_env["RICEMATH_CONFIG"] = bad
-    r = subprocess.run([sys.executable, "-c", code], env=run_env, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-c", code], env=run_env, capture_output=True, text=True, check=False)
     assert r.returncode != 0 and "bad.yml" in r.stderr and "line 2" in r.stderr, r.stderr
 
 # 5. 4 threads, each with its own Settings
-results = [None] * 4
+results: list = [None] * 4
 
 
 def work(i):

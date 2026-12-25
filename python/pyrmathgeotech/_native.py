@@ -55,7 +55,7 @@ _p, _sz, _i32 = ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int32
 _cp, _dp = ctypes.c_char_p, ctypes.POINTER(Detail)
 
 
-def _sig(name: str, args: list, res=_i32) -> None:
+def _sig(name: str, args: list, res: type = _i32) -> None:
     fn = getattr(lib, name)
     fn.argtypes = args
     fn.restype = res

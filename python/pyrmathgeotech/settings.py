@@ -7,7 +7,7 @@ from __future__ import annotations
 import ctypes
 import os
 from fractions import Fraction
-from typing import NamedTuple, Union
+from typing import NamedTuple
 
 from . import _native as _n
 from .errors import ConfigError, from_status
@@ -23,9 +23,6 @@ class Value(NamedTuple):
     std_dev: float
 
 
-Number = Union[int, float, Fraction, "tuple[Union[int, float, Fraction], float]"]
-
-
 def _detail() -> _n.Detail:
     return _n.Detail()
 
@@ -37,7 +34,7 @@ def _b(text: str) -> bytes:
 class _SetView:
     """The coefficients of a set field: `settings.constants.speed_of_light`."""
 
-    def __init__(self, owner: "Settings", field: str) -> None:
+    def __init__(self, owner: Settings, field: str) -> None:
         object.__setattr__(self, "_owner", owner)
         object.__setattr__(self, "_field", field)
 
@@ -53,6 +50,9 @@ class _SetView:
 
 class Settings:
     """All settings of the library. `Settings()` gives the defaults."""
+
+    _ptr: ctypes.c_void_p
+    _fields: dict
 
     def __init__(self) -> None:
         size, align = _n.lib.rm_geotech_settings_size(), _n.lib.rm_geotech_settings_align()
@@ -171,7 +171,7 @@ class Settings:
         return used_total
 
     @classmethod
-    def from_file(cls, path) -> "Settings":
+    def from_file(cls, path) -> Settings:
         """Read a `.yml` file on top of the defaults."""
         s = cls()
         s.apply_file(path)
@@ -183,7 +183,7 @@ class Settings:
         return self.apply_yaml(text, source=str(path))
 
     @classmethod
-    def from_env(cls, environ=None) -> "Settings":
+    def from_env(cls, environ=None) -> Settings:
         s = cls()
         s.apply_environ(environ)
         return s
@@ -201,7 +201,7 @@ class Settings:
         self._check(_n.lib.rm_geotech_settings_fingerprint(self._ptr, ctypes.byref(out), d), d)
         return out.value
 
-    def copy(self) -> "Settings":
+    def copy(self) -> Settings:
         s = Settings()
         s.apply_yaml(self.yaml())
         return s
