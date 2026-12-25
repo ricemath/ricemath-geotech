@@ -19,7 +19,7 @@ include = [
 publish = false
 
 [workspace]
-members = [".", "capi"]
+members = [".", "capi", "wasm"]
 
 [lib]
 name = "ricemath_geotech"
