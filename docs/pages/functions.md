@@ -195,3 +195,58 @@ assert!((circular_load_stress(1.0, 1.0, 1.0).unwrap() - 0.646446609407).abs() < 
 ```
 
 When not to use this: soft or layered ground where strains are large, or loads that change fast. Use field data.
+
+## Slopes (module `slope`)
+
+This module gives the safety factor of an infinite slope: a soil layer of constant depth over a plane that is parallel to the ground. It is for students and engineers who check a shallow slide by hand. The water version covers a water table at a part `m` of the depth with seepage along the slope.
+
+Worked example: a slope of 20 degrees, a slip plane 5 m deep, unit weight 18 kN/m^3, c = 5 kPa and phi = 30 degrees (dry) give F = 1.7591. With standard deviations of 0.02 rad for the slope angle, 1 kPa for c and 0.03 rad for phi, the result is 1.759 +/- 0.157.
+
+```rust
+use ricemath_geotech::slope::infinite_slope_safety;
+let f = infinite_slope_safety(20.0_f64.to_radians(), 5.0, 18e3, 5e3, 30.0_f64.to_radians()).unwrap();
+assert!((f - 1.7591150307).abs() < 1e-9);
+```
+
+Functions: `infinite_slope_safety(beta, h, gamma, c, phi)` and `infinite_slope_safety_water(beta, h, gamma, gamma_sat, gamma_w, c, phi, m)`, each with the forms `_u` and `_propagate`. Neither uses a setting.
+
+Slices: `fellenius_slices(slices)` (ordinary method), `bishop_simplified_slices(slices, max_iterations, tolerance)` (iteration; the outcome has `factor`, `iterations`, `converged` and `low_m_a`, a flag for `m_a` below 0.2) and the helper `circle_slices(...)`, which cuts a circle under a straight slope into slices in a caller buffer (`&mut [Slice]`; the weight uses the ground height at the middle of each slice). A `Slice` has `weight`, `width`, `alpha`, `u`, `c` and `phi`. The forms `_u` and `_propagate` take a standard deviation and, for `_propagate`, a gradient buffer for each slice. One slice with `u = 0` and `c = 0` gives `tan(phi)/tan(alpha)` in both methods. Example: a 5 m high slope of 35 degrees, a circle of radius 9.5 m with centre (3, 9) m, 12 slices, 18 kN/m^3, c = 5 kPa, phi = 25 degrees and `ru = 0.2` give F = 3.69 (ordinary) and 3.86 (Bishop); with 5 % on c and 0.03 rad on phi for each slice, the standard deviation comes from `bishop_simplified_slices_u`.
+
+When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.
+
+## Piles (module `pile`)
+
+This module gives the axial capacity of one pile and of a pile group from the definitions in UFC 3-220-20, chapter 6: side resistance by the alpha method (clay) and the beta method (effective stress), tip resistance, the sum, the allowable load and the group capacity. It is for students and engineers who check a pile by hand. The empirical factors (`alpha`, `beta`, `Nc`, `Nq`, the group efficiency, the factor of safety) are arguments with no default.
+
+Worked example: a pile of perimeter 1.2 m and length 10 m in clay with cu = 50 kPa, alpha = 0.6 (standard deviation 0.1) and a tip area of 0.1 m^2 with Nc = 9 (cu has a standard deviation of 8 kPa) has a nominal capacity of 0.6 x 50 kPa x 1.2 x 10 + 0.1 x 9 x 50 kPa = 405 kN; the standard deviation is 88 kN (linear propagation, with cu shared by both terms).
+
+```rust
+use ricemath_geotech::pile::{pile_alpha_side, pile_tip, pile_total_capacity};
+let side = pile_alpha_side(0.6, 50e3, 1.2, 10.0).unwrap();
+let tip = pile_tip(0.1, 50e3, 9.0, 0.0, 0.0).unwrap();
+assert_eq!(pile_total_capacity(&[side], tip).unwrap(), 405e3);
+```
+
+Functions, each with the forms `_u` and `_propagate`: `pile_alpha_side(alpha, cu, p, l)`, `pile_beta(k, delta)`, `pile_beta_side(beta, sigma_v_eff, p, l)`, `pile_tip(area, c, nc, sigma_v_eff, nq)`, `pile_allowable_load(q_ult, fs)`, `pile_alpha_transition(su, pa, coefficient, exponent)` (Eq. 6-9; the manual prints 0.28 and -0.44), `pile_block_capacity(b, l, z, side_shear, base_resistance)` and `pile_group_capacity(n, single, efficiency, block)` (Eq. 6-37). `pile_total_capacity(side, tip)` adds layers (plain only). Layers are caller slices: call the side function for each layer. No function uses a setting. The group efficiency comes from Table 6-26 as an argument; no formula from the spacing is built.
+
+When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.
+
+## Liquefaction (module `liquefaction`)
+
+These functions give a first check of the liquefaction of a level sand layer in an earthquake: the cyclic stress
+ratio that the earthquake demands, the factor that scales the resistance to the magnitude, and the factor of safety.
+A geotechnical engineer who screens a site needs them.
+
+Functions, each with the forms `_u` and `_propagate`: `cyclic_stress_ratio(a_max_over_g, sigma_v, sigma_v_eff, r_d)` = f (a/g) (sigma_v/sigma_v') r_d (NIST GCR 99-777 Eq. 2.1; `cyclic_stress_ratio_with` and `cyclic_stress_ratio_with_u` take the setting `equivalent_stress_fraction`, default 0.65), `magnitude_scaling_factor(m, n)` = (M/7.5)^n (Eq. 2.13; `magnitude_scaling_factor_set(m, &MsfSet::NCEER_LOWER)` with n = -2.56, or `MsfSet::NCEER_UPPER` with n = -3.3 for M at or below 7.5) and `liquefaction_safety(crr75, msf, csr)` = CRR7.5 MSF / CSR. Units: stresses in Pa; the other values have no unit. `r_d` is an argument. The clean-sand curve of CRR7.5 against (N1)60 is not built: the caller gives `crr75`.
+
+Example with uncertainty: a_max/g = 0.25 (sd 0.03), sigma_v = 120 kPa, sigma_v' = 70 kPa (sd 5 kPa), r_d = 0.7 (sd 0.04):
+
+```rust
+use ricemath_geotech::{liquefaction::cyclic_stress_ratio_u, uncertain::Measured};
+let csr = cyclic_stress_ratio_u(
+    Measured::new(0.25, 0.03).unwrap(), Measured::exact(120e3),
+    Measured::new(70e3, 5e3).unwrap(), Measured::new(0.7, 0.04).unwrap()).unwrap();
+// csr.value is 0.195 with a standard deviation of about 0.03
+```
+
+When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.

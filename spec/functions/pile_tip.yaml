@@ -1,0 +1,9 @@
+name: pile_tip
+signature: pub fn pile_tip(area: f64, c: f64, nc: f64, sigma_v_eff: f64, nq: f64) -> Result<f64, Error>
+formula: "Q = A (c Nc + sigma_v' Nq)"
+units: "N; area in m^2, stresses in Pa"
+range: "area > 0, others >= 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode"
+citation: "UFC 3-220-20 (2025), section 6-5.4.3 and Eq. 6-27 (printed pages 420 and 423); read: direct"

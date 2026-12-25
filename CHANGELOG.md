@@ -9,3 +9,7 @@
 - Module `bearing`: Terzaghi, Meyerhof and Brinch Hansen bearing capacity, the general form, the groundwater correction, effective footing and factors of safety, with the setting `local_shear_fraction` and the calibration set `ufc_table_5_2`.
 - Module `wall`: Rankine, Coulomb, at-rest and Mononobe-Okabe earth pressure coefficients, Rankine lateral force with the tension zone, and gravity wall stability with the base pressure.
 - Module `settlement`: stress under point, line, strip, circular and rectangular loads, primary and secondary settlement, the time rate of consolidation (series with exact small-time form) and immediate elastic settlement.
+- Module `slope` (first part): infinite slope safety factor, dry and with a water table and seepage.
+- Module `pile`: alpha and beta side resistance, tip resistance, total and allowable load, block and group capacity (UFC 3-220-20 chapter 6).
+- Module `slope`: ordinary and simplified Bishop methods of slices, and a helper that cuts a circle into slices.
+- Module `liquefaction`: cyclic stress ratio, magnitude scaling factor with the NCEER sets and the liquefaction factor of safety, with the setting `equivalent_stress_fraction`; the CRR curve is left out.

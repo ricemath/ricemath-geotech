@@ -89,6 +89,8 @@ pub struct Settings {
     pub unit_weight_water: Measured<f64>,
     /// Fraction of c and of tan(phi) kept for local shear in the Terzaghi method (above 0, at most 1).
     pub local_shear_fraction: Measured<f64>,
+    /// Ratio of the equivalent uniform cyclic shear stress to the peak stress (above 0, at most 1).
+    pub equivalent_stress_fraction: Measured<f64>,
 }
 
 impl Default for Settings {
@@ -123,7 +125,9 @@ const CITATION_WATER: &str = "Choice of this library: 1000 kg/m^3 times standard
 
 const CITATION_LOCAL_SHEAR: &str = "UFC 3-220-20 (16 January 2025), Table 5-4 prints 0.67 for the constant reduction of Terzaghi (1943); this library uses the fraction 2/3; read: direct";
 
-static INFO: [SettingInfo; 3] = [
+const CITATION_EQUIV_STRESS: &str = "NIST GCR 99-777 (PB99117897), Eq. 2.1 (Seed and Idriss, 1971): the average equivalent uniform shear stress is assumed to be 0.65 of the maximum induced stress; read: direct";
+
+static INFO: [SettingInfo; 4] = [
     SettingInfo {
         key: "constants",
         unit: "-",
@@ -147,6 +151,14 @@ static INFO: [SettingInfo; 3] = [
         locator: "Table 5-4, printed page 291",
         exact: true,
         text: "Fraction of c and of tan(phi) kept for local shear (Terzaghi method). Above 0 and at most 1.",
+    },
+    SettingInfo {
+        key: "equivalent_stress_fraction",
+        unit: "-",
+        citation: CITATION_EQUIV_STRESS,
+        locator: "Eq. 2.1, section 2.1",
+        exact: true,
+        text: "Ratio of the equivalent uniform cyclic shear stress to the peak shear stress (cyclic stress ratio). Above 0 and at most 1.",
     },
 ];
 
@@ -196,7 +208,16 @@ macro_rules! constant {
     };
 }
 
-pub(crate) static NUMS: [NumKey; 8] = [
+pub(crate) static NUMS: [NumKey; 9] = [
+    NumKey {
+        key: "equivalent_stress_fraction",
+        get: |s| s.equivalent_stress_fraction,
+        put: |s, v| s.equivalent_stress_fraction = v,
+        citation: |_| CITATION_EQUIV_STRESS,
+        lo: 0.0,
+        lo_open: true,
+        hi: 1.0,
+    },
     NumKey {
         key: "local_shear_fraction",
         get: |s| s.local_shear_fraction,
@@ -279,6 +300,7 @@ impl Settings {
         constants: Constants::CODATA2022,
         unit_weight_water: Measured::exact(9806.65),
         local_shear_fraction: Measured::exact(crate::exact::ratio(2, 3)),
+        equivalent_stress_fraction: Measured::exact(0.65),
     };
 
     /// One entry for each numeric field and each set field, in the order of `spec/settings.tsv`.
@@ -428,6 +450,9 @@ pub fn named_set_value(set_key: &str, coefficient: &str) -> Option<Measured<f64>
     if set_key == UfcTable52::KEY {
         return UfcTable52::UFC_TABLE_5_2.coefficient(coefficient);
     }
+    if let Some(m) = MsfSet::by_key(set_key) {
+        return (coefficient == "n").then_some(Measured::exact(m.n));
+    }
     for field in &SETS {
         if !field.sets.contains(&set_key) {
             continue;
@@ -573,6 +598,62 @@ impl UfcTable52 {
                 let i = Self::DEGREES.iter().position(|d| *d == deg)?;
                 Some(self.ng_terzaghi[i])
             }
+        }
+    }
+}
+
+/// An exponent set of the magnitude scaling factor `MSF = (M/7.5)^n`, NIST GCR 99-777 (PB99117897) Eq. 2.13.
+///
+/// Like [`UfcTable52`] the set is data that a function takes as an argument; it has no field in [`Settings`].
+///
+/// ```
+/// use ricemath_geotech::settings::MsfSet;
+/// assert_eq!(MsfSet::NCEER_LOWER.n, -2.56);
+/// assert_eq!(MsfSet::by_key("nceer_msf_upper").unwrap().n, -3.3);
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MsfSet {
+    /// The key of the set.
+    pub key: &'static str,
+    /// The citation and the locator.
+    pub citation: &'static str,
+    /// The exponent.
+    pub n: f64,
+    /// Highest magnitude of the stated range of the set (infinite when the source states none).
+    pub valid_max_m: f64,
+}
+
+impl MsfSet {
+    /// The keys of the named sets.
+    pub const KEYS: &'static [&'static str] = &["nceer_msf_lower", "nceer_msf_upper"];
+    /// Lower bound of the 1996 NCEER workshop range (Idriss, personal communication, 1995): n = -2.56.
+    /// The report uses it for every magnitude.
+    pub const NCEER_LOWER: Self = Self {
+        key: "nceer_msf_lower",
+        citation: "NIST GCR 99-777 (PB99117897), section 2.4.1, Eq. 2.13 with n = -2.56; read: direct",
+        n: crate::exact::ratio(-64, 25), // -2.56 as the exact fraction
+        valid_max_m: f64::INFINITY,
+    };
+    /// Upper bound of the 1996 NCEER workshop range (Andrus and Stokoe, 1997): n = -3.3, for M at or below 7.5.
+    pub const NCEER_UPPER: Self = Self {
+        key: "nceer_msf_upper",
+        citation: "NIST GCR 99-777 (PB99117897), section 2.4.1, Eq. 2.13 with n = -3.3 (M at or below 7.5); read: direct",
+        n: crate::exact::ratio(-33, 10), // -3.3 as the exact fraction
+        valid_max_m: 7.5,
+    };
+
+    /// Find a named set.
+    ///
+    /// ```
+    /// use ricemath_geotech::settings::MsfSet;
+    /// assert!(MsfSet::by_key("nope").is_none());
+    /// ```
+    #[must_use]
+    pub fn by_key(key: &str) -> Option<Self> {
+        match key {
+            "nceer_msf_lower" => Some(Self::NCEER_LOWER),
+            "nceer_msf_upper" => Some(Self::NCEER_UPPER),
+            _ => None,
         }
     }
 }

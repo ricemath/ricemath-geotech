@@ -1,0 +1,9 @@
+name: pile_total_capacity
+signature: pub fn pile_total_capacity(side: &[f64], tip: f64) -> Result<f64, Error>
+formula: "Q = sum(side) + tip"
+units: "N"
+range: "each value finite and >= 0"
+errors: "OutOfRange, NotFinite"
+settings: "none"
+derivatives: "none (a sum; each derivative is 1)"
+citation: "definition of the nominal capacity; read: none"

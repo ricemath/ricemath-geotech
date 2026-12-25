@@ -1,0 +1,9 @@
+name: bishop_simplified_slices
+signature: pub fn bishop_simplified_slices(slices: &[Slice], max_iterations: u32, tolerance: f64) -> Result<BishopOutcome, Error>
+formula: "F = sum((c b + (W - u b) tan phi)/m_a) / sum(W sin a), m_a = cos a + sin a tan phi / F"
+units: "dimensionless; as fellenius_slices"
+range: "as fellenius_slices; max_iterations >= 1, tolerance > 0"
+errors: "OutOfRange, NotFinite"
+settings: "none"
+derivatives: "exact, implicit function theorem on the converged factor"
+citation: "derived from the vertical force equilibrium of each slice (tools/oracle/slices.py); read: none"

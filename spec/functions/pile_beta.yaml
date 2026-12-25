@@ -1,0 +1,9 @@
+name: pile_beta
+signature: pub fn pile_beta(k: f64, delta: f64) -> Result<f64, Error>
+formula: "beta = K tan(delta)"
+units: "dimensionless; delta in rad"
+range: "k >= 0, 0 <= delta < pi/2"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode"
+citation: "UFC 3-220-20 (2025), Eq. 6-6, printed page 411; read: direct"

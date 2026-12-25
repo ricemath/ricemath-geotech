@@ -116,3 +116,10 @@ The functions of the module `wall` use no setting. The numbers in them (such as 
 
 The functions of the module `settlement` use no setting. The numbers in them (the limits of the series, the two
 constants of the hand form of the degree of consolidation) are parts of a formula, written as exact fractions.
+
+## Module `liquefaction`
+
+`cyclic_stress_ratio_with` uses the setting `equivalent_stress_fraction` (default 0.65, exact, above 0 and at most
+1): the ratio of the equivalent uniform shear stress to the peak shear stress (NIST GCR 99-777 Eq. 2.1). The key is
+a field of `Settings`, a line of a `.yml` file and an environment variable like the others.
+

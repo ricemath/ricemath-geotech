@@ -43,3 +43,5 @@ ufc_table_5_2	ng_terzaghi.50	1150	0	-	UFC 3-220-20 (16 January 2025); read: dire
 ufc_table_5_2	scatter	0	0	-	UFC 3-220-20 (16 January 2025); read: direct	Table 5-2, printed page 289: rows 0 to 50 deg
 ufc_table_5_2	valid_min.phi	0	0	rad	UFC 3-220-20 (16 January 2025); read: direct	Table 5-2, printed page 289: rows 0 to 50 deg
 ufc_table_5_2	valid_max.phi	0.8726646259971648	0	rad	UFC 3-220-20 (16 January 2025); read: direct	Table 5-2, printed page 289: rows 0 to 50 deg
+nceer_msf_lower	n	-2.56	0	-	NIST GCR 99-777 (PB99117897); read: direct (text layer)	section 2.4.1, Eq. 2.13, n = -2.56 (lower bound of the 1996 NCEER workshop)
+nceer_msf_upper	n	-3.3	0	-	NIST GCR 99-777 (PB99117897); read: direct (text layer)	section 2.4.1, Eq. 2.13, n = -3.3 (upper bound, M at or below 7.5)

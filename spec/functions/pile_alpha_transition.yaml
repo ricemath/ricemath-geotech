@@ -1,0 +1,9 @@
+name: pile_alpha_transition
+signature: pub fn pile_alpha_transition(su: f64, pa: f64, coefficient: f64, exponent: f64) -> Result<f64, Error>
+formula: "alpha = a (su/Pa)^n; the manual prints a = 0.28, n = -0.44"
+units: "dimensionless; su, pa in the same unit"
+range: "su > 0, pa > 0, coefficient > 0, exponent finite"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode"
+citation: "UFC 3-220-20 (2025), Eq. 6-9, printed page 416; read: direct, exponent on the page image"

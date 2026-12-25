@@ -1,0 +1,9 @@
+name: fellenius_slices
+signature: pub fn fellenius_slices(slices: &[Slice]) -> Result<f64, Error>
+formula: "F = sum(c l + (W cos a - u l) tan phi) / sum(W sin a), l = b / cos a"
+units: "dimensionless; W in N/m, b in m, a and phi in rad, u and c in Pa"
+range: "W >= 0, b > 0, -pi/2 < a < pi/2, u >= 0, c >= 0, 0 <= phi < pi/2, sum(W sin a) > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode; gradient for each slice written to a caller buffer"
+citation: "derived from the moment equilibrium of the slip mass (tools/oracle/slices.py); read: none"

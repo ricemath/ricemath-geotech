@@ -39,7 +39,7 @@ SI everywhere: m, kg, s, N, Pa, rad, K. Another unit is in the name of the argum
 | `GEOTECH-SHALLOW-FOUNDATION-BEARING-CAPACITY-RS` (done) | bearing capacity of shallow foundations by four methods |
 | `GEOTECH-EARTH-PRESSURE-AND-RETAINING-WALLS-RS` (done) | earth pressure coefficients, wall forces and wall stability |
 | `GEOTECH-STRESS-UNDER-LOADS-AND-SETTLEMENT-RS` (done) | stress increase under loads, consolidation and settlement |
-| `GEOTECH-SLOPES-PILES-AND-LIQUEFACTION-RS` | slope stability, pile capacity and a first liquefaction check |
+| `GEOTECH-SLOPES-PILES-AND-LIQUEFACTION-RS` (done) | slope stability, pile capacity and a first liquefaction check |
 
 After the chain: the batch calls, then the other languages (C, Python and JavaScript first) and the user pages with worked examples.
 

@@ -1,0 +1,9 @@
+name: pile_block_capacity
+signature: pub fn pile_block_capacity(b: f64, l: f64, z: f64, side_shear: f64, base_resistance: f64) -> Result<f64, Error>
+formula: "R = 2 (B + L) Z tau + B L q_b"
+units: "N; lengths in m, stresses in Pa"
+range: "b, l, z > 0, stresses >= 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode"
+citation: "derived: side and base of the block (tools/oracle/pile.py); the block is described in UFC 3-220-20 (2025) section 6-5.5; read: direct"

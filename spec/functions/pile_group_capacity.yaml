@@ -1,0 +1,9 @@
+name: pile_group_capacity
+signature: pub fn pile_group_capacity(n: f64, single: f64, efficiency: f64, block: f64) -> Result<f64, Error>
+formula: "R_g = min(n eta R, R_block)"
+units: "N"
+range: "n >= 1, single >= 0, 0 < efficiency <= 1, block >= 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode, derivative of the smaller term"
+citation: "UFC 3-220-20 (2025), Eq. 6-37, printed page 431; read: direct"
