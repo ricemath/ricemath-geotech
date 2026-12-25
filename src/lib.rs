@@ -16,10 +16,10 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+pub mod bearing;
 pub mod config;
 pub mod error;
 pub mod exact;
-pub mod bearing;
 pub mod settings;
 pub mod soil;
 pub mod uncertain;

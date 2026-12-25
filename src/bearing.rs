@@ -155,13 +155,25 @@ fn bad(argument: &'static str) -> Error {
     Error::OutOfRange { argument }
 }
 fn nonneg(x: f64, name: &'static str) -> Result<(), Error> {
-    if x.is_finite() && x >= 0.0 { Ok(()) } else { Err(bad(name)) }
+    if x.is_finite() && x >= 0.0 {
+        Ok(())
+    } else {
+        Err(bad(name))
+    }
 }
 fn positive(x: f64, name: &'static str) -> Result<(), Error> {
-    if x.is_finite() && x > 0.0 { Ok(()) } else { Err(bad(name)) }
+    if x.is_finite() && x > 0.0 {
+        Ok(())
+    } else {
+        Err(bad(name))
+    }
 }
 fn angle(x: f64, name: &'static str) -> Result<(), Error> {
-    if x.is_finite() && (0.0..FRAC_PI_2).contains(&x) { Ok(()) } else { Err(bad(name)) }
+    if x.is_finite() && (0.0..FRAC_PI_2).contains(&x) {
+        Ok(())
+    } else {
+        Err(bad(name))
+    }
 }
 fn finite_d<const K: usize>(x: D<K>, name: &'static str) -> Result<D<K>, Error> {
     if x.v.is_finite() && x.g.iter().all(|g| g.is_finite()) {
@@ -215,7 +227,14 @@ struct Out<const K: usize> {
 }
 
 /// Combine the N values and the factors with the three inputs of the general form.
-fn assemble<const K: usize>(c: D<K>, q: D<K>, gamma: D<K>, b: D<K>, n: [D<K>; 3], p: [D<K>; 3]) -> Result<Out<K>, Error> {
+fn assemble<const K: usize>(
+    c: D<K>,
+    q: D<K>,
+    gamma: D<K>,
+    b: D<K>,
+    n: [D<K>; 3],
+    p: [D<K>; 3],
+) -> Result<Out<K>, Error> {
     let tc = c * n[0] * p[0];
     let tq = q * n[1] * p[1];
     let tg = k::<K>(0.5) * gamma * b * n[2] * p[2];
@@ -298,13 +317,23 @@ fn run<const N: usize, const K: usize>(
     for i in 0..N {
         let (lo, hi) = limits[i];
         if values[i] - 2.0 * std_devs[i] < lo || values[i] + 2.0 * std_devs[i] > hi {
-            warning = Some(Warning { kind: WarningKind::NearLimit, input: names[i] });
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: names[i],
+            });
             break;
         }
     }
     let mut gradient = [0.0; N];
     gradient.copy_from_slice(&g[..N]);
-    Ok(Propagated { output: Uncertain { value: out.q.v, std_dev, warning }, gradient })
+    Ok(Propagated {
+        output: Uncertain {
+            value: out.q.v,
+            std_dev,
+            warning,
+        },
+        gradient,
+    })
 }
 
 /// Symmetric, unit diagonal, positive semidefinite (Cholesky with a tolerance).
@@ -408,7 +437,10 @@ fn ng_terzaghi<const K: usize>(phi: D<K>, table: &UfcTable52) -> D<K> {
         i += 1;
     }
     let (d0, d1) = (f64::from(nodes[i]), f64::from(nodes[i + 1]));
-    let (g0, g1) = (table.ng_terzaghi[i].value(), table.ng_terzaghi[i + 1].value());
+    let (g0, g1) = (
+        table.ng_terzaghi[i].value(),
+        table.ng_terzaghi[i + 1].value(),
+    );
     let t = (deg - k::<K>(d0)) / k::<K>(d1 - d0);
     if g0 <= 0.0 {
         return k::<K>(g1) * t;
@@ -508,7 +540,13 @@ pub fn terzaghi_bearing_capacity_with(
     local_shear: bool,
 ) -> Result<Bearing, Error> {
     let t = UfcTable52::UFC_TABLE_5_2;
-    Ok(plain(&terzaghi_run(settings, &t, [c, q, gamma, b, phi], shape, local_shear)?))
+    Ok(plain(&terzaghi_run(
+        settings,
+        &t,
+        [c, q, gamma, b, phi],
+        shape,
+        local_shear,
+    )?))
 }
 
 /// The same with a set of Table 5-2 of the caller.
@@ -527,7 +565,13 @@ pub fn terzaghi_bearing_capacity_table(
     shape: TerzaghiShape,
     local_shear: bool,
 ) -> Result<Bearing, Error> {
-    Ok(plain(&terzaghi_run(settings, table, [c, q, gamma, b, phi], shape, local_shear)?))
+    Ok(plain(&terzaghi_run(
+        settings,
+        table,
+        [c, q, gamma, b, phi],
+        shape,
+        local_shear,
+    )?))
 }
 
 /// The low-level form for q_ult: correlated inputs and the gradient (c, q, gamma, b, phi). The standard
@@ -546,24 +590,68 @@ pub fn terzaghi_bearing_capacity_propagate(
     shape: TerzaghiShape,
     local_shear: bool,
 ) -> Result<Propagated<f64, 5>, UncertainError> {
-    let v = [values[0], values[1], values[2], values[3], values[4], settings.local_shear_fraction.value()];
-    let sd = [std_devs[0], std_devs[1], std_devs[2], std_devs[3], std_devs[4], settings.local_shear_fraction.std_dev()];
+    let v = [
+        values[0],
+        values[1],
+        values[2],
+        values[3],
+        values[4],
+        settings.local_shear_fraction.value(),
+    ];
+    let sd = [
+        std_devs[0],
+        std_devs[1],
+        std_devs[2],
+        std_devs[3],
+        std_devs[4],
+        settings.local_shear_fraction.std_dev(),
+    ];
     let names = ["c", "q", "gamma", "b", "phi", "local_shear_fraction"];
     let limits = [POS, POS, POS, (f64::MIN_POSITIVE, f64::INFINITY), FRICTION];
     // The seam rule of spec/uncertainty.md is not applied here: see the expansion note.
     let eval = match (shape, local_shear) {
-        (TerzaghiShape::Continuous, false) => |x: &[D<6>; 6]| eval_terzaghi(x, TerzaghiShape::Continuous, false, &UfcTable52::UFC_TABLE_5_2),
-        (TerzaghiShape::Continuous, true) => |x: &[D<6>; 6]| eval_terzaghi(x, TerzaghiShape::Continuous, true, &UfcTable52::UFC_TABLE_5_2),
-        (TerzaghiShape::Square, false) => |x: &[D<6>; 6]| eval_terzaghi(x, TerzaghiShape::Square, false, &UfcTable52::UFC_TABLE_5_2),
-        (TerzaghiShape::Square, true) => |x: &[D<6>; 6]| eval_terzaghi(x, TerzaghiShape::Square, true, &UfcTable52::UFC_TABLE_5_2),
-        (TerzaghiShape::Circular, false) => |x: &[D<6>; 6]| eval_terzaghi(x, TerzaghiShape::Circular, false, &UfcTable52::UFC_TABLE_5_2),
-        (TerzaghiShape::Circular, true) => |x: &[D<6>; 6]| eval_terzaghi(x, TerzaghiShape::Circular, true, &UfcTable52::UFC_TABLE_5_2),
+        (TerzaghiShape::Continuous, false) => |x: &[D<6>; 6]| {
+            eval_terzaghi(
+                x,
+                TerzaghiShape::Continuous,
+                false,
+                &UfcTable52::UFC_TABLE_5_2,
+            )
+        },
+        (TerzaghiShape::Continuous, true) => |x: &[D<6>; 6]| {
+            eval_terzaghi(
+                x,
+                TerzaghiShape::Continuous,
+                true,
+                &UfcTable52::UFC_TABLE_5_2,
+            )
+        },
+        (TerzaghiShape::Square, false) => |x: &[D<6>; 6]| {
+            eval_terzaghi(x, TerzaghiShape::Square, false, &UfcTable52::UFC_TABLE_5_2)
+        },
+        (TerzaghiShape::Square, true) => |x: &[D<6>; 6]| {
+            eval_terzaghi(x, TerzaghiShape::Square, true, &UfcTable52::UFC_TABLE_5_2)
+        },
+        (TerzaghiShape::Circular, false) => |x: &[D<6>; 6]| {
+            eval_terzaghi(
+                x,
+                TerzaghiShape::Circular,
+                false,
+                &UfcTable52::UFC_TABLE_5_2,
+            )
+        },
+        (TerzaghiShape::Circular, true) => |x: &[D<6>; 6]| {
+            eval_terzaghi(x, TerzaghiShape::Circular, true, &UfcTable52::UFC_TABLE_5_2)
+        },
     };
     let mut p = run::<5, 6>(&v, &sd, correlation, &names, &limits, eval)?;
     if p.output.warning.is_none() {
         let t = UfcTable52::UFC_TABLE_5_2;
         if values[4] < t.valid_min_phi || values[4] > t.valid_max_phi {
-            p.output.warning = Some(Warning { kind: WarningKind::OutsideCalibration, input: "phi" });
+            p.output.warning = Some(Warning {
+                kind: WarningKind::OutsideCalibration,
+                input: "phi",
+            });
         }
     }
     Ok(p)
@@ -585,8 +673,21 @@ pub fn terzaghi_bearing_capacity_u(
     local_shear: bool,
 ) -> Result<Uncertain<f64>, UncertainError> {
     let v = [c.value(), q.value(), gamma.value(), b.value(), phi.value()];
-    let s = [c.std_dev(), q.std_dev(), gamma.std_dev(), b.std_dev(), phi.std_dev()];
-    Ok(uncertain_of(terzaghi_bearing_capacity_propagate(settings, &v, &s, None, shape, local_shear)?))
+    let s = [
+        c.std_dev(),
+        q.std_dev(),
+        gamma.std_dev(),
+        b.std_dev(),
+        phi.std_dev(),
+    ];
+    Ok(uncertain_of(terzaghi_bearing_capacity_propagate(
+        settings,
+        &v,
+        &s,
+        None,
+        shape,
+        local_shear,
+    )?))
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -694,8 +795,24 @@ pub fn meyerhof_bearing_capacity_propagate(
     correlation: Option<&[[f64; 8]; 8]>,
 ) -> Result<Propagated<f64, 8>, UncertainError> {
     let names = ["c", "q", "gamma", "b", "l", "df", "phi", "theta"];
-    let limits = [POS, POS, POS, (f64::MIN_POSITIVE, f64::INFINITY), (f64::MIN_POSITIVE, f64::INFINITY), POS, FRICTION, FRICTION];
-    run::<8, 8>(values, std_devs, correlation, &names, &limits, eval_meyerhof::<8>)
+    let limits = [
+        POS,
+        POS,
+        POS,
+        (f64::MIN_POSITIVE, f64::INFINITY),
+        (f64::MIN_POSITIVE, f64::INFINITY),
+        POS,
+        FRICTION,
+        FRICTION,
+    ];
+    run::<8, 8>(
+        values,
+        std_devs,
+        correlation,
+        &names,
+        &limits,
+        eval_meyerhof::<8>,
+    )
 }
 
 /// The same with a standard deviation for each input; the result is q_ult.
@@ -716,7 +833,9 @@ pub fn meyerhof_bearing_capacity_u(
     let a = [c, q, gamma, b, l, df, phi, theta];
     let v = a.map(|m| m.value());
     let s = a.map(|m| m.std_dev());
-    Ok(uncertain_of(meyerhof_bearing_capacity_propagate(&v, &s, None)?))
+    Ok(uncertain_of(meyerhof_bearing_capacity_propagate(
+        &v, &s, None,
+    )?))
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -741,7 +860,8 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
     nonneg(x[9].v, "ca")?;
     angle(x[10].v, "eta")?;
     angle(x[11].v, "beta")?;
-    let (b, l, df, phi, v, h, ca, eta, beta) = (x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11]);
+    let (b, l, df, phi, v, h, ca, eta, beta) =
+        (x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11]);
     let one = k::<K>(1.0);
     // A strip has `l` infinite: B/L is 0 and the loads and the area are for one metre of length.
     let strip = l.v.is_infinite();
@@ -749,7 +869,11 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
     let br = if strip { k(0.0) } else { b / l };
     // k = Df/B for Df/B < 1, atan(Df/B) in radians otherwise (printed form; the two meet with a step at 1).
     let ratio_db = df / b;
-    let kk = if ratio_db.v < 1.0 { ratio_db } else { atan(ratio_db) };
+    let kk = if ratio_db.v < 1.0 {
+        ratio_db
+    } else {
+        atan(ratio_db)
+    };
     let half = k::<K>(ratio(1, 2));
     if phi.v == 0.0 {
         // Table 5-7: Nc = pi + 2, Nq = 1; the lumped factor of the c term is additive (Eq. 5-21).
@@ -763,7 +887,11 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
             k::<K>(0.0)
         };
         let fifth = k::<K>(ratio(1, 5));
-        let sc = if h.v > 0.0 { fifth * ic * br } else { fifth * br };
+        let sc = if h.v > 0.0 {
+            fifth * ic * br
+        } else {
+            fifth * br
+        };
         let dc = k::<K>(ratio(2, 5)) * kk;
         let scale = k::<K>(FRAC_PI_2 + 1.0);
         let psi = one + sc + dc - ic - eta / scale - beta / scale;
@@ -800,7 +928,14 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
     if gq.v <= 0.0 {
         return Err(bad("beta"));
     }
-    assemble(x[0], x[1], x[2], b, [nc, nq, ng], [sc * dc * ic, sq * dq * iq * bq * gq, sg * ig * bg * gq])
+    assemble(
+        x[0],
+        x[1],
+        x[2],
+        b,
+        [nc, nq, ng],
+        [sc * dc * ic, sq * dq * iq * bq * gq, sg * ig * bg * gq],
+    )
 }
 
 /// Brinch Hansen (1970) bearing capacity (Tables 5-7 and 5-8, Eq. 5-15 to 5-21).
@@ -847,10 +982,21 @@ pub fn hansen_bearing_capacity_propagate(
     std_devs: &[f64; 12],
     correlation: Option<&[[f64; 12]; 12]>,
 ) -> Result<Propagated<f64, 12>, UncertainError> {
-    let names = ["c", "q", "gamma", "b", "l", "df", "phi", "v", "h", "ca", "eta", "beta"];
+    let names = [
+        "c", "q", "gamma", "b", "l", "df", "phi", "v", "h", "ca", "eta", "beta",
+    ];
     let pos = (f64::MIN_POSITIVE, f64::INFINITY);
-    let limits = [POS, POS, POS, pos, pos, POS, FRICTION, pos, POS, POS, FRICTION, FRICTION];
-    run::<12, 12>(values, std_devs, correlation, &names, &limits, eval_hansen::<12>)
+    let limits = [
+        POS, POS, POS, pos, pos, POS, FRICTION, pos, POS, POS, FRICTION, FRICTION,
+    ];
+    run::<12, 12>(
+        values,
+        std_devs,
+        correlation,
+        &names,
+        &limits,
+        eval_hansen::<12>,
+    )
 }
 
 /// The same with a standard deviation for each input; the result is q_ult.
@@ -875,7 +1021,9 @@ pub fn hansen_bearing_capacity_u(
     let a = [c, q, gamma, b, l, df, phi, v, h, ca, eta, beta];
     let vv = a.map(|m| m.value());
     let s = a.map(|m| m.std_dev());
-    Ok(uncertain_of(hansen_bearing_capacity_propagate(&vv, &s, None)?))
+    Ok(uncertain_of(hansen_bearing_capacity_propagate(
+        &vv, &s, None,
+    )?))
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -893,7 +1041,14 @@ fn eval_general<const K: usize>(x: &[D<K>; GENERAL_IN]) -> Result<Out<K>, Error>
             nonneg(x[i].v, n)?;
         }
     }
-    assemble(x[0], x[1], x[2], x[3], [x[4], x[5], x[6]], [x[7], x[8], x[9]])
+    assemble(
+        x[0],
+        x[1],
+        x[2],
+        x[3],
+        [x[4], x[5], x[6]],
+        [x[7], x[8], x[9]],
+    )
 }
 
 /// General form q_ult = c Nc Pc + q Nq Pq + 0.5 g B Ng Pg for a method that is not in the library: the caller
@@ -935,8 +1090,26 @@ pub fn general_bearing_capacity_propagate(
     correlation: Option<&[[f64; 10]; 10]>,
 ) -> Result<Propagated<f64, 10>, UncertainError> {
     let names = ["c", "q", "gamma", "b", "nc", "nq", "ng", "pc", "pq", "pg"];
-    let limits = [POS, POS, POS, (f64::MIN_POSITIVE, f64::INFINITY), POS, POS, POS, POS, POS, POS];
-    run::<10, 10>(values, std_devs, correlation, &names, &limits, eval_general::<10>)
+    let limits = [
+        POS,
+        POS,
+        POS,
+        (f64::MIN_POSITIVE, f64::INFINITY),
+        POS,
+        POS,
+        POS,
+        POS,
+        POS,
+        POS,
+    ];
+    run::<10, 10>(
+        values,
+        std_devs,
+        correlation,
+        &names,
+        &limits,
+        eval_general::<10>,
+    )
 }
 
 /// The same with a standard deviation for each input; the result is q_ult.
@@ -959,7 +1132,9 @@ pub fn general_bearing_capacity_u(
     let a = [c, q, gamma, b, nc, nq, ng, pc, pq, pg];
     let v = a.map(|m| m.value());
     let s = a.map(|m| m.std_dev());
-    Ok(uncertain_of(general_bearing_capacity_propagate(&v, &s, None)?))
+    Ok(uncertain_of(general_bearing_capacity_propagate(
+        &v, &s, None,
+    )?))
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -1033,9 +1208,19 @@ pub fn groundwater_bearing_correction_with(
     b: f64,
     dw: f64,
 ) -> Result<GroundwaterCorrection, Error> {
-    let x = consts(&[gamma, gamma_sat, df, b, dw, settings.unit_weight_water.value()]);
+    let x = consts(&[
+        gamma,
+        gamma_sat,
+        df,
+        b,
+        dw,
+        settings.unit_weight_water.value(),
+    ]);
     let r = eval_groundwater::<0>(&x)?;
-    Ok(GroundwaterCorrection { surcharge: r[0].v, weight: r[1].v })
+    Ok(GroundwaterCorrection {
+        surcharge: r[0].v,
+        weight: r[1].v,
+    })
 }
 
 /// Both outputs of the groundwater correction with their standard deviation.
@@ -1058,21 +1243,55 @@ pub fn groundwater_bearing_correction_propagate(
     std_devs: &[f64; 5],
     correlation: Option<&[[f64; 5]; 5]>,
 ) -> Result<GroundwaterPropagated, UncertainError> {
-    let v = [values[0], values[1], values[2], values[3], values[4], settings.unit_weight_water.value()];
-    let sd = [std_devs[0], std_devs[1], std_devs[2], std_devs[3], std_devs[4], settings.unit_weight_water.std_dev()];
+    let v = [
+        values[0],
+        values[1],
+        values[2],
+        values[3],
+        values[4],
+        settings.unit_weight_water.value(),
+    ];
+    let sd = [
+        std_devs[0],
+        std_devs[1],
+        std_devs[2],
+        std_devs[3],
+        std_devs[4],
+        settings.unit_weight_water.std_dev(),
+    ];
     let names = ["gamma", "gamma_sat", "df", "b", "dw", "unit_weight_water"];
-    let limits = [(f64::MIN_POSITIVE, f64::INFINITY), (f64::MIN_POSITIVE, f64::INFINITY), POS, (f64::MIN_POSITIVE, f64::INFINITY), POS];
+    let limits = [
+        (f64::MIN_POSITIVE, f64::INFINITY),
+        (f64::MIN_POSITIVE, f64::INFINITY),
+        POS,
+        (f64::MIN_POSITIVE, f64::INFINITY),
+        POS,
+    ];
     let one = |i: usize| -> Result<Propagated<f64, 5>, UncertainError> {
-        let eval: fn(&[D<6>; 6]) -> Result<Out<6>, Error> = if i == 0 { |x| gw_out(x, 0) } else { |x| gw_out(x, 1) };
+        let eval: fn(&[D<6>; 6]) -> Result<Out<6>, Error> = if i == 0 {
+            |x| gw_out(x, 0)
+        } else {
+            |x| gw_out(x, 1)
+        };
         run::<5, 6>(&v, &sd, correlation, &names, &limits, eval)
     };
-    Ok(GroundwaterPropagated { surcharge: one(0)?, weight: one(1)? })
+    Ok(GroundwaterPropagated {
+        surcharge: one(0)?,
+        weight: one(1)?,
+    })
 }
 
 fn gw_out(x: &[D<6>; 6], i: usize) -> Result<Out<6>, Error> {
     let r = eval_groundwater::<6>(x)?;
     let z = k::<6>(0.0);
-    Ok(Out { q: r[i], tc: z, tq: z, tg: z, n: [z; 3], p: [z; 3] })
+    Ok(Out {
+        q: r[i],
+        tc: z,
+        tq: z,
+        tg: z,
+        n: [z; 3],
+        p: [z; 3],
+    })
 }
 
 /// The same with a standard deviation for each input and for the unit weight of water.
@@ -1088,7 +1307,12 @@ pub fn groundwater_bearing_correction_u(
     dw: Measured<f64>,
 ) -> Result<(Uncertain<f64>, Uncertain<f64>), UncertainError> {
     let a = [gamma, gamma_sat, df, b, dw];
-    let p = groundwater_bearing_correction_propagate(settings, &a.map(|m| m.value()), &a.map(|m| m.std_dev()), None)?;
+    let p = groundwater_bearing_correction_propagate(
+        settings,
+        &a.map(|m| m.value()),
+        &a.map(|m| m.std_dev()),
+        None,
+    )?;
     Ok((p.surcharge.output, p.weight.output))
 }
 
@@ -1121,7 +1345,10 @@ pub fn effective_footing(b: f64, l: f64, e_b: f64, e_l: f64) -> Result<Effective
     positive(l, "l")?;
     nonneg(e_b, "e_b")?;
     nonneg(e_l, "e_l")?;
-    let r = EffectiveFooting { b: b - 2.0 * e_b, l: l - 2.0 * e_l };
+    let r = EffectiveFooting {
+        b: b - 2.0 * e_b,
+        l: l - 2.0 * e_l,
+    };
     if r.b > 0.0 && r.l > 0.0 {
         Ok(r)
     } else {
@@ -1188,8 +1415,22 @@ pub fn effective_footing_propagate(
     let gb = [1.0, 0.0, -2.0, 0.0];
     let gl = [0.0, 1.0, 0.0, -2.0];
     Ok([
-        Propagated { output: Uncertain { value: f.b, std_dev: sd(gb), warning: None }, gradient: gb },
-        Propagated { output: Uncertain { value: f.l, std_dev: sd(gl), warning: None }, gradient: gl },
+        Propagated {
+            output: Uncertain {
+                value: f.b,
+                std_dev: sd(gb),
+                warning: None,
+            },
+            gradient: gb,
+        },
+        Propagated {
+            output: Uncertain {
+                value: f.l,
+                std_dev: sd(gl),
+                warning: None,
+            },
+            gradient: gl,
+        },
     ])
 }
 
@@ -1247,16 +1488,30 @@ pub fn gross_factor_of_safety_propagate(
     correlation: Option<&[[f64; 2]; 2]>,
 ) -> Result<Propagated<f64, 2>, UncertainError> {
     let f: fn(&[D<2>; 2]) -> Result<Out<2>, Error> = |x| fs_out(eval_gross::<2>(x)?);
-    run::<2, 2>(values, std_devs, correlation, &["q_ult", "q_applied"], &[POS, (f64::MIN_POSITIVE, f64::INFINITY)], f)
+    run::<2, 2>(
+        values,
+        std_devs,
+        correlation,
+        &["q_ult", "q_applied"],
+        &[POS, (f64::MIN_POSITIVE, f64::INFINITY)],
+        f,
+    )
 }
 
 /// The same with a standard deviation for each input.
 ///
 /// # Errors
 /// As the `_propagate` form.
-pub fn gross_factor_of_safety_u(q_ult: Measured<f64>, q_applied: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn gross_factor_of_safety_u(
+    q_ult: Measured<f64>,
+    q_applied: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
     let a = [q_ult, q_applied];
-    Ok(uncertain_of(gross_factor_of_safety_propagate(&a.map(|m| m.value()), &a.map(|m| m.std_dev()), None)?))
+    Ok(uncertain_of(gross_factor_of_safety_propagate(
+        &a.map(|m| m.value()),
+        &a.map(|m| m.std_dev()),
+        None,
+    )?))
 }
 
 /// The low-level form for the net factor of safety (q_ult, q_applied, q0).
@@ -1269,7 +1524,14 @@ pub fn net_factor_of_safety_propagate(
     correlation: Option<&[[f64; 3]; 3]>,
 ) -> Result<Propagated<f64, 3>, UncertainError> {
     let f: fn(&[D<3>; 3]) -> Result<Out<3>, Error> = |x| fs_out(eval_net::<3>(x)?);
-    run::<3, 3>(values, std_devs, correlation, &["q_ult", "q_applied", "q0"], &[POS, POS, POS], f)
+    run::<3, 3>(
+        values,
+        std_devs,
+        correlation,
+        &["q_ult", "q_applied", "q0"],
+        &[POS, POS, POS],
+        f,
+    )
 }
 
 /// The same with a standard deviation for each input.
@@ -1282,12 +1544,23 @@ pub fn net_factor_of_safety_u(
     q0: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainError> {
     let a = [q_ult, q_applied, q0];
-    Ok(uncertain_of(net_factor_of_safety_propagate(&a.map(|m| m.value()), &a.map(|m| m.std_dev()), None)?))
+    Ok(uncertain_of(net_factor_of_safety_propagate(
+        &a.map(|m| m.value()),
+        &a.map(|m| m.std_dev()),
+        None,
+    )?))
 }
 
 fn fs_out<const K: usize>(q: D<K>) -> Result<Out<K>, Error> {
     let z = k::<K>(0.0);
-    Ok(Out { q, tc: z, tq: z, tg: z, n: [z; 3], p: [z; 3] })
+    Ok(Out {
+        q,
+        tc: z,
+        tq: z,
+        tg: z,
+        n: [z; 3],
+        p: [z; 3],
+    })
 }
 
 #[allow(dead_code)]
