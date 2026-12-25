@@ -1,0 +1,9 @@
+name: effective_vertical_stress_batch
+signature: "pub fn effective_vertical_stress_batch(total_stress: &[f64], pore_pressure: &[f64], out: &mut [f64]) -> Result<Option<ElementError>, BatchError>"
+formula: "result[i] = effective_vertical_stress for each element i"
+units: "as the plain function"
+range: "as the plain function, for each element"
+errors: "BatchError::LengthMismatch; the first invalid element as ElementError (its result is NaN)"
+settings: "none"
+derivatives: "none"
+citation: "as the plain function; read: none"

@@ -250,3 +250,13 @@ let csr = cyclic_stress_ratio_u(
 ```
 
 When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.
+
+## Batch calls
+
+Module `batch`: one slice for each input and a result slice of the caller, all of the same length (else `BatchError::LengthMismatch`). The result for each element has the same bits as the plain function. An element with an invalid input gets NaN; the call returns `Ok(Some(ElementError { index, error }))` for the first such element. No memory is allocated. Calls: `void_ratio_from_porosity_batch`, `effective_vertical_stress_batch`, `darcy_velocity_batch`, `critical_hydraulic_gradient_batch`, `unit_weight_dry_batch`, `unit_weight_saturated_batch` (these two take `&Settings` first) and `mohr_coulomb_shear_strength_batch`. `batch_kernel()` returns `"scalar"`.
+
+```rust
+use ricemath_geotech::batch::darcy_velocity_batch;
+let mut out = [0.0; 2];
+darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
+```
