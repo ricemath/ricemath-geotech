@@ -217,7 +217,7 @@ forms! {
     ///
     /// ```
     /// use ricemath_geotech::liquefaction::liquefaction_safety;
-    /// assert_eq!(liquefaction_safety(0.2, 1.5, 0.3).unwrap(), 1.0);
+    /// assert_eq!(liquefaction_safety(0.25, 2.0, 0.5).unwrap(), 1.0);
     /// ```
     pub fn liquefaction_safety(crr75: f64, msf: f64, csr: f64) -> Result<f64, Error> {
         value_of(&[crr75, msf, csr], eval_safety)

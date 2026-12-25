@@ -631,14 +631,14 @@ impl MsfSet {
     pub const NCEER_LOWER: Self = Self {
         key: "nceer_msf_lower",
         citation: "NIST GCR 99-777 (PB99117897), section 2.4.1, Eq. 2.13 with n = -2.56; read: direct",
-        n: -2.56,
+        n: crate::exact::ratio(-64, 25), // -2.56 as the exact fraction
         valid_max_m: f64::INFINITY,
     };
     /// Upper bound of the 1996 NCEER workshop range (Andrus and Stokoe, 1997): n = -3.3, for M at or below 7.5.
     pub const NCEER_UPPER: Self = Self {
         key: "nceer_msf_upper",
         citation: "NIST GCR 99-777 (PB99117897), section 2.4.1, Eq. 2.13 with n = -3.3 (M at or below 7.5); read: direct",
-        n: -3.3,
+        n: crate::exact::ratio(-33, 10), // -3.3 as the exact fraction
         valid_max_m: 7.5,
     };
 
