@@ -1,6 +1,6 @@
 # Types and functions
 
-Later tasks add the functions of soil mechanics here. The types:
+The functions of soil mechanics are listed here by module. The types:
 
 - `Error`: `OutOfRange { argument }` and `NotFinite { argument }`.
 - `Measured<f64>`: a value and a standard deviation (`new`, `exact`, `value`, `std_dev`).
@@ -64,3 +64,53 @@ assert!((tau - 67735.026919).abs() < 1e-5);
 
 When not to use this: for a site decision without samples and laboratory tests of that soil. The strength and the
 unit weight of a real soil depend on its stress path, its structure and its history, and these formulas do not.
+
+## Module `bearing`: bearing capacity of shallow foundations
+
+This module computes the ultimate bearing capacity of a shallow footing by the methods of Terzaghi, Meyerhof and
+Brinch Hansen, and the groundwater correction, the effective footing size and the factor of safety. Engineers who
+check a footing by hand and students need it. Each answer is `Bearing`: `q_ult`, the three terms, the three N
+values and the three products of the factors. The factors of one method are never used with another. Units are SI
+(Pa, N/m^3, m, N) and angles are in radians.
+
+| Function | What it does | Range |
+|---|---|---|
+| `terzaghi_bearing_capacity(c, q, gamma, b, phi, shape, local_shear)` | Terzaghi (1943), Table 5-5 shapes, Ng from the set `ufc_table_5_2`; `_with` uses `local_shear_fraction`; `_table` takes a set | `0 <= phi < pi/2`; the table covers 0 to 50 degrees |
+| `meyerhof_bearing_capacity(c, q, gamma, b, l, df, phi, theta)` | Meyerhof (1963), Table 5-6; `theta` is the load inclination | `0 < b <= l`; `theta <= phi` |
+| `hansen_bearing_capacity(c, q, gamma, b, l, df, phi, v, h, ca, eta, beta)` | Brinch Hansen (1970), Tables 5-7 and 5-8, with base tilt `eta` and ground slope `beta`; the horizontal load acts along `b` | `l = f64::INFINITY` is a strip (loads per metre) |
+| `general_bearing_capacity(c, q, gamma, b, nc, nq, ng, pc, pq, pg)` | the general form for a method that is not in the library | all at least 0 |
+| `groundwater_bearing_correction(gamma, gamma_sat, df, b, dw)` | surcharge and unit weight for the width term; `_with` takes the unit weight of water | `gamma_sat` above the unit weight of water |
+| `effective_footing(b, l, e_b, e_l)` | `B - 2 e_b` and `L - 2 e_l` | the result above 0 |
+| `gross_factor_of_safety(q_ult, q_applied)`, `net_factor_of_safety(q_ult, q_applied, q0)` | factor of safety with the gross and the net pressure | `q_applied` above 0 (above `q0`) |
+
+Each function returns `Result<_, Error>` (`OutOfRange` names the argument; `NotFinite` for a result that is not
+finite). Each has a `_u` form (one `Measured` per input; the result is `q_ult` or the one output) and a
+`_propagate` form (correlation matrix, exact gradient). The Terzaghi forms include the standard deviation of
+`local_shear_fraction`; the groundwater forms include that of `unit_weight_water`. The `_u` form of the Terzaghi
+function warns `outside_calibration` for a friction angle above 50 degrees. A strip is `l = f64::INFINITY` in the
+Meyerhof and Hansen functions. Meyerhof with `theta > 0` uses no shape factor (note A of Table 5-6). Hansen with
+`phi = 0` uses the additive factor of Eq. 5-21; `df = 0` gives no depth factor. For a load along `l` give `b` and
+`l` swapped.
+
+Worked example (`examples/bearing.rs`): a strip footing, B = 2 m, Df = 1 m, phi = 32 degrees, c = 0,
+q = 18 kPa, gamma = 18 kN/m^3.
+
+```rust
+use ricemath_geotech::bearing::{meyerhof_bearing_capacity, meyerhof_bearing_capacity_u};
+use ricemath_geotech::uncertain::Measured;
+let phi = 32.0_f64.to_radians();
+let plain = meyerhof_bearing_capacity(0.0, 18.0e3, 18.0e3, 2.0, f64::INFINITY, 1.0, phi, 0.0).unwrap();
+assert!((plain.q_ult - 886_974.0).abs() < 1.0);
+let x = |v, s| Measured::new(v, s).unwrap();
+let u = meyerhof_bearing_capacity_u(
+    x(0.0, 0.0), x(18.0e3, 1.0e3), x(18.0e3, 0.5e3), x(2.0, 0.02), Measured::exact(f64::INFINITY),
+    x(1.0, 0.05), x(phi, 0.5_f64.to_radians()), x(0.0, 0.0)).unwrap();
+assert!((u.std_dev - 70_515.0).abs() < 1.0); // 887 kPa +/- 71 kPa
+```
+
+The same footing gives 1017 kPa (Terzaghi) and 849 kPa (Hansen): the methods differ by more than the
+uncertainty of the inputs above, so state the method with the result. The numbers are ultimate values, not
+allowable pressures.
+
+When not to use this: layered soil, slopes near the footing, or a foundation design without a site investigation
+and a settlement check.
