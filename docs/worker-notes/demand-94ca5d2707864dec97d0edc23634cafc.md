@@ -1,0 +1,1 @@
+- Start: excel/ does not exist yet. Plan: read wasm/js, gen_pyfuncs.py, gate.sh; build excel/ package with generator, tests, README, docs lines.
