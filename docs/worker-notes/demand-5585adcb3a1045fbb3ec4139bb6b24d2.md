@@ -4,3 +4,4 @@ plan: src/wall.rs w/ forward-mode dual numbers (exact derivs), oracle tools/orac
 - 2026-12-25T21:04:53Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: docs/worker-notes/demand-5585adcb3a1045fbb3ec4139bb6b24d2.md.
 - 2026-12-25T21:07:25Z launcher: no commit for 60 s; 336 s elapsed. Files changed so far: docs/worker-notes/demand-5585adcb3a1045fbb3ec4139bb6b24d2.md, src/lib.rs, src/wall.rs, tools/oracle/wall.py.
 - 2026-12-25T21:09:27Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: docs/worker-notes/demand-5585adcb3a1045fbb3ec4139bb6b24d2.md, src/lib.rs, src/wall.rs, tools/oracle/wall.py.
+oracle wedge showed theta>0 in Eq (as printed) = top leans AWAY from fill; brief said into fill: record both in expansion note. rerunning oracle

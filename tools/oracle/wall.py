@@ -4,8 +4,8 @@ Written from the mechanics, with no code of the crate. The Coulomb and Mononobe-
 trial wedge: the force polygon of the weight, the wall reaction (inclined by delta from the normal of the wall
 back) and the reaction of the failure plane (inclined by phi) is solved for each failure angle, and the
 largest (active) or smallest (passive) wall force is found at 50 digits. The pseudo-static load adds the
-horizontal force kh W toward the wall and reduces the weight to (1 - kv) W. The wall back leans into the fill
-for positive theta. Lateral pressures are integrated with mpmath.quad. Derivatives are numerical
+horizontal force kh W toward the wall and reduces the weight to (1 - kv) W. For positive theta the top of the wall back leans away from the
+fill (the fill lies on the sloping back); this is the sign of the equations of the manual. Lateral pressures are integrated with mpmath.quad. Derivatives are numerical
 differentiation at 50 digits (mpmath.diff). Each line: name, inputs (`;`), value, gradient (`;`).
 """
 from pathlib import Path
@@ -19,9 +19,9 @@ sin, cos, tan, sqrt, pi, atan = mpmath.sin, mpmath.cos, mpmath.tan, mpmath.sqrt,
 
 def wedge(phi, delta, beta, theta, kh, kv, passive):
     """Coefficient K with force = K gamma H^2 (1 - kv) / 2, H = 1, from the trial wedge."""
-    xt, yt = sin(theta) / cos(theta), mpf(1)  # top of the wall back for H = 1
-    n = (cos(theta), -sin(theta))  # normal of the back, into the fill
-    t = (sin(theta), cos(theta))  # up along the back
+    xt, yt = -sin(theta) / cos(theta), mpf(1)  # top of the wall back for H = 1
+    n = (cos(theta), sin(theta))  # normal of the back, into the fill
+    t = (-sin(theta), cos(theta))  # up along the back
     sg = -1 if passive else 1
 
     def force(w):
