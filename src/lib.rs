@@ -1,0 +1,20 @@
+//! Formulas for soil mechanics: bearing capacity, earth pressure, settlement, slopes and piles with uncertainty.
+//!
+//! This library holds the short formulas of soil mechanics: phase relations, effective stress, seepage,
+//! bearing capacity, earth pressure, retaining walls, stress under loads, consolidation, settlement,
+//! slopes, piles and a first liquefaction check.
+//!
+//! Three rules make it different from code that is written again for each paper:
+//!
+//! 1. A function holds only the form of a formula. Each number that a paper measured, fitted or chose is a
+//!    setting with a citation, and the caller can change it.
+//! 2. Each number is measured (a value and a standard deviation) or exact, and each result can carry its
+//!    standard deviation.
+//! 3. The library is `no_std`, does not allocate memory and has one dependency (`libm`).
+//!
+//! Status: in development. The first functions are not yet in this version.
+#![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
+
+// All transcendental mathematics of this library goes through `libm`.
+use libm as _;
