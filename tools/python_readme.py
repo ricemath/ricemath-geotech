@@ -65,7 +65,7 @@ def run_examples(text):
                     continue
                 buf = io.StringIO()
                 with contextlib.redirect_stdout(buf):
-                    exec(compile(body, f"README block {i}", "exec"), names)  # the examples of the page
+                    exec(compile(body, f"README block {i}", "exec"), names)  # noqa: S102  the examples of the page
                 want = blocks[i + 1][1] if i + 1 < len(blocks) and blocks[i + 1][0] == "output" else None
                 if want is not None and buf.getvalue().strip() != want.strip():
                     sys.exit(f"python_readme: example {i} prints\n{buf.getvalue()}but the page has\n{want}")

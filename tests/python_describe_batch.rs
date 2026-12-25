@@ -6,7 +6,15 @@ use std::process::Command;
 fn python_describe_and_batch_calls() {
     let root = env!("CARGO_MANIFEST_DIR");
     let built = Command::new("cargo")
-        .args(["build", "--offline", "--locked", "-j", "2", "-p", "ricemath-geotech-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "-p",
+            "ricemath-geotech-capi",
+        ])
         .current_dir(root)
         .status()
         .expect("cargo build");
