@@ -9,7 +9,7 @@ from pathlib import Path
 
 import mpmath
 
-mpmath.mp.dps = 60
+mpmath.mp.prec = 200  # about 60 digits
 
 
 def bits(x):
@@ -23,9 +23,7 @@ FRACTIONS = [
     (-7081747, 9007199254740881), (9007199254740881, 6005),
 ]
 
-rows = []
-for n, d in FRACTIONS:
-    rows.append(f"{n}/{d}\t{n}\t{d}\t{bits(float(Fraction(n, d)))}")
+rows = [f"{n}/{d}\t{n}\t{d}\t{bits(float(Fraction(n, d)))}" for n, d in FRACTIONS]
 
 # stefan_boltzmann_constant = 2 pi^5 k^4 / (15 h^3 c^2), from the exact values of spec/constants.tsv
 k = mpmath.mpf("1.380649e-23")

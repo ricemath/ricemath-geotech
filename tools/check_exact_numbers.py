@@ -5,8 +5,10 @@ Options: `--self-test` runs the built-in cases; `--file PATH` (repeatable) reads
 """
 import re
 import sys
+from contextlib import suppress
 from fractions import Fraction
 from pathlib import Path
+
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLES = ("spec/constants.tsv", "spec/settings.tsv", "spec/calibrations/shipped.tsv")
@@ -102,25 +104,22 @@ def source_numbers():
                 if m and int(m[2]) > 0:
                     values.add(float(Fraction(int(m[1]), int(m[2]))))
                     continue
-                try:
+                with suppress(ValueError):
                     values.add(float(cell))
-                except ValueError:
-                    pass
     return values
 
 
-def check_text(name, text, sources):
-    """The list of messages for one file."""
+def code_lines(text):
+    """The lines before the first `#[cfg(test)]` line."""
     lines = text.split("\n")
     for i, line in enumerate(lines):
         if line.strip() == "#[cfg(test)]":
-            lines = lines[:i]
-            break
-    code = mask("\n".join(lines))
-    starts, pos = [], 0
-    for line in code.split("\n"):
-        starts.append(pos)
-        pos += len(line) + 1
+            return lines[:i]
+    return lines
+
+
+def block_lines(lines):
+    """Indexes of lines between exact-ok-begin and exact-ok-end."""
     block, in_block = set(), False
     for i, line in enumerate(lines):
         if re.search(r"//\s*exact-ok-begin:\s*\S", line):
@@ -129,13 +128,24 @@ def check_text(name, text, sources):
             in_block = False
         elif in_block:
             block.add(i)
+    return block
+
+
+def check_text(name, text, sources):
+    """The list of messages for one file."""
+    lines = code_lines(text)
+    code = mask("\n".join(lines))
+    starts, pos = [], 0
+    for line in code.split("\n"):
+        starts.append(pos)
+        pos += len(line) + 1
+    block = block_lines(lines)
     messages = []
     for at, tok in decimal_literals(code):
         i = max(k for k, s in enumerate(starts) if s <= at)
         v = value_of(tok)
-        if exact_in_binary(v) or power_of_ten(v) or float(v) in sources:
-            continue
-        if i in block or re.search(r"//\s*exact-ok:\s*\S[^\n]*$", lines[i]):
+        ok = exact_in_binary(v) or power_of_ten(v) or float(v) in sources
+        if ok or i in block or re.search(r"//\s*exact-ok:\s*\S[^\n]*$", lines[i]):
             continue
         messages.append(f"{name}:{i + 1}: decimal literal {tok} is not exact in binary, not a power of ten "
                         "and not a number of a source (spec/exact.md section 2)")
