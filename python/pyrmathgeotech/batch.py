@@ -76,11 +76,24 @@ def _make(base: str, names: tuple[str, ...], with_settings: bool):
         return out
 
     fn.__name__ = f"{base}_batch"
-    setattr(fn, "__doc__", f"`{base}` for whole columns ({', '.join(names)}); gives `array.array('d')`.\n\n" "    A column is a list, an `array.array` or any buffer object. On an invalid element the\n" "    error has the attribute `index`.")
+    fn.__doc__ = (f"`{base}` for whole columns ({', '.join(names)}); gives `array.array('d')`.\n\n" "    A column is a list, an `array.array` or any buffer object. On an invalid element the\n" "    error has the attribute `index`.")
     return fn
 
 
-for _base, (_names, _ws) in _BATCH.items():
-    globals()[f"{_base}_batch"] = _make(_base, _names, _ws)
+critical_hydraulic_gradient_batch = _make("critical_hydraulic_gradient", *_BATCH["critical_hydraulic_gradient"])
+darcy_velocity_batch = _make("darcy_velocity", *_BATCH["darcy_velocity"])
+effective_vertical_stress_batch = _make("effective_vertical_stress", *_BATCH["effective_vertical_stress"])
+mohr_coulomb_shear_strength_batch = _make("mohr_coulomb_shear_strength", *_BATCH["mohr_coulomb_shear_strength"])
+unit_weight_dry_batch = _make("unit_weight_dry", *_BATCH["unit_weight_dry"])
+unit_weight_saturated_batch = _make("unit_weight_saturated", *_BATCH["unit_weight_saturated"])
+void_ratio_from_porosity_batch = _make("void_ratio_from_porosity", *_BATCH["void_ratio_from_porosity"])
 
-__all__ = tuple(f"{b}_batch" for b in sorted(_BATCH))
+__all__ = [
+    "critical_hydraulic_gradient_batch",
+    "darcy_velocity_batch",
+    "effective_vertical_stress_batch",
+    "mohr_coulomb_shear_strength_batch",
+    "unit_weight_dry_batch",
+    "unit_weight_saturated_batch",
+    "void_ratio_from_porosity_batch",
+]
