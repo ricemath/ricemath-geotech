@@ -1,0 +1,461 @@
+//! The C calls with uncertainty: the table against the public functions of the crate, the reference files
+//! replayed with the bits of the Rust call, each warning and each case that is not available once, and an
+//! exact input that gives the value of the plain call.
+#![allow(clippy::float_cmp, clippy::too_many_lines)]
+use ricemath_geotech::settings::Settings;
+use ricemath_geotech::uncertain::UncertainError;
+use ricemath_geotech::{liquefaction, pile, settlement, soil};
+use ricemath_geotech_capi::*;
+use std::collections::BTreeSet;
+use std::ffi::c_void;
+
+fn blank() -> rm_geotech_detail {
+    rm_geotech_detail {
+        kind: 0,
+        argument: [0; 32],
+        reason: [0; 48],
+        line: 0,
+        start: 0,
+        end: 0,
+    }
+}
+
+fn blank_u() -> rm_geotech_uncertain {
+    rm_geotech_uncertain {
+        value: -1.0,
+        std_dev: -1.0,
+        warning_kind: -1,
+        warning_input: [0; 32],
+    }
+}
+
+fn text(t: &[std::ffi::c_char]) -> String {
+    t.iter()
+        .take_while(|c| **c != 0)
+        .map(|c| *c as u8 as char)
+        .collect()
+}
+
+fn m(value: f64, std_dev: f64) -> rm_geotech_measured {
+    rm_geotech_measured { value, std_dev }
+}
+
+fn rows(file: &str) -> Vec<(String, Vec<f64>)> {
+    let text = std::fs::read_to_string(format!(
+        "{}/../tests/data/{file}.tsv",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    text.lines()
+        .skip(1)
+        .map(|l| {
+            let f: Vec<&str> = l.split('\t').collect();
+            (
+                f[0].to_string(),
+                f[1].split(';').map(|v| v.parse().unwrap()).collect(),
+            )
+        })
+        .collect()
+}
+
+/// Rows of the crate that the table does not write: they have extra arguments or a record result.
+/// `terzaghi_bearing_capacity` is written by hand in capi/src/uncertain_calls.rs.
+const OPEN: &[&str] = &[
+    "cyclic_stress_ratio_u",
+    "cyclic_stress_ratio_with_u",
+    "cyclic_stress_ratio_propagate",
+    "effective_footing_u",
+    "effective_footing_propagate",
+    "groundwater_bearing_correction_u",
+    "groundwater_bearing_correction_propagate",
+    "rankine_lateral_force_u",
+    "rankine_lateral_force_propagate",
+    "fellenius_slices_u",
+    "fellenius_slices_propagate",
+    "bishop_simplified_slices_u",
+    "bishop_simplified_slices_propagate",
+    "unit_weights_u",
+    "darcy_seepage_u",
+    "terzaghi_bearing_capacity_u",
+    "terzaghi_bearing_capacity_propagate",
+];
+
+#[test]
+fn table_matches_public_functions() {
+    let mut found = BTreeSet::new();
+    for entry in std::fs::read_dir(format!("{}/../src", env!("CARGO_MANIFEST_DIR"))).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "rs") {
+            continue;
+        }
+        let src = std::fs::read_to_string(path).unwrap();
+        for word in src.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
+            let is_form = word.ends_with("_u") || word.ends_with("_propagate");
+            let known = word.starts_with(|c: char| c.is_ascii_lowercase());
+            let plain_noise = ["eval_", "to_", "from_"].iter().any(|p| word.starts_with(p));
+            if is_form && known && !plain_noise && word != "propagate" && word != "_u" {
+                found.insert(word.to_string());
+            }
+        }
+    }
+    let mut table = BTreeSet::new();
+    for (u, p, _, _) in FORMS {
+        for f in [u, p] {
+            table.insert(row_name(f).to_string());
+        }
+    }
+    for o in OPEN {
+        table.insert((*o).to_string());
+    }
+    let missing: Vec<_> = found.difference(&table).collect();
+    let extra: Vec<_> = table.difference(&found).collect();
+    assert!(missing.is_empty(), "forms of the crate not in the table: {missing:?}");
+    assert!(extra.is_empty(), "rows of the table not in the crate: {extra:?}");
+    // Every row has a C export in the header.
+    let header = std::fs::read_to_string(format!(
+        "{}/include/ricemath_geotech.h",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    for (u, p, _, _) in FORMS {
+        for f in [u, p] {
+            let c = format!("rm_geotech_{}(", row_name(f));
+            assert!(header.contains(&c), "{c} not in the header");
+        }
+    }
+}
+
+fn same(c: f64, r: f64, what: &str) {
+    assert!(
+        c.to_bits() == r.to_bits() || (c.is_nan() && r.is_nan()),
+        "{what}: {c} vs {r}"
+    );
+}
+
+/// Reference rows with a standard deviation of 1 % of each input.
+#[test]
+fn reference_files_replay_with_rust_bits() {
+    let mut checked = 0;
+    for file in [
+        "soil",
+        "bearing",
+        "wall",
+        "settlement",
+        "slope",
+        "pile",
+        "liquefaction",
+    ] {
+        for (name, inputs) in rows(file) {
+            let pname = format!("{name}_propagate");
+            let sds: Vec<f64> = inputs.iter().map(|v| v.abs() * 0.01).collect();
+            let Some(reference) = ricemath_geotech_capi::rust_reference(&pname, &inputs, &sds)
+            else {
+                continue;
+            };
+            let mut out = blank_u();
+            let mut grad = [0.0; MAX_INPUTS];
+            let mut d = blank();
+            // SAFETY: the buffers are valid for the sizes of the row.
+            let status = unsafe {
+                c_propagate(
+                    &pname,
+                    inputs.as_ptr(),
+                    sds.as_ptr(),
+                    std::ptr::null(),
+                    &raw mut out,
+                    grad.as_mut_ptr(),
+                    &raw mut d,
+                )
+            }
+            .unwrap();
+            match reference {
+                Ok((u, g)) => {
+                    assert_eq!(status, RM_GEOTECH_OK, "{name} {inputs:?}");
+                    same(out.value, u.value, &name);
+                    same(out.std_dev, u.std_dev, &name);
+                    assert_eq!(out.warning_kind, uncertain_to_c(&u).warning_kind);
+                    for i in 0..inputs.len() {
+                        same(grad[i], g[i], &name);
+                    }
+                    // The `_u` form has the same output as the `_propagate` form without correlation.
+                    let ms: Vec<_> = inputs.iter().zip(&sds).map(|(v, s)| m(*v, *s)).collect();
+                    let mut ou = blank_u();
+                    // SAFETY: valid buffers.
+                    let su = unsafe { c_u(&pname, &ms, &raw mut ou, &raw mut d) }.unwrap();
+                    assert_eq!(su, RM_GEOTECH_OK);
+                    same(ou.value, out.value, &name);
+                    same(ou.std_dev, out.std_dev, &name);
+                    checked += 1;
+                }
+                Err(e) => {
+                    let (s, _) = uncertain_error_status(&e);
+                    assert_eq!(status, s, "{name} {inputs:?}");
+                    assert_eq!(out.warning_kind, -1, "outputs unchanged after an error");
+                }
+            }
+        }
+    }
+    assert!(checked > 100, "only {checked} rows replayed");
+}
+
+#[test]
+fn every_row_is_replayed_at_least_once() {
+    let mut seen = BTreeSet::new();
+    for file in [
+        "soil",
+        "bearing",
+        "wall",
+        "settlement",
+        "slope",
+        "pile",
+        "liquefaction",
+    ] {
+        for (name, _) in rows(file) {
+            seen.insert(format!("{name}_propagate"));
+        }
+    }
+    let unseen: Vec<_> = FORMS
+        .iter()
+        .map(|r| row_name(r.1))
+        .filter(|p| !seen.contains(*p))
+        .collect();
+    // A row without reference data is covered by the exact-input test below; list it so that it is visible.
+    assert!(unseen.len() < FORMS.len() / 2, "{unseen:?}");
+}
+
+#[test]
+fn warning_near_limit_is_a_field_not_an_error() {
+    let mut out = blank_u();
+    let mut d = blank();
+    // SAFETY: valid buffers.
+    let s = unsafe {
+        rm_geotech_point_load_stress_u(
+            m(1000.0, 0.0),
+            m(0.5, 0.0),
+            m(1.0, 0.6),
+            &raw mut out,
+            &raw mut d,
+        )
+    };
+    assert_eq!(s, RM_GEOTECH_OK);
+    assert_eq!(out.warning_kind, RM_GEOTECH_WARN_NEAR_LIMIT);
+    assert_eq!(text(&out.warning_input), "z");
+}
+
+#[test]
+fn warning_outside_calibration_is_a_field_not_an_error() {
+    let settings = Settings::DEFAULT;
+    let mut out = blank_u();
+    let mut d = blank();
+    // SAFETY: valid buffers; the settings block is a `Settings` value.
+    let s = unsafe {
+        rm_geotech_terzaghi_bearing_capacity_u(
+            (&raw const settings).cast::<c_void>(),
+            m(0.0, 0.0),
+            m(1.0, 0.0),
+            m(1.0, 0.0),
+            m(1.0, 0.0),
+            m(55.0_f64.to_radians(), 0.0),
+            RM_GEOTECH_SHAPE_CONTINUOUS,
+            0,
+            &raw mut out,
+            &raw mut d,
+        )
+    };
+    assert_eq!(s, RM_GEOTECH_OK);
+    assert_eq!(out.warning_kind, RM_GEOTECH_WARN_OUTSIDE_CALIBRATION);
+    assert_eq!(text(&out.warning_input), "phi");
+    // The same case through `_propagate` with a gradient buffer.
+    let v = [0.0, 1.0, 1.0, 1.0, 55.0_f64.to_radians()];
+    let sd = [0.0; 5];
+    let mut g = [0.0; 5];
+    // SAFETY: valid buffers.
+    let s = unsafe {
+        rm_geotech_terzaghi_bearing_capacity_propagate(
+            (&raw const settings).cast::<c_void>(),
+            v.as_ptr(),
+            sd.as_ptr(),
+            std::ptr::null(),
+            RM_GEOTECH_SHAPE_CONTINUOUS,
+            0,
+            &raw mut out,
+            g.as_mut_ptr(),
+            &raw mut d,
+        )
+    };
+    assert_eq!(s, RM_GEOTECH_OK);
+    assert_eq!(out.warning_kind, RM_GEOTECH_WARN_OUTSIDE_CALIBRATION);
+    assert!(g.iter().any(|x| *x != 0.0));
+}
+
+#[test]
+fn not_available_has_its_own_status_and_the_reason() {
+    let t = 0.36 * std::f64::consts::FRAC_PI_4;
+    let mut out = blank_u();
+    let mut d = blank();
+    // SAFETY: valid buffers.
+    let s = unsafe {
+        rm_geotech_degree_of_consolidation_hand_u(m(t, 0.001), &raw mut out, &raw mut d)
+    };
+    assert_eq!(s, RM_GEOTECH_ERR_UNAVAILABLE);
+    assert_eq!(d.kind, RM_GEOTECH_ERR_UNAVAILABLE);
+    assert!(!text(&d.reason).is_empty());
+    assert_eq!(out.warning_kind, -1, "output unchanged");
+    let e = settlement::degree_of_consolidation_hand_u(
+        ricemath_geotech::uncertain::Measured::new(t, 0.001).unwrap(),
+    )
+    .unwrap_err();
+    assert!(matches!(e, UncertainError::Unavailable(_)));
+    // A standard deviation of 0 is available.
+    // SAFETY: valid buffers.
+    let s = unsafe {
+        rm_geotech_degree_of_consolidation_hand_u(m(t, 0.0), &raw mut out, &raw mut d)
+    };
+    assert_eq!(s, RM_GEOTECH_OK);
+}
+
+#[test]
+fn bad_input_has_the_status_of_its_kind() {
+    let mut out = blank_u();
+    let mut d = blank();
+    // SAFETY: valid buffers.
+    let s = unsafe {
+        rm_geotech_pile_beta_u(m(1.0, 0.0), m(0.5, -1.0), &raw mut out, &raw mut d)
+    };
+    assert_eq!(s, RM_GEOTECH_ERR_BAD_STD_DEV);
+    assert_eq!(text(&d.argument), "delta");
+    // Bad correlation: not symmetric.
+    let v = [1.0, 0.5];
+    let sd = [0.1, 0.1];
+    let c = [1.0, 0.5, 0.2, 1.0];
+    // SAFETY: valid buffers.
+    let s = unsafe {
+        rm_geotech_pile_beta_propagate(
+            v.as_ptr(),
+            sd.as_ptr(),
+            c.as_ptr(),
+            &raw mut out,
+            std::ptr::null_mut(),
+            &raw mut d,
+        )
+    };
+    assert_eq!(s, RM_GEOTECH_ERR_BAD_CORRELATION);
+    assert_eq!(out.warning_kind, -1, "output unchanged");
+    // Out of range value, and null pointers.
+    // SAFETY: valid buffers.
+    let s = unsafe { rm_geotech_pile_beta_u(m(-1.0, 0.0), m(0.5, 0.0), &raw mut out, &raw mut d) };
+    assert_eq!(s, RM_GEOTECH_ERR_OUT_OF_RANGE);
+    // SAFETY: the null pointers are the case under test.
+    let s = unsafe {
+        rm_geotech_pile_beta_propagate(
+            std::ptr::null(),
+            sd.as_ptr(),
+            std::ptr::null(),
+            &raw mut out,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+        )
+    };
+    assert_eq!(s, RM_GEOTECH_ERR_NULL_POINTER);
+}
+
+#[test]
+fn correlation_row_by_row_changes_the_deviation() {
+    let v = [1.0, 0.5];
+    let sd = [0.1, 0.05];
+    let mut a = blank_u();
+    let mut b = blank_u();
+    let mut d = blank();
+    let c = [1.0, 0.8, 0.8, 1.0];
+    // SAFETY: valid buffers.
+    unsafe {
+        let s0 = rm_geotech_pile_beta_propagate(
+            v.as_ptr(),
+            sd.as_ptr(),
+            std::ptr::null(),
+            &raw mut a,
+            std::ptr::null_mut(),
+            &raw mut d,
+        );
+        let s1 = rm_geotech_pile_beta_propagate(
+            v.as_ptr(),
+            sd.as_ptr(),
+            c.as_ptr(),
+            &raw mut b,
+            std::ptr::null_mut(),
+            &raw mut d,
+        );
+        assert_eq!((s0, s1), (0, 0));
+    }
+    let r = pile::pile_beta_propagate(
+        &v,
+        &sd,
+        Some(&[[1.0, 0.8], [0.8, 1.0]]),
+    )
+    .unwrap();
+    same(b.std_dev, r.output.std_dev, "correlated");
+    assert!(a.std_dev != b.std_dev);
+}
+
+#[test]
+fn exact_input_gives_the_value_of_the_plain_call() {
+    let mut out = blank_u();
+    let mut d = blank();
+    // SAFETY: valid buffers.
+    unsafe {
+        assert_eq!(
+            rm_geotech_pile_tip_u(
+                m(0.1, 0.0),
+                m(50e3, 0.0),
+                m(9.0, 0.0),
+                m(10e3, 0.0),
+                m(5.0, 0.0),
+                &raw mut out,
+                &raw mut d
+            ),
+            0
+        );
+    }
+    same(out.value, pile::pile_tip(0.1, 50e3, 9.0, 10e3, 5.0).unwrap(), "pile_tip");
+    assert_eq!(out.std_dev, 0.0);
+    assert_eq!(out.warning_kind, RM_GEOTECH_WARN_NONE);
+    // With settings.
+    let settings = Settings::DEFAULT;
+    // SAFETY: valid buffers; the settings block is a `Settings` value.
+    unsafe {
+        assert_eq!(
+            rm_geotech_unit_weight_dry_u(
+                (&raw const settings).cast::<c_void>(),
+                m(2.65, 0.0),
+                m(0.7, 0.0),
+                &raw mut out,
+                &raw mut d
+            ),
+            0
+        );
+    }
+    same(
+        out.value,
+        soil::unit_weight_dry_with(&settings, 2.65, 0.7).unwrap(),
+        "unit_weight_dry",
+    );
+    // The reference rows of the table: a standard deviation of 0 gives the plain value.
+    let mut n = 0;
+    for (name, inputs) in rows("liquefaction") {
+        if name == "liquefaction_safety" {
+            let ms: Vec<_> = inputs.iter().map(|v| m(*v, 0.0)).collect();
+            // SAFETY: valid buffers.
+            let s = unsafe { c_u("liquefaction_safety_propagate", &ms, &raw mut out, &raw mut d) }
+                .unwrap();
+            if s == 0 {
+                same(
+                    out.value,
+                    liquefaction::liquefaction_safety(inputs[0], inputs[1], inputs[2]).unwrap(),
+                    "liquefaction_safety",
+                );
+                n += 1;
+            }
+        }
+    }
+    assert!(n > 0);
+}

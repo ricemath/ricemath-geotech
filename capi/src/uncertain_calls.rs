@@ -186,6 +186,13 @@ macro_rules! export_propagate_with {
 /// The one table of the forms that are equal: C name of `_u`, C name of `_propagate`, the two Rust functions
 /// and the inputs. It writes both exports of each row and the list `FORMS` that the tests compare with the
 /// public functions of the crate.
+/// The function name of a row: the last segment of its path.
+#[doc(hidden)]
+#[must_use]
+pub fn row_name(path: &str) -> &str {
+    path.rsplit("::").next().unwrap_or(path).trim()
+}
+
 /// The most inputs of one row.
 pub const MAX_INPUTS: usize = 12;
 
@@ -220,7 +227,7 @@ macro_rules! forms_table {
             std_devs: &[f64],
         ) -> Option<Result<(Uncertain<f64>, [f64; MAX_INPUTS]), UncertainError>> {
             $(
-                if name == stringify!($fp) {
+                if name == row_name(stringify!($fp)) {
                     let v: [f64; { [$(stringify!($a)),+].len() }] = values.try_into().ok()?;
                     let s: [f64; { [$(stringify!($a)),+].len() }] = std_devs.try_into().ok()?;
                     return Some($fp(&v, &s, None).map(|p| {
@@ -231,7 +238,7 @@ macro_rules! forms_table {
                 }
             )+
             $(
-                if name == stringify!($wfp) {
+                if name == row_name(stringify!($wfp)) {
                     let v: [f64; { [$(stringify!($wa)),+].len() }] = values.try_into().ok()?;
                     let s: [f64; { [$(stringify!($wa)),+].len() }] = std_devs.try_into().ok()?;
                     return Some($wfp(&Settings::DEFAULT, &v, &s, None).map(|p| {
@@ -259,13 +266,13 @@ macro_rules! forms_table {
             detail: *mut rm_geotech_detail,
         ) -> Option<i32> {
             $(
-                if name == stringify!($fp) {
+                if name == row_name(stringify!($fp)) {
                     // SAFETY: the caller keeps the contract of the export.
                     return Some(unsafe { $cp(values, std_devs, correlation, out, gradient, detail) });
                 }
             )+
             $(
-                if name == stringify!($wfp) {
+                if name == row_name(stringify!($wfp)) {
                     let dflt = Settings::DEFAULT;
                     let d: *const c_void = (&raw const dflt).cast();
                     // SAFETY: the caller keeps the contract of the export; `d` points to valid settings.
@@ -286,14 +293,14 @@ macro_rules! forms_table {
             detail: *mut rm_geotech_detail,
         ) -> Option<i32> {
             $(
-                if name == stringify!($fp) {
+                if name == row_name(stringify!($fp)) {
                     let [$($a),+]: [rm_geotech_measured; { [$(stringify!($a)),+].len() }] = measured.try_into().ok()?;
                     // SAFETY: the caller keeps the contract of the export.
                     return Some(unsafe { $cu($($a,)+ out, detail) });
                 }
             )+
             $(
-                if name == stringify!($wfp) {
+                if name == row_name(stringify!($wfp)) {
                     let [$($wa),+]: [rm_geotech_measured; { [$(stringify!($wa)),+].len() }] = measured.try_into().ok()?;
                     let dflt = Settings::DEFAULT;
                     let d: *const c_void = (&raw const dflt).cast();
