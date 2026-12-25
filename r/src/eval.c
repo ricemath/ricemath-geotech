@@ -2,6 +2,7 @@
 #include <R.h>
 #include <Rinternals.h>
 #include <string.h>
+#include <stdio.h>
 #include <stdint.h>
 #include "adapters.h"
 
@@ -166,7 +167,7 @@ SEXP rmg_eval(SEXP name, SEXP raw, SEXP args, SEXP sds) {
         }
         for (int k = 0; k < nout; k++) REAL(VECTOR_ELT(out, k))[i] = o[k];
         if (unc) {
-            const char *kinds[] = {NA_STRING == NULL ? "" : "", "near_limit", "outside_calibration"};
+            const char *kinds[] = {"", "near_limit", "outside_calibration"};
             int wk = (int)o[2];
             if (wk == 0) SET_STRING_ELT(warn, i, NA_STRING);
             else SET_STRING_ELT(warn, i, Rf_mkChar(wk >= 1 && wk <= 2 ? kinds[wk] : "unknown"));
