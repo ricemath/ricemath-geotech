@@ -167,6 +167,10 @@ for name, (fn, points) in CASES.items():
             if x[i] == 0 and i in SWITCH.get(name, ()):
                 grad.append("nan")
                 continue
+            # N-gamma of Terzaghi has a corner at each node of Table 5-2: no single derivative there
+            if name.startswith("terzaghi") and i == 4 and x[i] > 0 and any(abs(x[i] * 180 / pi - d) < 1e-9 for d in DEG):
+                grad.append("nan")
+                continue
             direction = 1 if x[i] == 0 else 0
             grad.append(mpmath.nstr(mpmath.diff(one, x[i], h=mpf(10) ** -20, direction=direction), 17))
         lines.append("\t".join([name, ";".join(("inf" if v == mpmath.inf else mpmath.nstr(v, 17)) for v in x), mpmath.nstr(val, 17),

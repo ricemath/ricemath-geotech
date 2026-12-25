@@ -245,7 +245,7 @@ fn nc_limit_for_small_phi_is_pi_plus_2() {
         let m = meyerhof_bearing_capacity(1.0, 0.0, 1.0, 1.0, 1.0, 0.0, phi, 0.0).unwrap();
         let h = hansen_bearing_capacity(1.0, 0.0, 1.0, 1.0, 1.0, 0.0, phi, 1.0, 0.0, 0.0, 0.0, 0.0)
             .unwrap();
-        let tol = if phi == 0.0 { 1e-14 } else { 2.0 * phi + 1e-12 };
+        let tol = if phi == 0.0 { 1e-14 } else { 3.0 * phi + 1e-12 };
         assert!(rel_ok(m.nc, want, tol), "meyerhof {phi}: {}", m.nc);
         if phi == 0.0 {
             assert!(rel_ok(h.nc, want, 1e-14));

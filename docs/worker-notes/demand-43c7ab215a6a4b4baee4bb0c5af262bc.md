@@ -8,3 +8,4 @@ Fig 5-5 prints no Vesic Ng -> no Vesic set (gap). Writing settings+table via scr
 settings.rs/shipped.tsv/settings.tsv done; writing src/bearing.rs now
 bearing.rs written (turn ~30); fixing compile errors
 oracle+tests/data/bearing.tsv done; writing tests/bearing.rs then gate
+bearing tests pass (11). Now gate, spec yaml, docs, PROVENANCE fix
