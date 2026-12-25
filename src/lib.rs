@@ -19,6 +19,7 @@
 pub mod config;
 pub mod error;
 pub mod exact;
+pub mod bearing;
 pub mod settings;
 pub mod soil;
 pub mod uncertain;

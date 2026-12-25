@@ -87,6 +87,8 @@ pub struct Settings {
     pub constants: Constants,
     /// Unit weight of water, N/m^3: 1000 kg/m^3 times standard gravity (exact by choice). Above 0.
     pub unit_weight_water: Measured<f64>,
+    /// Fraction of c and of tan(phi) kept for local shear in the Terzaghi method (above 0, at most 1).
+    pub local_shear_fraction: Measured<f64>,
 }
 
 impl Default for Settings {
@@ -119,7 +121,9 @@ pub struct SettingInfo {
 
 const CITATION_WATER: &str = "Choice of this library: 1000 kg/m^3 times standard gravity 9.80665 m/s^2 (CGPM 1901); read: none";
 
-static INFO: [SettingInfo; 2] = [
+const CITATION_LOCAL_SHEAR: &str = "UFC 3-220-20 (16 January 2025), Table 5-4 prints 0.67 for the constant reduction of Terzaghi (1943); this library uses the fraction 2/3; read: direct";
+
+static INFO: [SettingInfo; 3] = [
     SettingInfo {
         key: "constants",
         unit: "-",
@@ -135,6 +139,14 @@ static INFO: [SettingInfo; 2] = [
         locator: "-",
         exact: true,
         text: "Unit weight of water: 1000 kg/m^3 times standard gravity, exact by choice. Above 0.",
+    },
+    SettingInfo {
+        key: "local_shear_fraction",
+        unit: "-",
+        citation: CITATION_LOCAL_SHEAR,
+        locator: "Table 5-4, printed page 291",
+        exact: true,
+        text: "Fraction of c and of tan(phi) kept for local shear (Terzaghi method). Above 0 and at most 1.",
     },
 ];
 
@@ -184,7 +196,16 @@ macro_rules! constant {
     };
 }
 
-pub(crate) static NUMS: [NumKey; 7] = [
+pub(crate) static NUMS: [NumKey; 8] = [
+    NumKey {
+        key: "local_shear_fraction",
+        get: |s| s.local_shear_fraction,
+        put: |s, v| s.local_shear_fraction = v,
+        citation: |_| CITATION_LOCAL_SHEAR,
+        lo: 0.0,
+        lo_open: true,
+        hi: 1.0,
+    },
     NumKey {
         key: "unit_weight_water",
         get: |s| s.unit_weight_water,
@@ -257,6 +278,7 @@ impl Settings {
     pub const DEFAULT: Self = Self {
         constants: Constants::CODATA2022,
         unit_weight_water: Measured::exact(9806.65),
+        local_shear_fraction: Measured::exact(crate::exact::ratio(2, 3)),
     };
 
     /// One entry for each numeric field and each set field, in the order of `spec/settings.tsv`.
@@ -403,6 +425,9 @@ impl Settings {
 /// ```
 #[must_use]
 pub fn named_set_value(set_key: &str, coefficient: &str) -> Option<Measured<f64>> {
+    if set_key == UfcTable52::KEY {
+        return UfcTable52::UFC_TABLE_5_2.coefficient(coefficient);
+    }
     for field in &SETS {
         if !field.sets.contains(&set_key) {
             continue;
@@ -422,4 +447,90 @@ pub fn named_set_value(set_key: &str, coefficient: &str) -> Option<Measured<f64>
         }
     }
     None
+}
+
+/// The Terzaghi column of N-gamma of Table 5-2 of UFC 3-220-20 (calibration set `ufc_table_5_2`).
+///
+/// The set is data that a function takes as an argument; it has no field in [`Settings`] and config text
+/// cannot select it. The printed values have two or three digits; the printed table gives no standard deviation.
+///
+/// ```
+/// use ricemath_geotech::settings::UfcTable52;
+/// assert_eq!(UfcTable52::UFC_TABLE_5_2.key, "ufc_table_5_2");
+/// assert_eq!(UfcTable52::UFC_TABLE_5_2.ng_terzaghi[0].value(), 0.0);
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct UfcTable52 {
+    /// The key of the set.
+    pub key: &'static str,
+    /// The citation of the set.
+    pub citation: &'static str,
+    /// N-gamma of Terzaghi at the angles of [`UfcTable52::DEGREES`].
+    pub ng_terzaghi: [Measured<f64>; 41],
+    /// Intrinsic scatter: the source gives none.
+    pub scatter: f64,
+    /// Lowest friction angle of the table, rad.
+    pub valid_min_phi: f64,
+    /// Highest friction angle of the table, rad (50 degrees).
+    pub valid_max_phi: f64,
+}
+
+macro_rules! table_nodes {
+    ($(($d:literal, $v:literal)),+) => {
+        const NG_DEGREES: [u8; 41] = [$($d),+];
+        const NG_VALUES: [Measured<f64>; 41] = [$(Measured::exact($v)),+];
+    };
+}
+
+table_nodes!((0, 0), (2, 0.15), (4, 0.31), (6, 0.51), (8, 0.74), (10, 1.0), (12, 1.4), (14, 1.9), (16, 2.5), (18, 3.3), (20, 4.4), (21, 5.1), (22, 5.9), (23, 6.8), (24, 7.9), (25, 9.2), (26, 11), (27, 12), (28, 15), (29, 17), (30, 20), (31, 24), (32, 28), (33, 33), (34, 40), (35, 47), (36, 57), (37, 68), (38, 82), (39, 100), (40, 120), (41, 150), (42, 180), (43, 230), (44, 280), (45, 350), (46, 440), (47, 550), (48, 700), (49, 890), (50, 1150));
+
+impl UfcTable52 {
+    /// The key of the set.
+    pub const KEY: &'static str = "ufc_table_5_2";
+    /// The keys of the named sets.
+    pub const KEYS: &'static [&'static str] = &[Self::KEY];
+    /// The angles of the nodes in degrees: 0 to 20 in steps of 2, then 21 to 50 in steps of 1.
+    pub const DEGREES: [u8; 41] = NG_DEGREES;
+    /// The set as printed.
+    pub const UFC_TABLE_5_2: Self = Self {
+        key: Self::KEY,
+        citation: "UFC 3-220-20 (16 January 2025), Table 5-2, printed page 289; read: direct",
+        ng_terzaghi: NG_VALUES,
+        scatter: 0.0,
+        valid_min_phi: 0.0,
+        valid_max_phi: 0.8726646259971648,
+    };
+
+    /// Find a named set.
+    ///
+    /// ```
+    /// use ricemath_geotech::settings::UfcTable52;
+    /// assert!(UfcTable52::by_key("ufc_table_5_2").is_some());
+    /// assert!(UfcTable52::by_key("nope").is_none());
+    /// ```
+    #[must_use]
+    pub fn by_key(key: &str) -> Option<Self> {
+        (key == Self::KEY).then_some(Self::UFC_TABLE_5_2)
+    }
+
+    /// One coefficient by its name in `spec/calibrations/shipped.tsv`.
+    ///
+    /// ```
+    /// use ricemath_geotech::settings::UfcTable52;
+    /// let v = UfcTable52::UFC_TABLE_5_2.coefficient("ng_terzaghi.30").unwrap();
+    /// assert_eq!(v.value(), 20.0);
+    /// ```
+    #[must_use]
+    pub fn coefficient(&self, name: &str) -> Option<Measured<f64>> {
+        match name {
+            "scatter" => Some(Measured::exact(self.scatter)),
+            "valid_min.phi" => Some(Measured::exact(self.valid_min_phi)),
+            "valid_max.phi" => Some(Measured::exact(self.valid_max_phi)),
+            _ => {
+                let deg: u8 = name.strip_prefix("ng_terzaghi.")?.parse().ok()?;
+                let i = Self::DEGREES.iter().position(|d| *d == deg)?;
+                Some(self.ng_terzaghi[i])
+            }
+        }
+    }
 }

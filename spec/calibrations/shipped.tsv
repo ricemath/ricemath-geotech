@@ -1,1 +1,45 @@
 key	coefficient	value	sd	unit	source	locator
+ufc_table_5_2	ng_terzaghi.0	0	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 0 deg
+ufc_table_5_2	ng_terzaghi.2	0.15	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 2 deg
+ufc_table_5_2	ng_terzaghi.4	0.31	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 4 deg
+ufc_table_5_2	ng_terzaghi.6	0.51	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 6 deg
+ufc_table_5_2	ng_terzaghi.8	0.74	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 8 deg
+ufc_table_5_2	ng_terzaghi.10	1.0	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 10 deg
+ufc_table_5_2	ng_terzaghi.12	1.4	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 12 deg
+ufc_table_5_2	ng_terzaghi.14	1.9	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 14 deg
+ufc_table_5_2	ng_terzaghi.16	2.5	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 16 deg
+ufc_table_5_2	ng_terzaghi.18	3.3	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 18 deg
+ufc_table_5_2	ng_terzaghi.20	4.4	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 20 deg
+ufc_table_5_2	ng_terzaghi.21	5.1	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 21 deg
+ufc_table_5_2	ng_terzaghi.22	5.9	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 22 deg
+ufc_table_5_2	ng_terzaghi.23	6.8	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 23 deg
+ufc_table_5_2	ng_terzaghi.24	7.9	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 24 deg
+ufc_table_5_2	ng_terzaghi.25	9.2	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 25 deg
+ufc_table_5_2	ng_terzaghi.26	11	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 26 deg
+ufc_table_5_2	ng_terzaghi.27	12	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 27 deg
+ufc_table_5_2	ng_terzaghi.28	15	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 28 deg
+ufc_table_5_2	ng_terzaghi.29	17	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 29 deg
+ufc_table_5_2	ng_terzaghi.30	20	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 30 deg
+ufc_table_5_2	ng_terzaghi.31	24	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 31 deg
+ufc_table_5_2	ng_terzaghi.32	28	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 32 deg
+ufc_table_5_2	ng_terzaghi.33	33	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 33 deg
+ufc_table_5_2	ng_terzaghi.34	40	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 34 deg
+ufc_table_5_2	ng_terzaghi.35	47	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 35 deg
+ufc_table_5_2	ng_terzaghi.36	57	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 36 deg
+ufc_table_5_2	ng_terzaghi.37	68	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 37 deg
+ufc_table_5_2	ng_terzaghi.38	82	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 38 deg
+ufc_table_5_2	ng_terzaghi.39	100	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 39 deg
+ufc_table_5_2	ng_terzaghi.40	120	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 40 deg
+ufc_table_5_2	ng_terzaghi.41	150	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 41 deg
+ufc_table_5_2	ng_terzaghi.42	180	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 42 deg
+ufc_table_5_2	ng_terzaghi.43	230	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 43 deg
+ufc_table_5_2	ng_terzaghi.44	280	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 44 deg
+ufc_table_5_2	ng_terzaghi.45	350	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 45 deg
+ufc_table_5_2	ng_terzaghi.46	440	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 46 deg
+ufc_table_5_2	ng_terzaghi.47	550	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 47 deg
+ufc_table_5_2	ng_terzaghi.48	700	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 48 deg
+ufc_table_5_2	ng_terzaghi.49	890	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 49 deg
+ufc_table_5_2	ng_terzaghi.50	1150	0	-	UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)	Table 5-2, printed page 289 (file page 327), column N-gamma Terzaghi, row 50 deg
+ufc_table_5_2	scatter	0	0	-	UFC 3-220-20 (16 January 2025); read: direct	Table 5-2, printed page 289: rows 0 to 50 deg
+ufc_table_5_2	valid_min.phi	0	0	rad	UFC 3-220-20 (16 January 2025); read: direct	Table 5-2, printed page 289: rows 0 to 50 deg
+ufc_table_5_2	valid_max.phi	0.8726646259971648	0	rad	UFC 3-220-20 (16 January 2025); read: direct	Table 5-2, printed page 289: rows 0 to 50 deg
