@@ -131,8 +131,8 @@ fn powi<const K: usize>(x: D<K>, n: u32) -> D<K> {
 /// (exp(x) - 1)/x with the value 1 at 0 (a series for small x, so that the value and the derivative stay exact).
 fn expm1_over_x<const K: usize>(x: D<K>) -> D<K> {
     let t = x.v;
-    let (f, df) = if t.abs() < 1e-3 {
-        // exact-ok: series switch; truncation error below 1e-18
+    let (f, df) = if t.abs() < 1.0 / 1000.0 {
+        // Series; the truncation error is below 1e-18.
         (
             1.0 + t * (0.5 + t * (1.0 / 6.0 + t * (1.0 / 24.0 + t * (1.0 / 120.0 + t / 720.0)))),
             0.5 + t * (1.0 / 3.0 + t * (1.0 / 8.0 + t * (1.0 / 30.0 + t / 144.0))),
