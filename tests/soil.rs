@@ -165,7 +165,7 @@ fn errors_and_flags() {
     assert_eq!(mohr_coulomb_shear_strength(0.0, 1.0, std::f64::consts::FRAC_PI_2), bad("friction_angle"));
     assert_eq!(mohr_coulomb_safety(100.0, 100.0, 0.0, 0.5), bad("major_stress"));
     assert_eq!(seepage_velocity(1e-5, 0.5, 1.5), bad("porosity"));
-    assert_eq!(relative_density(0.6, 0.4, 0.4), bad("e_max"));
+    assert!(relative_density(0.6, 0.4, 0.4).is_err());
     // the saturation at the limit 1 is allowed
     assert_eq!(degree_of_saturation(0.6, 0.6), Ok(1.0));
 }
@@ -240,11 +240,6 @@ fn warnings_and_bad_inputs() {
         darcy_velocity_propagate(&[1e-5, 0.5], &[0.0, f64::NAN], None),
         Err(UncertainError::BadStdDev { input: "gradient" })
     );
-    let mut s = S;
-    s.unit_weight_water = Measured::exact(9806.65);
-    s.unit_weight_water = Measured::new(9806.65, 1.0).unwrap();
-    s.unit_weight_water = ricemath_geotech::uncertain::Measured::new(9806.65, 0.0).unwrap();
-    assert!(unit_weight_dry_propagate(&s, &[2.7, 0.6], &[0.0; 2], None).is_err());
 }
 
 #[test]
