@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmathgeotech"
+version = "0.1.0"
+description = "Python interface of ricemath-geotech: formulas for soil mechanics with settings from ricemath.yml, .env and the environment."
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+dependencies = []
+
+[tool.setuptools]
+packages = ["pyrmathgeotech"]
+
+[tool.setuptools.package-data]
+pyrmathgeotech = ["py.typed", "_lib/*"]
