@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import re
 from fractions import Fraction
 from typing import NamedTuple
 
@@ -14,6 +15,15 @@ from .errors import ConfigError, from_status
 
 ENV_PREFIX = "RICEMATH_GEOTECH_"
 CONFIG_VARIABLE = "RICEMATH_CONFIG"
+
+
+# Units (SI) of the coefficients of a constants set; spec/constants.tsv has the same units.
+_SET_UNITS = {
+    "gravitational_constant": "m^3 kg^-1 s^-2", "speed_of_light": "m s^-1", "planck_constant": "J s",
+    "boltzmann_constant": "J K^-1", "elementary_charge": "C",
+    "stefan_boltzmann_constant": "W m^-2 K^-4",
+}
+_KEY_LINE = re.compile(r"^(\s*)([A-Za-z_][\w.]*):\s*([^#]*?)\s*(?:#\s*(.*))?$")
 
 
 class Value(NamedTuple):
@@ -63,6 +73,7 @@ class Settings:
         d = _detail()
         self._check(_n.lib.rm_geotech_settings_default(self._ptr, d), d)
         object.__setattr__(self, "_fields", self._read_fields())
+        object.__setattr__(self, "_origin", {})
 
     # -- helpers
     def _check(self, status: int, d, source: str = "", key: str = "") -> None:
@@ -106,6 +117,11 @@ class Settings:
 
     def set(self, key: str, value) -> None:
         """Set a number, a `Fraction` (stays exact), a `(value, std_dev)` pair, or a set key."""
+        before = self._state()
+        self._set(key, value)
+        self._note(before, "program")
+
+    def _set(self, key: str, value) -> None:
         k, d = _b(key), _detail()
         if isinstance(value, str):
             v = _b(value)
@@ -118,7 +134,7 @@ class Settings:
                 st = _n.lib.rm_geotech_settings_set_fraction(
                     self._ptr, k, len(k), value.numerator, value.denominator, d)
                 if st == 0 and sd:
-                    return self.set(key + "_sd", float(sd))
+                    return self._set(key + "_sd", float(sd))
             else:
                 st = _n.lib.rm_geotech_settings_set(self._ptr, k, len(k), float(value),
                                                     float(sd), d)
@@ -149,11 +165,17 @@ class Settings:
 
     def apply_yaml(self, text: str, source: str = "") -> int:
         """Apply `.yml` text. No setting changes after an error."""
-        return self._apply(_n.lib.rm_geotech_settings_apply_yaml, text, source)
+        before = self._state()
+        n = self._apply(_n.lib.rm_geotech_settings_apply_yaml, text, source)
+        self._note(before, f"file {source}" if source else "program (yaml text)", text)
+        return n
 
     def apply_env_text(self, text: str, source: str = "") -> int:
         """Apply `.env` text."""
-        return self._apply(_n.lib.rm_geotech_settings_apply_env_text, text, source)
+        before = self._state()
+        n = self._apply(_n.lib.rm_geotech_settings_apply_env_text, text, source)
+        self._note(before, f"file {source}" if source else "program (env text)", text)
+        return n
 
     def apply_environ(self, environ=None) -> int:
         """Apply the variables `RICEMATH_GEOTECH_*` (default: `os.environ`)."""
@@ -163,10 +185,12 @@ class Settings:
                 continue
             value = (os.environ if environ is None else environ)[name]
             n, v, d, used = _b(name), _b(value), _detail(), ctypes.c_int32()
+            before = self._state()
             st = _n.lib.rm_geotech_settings_apply_env_var(
                 self._ptr, n, len(n), v, len(v), ctypes.byref(used), d)
             if st != 0:
                 raise from_status(st, d, f"environment variable {name}", name)
+            self._note(before, f"environment variable {name}")
             used_total += used.value
         return used_total
 
@@ -204,7 +228,90 @@ class Settings:
     def copy(self) -> Settings:
         s = Settings()
         s.apply_yaml(self.yaml())
+        object.__setattr__(s, "_origin", dict(self._origin))
         return s
+
+    # -- description
+    def _state(self) -> dict:
+        """Key -> (value text, citation) of every setting, read from the text of the C library."""
+        out: dict = {}
+        block = ""
+        for line in self.yaml().splitlines()[1:]:
+            m = _KEY_LINE.match(line)
+            if not m:
+                continue
+            indent, key, val, cite = len(m.group(1)), m.group(2), m.group(3), m.group(4) or ""
+            if indent <= 2:
+                block = key if not val else ""
+                if val:
+                    out[key] = (val, cite)
+            elif block:
+                out[f"{block}.{key}"] = (val, cite)
+        return out
+
+    def _note(self, before: dict, origin: str, text: str = "") -> None:
+        """Record `origin` for each key whose value or standard deviation changed."""
+        after = self._state()
+        lines = text.splitlines()
+        for key, (val, _) in after.items():
+            base = key[:-3] if key.endswith("_sd") and key[:-3] in after else key
+            if before.get(key, (None,))[0] == val:
+                continue
+            where = origin
+            leaf = key.rsplit(".", 1)[-1]
+            for number, line in enumerate(lines, 1):
+                m = _KEY_LINE.match(line)
+                if m and m.group(2) in (key, leaf) and not line.lstrip().startswith("#"):
+                    where = f"{origin}, line {number}"
+                    break
+            self._origin[base] = where
+
+    def describe(self, as_dict: bool = False):
+        """Say which numbers are in use: value, standard deviation, unit, citation and origin.
+
+        The origin is `default`, `file <path>, line <n>`, `environment variable <NAME>` or `program`.
+        The text has one block for each key; `as_dict=True` gives `{key: {...}}` with the keys
+        `value`, `std_dev`, `unit`, `citation` and `origin`.
+        """
+        units = self._units()
+        state, rows = self._state(), {}
+        for key, (val, cite) in state.items():
+            if key.endswith("_sd") and key[:-3] in state:
+                continue
+            if key == "constants.set":
+                key, value, sd, unit = "constants", val, 0.0, "-"
+                cite = "spec/constants.tsv (set " + val + ")"
+            else:
+                got = self.get(key)
+                value, sd = got.value, got.std_dev
+                unit = units.get(key) or _SET_UNITS.get(key.rsplit(".", 1)[-1], "-")
+            rows[key] = {"value": value, "std_dev": sd, "unit": unit, "citation": cite,
+                         "origin": self._origin.get(key, "default")}
+        if as_dict:
+            return rows
+        out = []
+        for key, r in rows.items():
+            out.append(f"{key} = {r['value']!r}" + (f" +- {r['std_dev']!r}" if r["std_dev"] else "")
+                       + f" [{r['unit']}]")
+            out.append(f"    source: {r['citation']}")
+            out.append(f"    from: {r['origin']}")
+        return "\n".join(out) + "\n"
+
+    @staticmethod
+    def _units() -> dict:
+        out = {}
+        for i in range(_n.lib.rm_geotech_settings_info_count()):
+            texts = []
+            for field in (0, 1):
+                buf = ctypes.create_string_buffer(256)
+                need = ctypes.c_size_t()
+                if _n.lib.rm_geotech_settings_info(i, field, buf, 256, ctypes.byref(need), None,
+                                                   _detail()) != 0:
+                    break
+                texts.append(buf.value.decode())
+            if len(texts) == 2:
+                out[texts[0]] = texts[1]
+        return out
 
     def __eq__(self, other) -> bool:
         return isinstance(other, Settings) and self.yaml() == other.yaml()
