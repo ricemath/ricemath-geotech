@@ -33,7 +33,7 @@ def _arr(name: str, xs: Sequence[float]):
 
 def _go(symbol: str, types: list, *args):
     d = _n.Detail()
-    st = _fn(symbol, types + [_DET])(*args, d)
+    st = _fn(symbol, [*types, _DET])(*args, d)
     if st != 0:
         raise from_status(st, d)
 

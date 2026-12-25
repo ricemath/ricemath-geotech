@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import ctypes
 from collections.abc import Callable, Sequence
-from itertools import starmap
 from typing import Any
 
 from . import _native as _n
@@ -67,7 +66,7 @@ def run(name: str, args: tuple, settings: Settings | None,
         return _run_uncertain(name, form, names, args, s, correlation, d)
     if correlation is not None:
         raise TypeError("correlation= needs at least one Uncertain argument")
-    vals = list(starmap(_num, zip(names, args)))
+    vals = list(map(_num, names, args))
     out_t = form["out"]
     out = _D() if out_t == "double" else struct_type(out_t, f.SHAPES[out_t])()
     sym = form["with"] or name
