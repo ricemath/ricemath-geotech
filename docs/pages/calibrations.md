@@ -21,3 +21,12 @@ The module `wall` ships no calibration set: its formulas hold no fitted number.
 The module `settlement` ships no calibration set: its formulas hold no fitted number. The constants 1.781 and 0.933 of
 `degree_of_consolidation_hand` are the short form of the task text, as exact fractions; the function documentation
 gives the measured difference from the series.
+
+## `nceer_msf_lower` and `nceer_msf_upper`
+
+The exponent n of the magnitude scaling factor MSF = (M/7.5)^n from section 2.4.1 and Eq. 2.13 of NIST GCR 99-777
+(PB99117897). The lower set has n = -2.56 (the lower bound of the range of the 1996 NCEER workshop; the report
+uses it for each magnitude). The upper set has n = -3.3 (the upper bound of that range, stated for magnitude at or
+below 7.5). Each has one coefficient, `n`, with standard deviation 0. The source gives no scatter. Each set is data
+that a function takes as an argument (`MsfSet`); it has no field in `Settings`.
+

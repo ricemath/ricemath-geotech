@@ -230,3 +230,23 @@ assert_eq!(pile_total_capacity(&[side], tip).unwrap(), 405e3);
 Functions, each with the forms `_u` and `_propagate`: `pile_alpha_side(alpha, cu, p, l)`, `pile_beta(k, delta)`, `pile_beta_side(beta, sigma_v_eff, p, l)`, `pile_tip(area, c, nc, sigma_v_eff, nq)`, `pile_allowable_load(q_ult, fs)`, `pile_alpha_transition(su, pa, coefficient, exponent)` (Eq. 6-9; the manual prints 0.28 and -0.44), `pile_block_capacity(b, l, z, side_shear, base_resistance)` and `pile_group_capacity(n, single, efficiency, block)` (Eq. 6-37). `pile_total_capacity(side, tip)` adds layers (plain only). Layers are caller slices: call the side function for each layer. No function uses a setting. The group efficiency comes from Table 6-26 as an argument; no formula from the spacing is built.
 
 When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.
+
+## Liquefaction (module `liquefaction`)
+
+These functions give a first check of the liquefaction of a level sand layer in an earthquake: the cyclic stress
+ratio that the earthquake demands, the factor that scales the resistance to the magnitude, and the factor of safety.
+A geotechnical engineer who screens a site needs them.
+
+Functions, each with the forms `_u` and `_propagate`: `cyclic_stress_ratio(a_max_over_g, sigma_v, sigma_v_eff, r_d)` = f (a/g) (sigma_v/sigma_v') r_d (NIST GCR 99-777 Eq. 2.1; `cyclic_stress_ratio_with` and `cyclic_stress_ratio_with_u` take the setting `equivalent_stress_fraction`, default 0.65), `magnitude_scaling_factor(m, n)` = (M/7.5)^n (Eq. 2.13; `magnitude_scaling_factor_set(m, &MsfSet::NCEER_LOWER)` with n = -2.56, or `MsfSet::NCEER_UPPER` with n = -3.3 for M at or below 7.5) and `liquefaction_safety(crr75, msf, csr)` = CRR7.5 MSF / CSR. Units: stresses in Pa; the other values have no unit. `r_d` is an argument. The clean-sand curve of CRR7.5 against (N1)60 is not built: the caller gives `crr75`.
+
+Example with uncertainty: a_max/g = 0.25 (sd 0.03), sigma_v = 120 kPa, sigma_v' = 70 kPa (sd 5 kPa), r_d = 0.7 (sd 0.04):
+
+```rust
+use ricemath_geotech::{liquefaction::cyclic_stress_ratio_u, uncertain::Measured};
+let csr = cyclic_stress_ratio_u(
+    Measured::new(0.25, 0.03).unwrap(), Measured::exact(120e3),
+    Measured::new(70e3, 5e3).unwrap(), Measured::new(0.7, 0.04).unwrap()).unwrap();
+// csr.value is 0.195 with a standard deviation of about 0.03
+```
+
+When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.
