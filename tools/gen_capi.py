@@ -67,7 +67,8 @@ def generate():
         out.append(f"int32_t {name}({', '.join(params)});")
         out.append("")
     # Calls with uncertainty: the rows of `forms_table!` in capi/src/uncertain_calls.rs.
-    table = (SRC_DIR / "uncertain_calls.rs").read_text()
+    table_text = (SRC_DIR / "uncertain_calls.rs").read_text()
+    table = table_text
     table = table[table.index("forms_table! {\n    plain {"):]
     section = None
     row = re.compile(r"\((rm_geotech_\w+), (rm_geotech_\w+), ([\w:]+), ([\w:]+), \[([^\]]*)\]\),")
@@ -87,6 +88,19 @@ def generate():
         out.append("")
         out.append(f"/* `_propagate` form of `{fp}`: {len(names)} inputs; `correlation` has {len(names)}x{len(names)} numbers row by row or is null; `gradient` has {len(names)} numbers or is null. */")
         out.append(f"int32_t {cp}({', '.join(pre + ['const double* values', 'const double* std_devs', 'const double* correlation', 'rm_geotech_uncertain* out', 'double* gradient', 'rm_geotech_detail* detail'])});")
+        out.append("")
+    # Rows outside the table: lines `export_u!(...)` of the same file.
+    single = re.compile(r'^export_(u|u_with|propagate|propagate_with)!\((rm_geotech_\w+), "([^"]*)", [\w:]+, (.+)\);$', re.M)
+    for m in single.finditer(table_text):
+        kind, name, doc, rest = m.groups()
+        pre = ["const void* settings"] if kind.endswith("_with") else []
+        if kind.startswith("u"):
+            names = [a.strip() for a in rest.strip("[]").split(",")]
+            params = pre + [f"rm_geotech_measured {a}" for a in names] + ["rm_geotech_uncertain* out", "rm_geotech_detail* detail"]
+        else:
+            params = pre + ["const double* values", "const double* std_devs", "const double* correlation", "rm_geotech_uncertain* out", "double* gradient", "rm_geotech_detail* detail"]
+        out.append(f"/* {doc} */")
+        out.append(f"int32_t {name}({', '.join(params)});")
         out.append("")
     out += ["#ifdef __cplusplus", "}", "#endif", "", "#endif /* RICEMATH_GEOTECH_H */", ""]
     return "\n".join(out)

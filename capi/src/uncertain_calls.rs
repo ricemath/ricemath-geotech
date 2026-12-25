@@ -463,3 +463,11 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
         })
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// Cyclic stress ratio: the `_u` form has 4 inputs and the `_propagate` form has 5 (the first is the setting
+// `equivalent_stress_fraction`), so these rows are not in the table.
+
+export_u!(rm_geotech_cyclic_stress_ratio_u, "`_u` form of `cyclic_stress_ratio` with the default setting.", liquefaction::cyclic_stress_ratio_u, [a_max_over_g, sigma_v, sigma_v_eff, r_d]);
+export_u_with!(rm_geotech_cyclic_stress_ratio_with_u, "`_u` form of `cyclic_stress_ratio_with`; the standard deviation of the setting counts.", liquefaction::cyclic_stress_ratio_with_u, [a_max_over_g, sigma_v, sigma_v_eff, r_d]);
+export_propagate!(rm_geotech_cyclic_stress_ratio_propagate, "`_propagate` form of `cyclic_stress_ratio`: 5 inputs, the first is `equivalent_stress_fraction`; `correlation` has 5x5 numbers or is null; `gradient` has 5 numbers or is null.", liquefaction::cyclic_stress_ratio_propagate, 5);

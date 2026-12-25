@@ -942,6 +942,15 @@ int32_t rm_geotech_unit_weight_buoyant_u(const void* settings, rm_geotech_measur
 /* `_propagate` form of `soil::unit_weight_buoyant_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 int32_t rm_geotech_unit_weight_buoyant_propagate(const void* settings, const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
 
+/* `_u` form of `cyclic_stress_ratio` with the default setting. */
+int32_t rm_geotech_cyclic_stress_ratio_u(rm_geotech_measured a_max_over_g, rm_geotech_measured sigma_v, rm_geotech_measured sigma_v_eff, rm_geotech_measured r_d, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_u` form of `cyclic_stress_ratio_with`; the standard deviation of the setting counts. */
+int32_t rm_geotech_cyclic_stress_ratio_with_u(const void* settings, rm_geotech_measured a_max_over_g, rm_geotech_measured sigma_v, rm_geotech_measured sigma_v_eff, rm_geotech_measured r_d, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `cyclic_stress_ratio`: 5 inputs, the first is `equivalent_stress_fraction`; `correlation` has 5x5 numbers or is null; `gradient` has 5 numbers or is null. */
+int32_t rm_geotech_cyclic_stress_ratio_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
 #ifdef __cplusplus
 }
 #endif

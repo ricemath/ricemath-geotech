@@ -58,12 +58,9 @@ fn rows(file: &str) -> Vec<(String, Vec<f64>)> {
         .collect()
 }
 
-/// Rows of the crate that the table does not write: they have extra arguments or a record result.
+/// Rows of the crate that are not exported yet: extra arguments, slice arguments or a record result.
 /// `terzaghi_bearing_capacity` is written by hand in capi/src/uncertain_calls.rs.
 const OPEN: &[&str] = &[
-    "cyclic_stress_ratio_u",
-    "cyclic_stress_ratio_with_u",
-    "cyclic_stress_ratio_propagate",
     "effective_footing_u",
     "effective_footing_propagate",
     "groundwater_bearing_correction_u",
@@ -76,8 +73,15 @@ const OPEN: &[&str] = &[
     "bishop_simplified_slices_propagate",
     "unit_weights_u",
     "darcy_seepage_u",
+];
+
+/// Rows written by hand or by a single `export_*!` line (not in the table), which the table test adds.
+const SINGLE: &[&str] = &[
     "terzaghi_bearing_capacity_u",
     "terzaghi_bearing_capacity_propagate",
+    "cyclic_stress_ratio_u",
+    "cyclic_stress_ratio_with_u",
+    "cyclic_stress_ratio_propagate",
 ];
 
 #[test]
@@ -104,7 +108,7 @@ fn table_matches_public_functions() {
             table.insert(row_name(f).to_string());
         }
     }
-    for o in OPEN {
+    for o in OPEN.iter().chain(SINGLE) {
         table.insert((*o).to_string());
     }
     let missing: Vec<_> = found.difference(&table).collect();
@@ -458,4 +462,51 @@ fn exact_input_gives_the_value_of_the_plain_call() {
         }
     }
     assert!(n > 0);
+}
+
+#[test]
+fn cyclic_stress_ratio_forms_match_rust() {
+    let settings = Settings::DEFAULT;
+    let sp = (&raw const settings).cast::<c_void>();
+    let mut out = blank_u();
+    let mut d = blank();
+    // SAFETY: valid buffers; the settings block is a `Settings` value.
+    unsafe {
+        assert_eq!(
+            rm_geotech_cyclic_stress_ratio_with_u(
+                sp,
+                m(0.2, 0.0),
+                m(100e3, 0.0),
+                m(60e3, 0.0),
+                m(0.9, 0.0),
+                &raw mut out,
+                &raw mut d
+            ),
+            0
+        );
+    }
+    same(
+        out.value,
+        liquefaction::cyclic_stress_ratio_with(&settings, 0.2, 100e3, 60e3, 0.9).unwrap(),
+        "csr",
+    );
+    assert_eq!(out.std_dev, 0.0);
+    let v = [0.65, 0.2, 100e3, 60e3, 0.9];
+    let sd = [0.0, 0.02, 1e3, 1e3, 0.05];
+    let mut g = [0.0; 5];
+    // SAFETY: valid buffers.
+    let s = unsafe {
+        rm_geotech_cyclic_stress_ratio_propagate(
+            v.as_ptr(),
+            sd.as_ptr(),
+            std::ptr::null(),
+            &raw mut out,
+            g.as_mut_ptr(),
+            &raw mut d,
+        )
+    };
+    assert_eq!(s, 0);
+    let r = liquefaction::cyclic_stress_ratio_propagate(&v, &sd, None).unwrap();
+    same(out.std_dev, r.output.std_dev, "csr sd");
+    same(g[1], r.gradient[1], "csr gradient");
 }
