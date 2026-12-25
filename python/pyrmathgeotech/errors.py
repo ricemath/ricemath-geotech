@@ -13,6 +13,8 @@ KINDS = {
 class RicemathError(ValueError):
     """Base class of the errors of this package."""
 
+    index: int = -1
+
     def __init__(self, kind: str, line: int = 0, key: str = "", reason: str = "",
                  source: str = "") -> None:
         self.kind, self.line, self.key, self.reason, self.source = kind, line, key, reason, source

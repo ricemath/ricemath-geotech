@@ -229,7 +229,7 @@ class Settings:
     def copy(self) -> Settings:
         s = Settings()
         s.apply_yaml(self.yaml())
-        object.__setattr__(s, "_origin", dict(self._origin))
+        object.__setattr__(s, "_origin", self._origin.copy())
         return s
 
     # -- description
