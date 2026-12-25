@@ -14,3 +14,12 @@ use ricemath_geotech::uncertain::{linear_from_log10, Measured};
 let (value, low, high) = linear_from_log10(Measured::new(2.0, 0.1).unwrap());
 assert!(low < value && value < high);
 ```
+
+## Module `exact`
+
+- `exact::fraction(num, den) -> Option<f64>`: the `f64` nearest to `num/den`; `None` when `den` is below 1 or a part is above 2^53 in size.
+
+```rust
+use ricemath_geotech::exact::fraction;
+assert_eq!(fraction(1, 2), Some(0.5));
+```

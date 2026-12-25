@@ -515,7 +515,12 @@ enum Parsed<'a> {
     StdDev(usize, f64),
 }
 
+/// The one reader of a number in config text, for the `.yml` form and the `.env` form: a decimal text or a
+/// fraction `p/q` (section 4 of `spec/exact.md`). Each other text with a `/` is not a number.
 fn parse_number(s: &str) -> Option<f64> {
+    if s.contains('/') {
+        return crate::exact::parse_fraction(s);
+    }
     s.parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
@@ -767,7 +772,14 @@ impl fmt::Display for YamlText<'_> {
                 };
                 let m = (n.get)(s);
                 let cite = (n.citation)(s);
-                writeln!(f, "    {name}: {}  # {cite}", m.value())?;
+                if let (0, Some((p, q))) = (
+                    m.std_dev().to_bits(),
+                    crate::exact::text_fraction(m.value()),
+                ) {
+                    writeln!(f, "    {name}: {p}/{q}  # {cite}")?;
+                } else {
+                    writeln!(f, "    {name}: {}  # {cite}", m.value())?;
+                }
                 if m.std_dev() != 0.0 {
                     writeln!(f, "    {name}_sd: {}  # {cite}", m.std_dev())?;
                 }
