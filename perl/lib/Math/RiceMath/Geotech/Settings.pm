@@ -2,84 +2,68 @@ package Math::RiceMath::Geotech::Settings;
 use strict;
 use warnings;
 use Carp qw(croak);
-use Math::RiceMath::Geotech::Native qw();
+use Math::RiceMath::Geotech::Native qw(fn fn_size addr new_detail check);
 use Math::RiceMath::Geotech::Error;
 
 our $VERSION = '0.001';
 
 my $ENV_PREFIX = 'RICEMATH_GEOTECH_';
-my $N          = 'Math::RiceMath::Geotech::Native';
 
 sub new {
     my ($class) = @_;
-    my $size  = $N->can('fn')->('settings_size')->();
-    my $align = $N->can('fn')->('settings_align')->();
+    my $size  = fn_size('settings_size')->();
+    my $align = fn_size('settings_align')->();
     my $self  = bless { raw => "\0" x ( $size + $align ), origin => {} }, $class;
-    my $base  = $N->can('addr')->( \$self->{raw} );
+    my $base  = addr( \$self->{raw} );
     $self->{ptr} = $base + ( -$base ) % $align;
-    my $detail = $N->can('new_detail')->();
-    my $status = $N->can('fn')->( 'settings_default', 'opaque', 'opaque' )
-        ->( $self->{ptr}, $N->can('addr')->( \$detail ) );
-    $N->can('check')->( $status, $detail );
+    my $detail = new_detail();
+    my $status = fn( 'settings_default', 'opaque', 'opaque' )
+        ->( $self->{ptr}, addr( \$detail ) );
+    check( $status, $detail );
     return $self;
 }
 
 sub ptr { return $_[0]{ptr} }
 
-sub _call {
-    my ( $self, $symbol, $types, $source, $build ) = @_;
-    my $detail = $N->can('new_detail')->();
-    my @keep;
-    my @args = $build->( \@keep );
-    my $status = $N->can('fn')->( $symbol, @{$types}, 'opaque' )
-        ->( $self->{ptr}, @args, $N->can('addr')->( \$detail ) );
-    $N->can('check')->( $status, $detail, $source );
-    return \@keep;
-}
-
 sub get {
     my ( $self, $key ) = @_;
     my $out = "\0" x 16;
-    $self->_call(
-        'settings_get', [ 'opaque', 'opaque', 'size_t', 'opaque' ], q{},
-        sub { ( $self->{ptr}, $N->can('addr')->( \$key ), length $key, $N->can('addr')->( \$out ) ) },
-    ) if 0;
-    my $detail = $N->can('new_detail')->();
-    my $status = $N->can('fn')->( 'settings_get', qw(opaque opaque size_t opaque opaque) )
-        ->( $self->{ptr}, $N->can('addr')->( \$key ), length $key, $N->can('addr')->( \$out ),
-        $N->can('addr')->( \$detail ) );
-    $N->can('check')->( $status, $detail );
+    my $detail = new_detail();
+    my $status = fn( 'settings_get', qw(opaque opaque size_t opaque opaque) )
+        ->( $self->{ptr}, addr( \$key ), length $key, addr( \$out ),
+        addr( \$detail ) );
+    check( $status, $detail );
     my ( $value, $sd ) = unpack 'd d', $out;
     return wantarray ? ( $value, $sd ) : $value;
 }
 
 sub _set_one {
     my ( $self, $key, $value ) = @_;
-    my $detail = $N->can('new_detail')->();
+    my $detail = new_detail();
     my $status;
-    my $kaddr = $N->can('addr')->( \$key );
-    my $daddr = $N->can('addr')->( \$detail );
+    my $kaddr = addr( \$key );
+    my $daddr = addr( \$detail );
     if ( ref $value eq 'HASH' ) {
-        $status = $N->can('fn')->( 'settings_set_fraction', qw(opaque opaque size_t sint64 sint64 opaque) )
+        $status = fn( 'settings_set_fraction', qw(opaque opaque size_t sint64 sint64 opaque) )
             ->( $self->{ptr}, $kaddr, length $key, $value->{numerator}, $value->{denominator}, $daddr );
     }
     elsif ( defined $value && $value !~ /\A[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?\z/ ) {
         my $text = "$value";
-        $status = $N->can('fn')->( 'settings_set_named', qw(opaque opaque size_t opaque size_t opaque) )
-            ->( $self->{ptr}, $kaddr, length $key, $N->can('addr')->( \$text ), length $text, $daddr );
+        $status = fn( 'settings_set_named', qw(opaque opaque size_t opaque size_t opaque) )
+            ->( $self->{ptr}, $kaddr, length $key, addr( \$text ), length $text, $daddr );
     }
     else {
         my ( $v, $sd ) = ref $value eq 'ARRAY' ? @{$value} : ( $value, 0 );
-        $status = $N->can('fn')->( 'settings_set', qw(opaque opaque size_t double double opaque) )
+        $status = fn( 'settings_set', qw(opaque opaque size_t double double opaque) )
             ->( $self->{ptr}, $kaddr, length $key, $v, $sd // 0, $daddr );
     }
-    return $N->can('check')->( $status, $detail, q{} );
+    return check( $status, $detail, q{} );
 }
 
 sub _snapshot {
     my ($self) = @_;
     my %now;
-    for my $key ( $self->keys ) {
+    for my $key ( $self->names ) {
         my @v = eval { $self->get($key) };
         $now{$key} = join q{ }, @v if @v;
     }
@@ -105,13 +89,13 @@ sub set {
 
 sub _apply {
     my ( $self, $symbol, $text, $source ) = @_;
-    my $detail = $N->can('new_detail')->();
+    my $detail = new_detail();
     my $count  = "\0" x 8;
     my $before = $self->_snapshot;
-    my $status = $N->can('fn')->( $symbol, qw(opaque opaque size_t opaque opaque) )
-        ->( $self->{ptr}, $N->can('addr')->( \$text ), length $text, $N->can('addr')->( \$count ),
-        $N->can('addr')->( \$detail ) );
-    $N->can('check')->( $status, $detail, $source );
+    my $status = fn( $symbol, qw(opaque opaque size_t opaque opaque) )
+        ->( $self->{ptr}, addr( \$text ), length $text, addr( \$count ),
+        addr( \$detail ) );
+    check( $status, $detail, $source );
     $self->_note( $before, $source ne q{} ? "file $source" : 'program' );
     return unpack 'Q', $count;
 }
@@ -132,13 +116,13 @@ sub apply_environ {
     my $total = 0;
     for my $name ( sort grep { index( $_, $ENV_PREFIX ) == 0 } keys %{$environ} ) {
         my $value  = $environ->{$name};
-        my $detail = $N->can('new_detail')->();
+        my $detail = new_detail();
         my $used   = "\0" x 4;
         my $before = $self->_snapshot;
-        my $status = $N->can('fn')->( 'settings_apply_env_var', qw(opaque opaque size_t opaque size_t opaque opaque) )
-            ->( $self->{ptr}, $N->can('addr')->( \$name ), length $name, $N->can('addr')->( \$value ),
-            length $value, $N->can('addr')->( \$used ), $N->can('addr')->( \$detail ) );
-        $N->can('check')->( $status, $detail, "environment variable $name" );
+        my $status = fn( 'settings_apply_env_var', qw(opaque opaque size_t opaque size_t opaque opaque) )
+            ->( $self->{ptr}, addr( \$name ), length $name, addr( \$value ),
+            length $value, addr( \$used ), addr( \$detail ) );
+        check( $status, $detail, "environment variable $name" );
         $self->_note( $before, "environment variable $name" );
         $total += unpack 'l', $used;
     }
@@ -170,17 +154,17 @@ sub from_env {
 
 sub yaml {
     my ($self) = @_;
-    my $detail = $N->can('new_detail')->();
+    my $detail = new_detail();
     my $need   = "\0" x 8;
     my $none   = 0;
-    $N->can('fn')->( 'settings_yaml', qw(opaque opaque size_t opaque opaque) )
-        ->( $self->{ptr}, $none, 0, $N->can('addr')->( \$need ), $N->can('addr')->( \$detail ) );
+    fn( 'settings_yaml', qw(opaque opaque size_t opaque opaque) )
+        ->( $self->{ptr}, $none, 0, addr( \$need ), addr( \$detail ) );
     my $size = unpack 'Q', $need;
     my $buf  = "\0" x $size;
-    my $status = $N->can('fn')->( 'settings_yaml', qw(opaque opaque size_t opaque opaque) )
-        ->( $self->{ptr}, $N->can('addr')->( \$buf ), $size, $N->can('addr')->( \$need ),
-        $N->can('addr')->( \$detail ) );
-    $N->can('check')->( $status, $detail );
+    my $status = fn( 'settings_yaml', qw(opaque opaque size_t opaque opaque) )
+        ->( $self->{ptr}, addr( \$buf ), $size, addr( \$need ),
+        addr( \$detail ) );
+    check( $status, $detail );
     $buf =~ s/\0.*\z//s;
     return $buf;
 }
@@ -188,10 +172,10 @@ sub yaml {
 sub fingerprint {
     my ($self) = @_;
     my $out    = "\0" x 8;
-    my $detail = $N->can('new_detail')->();
-    my $status = $N->can('fn')->( 'settings_fingerprint', qw(opaque opaque opaque) )
-        ->( $self->{ptr}, $N->can('addr')->( \$out ), $N->can('addr')->( \$detail ) );
-    $N->can('check')->( $status, $detail );
+    my $detail = new_detail();
+    my $status = fn( 'settings_fingerprint', qw(opaque opaque opaque) )
+        ->( $self->{ptr}, addr( \$out ), addr( \$detail ) );
+    check( $status, $detail );
     return unpack 'Q', $out;
 }
 
@@ -207,18 +191,18 @@ sub _info {
     my ( $index, $field ) = @_;
     my $buf    = "\0" x 512;
     my $need   = "\0" x 8;
-    my $detail = $N->can('new_detail')->();
-    my $status = $N->can('fn')->( 'settings_info', qw(size_t sint32 opaque size_t opaque opaque opaque) )
-        ->( $index, $field, $N->can('addr')->( \$buf ), 512, $N->can('addr')->( \$need ), 0,
-        $N->can('addr')->( \$detail ) );
+    my $detail = new_detail();
+    my $status = fn( 'settings_info', qw(size_t sint32 opaque size_t opaque opaque opaque) )
+        ->( $index, $field, addr( \$buf ), 512, addr( \$need ), 0,
+        addr( \$detail ) );
     return if $status != 0;
     $buf =~ s/\0.*\z//s;
     return $buf;
 }
 
-sub keys {
+sub names {
     my @keys;
-    my $count = $N->can('fn')->('settings_info_count')->();
+    my $count = fn_size('settings_info_count')->();
     for my $i ( 0 .. $count - 1 ) {
         my $key = _info( $i, 0 );
         push @keys, $key if defined $key;
@@ -229,7 +213,7 @@ sub keys {
 # Which numbers are in use: one block of three lines for each key.
 sub describe {
     my ( $self, $as_hash ) = @_;
-    my $count = $N->can('fn')->('settings_info_count')->();
+    my $count = fn_size('settings_info_count')->();
     my ( %rows, @order );
     for my $i ( 0 .. $count - 1 ) {
         my $key = _info( $i, 0 );

@@ -6,7 +6,10 @@ use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
+use Exporter qw(import);
 use Math::RiceMath::Geotech::Error;
+
+our @EXPORT_OK = qw(ffi fn fn_size addr new_detail read_detail check);
 
 our $VERSION = '0.001';
 
@@ -47,6 +50,12 @@ sub fn {
     my ( $symbol, @types ) = @_;
     my $key = join q{ }, $symbol, @types;
     return $cache{$key} //= ffi()->function( "rm_geotech_$symbol" => \@types => 'sint32' );
+}
+
+# Call a C function without arguments that returns a size_t.
+sub fn_size {
+    my ($symbol) = @_;
+    return $cache{"size $symbol"} //= ffi()->function( "rm_geotech_$symbol" => [] => 'size_t' );
 }
 
 # The address of the bytes of a scalar. The scalar must stay alive and must not grow.
