@@ -27,7 +27,7 @@ assert d["unit_weight_water"]["origin"] == "file x.yml, line 4" and d["unit_weig
 s.apply_environ({"RICEMATH_GEOTECH_LOCAL_SHEAR_FRACTION": "0.5"})
 assert s.describe(as_dict=True)["local_shear_fraction"]["origin"] == \
     "environment variable RICEMATH_GEOTECH_LOCAL_SHEAR_FRACTION"
-setattr(s, "equivalent_stress_fraction", 0.7)
+s.equivalent_stress_fraction = 0.7
 s.set("constants.speed_of_light", (2.9e8, 1e5))
 d = s.describe(as_dict=True)
 assert d["equivalent_stress_fraction"]["origin"] == "program"
@@ -52,7 +52,7 @@ for cols in ((sg, ev), (array.array("d", sg), array.array("d", ev)),
 assert list(g.unit_weight_dry_batch(sg, ev)) == want
 assert g.unit_weight_dry_batch([], []) == array.array("d")
 custom = g.Settings()
-setattr(custom, "unit_weight_water", 9810.0)
+custom.unit_weight_water = 9810.0
 assert g.unit_weight_dry_batch(sg, ev, settings=custom)[0] == g.unit_weight_dry(2.65, 0.6, settings=custom)
 for name in (n for n in g.__all__ if n.endswith("_batch")):
     assert callable(getattr(g, name))
