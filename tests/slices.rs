@@ -122,20 +122,20 @@ fn one_slice_gives_tan_phi_over_tan_alpha() {
 
 #[test]
 fn low_m_a_flag_and_no_convergence() {
-    // a steep base with a high friction angle gives m_a below 0.2 at a small F
+    // a steep base that rises against the slide gives m_a below 0.2
     let s = [
         Slice {
             weight: 100.0,
             width: 1.0,
-            alpha: 1.4,
+            alpha: -1.3,
             u: 0.0,
             c: 0.0,
             phi: 0.2,
         },
         Slice {
-            weight: 100.0,
+            weight: 1000.0,
             width: 1.0,
-            alpha: 0.2,
+            alpha: 0.5,
             u: 0.0,
             c: 0.0,
             phi: 0.2,
