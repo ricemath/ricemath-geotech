@@ -78,6 +78,15 @@ fi
 tsc -p wasm/js/tsconfig.json
 node wasm/js/tests/api.test.mjs
 node wasm/js/tests/readme.test.mjs
+echo "== Go library: gofmt, vet, golangci-lint, tests with -race"
+for tool in go golangci-lint gofmt; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+test -z "$(gofmt -l go)"
+(cd go && go vet ./... && golangci-lint run -c .golangci.yml ./... && go test -race -count=1 ./...)
 echo "== microcontroller: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2

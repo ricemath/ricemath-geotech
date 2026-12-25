@@ -1,0 +1,60 @@
+<!-- user-page -->
+# ricemath-geotech for Go
+
+This library is not complete. The Go port has the soil functions listed below. Other modules are not yet available.
+
+## Install
+
+Use the source folder `go/` of this repository. In your `go.mod`, add
+`require github.com/ricemath/ricemath-geotech/go v0.0.0` and
+`replace github.com/ricemath/ricemath-geotech/go => ./go`.
+
+## Example
+
+```go
+package main
+
+import (
+	"fmt"
+
+	geotech "github.com/ricemath/ricemath-geotech/go"
+)
+
+func main() {
+	e, err := geotech.VoidRatioFromPorosity(0.5)
+	fmt.Println(e, err)
+}
+```
+
+Output:
+
+```
+1 <nil>
+```
+
+## Errors
+
+Each function gives a value and an error. Use `errors.Is(err, geotech.ErrOutOfRange)` to test the kind.
+Use `errors.As(err, &e)` with `var e *geotech.Error` to read `e.Argument`, the name of the argument.
+
+## Functions
+
+All units are SI. A ratio has no unit.
+
+- `VoidRatioFromPorosity(porosity)`: void ratio from porosity (0 up to, not including, 1).
+- `PorosityFromVoidRatio(voidRatio)`: porosity from void ratio.
+- `VoidRatioFromVolumes(voidVolume, solidVolume)`: void ratio from volumes in m^3.
+- `PorosityFromVolumes(voidVolume, totalVolume)`: porosity from volumes in m^3.
+- `DegreeOfSaturation(waterVolume, voidVolume)`: degree of saturation from volumes in m^3.
+- `WaterContent(waterMass, solidMass)`: water content as a ratio, masses in kg.
+- `SaturationFromWaterContent(waterContent, specificGravity, voidRatio)`: degree of saturation.
+- `DarcyVelocity(permeability, gradient)`: velocity in m/s, permeability in m/s.
+- `EffectiveVerticalStress(totalStress, porePressure)`: stress in Pa.
+
+## Settings and uncertain numbers
+
+Not yet available in the Go library.
+
+## Release notes
+
+- First version: nine soil functions.

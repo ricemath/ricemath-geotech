@@ -1,5 +1,7 @@
 # Changelog
 
+- Go library started in go/ (soil functions only so far).
+
 ## Unreleased
 - C library `capi/` (crate `ricemath-geotech-capi`): status codes, the settings record and the config text through `rm_geotech_*` calls, with the generated header `capi/include/ricemath_geotech.h`.
 - C library: the plain calls and the `_with` calls (settings block first) of the modules `soil`, `bearing` and `wall`. Enums are `int32_t` with named constants (`RM_GEOTECH_SHAPE_*`), a slice is a pointer and a length, and a calibration set goes in by its key (an unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`). Wall has no `_with` call because no wall function takes settings.
