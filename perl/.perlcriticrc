@@ -1,0 +1,9 @@
+severity = 4
+verbose = 8
+[-Subroutines::RequireFinalReturn]
+[-ValuesAndExpressions::ProhibitMagicNumbers]
+[-InputOutput::RequireBriefOpen]
+[-ControlStructures::ProhibitPostfixControls]
+[-RegularExpressions::RequireExtendedFormatting]
+[-RegularExpressions::RequireLineBoundaryMatching]
+[-RegularExpressions::RequireDotMatchAnything]
