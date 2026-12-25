@@ -48,10 +48,10 @@ pub extern "C" fn rm_wasm_alloc(len: usize) -> *mut u8 {
 
 /// The length of a block of `rm_wasm_alloc`, or -1 when the pointer is not a block.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_wasm_block_len(ptr: *const u8) -> i64 {
+pub extern "C" fn rm_wasm_block_len(ptr: *const u8) -> i32 {
     blocks()
         .get(&(ptr as usize))
-        .map_or(-1, |&n| i64::try_from(n).unwrap_or(-1))
+        .map_or(-1, |&n| i32::try_from(n).unwrap_or(-1))
 }
 
 /// Give a block back. A pointer that is not a block gives `RM_WASM_ERR_UNKNOWN_BLOCK`; a length that
