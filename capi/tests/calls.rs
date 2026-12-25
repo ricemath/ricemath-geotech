@@ -101,7 +101,7 @@ fn soil_reference_rows_through_the_exports() {
 #[test]
 fn soil_records_and_slices_equal_rust() {
     let mut d = blank();
-    let mut w = rm_geotech_unit_weights { dry: 0.0, moist: 0.0, saturated: 0.0, buoyant: 0.0 };
+    let mut w = rm_geotech_unit_weights_result { dry: 0.0, moist: 0.0, saturated: 0.0, buoyant: 0.0 };
     assert_eq!(unsafe { rm_geotech_unit_weights(2.7, 0.6, 0.5, &raw mut w, &raw mut d) }, 0);
     let r = soil::unit_weights(2.7, 0.6, 0.5).unwrap();
     same(w.dry, r.dry, "dry");
@@ -111,7 +111,7 @@ fn soil_records_and_slices_equal_rust() {
     assert_eq!(unsafe { rm_geotech_unit_weights_with(sp(&S), 2.7, 0.6, 0.5, &raw mut w, &raw mut d) }, 0);
     same(w.buoyant, r.buoyant, "buoyant with");
 
-    let mut rd = rm_geotech_relative_density { value: 0.0, outside_limits: 9 };
+    let mut rd = rm_geotech_relative_density_result { value: 0.0, outside_limits: 9 };
     assert_eq!(unsafe { rm_geotech_relative_density(1.0, 0.9, 0.4, &raw mut rd, &raw mut d) }, 0);
     assert_eq!(rd.outside_limits, 1);
     same(rd.value, soil::relative_density(1.0, 0.9, 0.4).unwrap().value, "relative density");
@@ -131,7 +131,7 @@ fn soil_records_and_slices_equal_rust() {
     assert_eq!(unsafe { rm_geotech_layered_vertical_stress_with(sp(&S), t.as_ptr(), g.as_ptr(), 2, 2.0, 4.0, &raw mut p, &raw mut d) }, 0);
     same(p.effective, r.effective, "effective");
 
-    let mut ep = rm_geotech_equivalent_permeability { along: 0.0, across: 0.0 };
+    let mut ep = rm_geotech_equivalent_permeability_result { along: 0.0, across: 0.0 };
     let k = [1e-4, 1e-6];
     assert_eq!(unsafe { rm_geotech_equivalent_permeability([1.0, 1.0].as_ptr(), k.as_ptr(), 2, &raw mut ep, &raw mut d) }, 0);
     let r = soil::equivalent_permeability(&[1.0, 1.0], &k).unwrap();
@@ -299,7 +299,7 @@ fn bearing_reference_rows_through_the_exports() {
                 continue;
             }
             "effective_footing_b" | "effective_footing_l" => {
-                let mut e = rm_geotech_effective_footing { b: 0.0, l: 0.0 };
+                let mut e = rm_geotech_effective_footing_result { b: 0.0, l: 0.0 };
                 assert_eq!(unsafe { rm_geotech_effective_footing(x[0], x[1], x[2], x[3], &raw mut e, &raw mut d) }, 0);
                 let r = bearing::effective_footing(x[0], x[1], x[2], x[3]).unwrap();
                 same(e.b, r.b, &name);
@@ -357,7 +357,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     same(out, soil::unit_weight_dry_with(&s, 2.7, 0.6).unwrap(), "dry");
     assert_eq!(unsafe { rm_geotech_unit_weight_moist_with(sp(&s), 2.7, 0.6, 0.5, &raw mut out, &raw mut d) }, 0);
     same(out, soil::unit_weight_moist_with(&s, 2.7, 0.6, 0.5).unwrap(), "moist");
-    let mut w = rm_geotech_unit_weights { dry: 0.0, moist: 0.0, saturated: 0.0, buoyant: 0.0 };
+    let mut w = rm_geotech_unit_weights_result { dry: 0.0, moist: 0.0, saturated: 0.0, buoyant: 0.0 };
     assert_eq!(unsafe { rm_geotech_unit_weights_with(sp(&s), 2.7, 0.6, 0.5, &raw mut w, &raw mut d) }, 0);
     assert_ne!(w.buoyant.to_bits(), soil::unit_weights(2.7, 0.6, 0.5).unwrap().buoyant.to_bits());
     let (t, g) = ([2.0, 3.0], [18000.0, 20000.0]);
@@ -443,11 +443,11 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     assert_eq!(st, RM_GEOTECH_ERR_NULL_POINTER);
 
     // records and slices
-    let mut w = rm_geotech_unit_weights { dry: 1.0, moist: 1.0, saturated: 1.0, buoyant: 1.0 };
+    let mut w = rm_geotech_unit_weights_result { dry: 1.0, moist: 1.0, saturated: 1.0, buoyant: 1.0 };
     assert_ne!(unsafe { rm_geotech_unit_weights(nan, 0.6, 0.5, &raw mut w, &raw mut d) }, 0);
     assert_eq!(w.dry, 1.0);
     assert_ne!(unsafe { rm_geotech_unit_weights_with(sp(&S), nan, 0.6, 0.5, &raw mut w, &raw mut d) }, 0);
-    let mut rd = rm_geotech_relative_density { value: 1.0, outside_limits: 0 };
+    let mut rd = rm_geotech_relative_density_result { value: 1.0, outside_limits: 0 };
     assert_ne!(unsafe { rm_geotech_relative_density(nan, 0.9, 0.4, &raw mut rd, &raw mut d) }, 0);
     let mut sp_out = rm_geotech_seepage { velocity: 1.0, flow: 1.0, seepage_velocity: 1.0 };
     assert_ne!(unsafe { rm_geotech_darcy_seepage(nan, 0.5, 1.0, 0.4, &raw mut sp_out, &raw mut d) }, 0);
@@ -457,7 +457,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     assert_eq!(unsafe { rm_geotech_layered_vertical_stress(std::ptr::null(), g.as_ptr(), 2, 1.0, 4.0, &raw mut p, &raw mut d) }, RM_GEOTECH_ERR_NULL_POINTER);
     assert_ne!(unsafe { rm_geotech_layered_vertical_stress_with(sp(&S), t.as_ptr(), g.as_ptr(), 0, 1.0, 4.0, &raw mut p, &raw mut d) }, 0);
     assert_eq!(p.total, 1.0);
-    let mut ep = rm_geotech_equivalent_permeability { along: 1.0, across: 1.0 };
+    let mut ep = rm_geotech_equivalent_permeability_result { along: 1.0, across: 1.0 };
     assert_ne!(unsafe { rm_geotech_equivalent_permeability(t.as_ptr(), g.as_ptr(), 0, &raw mut ep, &raw mut d) }, 0);
     let mut k = rm_geotech_earth_pressure_coefficients { ka: 1.0, kp: 1.0 };
     assert_ne!(unsafe { rm_geotech_rankine_coefficients(nan, 0.0, &raw mut k, &raw mut d) }, 0);
@@ -490,7 +490,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     let mut gw = rm_geotech_groundwater_correction { surcharge: 1.0, weight: 1.0 };
     assert_ne!(unsafe { rm_geotech_groundwater_bearing_correction(nan, 20e3, 1.0, 2.0, 0.5, &raw mut gw, &raw mut d) }, 0);
     assert_ne!(unsafe { rm_geotech_groundwater_bearing_correction_with(sp(&S), nan, 20e3, 1.0, 2.0, 0.5, &raw mut gw, &raw mut d) }, 0);
-    let mut ef = rm_geotech_effective_footing { b: 1.0, l: 1.0 };
+    let mut ef = rm_geotech_effective_footing_result { b: 1.0, l: 1.0 };
     assert_ne!(unsafe { rm_geotech_effective_footing(nan, 3.0, 0.1, 0.1, &raw mut ef, &raw mut d) }, 0);
     assert_eq!(ef.b, 1.0);
 }

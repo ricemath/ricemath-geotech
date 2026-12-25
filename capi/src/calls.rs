@@ -137,14 +137,14 @@ macro_rules! export_record_with {
 /// The four unit weights, N/m3.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct rm_geotech_unit_weights {
+pub struct rm_geotech_unit_weights_result {
     pub dry: f64,
     pub moist: f64,
     pub saturated: f64,
     pub buoyant: f64,
 }
 
-impl From<soil::UnitWeights> for rm_geotech_unit_weights {
+impl From<soil::UnitWeights> for rm_geotech_unit_weights_result {
     fn from(w: soil::UnitWeights) -> Self {
         Self {
             dry: w.dry,
@@ -158,12 +158,12 @@ impl From<soil::UnitWeights> for rm_geotech_unit_weights {
 /// The relative density; `outside_limits` is 1 when the value is outside 0 to 1.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct rm_geotech_relative_density {
+pub struct rm_geotech_relative_density_result {
     pub value: f64,
     pub outside_limits: i32,
 }
 
-impl From<soil::RelativeDensity> for rm_geotech_relative_density {
+impl From<soil::RelativeDensity> for rm_geotech_relative_density_result {
     fn from(r: soil::RelativeDensity) -> Self {
         Self {
             value: r.value,
@@ -213,7 +213,7 @@ impl From<soil::Seepage> for rm_geotech_seepage {
 /// The permeability of layers along and across, m/s.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct rm_geotech_equivalent_permeability {
+pub struct rm_geotech_equivalent_permeability_result {
     pub along: f64,
     pub across: f64,
 }
@@ -233,10 +233,10 @@ export_scalar!(rm_geotech_unit_weight_saturated, "Saturated unit weight, N/m3.",
 export_scalar_with!(rm_geotech_unit_weight_saturated_with, "Saturated unit weight, N/m3, with the settings.", soil::unit_weight_saturated_with, [specific_gravity, void_ratio]);
 export_scalar!(rm_geotech_unit_weight_buoyant, "Buoyant unit weight, N/m3.", soil::unit_weight_buoyant, [specific_gravity, void_ratio]);
 export_scalar_with!(rm_geotech_unit_weight_buoyant_with, "Buoyant unit weight, N/m3, with the settings.", soil::unit_weight_buoyant_with, [specific_gravity, void_ratio]);
-export_record!(rm_geotech_unit_weights, "The four unit weights from Gs, e and S.", soil::unit_weights, [gs, e, s], rm_geotech_unit_weights);
-export_record_with!(rm_geotech_unit_weights_with, "The four unit weights with the settings.", soil::unit_weights_with, [gs, e, s], rm_geotech_unit_weights);
+export_record!(rm_geotech_unit_weights_result, "The four unit weights from Gs, e and S.", soil::unit_weights, [gs, e, s], rm_geotech_unit_weights_result);
+export_record_with!(rm_geotech_unit_weights_with, "The four unit weights with the settings.", soil::unit_weights_with, [gs, e, s], rm_geotech_unit_weights_result);
 export_scalar!(rm_geotech_relative_density_value, "Relative density as a number.", soil::relative_density_value, [void_ratio, e_max, e_min]);
-export_record!(rm_geotech_relative_density, "Relative density with the flag for a value outside 0 to 1.", soil::relative_density, [e, e_max, e_min], rm_geotech_relative_density);
+export_record!(rm_geotech_relative_density_result, "Relative density with the flag for a value outside 0 to 1.", soil::relative_density, [e, e_max, e_min], rm_geotech_relative_density_result);
 export_scalar!(rm_geotech_effective_vertical_stress, "Effective vertical stress, Pa.", soil::effective_vertical_stress, [total_stress, pore_pressure]);
 export_scalar!(rm_geotech_darcy_velocity, "Darcy velocity, m/s.", soil::darcy_velocity, [permeability, gradient]);
 export_scalar!(rm_geotech_darcy_flow, "Darcy flow, m3/s.", soil::darcy_flow, [permeability, gradient, area]);
@@ -331,7 +331,7 @@ pub unsafe extern "C" fn rm_geotech_equivalent_permeability(
     thickness: *const f64,
     k: *const f64,
     n: usize,
-    out: *mut rm_geotech_equivalent_permeability,
+    out: *mut rm_geotech_equivalent_permeability_result,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
@@ -341,7 +341,7 @@ pub unsafe extern "C" fn rm_geotech_equivalent_permeability(
             let o = tri!(out_ptr(out), detail);
             match soil::equivalent_permeability(t, kk) {
                 Ok(v) => {
-                    o.write(rm_geotech_equivalent_permeability {
+                    o.write(rm_geotech_equivalent_permeability_result {
                         along: v.along,
                         across: v.across,
                     });
@@ -600,12 +600,12 @@ impl From<bearing::GroundwaterCorrection> for rm_geotech_groundwater_correction 
 /// The effective width and length of a footing, m.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct rm_geotech_effective_footing {
+pub struct rm_geotech_effective_footing_result {
     pub b: f64,
     pub l: f64,
 }
 
-impl From<bearing::EffectiveFooting> for rm_geotech_effective_footing {
+impl From<bearing::EffectiveFooting> for rm_geotech_effective_footing_result {
     fn from(g: bearing::EffectiveFooting) -> Self {
         Self { b: g.b, l: g.l }
     }
@@ -632,7 +632,7 @@ export_record!(rm_geotech_hansen_bearing_capacity, "Hansen bearing capacity (ang
 export_record!(rm_geotech_general_bearing_capacity, "General bearing capacity from the factors nc, nq, ng and the shape terms pc, pq, pg.", bearing::general_bearing_capacity, [c, q, gamma, b, nc, nq, ng, pc, pq, pg], rm_geotech_bearing);
 export_record!(rm_geotech_groundwater_bearing_correction, "Surcharge and unit weight for a water table at depth dw (m).", bearing::groundwater_bearing_correction, [gamma, gamma_sat, df, b, dw], rm_geotech_groundwater_correction);
 export_record_with!(rm_geotech_groundwater_bearing_correction_with, "The same with the settings.", bearing::groundwater_bearing_correction_with, [gamma, gamma_sat, df, b, dw], rm_geotech_groundwater_correction);
-export_record!(rm_geotech_effective_footing, "Effective footing dimensions B - 2 e_b and L - 2 e_l (m).", bearing::effective_footing, [b, l, e_b, e_l], rm_geotech_effective_footing);
+export_record!(rm_geotech_effective_footing_result, "Effective footing dimensions B - 2 e_b and L - 2 e_l (m).", bearing::effective_footing, [b, l, e_b, e_l], rm_geotech_effective_footing_result);
 export_scalar!(rm_geotech_gross_factor_of_safety, "Gross factor of safety.", bearing::gross_factor_of_safety, [q_ult, q_applied]);
 export_scalar!(rm_geotech_net_factor_of_safety, "Net factor of safety.", bearing::net_factor_of_safety, [q_ult, q_applied, q0]);
 
