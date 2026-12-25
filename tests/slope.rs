@@ -2,6 +2,7 @@
 //! the number of the task, errors and a Monte Carlo check with a fixed seed.
 
 #![allow(
+    clippy::unreadable_literal,
     clippy::float_cmp,
     clippy::cast_precision_loss,
     clippy::many_single_char_names
