@@ -785,6 +785,17 @@ impl fmt::Display for YamlText<'_> {
                 }
             }
         }
+        for n in &NUMS {
+            if SETS.iter().any(|set| n.key.starts_with(set.key)) {
+                continue;
+            }
+            let m = (n.get)(s);
+            let cite = (n.citation)(s);
+            writeln!(f, "  {}: {}  # {cite}", n.key, m.value())?;
+            if m.std_dev() != 0.0 {
+                writeln!(f, "  {}_sd: {}  # {cite}", n.key, m.std_dev())?;
+            }
+        }
         Ok(())
     }
 }
