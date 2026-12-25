@@ -27,3 +27,5 @@ w.NEAR_LIMIT  # noqa
 w.OUTSIDE_CALIBRATION  # noqa
 w.input  # noqa
 w.warning  # noqa
+w.index  # noqa
+w.args  # noqa
