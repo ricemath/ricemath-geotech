@@ -1,6 +1,16 @@
 //! Tests of the module `soil`: reference values from `tools/oracle/soil.py` (tests/data/soil.tsv),
 //! the numbers of the task, errors, warnings and a Monte Carlo check with a fixed seed.
 
+#![allow(
+    clippy::unreadable_literal,
+    clippy::many_single_char_names,
+    clippy::float_cmp,
+    clippy::cast_precision_loss,
+    clippy::similar_names,
+    clippy::too_many_lines,
+    clippy::manual_midpoint
+)]
+
 use ricemath_geotech::Error;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::soil::*;
@@ -50,10 +60,6 @@ fn check<const N: usize>(
     }
     assert!(count >= 2, "{name}: reference lines");
     count
-}
-
-fn no_water(_: &[f64; 0]) -> f64 {
-    0.0
 }
 
 #[test]
@@ -191,7 +197,6 @@ fn values_and_derivatives_equal_the_oracle() {
         mohr_coulomb_safety(x[0], x[1], x[2], x[3]).unwrap()
     });
     assert_eq!(n, rows.len(), "each line of the data file is used");
-    let _ = no_water;
 }
 
 #[test]
@@ -413,7 +418,7 @@ fn monte_carlo_agrees_with_the_first_order_standard_deviation() {
         let i = 0.5 * (1.0 + 0.02 * rng.normal());
         let area = 2.0 * (1.0 + 0.02 * rng.normal());
         b.push(darcy_flow(k, i, area).unwrap());
-        let phi = 0.5236 + 0.01 * rng.normal();
+        let phi = 0.52 + 0.01 * rng.normal();
         let sig = 100e3 * (1.0 + 0.02 * rng.normal());
         c.push(mohr_coulomb_shear_strength(10e3, sig, phi).unwrap());
     }
@@ -437,7 +442,7 @@ fn monte_carlo_agrees_with_the_first_order_standard_deviation() {
     let u = mohr_coulomb_shear_strength_u(
         Measured::exact(10e3),
         m(100e3, 0.02),
-        Measured::new(0.5236, 0.01).unwrap(),
+        Measured::new(0.52, 0.01).unwrap(),
     )
     .unwrap();
     assert!(
