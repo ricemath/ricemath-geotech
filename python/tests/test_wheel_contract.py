@@ -60,18 +60,12 @@ print("step 3 ok: exactly one C library:", libs[0])
 
 # The call runs in a new process with an empty working folder; the repository is not on the path.
 cwd = tempfile.mkdtemp(prefix="wheel-cwd-", dir=work)
-code = ("import sys, pyrmathgeotech as g; "
+code = ("import sys; sys.path.insert(0, sys.argv[1]); import pyrmathgeotech as g; "
         "assert g.__file__.startswith(sys.argv[1]), g.__file__; "
         "print(repr(g.void_ratio_from_porosity(0.25)))")
-env["PYTHONPATH"] = empty
 env["CARGO_TARGET_DIR"] = os.path.join(work, "no-target")
-call = subprocess.run([sys.executable, "-I", "-c", code, empty], capture_output=True, text=True,
-                      cwd=cwd, env={**env, "PYTHONPATH": empty})
-if call.returncode != 0:
-    # -I ignores PYTHONPATH: run again with -s -E replaced by an explicit path insert.
-    code2 = "import sys; sys.path.insert(0, sys.argv[1]);" + code
-    call = subprocess.run([sys.executable, "-c", code2, empty], capture_output=True, text=True,
-                          cwd=cwd, env=env)
+call = subprocess.run([sys.executable, "-c", code, empty], capture_output=True, text=True,
+                      cwd=cwd, env=env)
 assert call.returncode == 0, call.stdout + call.stderr
 assert abs(float(call.stdout.strip()) - 1 / 3) < 1e-12, call.stdout
 print("step 4 ok: function called from the unpacked wheel:", call.stdout.strip())
