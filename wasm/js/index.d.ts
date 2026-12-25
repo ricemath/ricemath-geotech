@@ -158,7 +158,7 @@ export function atRestCoefficient(args: { phi: number | Measured; ocr: number | 
 export function atRestCoefficient(phi: number | Measured, ocr: number | Measured): Uncertain;
 /** `_propagate` form of `wall::at_rest_coefficient_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function atRestCoefficientPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function atRestCoefficientPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function atRestCoefficientPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Largest base pressure, Pa. */
 export function basePressureMax(args: { vertical: number; b: number; e: number }): number;
 export function basePressureMax(vertical: number, b: number, e: number): number;
@@ -166,7 +166,7 @@ export function basePressureMax(args: { vertical: number | Measured; b: number |
 export function basePressureMax(vertical: number | Measured, b: number | Measured, e: number | Measured): Uncertain;
 /** `_propagate` form of `wall::base_pressure_max_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function basePressureMaxPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function basePressureMaxPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function basePressureMaxPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Smallest base pressure, Pa. */
 export function basePressureMin(args: { vertical: number; b: number; e: number }): number;
 export function basePressureMin(vertical: number, b: number, e: number): number;
@@ -174,7 +174,7 @@ export function basePressureMin(args: { vertical: number | Measured; b: number |
 export function basePressureMin(vertical: number | Measured, b: number | Measured, e: number | Measured): Uncertain;
 /** `_propagate` form of `wall::base_pressure_min_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function basePressureMinPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function basePressureMinPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function basePressureMinPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Safety factor of the simplified Bishop method for `n` slices (iteration limit and tolerance). */
 export function bishopSimplifiedSlices(args: { slices: ArrayLike<Slice>; max_iterations: number; tolerance: number }): BishopOutcome;
 export function bishopSimplifiedSlices(slices: ArrayLike<Slice>, maxIterations: number, tolerance: number): BishopOutcome;
@@ -185,7 +185,7 @@ export function centreInfluenceFactor(args: { l_over_b: number | Measured }): Un
 export function centreInfluenceFactor(lOverB: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::centre_influence_factor_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
 export function centreInfluenceFactorPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function centreInfluenceFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function centreInfluenceFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Cut a circle under a straight slope into `n` slices in the buffer of the caller (angles in rad). */
 export function circleSlices(args: { height: number; beta: number; xc: number; yc: number; radius: number; x_left: number; x_right: number; gamma: number; c: number; phi: number; ru: number; n: number }): Slice[];
 export function circleSlices(height: number, beta: number, xc: number, yc: number, radius: number, xLeft: number, xRight: number, gamma: number, c: number, phi: number, ru: number, n: number): Slice[];
@@ -201,10 +201,10 @@ export function circularLoadStressAt(args: { q: number | Measured; z: number | M
 export function circularLoadStressAt(q: number | Measured, z: number | Measured, r: number | Measured, a: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::circular_load_stress_at_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function circularLoadStressAtPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function circularLoadStressAtPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function circularLoadStressAtPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** `_propagate` form of `settlement::circular_load_stress_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function circularLoadStressPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function circularLoadStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function circularLoadStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m). */
 export function consolidationTimeFactor(args: { cv: number; t: number; h_dr: number }): number;
 export function consolidationTimeFactor(cv: number, t: number, hDr: number): number;
@@ -212,7 +212,7 @@ export function consolidationTimeFactor(args: { cv: number | Measured; t: number
 export function consolidationTimeFactor(cv: number | Measured, t: number | Measured, hDr: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::consolidation_time_factor_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function consolidationTimeFactorPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function consolidationTimeFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function consolidationTimeFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Influence factor at the corner of a flexible rectangle on a deep layer. */
 export function cornerInfluenceFactor(args: { l_over_b: number }): number;
 export function cornerInfluenceFactor(lOverB: number): number;
@@ -220,7 +220,7 @@ export function cornerInfluenceFactor(args: { l_over_b: number | Measured }): Un
 export function cornerInfluenceFactor(lOverB: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::corner_influence_factor_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
 export function cornerInfluenceFactorPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function cornerInfluenceFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function cornerInfluenceFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Coulomb active and passive coefficients (angles in rad). */
 export function coulombCoefficients(args: { phi: number; delta: number; beta: number; theta: number }): EarthPressureCoefficients;
 export function coulombCoefficients(phi: number, delta: number, beta: number, theta: number): EarthPressureCoefficients;
@@ -231,7 +231,7 @@ export function coulombKa(args: { phi: number | Measured; delta: number | Measur
 export function coulombKa(phi: number | Measured, delta: number | Measured, beta: number | Measured, theta: number | Measured): Uncertain;
 /** `_propagate` form of `wall::coulomb_ka_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function coulombKaPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function coulombKaPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function coulombKaPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Coulomb passive coefficient (angles in rad). */
 export function coulombKp(args: { phi: number; delta: number; beta: number; theta: number }): number;
 export function coulombKp(phi: number, delta: number, beta: number, theta: number): number;
@@ -239,7 +239,7 @@ export function coulombKp(args: { phi: number | Measured; delta: number | Measur
 export function coulombKp(phi: number | Measured, delta: number | Measured, beta: number | Measured, theta: number | Measured): Uncertain;
 /** `_propagate` form of `wall::coulomb_kp_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function coulombKpPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function coulombKpPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function coulombKpPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Critical hydraulic gradient. */
 export function criticalHydraulicGradient(args: { specific_gravity: number; void_ratio: number }): number;
 export function criticalHydraulicGradient(specificGravity: number, voidRatio: number): number;
@@ -250,7 +250,7 @@ export function criticalHydraulicGradientBatch(args: { specific_gravity: ArrayLi
 export function criticalHydraulicGradientBatch(specificGravity: ArrayLike<number>, voidRatio: ArrayLike<number>): Float64Array;
 /** `_propagate` form of `soil::critical_hydraulic_gradient_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function criticalHydraulicGradientPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function criticalHydraulicGradientPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function criticalHydraulicGradientPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction. */
 export function cyclicStressRatio(args: { a_max_over_g: number; sigma_v: number; sigma_v_eff: number; r_d: number; settings?: Settings }): number;
 export function cyclicStressRatio(aMaxOverG: number, sigmaV: number, sigmaVEff: number, rD: number, settings?: Settings): number;
@@ -258,7 +258,7 @@ export function cyclicStressRatio(args: { a_max_over_g: number | Measured; sigma
 export function cyclicStressRatio(aMaxOverG: number | Measured, sigmaV: number | Measured, sigmaVEff: number | Measured, rD: number | Measured): Uncertain;
 /** `_propagate` form of `cyclic_stress_ratio`: 5 inputs, the first is `equivalent_stress_fraction`; `correlation` has 5x5 numbers or is null; `gradient` has 5 numbers or is null. */
 export function cyclicStressRatioPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function cyclicStressRatioPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function cyclicStressRatioPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** `_u` form of `cyclic_stress_ratio_with`; the standard deviation of the setting counts. */
 export function cyclicStressRatioWith(args: { a_max_over_g: number | Measured; sigma_v: number | Measured; sigma_v_eff: number | Measured; r_d: number | Measured; settings?: Settings }): unknown;
 export function cyclicStressRatioWith(aMaxOverG: number | Measured, sigmaV: number | Measured, sigmaVEff: number | Measured, rD: number | Measured, settings?: Settings): unknown;
@@ -271,7 +271,7 @@ export function darcyFlow(args: { permeability: number | Measured; gradient: num
 export function darcyFlow(permeability: number | Measured, gradient: number | Measured, area: number | Measured): Uncertain;
 /** `_propagate` form of `soil::darcy_flow_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function darcyFlowPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function darcyFlowPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function darcyFlowPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Darcy velocity, flow and seepage velocity. */
 export function darcySeepage(args: { k: number; i: number; area: number; porosity: number }): Seepage;
 export function darcySeepage(k: number, i: number, area: number, porosity: number): Seepage;
@@ -285,7 +285,7 @@ export function darcyVelocityBatch(args: { permeability: ArrayLike<number>; grad
 export function darcyVelocityBatch(permeability: ArrayLike<number>, gradient: ArrayLike<number>): Float64Array;
 /** `_propagate` form of `soil::darcy_velocity_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function darcyVelocityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function darcyVelocityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function darcyVelocityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Average degree of consolidation from the time factor (Terzaghi series). */
 export function degreeOfConsolidation(args: { tv: number }): number;
 export function degreeOfConsolidation(tv: number): number;
@@ -298,7 +298,7 @@ export function degreeOfConsolidationAtDepth(args: { z_over_h: number | Measured
 export function degreeOfConsolidationAtDepth(zOverH: number | Measured, tv: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::degree_of_consolidation_at_depth_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function degreeOfConsolidationAtDepthPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function degreeOfConsolidationAtDepthPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function degreeOfConsolidationAtDepthPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Degree of consolidation by the two short hand forms. */
 export function degreeOfConsolidationHand(args: { tv: number }): number;
 export function degreeOfConsolidationHand(tv: number): number;
@@ -306,10 +306,10 @@ export function degreeOfConsolidationHand(args: { tv: number | Measured }): Unce
 export function degreeOfConsolidationHand(tv: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::degree_of_consolidation_hand_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
 export function degreeOfConsolidationHandPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function degreeOfConsolidationHandPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function degreeOfConsolidationHandPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** `_propagate` form of `settlement::degree_of_consolidation_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
 export function degreeOfConsolidationPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function degreeOfConsolidationPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function degreeOfConsolidationPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Degree of saturation from the water and void volumes, m3. */
 export function degreeOfSaturation(args: { water_volume: number; void_volume: number }): number;
 export function degreeOfSaturation(waterVolume: number, voidVolume: number): number;
@@ -317,7 +317,7 @@ export function degreeOfSaturation(args: { water_volume: number | Measured; void
 export function degreeOfSaturation(waterVolume: number | Measured, voidVolume: number | Measured): Uncertain;
 /** `_propagate` form of `soil::degree_of_saturation_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function degreeOfSaturationPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function degreeOfSaturationPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function degreeOfSaturationPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Eccentricity of the base resultant, m. */
 export function eccentricity(args: { b: number; resisting_moment: number; overturning_moment: number; vertical: number }): number;
 export function eccentricity(b: number, resistingMoment: number, overturningMoment: number, vertical: number): number;
@@ -325,7 +325,7 @@ export function eccentricity(args: { b: number | Measured; resisting_moment: num
 export function eccentricity(b: number | Measured, resistingMoment: number | Measured, overturningMoment: number | Measured, vertical: number | Measured): Uncertain;
 /** `_propagate` form of `wall::eccentricity_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function eccentricityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function eccentricityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function eccentricityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Effective footing dimensions B - 2 e_b and L - 2 e_l (m). */
 export function effectiveFooting(args: { b: number; l: number; e_b: number; e_l: number }): EffectiveFootingResult;
 export function effectiveFooting(b: number, l: number, eB: number, eL: number): EffectiveFootingResult;
@@ -339,7 +339,7 @@ export function effectiveVerticalStressBatch(args: { total_stress: ArrayLike<num
 export function effectiveVerticalStressBatch(totalStress: ArrayLike<number>, porePressure: ArrayLike<number>): Float64Array;
 /** `_propagate` form of `soil::effective_vertical_stress_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function effectiveVerticalStressPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function effectiveVerticalStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function effectiveVerticalStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Permeability along and across `n` layers (`thickness` m, `k` m/s). */
 export function equivalentPermeability(args: { thickness: ArrayLike<number>; k: ArrayLike<number> }): EquivalentPermeabilityResult;
 export function equivalentPermeability(thickness: ArrayLike<number>, k: ArrayLike<number>): EquivalentPermeabilityResult;
@@ -350,7 +350,7 @@ export function exitGradientSafety(args: { critical_gradient: number | Measured;
 export function exitGradientSafety(criticalGradient: number | Measured, exitGradient: number | Measured): Uncertain;
 /** `_propagate` form of `soil::exit_gradient_safety_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function exitGradientSafetyPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function exitGradientSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function exitGradientSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Safety factor of the ordinary method of slices (Fellenius) for `n` slices. */
 export function felleniusSlices(args: { slices: ArrayLike<Slice> }): number;
 export function felleniusSlices(slices: ArrayLike<Slice>): number;
@@ -361,7 +361,7 @@ export function generalBearingCapacity(args: { c: number | Measured; q: number |
 export function generalBearingCapacity(c: number | Measured, q: number | Measured, gamma: number | Measured, b: number | Measured, nc: number | Measured, nq: number | Measured, ng: number | Measured, pc: number | Measured, pq: number | Measured, pg: number | Measured): Uncertain;
 /** `_propagate` form of `bearing::general_bearing_capacity_propagate`: 10 inputs; `correlation` has 10x10 numbers row by row or is null; `gradient` has 10 numbers or is null. */
 export function generalBearingCapacityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function generalBearingCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function generalBearingCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Gross factor of safety. */
 export function grossFactorOfSafety(args: { q_ult: number; q_applied: number }): number;
 export function grossFactorOfSafety(qUlt: number, qApplied: number): number;
@@ -369,7 +369,7 @@ export function grossFactorOfSafety(args: { q_ult: number | Measured; q_applied:
 export function grossFactorOfSafety(qUlt: number | Measured, qApplied: number | Measured): Uncertain;
 /** `_propagate` form of `bearing::gross_factor_of_safety_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function grossFactorOfSafetyPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function grossFactorOfSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function grossFactorOfSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Surcharge and unit weight for a water table at depth dw (m). */
 export function groundwaterBearingCorrection(args: { gamma: number; gamma_sat: number; df: number; b: number; dw: number; settings?: Settings }): GroundwaterCorrection;
 export function groundwaterBearingCorrection(gamma: number, gammaSat: number, df: number, b: number, dw: number, settings?: Settings): GroundwaterCorrection;
@@ -380,7 +380,7 @@ export function hansenBearingCapacity(args: { c: number | Measured; q: number | 
 export function hansenBearingCapacity(c: number | Measured, q: number | Measured, gamma: number | Measured, b: number | Measured, l: number | Measured, df: number | Measured, phi: number | Measured, v: number | Measured, h: number | Measured, ca: number | Measured, eta: number | Measured, beta: number | Measured): Uncertain;
 /** `_propagate` form of `bearing::hansen_bearing_capacity_propagate`: 12 inputs; `correlation` has 12x12 numbers row by row or is null; `gradient` has 12 numbers or is null. */
 export function hansenBearingCapacityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function hansenBearingCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function hansenBearingCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Immediate elastic settlement, m (q and es in Pa; b in m). */
 export function immediateElasticSettlement(args: { q: number; b: number; es: number; nu: number; influence: number }): number;
 export function immediateElasticSettlement(q: number, b: number, es: number, nu: number, influence: number): number;
@@ -388,7 +388,7 @@ export function immediateElasticSettlement(args: { q: number | Measured; b: numb
 export function immediateElasticSettlement(q: number | Measured, b: number | Measured, es: number | Measured, nu: number | Measured, influence: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::immediate_elastic_settlement_propagate`: 5 inputs; `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
 export function immediateElasticSettlementPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function immediateElasticSettlementPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function immediateElasticSettlementPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Safety factor of an infinite slope (beta and phi in rad; h in m; gamma in N/m3; c in Pa). */
 export function infiniteSlopeSafety(args: { beta: number; h: number; gamma: number; c: number; phi: number }): number;
 export function infiniteSlopeSafety(beta: number, h: number, gamma: number, c: number, phi: number): number;
@@ -396,7 +396,7 @@ export function infiniteSlopeSafety(args: { beta: number | Measured; h: number |
 export function infiniteSlopeSafety(beta: number | Measured, h: number | Measured, gamma: number | Measured, c: number | Measured, phi: number | Measured): Uncertain;
 /** `_propagate` form of `slope::infinite_slope_safety_propagate`: 5 inputs; `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
 export function infiniteSlopeSafetyPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function infiniteSlopeSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function infiniteSlopeSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Safety factor of an infinite slope with a water table at the part m of the depth. */
 export function infiniteSlopeSafetyWater(args: { beta: number; h: number; gamma: number; gamma_sat: number; gamma_w: number; c: number; phi: number; m: number }): number;
 export function infiniteSlopeSafetyWater(beta: number, h: number, gamma: number, gammaSat: number, gammaW: number, c: number, phi: number, m: number): number;
@@ -404,7 +404,7 @@ export function infiniteSlopeSafetyWater(args: { beta: number | Measured; h: num
 export function infiniteSlopeSafetyWater(beta: number | Measured, h: number | Measured, gamma: number | Measured, gammaSat: number | Measured, gammaW: number | Measured, c: number | Measured, phi: number | Measured, m: number | Measured): Uncertain;
 /** `_propagate` form of `slope::infinite_slope_safety_water_propagate`: 8 inputs; `correlation` has 8x8 numbers row by row or is null; `gradient` has 8 numbers or is null. */
 export function infiniteSlopeSafetyWaterPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function infiniteSlopeSafetyWaterPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function infiniteSlopeSafetyWaterPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Stresses at depth `z` in `n` layers (`thickness` m, `unit_weight` N/m3), water table at `water_depth` m. */
 export function layeredVerticalStress(args: { thickness: ArrayLike<number>; unit_weight: ArrayLike<number>; water_depth: number; z: number; settings?: Settings }): StressProfile;
 export function layeredVerticalStress(thickness: ArrayLike<number>, unitWeight: ArrayLike<number>, waterDepth: number, z: number, settings?: Settings): StressProfile;
@@ -415,7 +415,7 @@ export function lineLoadStress(args: { load: number | Measured; x: number | Meas
 export function lineLoadStress(load: number | Measured, x: number | Measured, z: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::line_load_stress_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function lineLoadStressPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function lineLoadStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function lineLoadStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Factor of safety against liquefaction crr75 msf / csr. */
 export function liquefactionSafety(args: { crr75: number; msf: number; csr: number }): number;
 export function liquefactionSafety(crr75: number, msf: number, csr: number): number;
@@ -423,7 +423,7 @@ export function liquefactionSafety(args: { crr75: number | Measured; msf: number
 export function liquefactionSafety(crr75: number | Measured, msf: number | Measured, csr: number | Measured): Uncertain;
 /** `_propagate` form of `liquefaction::liquefaction_safety_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function liquefactionSafetyPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function liquefactionSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function liquefactionSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Magnitude scaling factor (M/7.5)^n. */
 export function magnitudeScalingFactor(args: { m: number; n: number }): number;
 export function magnitudeScalingFactor(m: number, n: number): number;
@@ -431,7 +431,7 @@ export function magnitudeScalingFactor(args: { m: number | Measured; n: number |
 export function magnitudeScalingFactor(m: number | Measured, n: number | Measured): Uncertain;
 /** `_propagate` form of `liquefaction::magnitude_scaling_factor_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function magnitudeScalingFactorPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function magnitudeScalingFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function magnitudeScalingFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Magnitude scaling factor with a named exponent set given by its key (a text). An unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`. */
 export function magnitudeScalingFactorSet(args: { m: number; set_key: string }): number;
 export function magnitudeScalingFactorSet(m: number, setKey: string): number;
@@ -442,7 +442,7 @@ export function meyerhofBearingCapacity(args: { c: number | Measured; q: number 
 export function meyerhofBearingCapacity(c: number | Measured, q: number | Measured, gamma: number | Measured, b: number | Measured, l: number | Measured, df: number | Measured, phi: number | Measured, theta: number | Measured): Uncertain;
 /** `_propagate` form of `bearing::meyerhof_bearing_capacity_propagate`: 8 inputs; `correlation` has 8x8 numbers row by row or is null; `gradient` has 8 numbers or is null. */
 export function meyerhofBearingCapacityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function meyerhofBearingCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function meyerhofBearingCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Mohr-Coulomb safety factor. */
 export function mohrCoulombSafety(args: { major_stress: number; minor_stress: number; cohesion: number; friction_angle: number }): number;
 export function mohrCoulombSafety(majorStress: number, minorStress: number, cohesion: number, frictionAngle: number): number;
@@ -450,7 +450,7 @@ export function mohrCoulombSafety(args: { major_stress: number | Measured; minor
 export function mohrCoulombSafety(majorStress: number | Measured, minorStress: number | Measured, cohesion: number | Measured, frictionAngle: number | Measured): Uncertain;
 /** `_propagate` form of `soil::mohr_coulomb_safety_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function mohrCoulombSafetyPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function mohrCoulombSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function mohrCoulombSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Mohr-Coulomb shear strength, Pa. */
 export function mohrCoulombShearStrength(args: { cohesion: number; effective_stress: number; friction_angle: number }): number;
 export function mohrCoulombShearStrength(cohesion: number, effectiveStress: number, frictionAngle: number): number;
@@ -461,7 +461,7 @@ export function mohrCoulombShearStrengthBatch(args: { cohesion: ArrayLike<number
 export function mohrCoulombShearStrengthBatch(cohesion: ArrayLike<number>, effectiveStress: ArrayLike<number>, frictionAngle: ArrayLike<number>): Float64Array;
 /** `_propagate` form of `soil::mohr_coulomb_shear_strength_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function mohrCoulombShearStrengthPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function mohrCoulombShearStrengthPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function mohrCoulombShearStrengthPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Mononobe-Okabe active force, N/m. */
 export function mononobeOkabeForce(args: { phi: number; delta: number; beta: number; theta: number; kh: number; kv: number; gamma: number; h: number }): number;
 export function mononobeOkabeForce(phi: number, delta: number, beta: number, theta: number, kh: number, kv: number, gamma: number, h: number): number;
@@ -469,7 +469,7 @@ export function mononobeOkabeForce(args: { phi: number | Measured; delta: number
 export function mononobeOkabeForce(phi: number | Measured, delta: number | Measured, beta: number | Measured, theta: number | Measured, kh: number | Measured, kv: number | Measured, gamma: number | Measured, h: number | Measured): Uncertain;
 /** `_propagate` form of `wall::mononobe_okabe_force_propagate`: 8 inputs; `correlation` has 8x8 numbers row by row or is null; `gradient` has 8 numbers or is null. */
 export function mononobeOkabeForcePropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function mononobeOkabeForcePropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function mononobeOkabeForcePropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Mononobe-Okabe active coefficient (angles in rad). */
 export function mononobeOkabeKa(args: { phi: number; delta: number; beta: number; theta: number; kh: number; kv: number }): number;
 export function mononobeOkabeKa(phi: number, delta: number, beta: number, theta: number, kh: number, kv: number): number;
@@ -477,7 +477,7 @@ export function mononobeOkabeKa(args: { phi: number | Measured; delta: number | 
 export function mononobeOkabeKa(phi: number | Measured, delta: number | Measured, beta: number | Measured, theta: number | Measured, kh: number | Measured, kv: number | Measured): Uncertain;
 /** `_propagate` form of `wall::mononobe_okabe_ka_propagate`: 6 inputs; `correlation` has 6x6 numbers row by row or is null; `gradient` has 6 numbers or is null. */
 export function mononobeOkabeKaPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function mononobeOkabeKaPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function mononobeOkabeKaPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Mononobe-Okabe passive coefficient (angles in rad). */
 export function mononobeOkabeKp(args: { phi: number; delta: number; beta: number; theta: number; kh: number; kv: number }): number;
 export function mononobeOkabeKp(phi: number, delta: number, beta: number, theta: number, kh: number, kv: number): number;
@@ -485,7 +485,7 @@ export function mononobeOkabeKp(args: { phi: number | Measured; delta: number | 
 export function mononobeOkabeKp(phi: number | Measured, delta: number | Measured, beta: number | Measured, theta: number | Measured, kh: number | Measured, kv: number | Measured): Uncertain;
 /** `_propagate` form of `wall::mononobe_okabe_kp_propagate`: 6 inputs; `correlation` has 6x6 numbers row by row or is null; `gradient` has 6 numbers or is null. */
 export function mononobeOkabeKpPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function mononobeOkabeKpPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function mononobeOkabeKpPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Net factor of safety. */
 export function netFactorOfSafety(args: { q_ult: number; q_applied: number; q0: number }): number;
 export function netFactorOfSafety(qUlt: number, qApplied: number, q0: number): number;
@@ -493,7 +493,7 @@ export function netFactorOfSafety(args: { q_ult: number | Measured; q_applied: n
 export function netFactorOfSafety(qUlt: number | Measured, qApplied: number | Measured, q0: number | Measured): Uncertain;
 /** `_propagate` form of `bearing::net_factor_of_safety_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function netFactorOfSafetyPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function netFactorOfSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function netFactorOfSafetyPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Safety factor against overturning. */
 export function overturningSafetyFactor(args: { resisting_moment: number; overturning_moment: number }): number;
 export function overturningSafetyFactor(resistingMoment: number, overturningMoment: number): number;
@@ -501,7 +501,7 @@ export function overturningSafetyFactor(args: { resisting_moment: number | Measu
 export function overturningSafetyFactor(resistingMoment: number | Measured, overturningMoment: number | Measured): Uncertain;
 /** `_propagate` form of `wall::overturning_safety_factor_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function overturningSafetyFactorPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function overturningSafetyFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function overturningSafetyFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Allowable load from the ultimate load and the factor of safety. */
 export function pileAllowableLoad(args: { q_ult: number; fs: number }): number;
 export function pileAllowableLoad(qUlt: number, fs: number): number;
@@ -509,7 +509,7 @@ export function pileAllowableLoad(args: { q_ult: number | Measured; fs: number |
 export function pileAllowableLoad(qUlt: number | Measured, fs: number | Measured): Uncertain;
 /** `_propagate` form of `pile::pile_allowable_load_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function pileAllowableLoadPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function pileAllowableLoadPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function pileAllowableLoadPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Side resistance by the alpha method, N (cu in Pa; p and l in m). */
 export function pileAlphaSide(args: { alpha: number; cu: number; p: number; l: number }): number;
 export function pileAlphaSide(alpha: number, cu: number, p: number, l: number): number;
@@ -517,7 +517,7 @@ export function pileAlphaSide(args: { alpha: number | Measured; cu: number | Mea
 export function pileAlphaSide(alpha: number | Measured, cu: number | Measured, p: number | Measured, l: number | Measured): Uncertain;
 /** `_propagate` form of `pile::pile_alpha_side_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function pileAlphaSidePropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function pileAlphaSidePropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function pileAlphaSidePropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** The alpha factor from su and the atmospheric pressure pa (both in Pa), Eq. 6-9. */
 export function pileAlphaTransition(args: { su: number; pa: number; coefficient: number; exponent: number }): number;
 export function pileAlphaTransition(su: number, pa: number, coefficient: number, exponent: number): number;
@@ -525,7 +525,7 @@ export function pileAlphaTransition(args: { su: number | Measured; pa: number | 
 export function pileAlphaTransition(su: number | Measured, pa: number | Measured, coefficient: number | Measured, exponent: number | Measured): Uncertain;
 /** `_propagate` form of `pile::pile_alpha_transition_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function pileAlphaTransitionPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function pileAlphaTransitionPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function pileAlphaTransitionPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** The beta factor from the earth pressure coefficient k and the friction angle delta (rad). */
 export function pileBeta(args: { k: number; delta: number }): number;
 export function pileBeta(k: number, delta: number): number;
@@ -533,7 +533,7 @@ export function pileBeta(args: { k: number | Measured; delta: number | Measured 
 export function pileBeta(k: number | Measured, delta: number | Measured): Uncertain;
 /** `_propagate` form of `pile::pile_beta_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function pileBetaPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function pileBetaPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function pileBetaPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m). */
 export function pileBetaSide(args: { beta: number; sigma_v_eff: number; p: number; l: number }): number;
 export function pileBetaSide(beta: number, sigmaVEff: number, p: number, l: number): number;
@@ -541,7 +541,7 @@ export function pileBetaSide(args: { beta: number | Measured; sigma_v_eff: numbe
 export function pileBetaSide(beta: number | Measured, sigmaVEff: number | Measured, p: number | Measured, l: number | Measured): Uncertain;
 /** `_propagate` form of `pile::pile_beta_side_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function pileBetaSidePropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function pileBetaSidePropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function pileBetaSidePropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Capacity of the block of a pile group, N (b, l and z in m). */
 export function pileBlockCapacity(args: { b: number; l: number; z: number; side_shear: number; base_resistance: number }): number;
 export function pileBlockCapacity(b: number, l: number, z: number, sideShear: number, baseResistance: number): number;
@@ -549,7 +549,7 @@ export function pileBlockCapacity(args: { b: number | Measured; l: number | Meas
 export function pileBlockCapacity(b: number | Measured, l: number | Measured, z: number | Measured, sideShear: number | Measured, baseResistance: number | Measured): Uncertain;
 /** `_propagate` form of `pile::pile_block_capacity_propagate`: 5 inputs; `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
 export function pileBlockCapacityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function pileBlockCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function pileBlockCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Capacity of a pile group of n piles, N (the smaller of the single piles and the block). */
 export function pileGroupCapacity(args: { n: number; single: number; efficiency: number; block: number }): number;
 export function pileGroupCapacity(n: number, single: number, efficiency: number, block: number): number;
@@ -557,7 +557,7 @@ export function pileGroupCapacity(args: { n: number | Measured; single: number |
 export function pileGroupCapacity(n: number | Measured, single: number | Measured, efficiency: number | Measured, block: number | Measured): Uncertain;
 /** `_propagate` form of `pile::pile_group_capacity_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function pileGroupCapacityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function pileGroupCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function pileGroupCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Tip resistance, N (area in m2; c and sigma_v_eff in Pa). */
 export function pileTip(args: { area: number; c: number; nc: number; sigma_v_eff: number; nq: number }): number;
 export function pileTip(area: number, c: number, nc: number, sigmaVEff: number, nq: number): number;
@@ -565,7 +565,7 @@ export function pileTip(args: { area: number | Measured; c: number | Measured; n
 export function pileTip(area: number | Measured, c: number | Measured, nc: number | Measured, sigmaVEff: number | Measured, nq: number | Measured): Uncertain;
 /** `_propagate` form of `pile::pile_tip_propagate`: 5 inputs; `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
 export function pileTipPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function pileTipPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function pileTipPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Total capacity: the sum of `n` side resistances (N) and the tip resistance (N). */
 export function pileTotalCapacity(args: { side: ArrayLike<number>; tip: number }): number;
 export function pileTotalCapacity(side: ArrayLike<number>, tip: number): number;
@@ -576,7 +576,7 @@ export function pointLoadStress(args: { load: number | Measured; r: number | Mea
 export function pointLoadStress(load: number | Measured, r: number | Measured, z: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::point_load_stress_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function pointLoadStressPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function pointLoadStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function pointLoadStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Porosity from the void ratio. */
 export function porosityFromVoidRatio(args: { void_ratio: number }): number;
 export function porosityFromVoidRatio(voidRatio: number): number;
@@ -584,7 +584,7 @@ export function porosityFromVoidRatio(args: { void_ratio: number | Measured }): 
 export function porosityFromVoidRatio(voidRatio: number | Measured): Uncertain;
 /** `_propagate` form of `soil::porosity_from_void_ratio_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
 export function porosityFromVoidRatioPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function porosityFromVoidRatioPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function porosityFromVoidRatioPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Porosity from the void and total volumes, m3. */
 export function porosityFromVolumes(args: { void_volume: number; total_volume: number }): number;
 export function porosityFromVolumes(voidVolume: number, totalVolume: number): number;
@@ -592,7 +592,7 @@ export function porosityFromVolumes(args: { void_volume: number | Measured; tota
 export function porosityFromVolumes(voidVolume: number | Measured, totalVolume: number | Measured): Uncertain;
 /** `_propagate` form of `soil::porosity_from_volumes_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function porosityFromVolumesPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function porosityFromVolumesPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function porosityFromVolumesPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa). */
 export function primaryConsolidationSettlement(args: { h: number; e0: number; cc: number; cr: number; sigma0: number; d_sigma: number; pc: number }): number;
 export function primaryConsolidationSettlement(h: number, e0: number, cc: number, cr: number, sigma0: number, dSigma: number, pc: number): number;
@@ -600,7 +600,7 @@ export function primaryConsolidationSettlement(args: { h: number | Measured; e0:
 export function primaryConsolidationSettlement(h: number | Measured, e0: number | Measured, cc: number | Measured, cr: number | Measured, sigma0: number | Measured, dSigma: number | Measured, pc: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::primary_consolidation_settlement_propagate`: 7 inputs; `correlation` has 7x7 numbers row by row or is null; `gradient` has 7 numbers or is null. */
 export function primaryConsolidationSettlementPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function primaryConsolidationSettlementPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function primaryConsolidationSettlementPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Rankine active and passive coefficients (phi and beta in rad). */
 export function rankineCoefficients(args: { phi: number; beta: number }): EarthPressureCoefficients;
 export function rankineCoefficients(phi: number, beta: number): EarthPressureCoefficients;
@@ -611,7 +611,7 @@ export function rankineKa(args: { phi: number | Measured; beta: number | Measure
 export function rankineKa(phi: number | Measured, beta: number | Measured): Uncertain;
 /** `_propagate` form of `wall::rankine_ka_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function rankineKaPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function rankineKaPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function rankineKaPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Rankine passive coefficient (phi and beta in rad). */
 export function rankineKp(args: { phi: number; beta: number }): number;
 export function rankineKp(phi: number, beta: number): number;
@@ -619,7 +619,7 @@ export function rankineKp(args: { phi: number | Measured; beta: number | Measure
 export function rankineKp(phi: number | Measured, beta: number | Measured): Uncertain;
 /** `_propagate` form of `wall::rankine_kp_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function rankineKpPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function rankineKpPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function rankineKpPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Rankine lateral pressures and forces. `active` is 1 for the active state and 0 for the passive state. */
 export function rankineLateralForce(args: { k: number; gamma: number; h: number; c: number; surcharge: number; active: number }): LateralForce;
 export function rankineLateralForce(k: number, gamma: number, h: number, c: number, surcharge: number, active: number): LateralForce;
@@ -630,7 +630,7 @@ export function rankineTensionCrackDepth(args: { c: number | Measured; gamma: nu
 export function rankineTensionCrackDepth(c: number | Measured, gamma: number | Measured, ka: number | Measured): Uncertain;
 /** `_propagate` form of `wall::rankine_tension_crack_depth_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function rankineTensionCrackDepthPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function rankineTensionCrackDepthPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function rankineTensionCrackDepthPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Stress under the corner of a rectangular load b by l, Pa. */
 export function rectangularCornerStress(args: { q: number; b: number; l: number; z: number }): number;
 export function rectangularCornerStress(q: number, b: number, l: number, z: number): number;
@@ -638,7 +638,7 @@ export function rectangularCornerStress(args: { q: number | Measured; b: number 
 export function rectangularCornerStress(q: number | Measured, b: number | Measured, l: number | Measured, z: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::rectangular_corner_stress_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function rectangularCornerStressPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function rectangularCornerStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function rectangularCornerStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Stress under the point (x, y) of a rectangular load b by l, Pa. */
 export function rectangularLoadStress(args: { q: number; b: number; l: number; x: number; y: number; z: number }): number;
 export function rectangularLoadStress(q: number, b: number, l: number, x: number, y: number, z: number): number;
@@ -646,7 +646,7 @@ export function rectangularLoadStress(args: { q: number | Measured; b: number | 
 export function rectangularLoadStress(q: number | Measured, b: number | Measured, l: number | Measured, x: number | Measured, y: number | Measured, z: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::rectangular_load_stress_propagate`: 6 inputs; `correlation` has 6x6 numbers row by row or is null; `gradient` has 6 numbers or is null. */
 export function rectangularLoadStressPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function rectangularLoadStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function rectangularLoadStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Relative density with the flag for a value outside 0 to 1. */
 export function relativeDensity(args: { e: number; e_max: number; e_min: number }): RelativeDensityResult;
 export function relativeDensity(e: number, eMax: number, eMin: number): RelativeDensityResult;
@@ -654,7 +654,7 @@ export function relativeDensity(args: { void_ratio: number | Measured; e_max: nu
 export function relativeDensity(voidRatio: number | Measured, eMax: number | Measured, eMin: number | Measured): Uncertain;
 /** `_propagate` form of `soil::relative_density_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function relativeDensityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function relativeDensityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function relativeDensityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Relative density as a number. */
 export function relativeDensityValue(args: { void_ratio: number; e_max: number; e_min: number }): number;
 export function relativeDensityValue(voidRatio: number, eMax: number, eMin: number): number;
@@ -668,7 +668,7 @@ export function saturationFromWaterContent(args: { water_content: number | Measu
 export function saturationFromWaterContent(waterContent: number | Measured, specificGravity: number | Measured, voidRatio: number | Measured): Uncertain;
 /** `_propagate` form of `soil::saturation_from_water_content_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function saturationFromWaterContentPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function saturationFromWaterContentPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function saturationFromWaterContentPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Secondary compression settlement, m (h in m; t1 and t2 in the same time unit). */
 export function secondaryCompressionSettlement(args: { c_alpha: number; e_p: number; h: number; t1: number; t2: number }): number;
 export function secondaryCompressionSettlement(cAlpha: number, eP: number, h: number, t1: number, t2: number): number;
@@ -676,7 +676,7 @@ export function secondaryCompressionSettlement(args: { c_alpha: number | Measure
 export function secondaryCompressionSettlement(cAlpha: number | Measured, eP: number | Measured, h: number | Measured, t1: number | Measured, t2: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::secondary_compression_settlement_propagate`: 5 inputs; `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
 export function secondaryCompressionSettlementPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function secondaryCompressionSettlementPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function secondaryCompressionSettlementPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Seepage velocity, m/s. */
 export function seepageVelocity(args: { permeability: number; gradient: number; porosity: number }): number;
 export function seepageVelocity(permeability: number, gradient: number, porosity: number): number;
@@ -684,7 +684,7 @@ export function seepageVelocity(args: { permeability: number | Measured; gradien
 export function seepageVelocity(permeability: number | Measured, gradient: number | Measured, porosity: number | Measured): Uncertain;
 /** `_propagate` form of `soil::seepage_velocity_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function seepageVelocityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function seepageVelocityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function seepageVelocityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Safety factor against sliding. */
 export function slidingSafetyFactor(args: { vertical: number; base_friction: number; adhesion: number; b: number; passive: number; horizontal: number }): number;
 export function slidingSafetyFactor(vertical: number, baseFriction: number, adhesion: number, b: number, passive: number, horizontal: number): number;
@@ -692,7 +692,7 @@ export function slidingSafetyFactor(args: { vertical: number | Measured; base_fr
 export function slidingSafetyFactor(vertical: number | Measured, baseFriction: number | Measured, adhesion: number | Measured, b: number | Measured, passive: number | Measured, horizontal: number | Measured): Uncertain;
 /** `_propagate` form of `wall::sliding_safety_factor_propagate`: 6 inputs; `correlation` has 6x6 numbers row by row or is null; `gradient` has 6 numbers or is null. */
 export function slidingSafetyFactorPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function slidingSafetyFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function slidingSafetyFactorPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Stress at the distance x from the centre line of a strip of width b, Pa. */
 export function stripLoadStress(args: { q: number; x: number; z: number; b: number }): number;
 export function stripLoadStress(q: number, x: number, z: number, b: number): number;
@@ -700,7 +700,7 @@ export function stripLoadStress(args: { q: number | Measured; x: number | Measur
 export function stripLoadStress(q: number | Measured, x: number | Measured, z: number | Measured, b: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::strip_load_stress_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function stripLoadStressPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function stripLoadStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function stripLoadStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Terzaghi bearing capacity. `shape` is `RM_GEOTECH_SHAPE_*`; `local_shear` is 0 or 1. */
 export function terzaghiBearingCapacity(args: { c: number; q: number; gamma: number; b: number; phi: number; shape: number; local_shear: number; settings?: Settings }): Bearing;
 export function terzaghiBearingCapacity(c: number, q: number, gamma: number, b: number, phi: number, shape: number, localShear: number, settings?: Settings): Bearing;
@@ -708,7 +708,7 @@ export function terzaghiBearingCapacity(args: { c: number | Measured; q: number 
 export function terzaghiBearingCapacity(c: number | Measured, q: number | Measured, gamma: number | Measured, b: number | Measured, phi: number | Measured, shape: number, localShear: number, settings?: Settings): Uncertain;
 /** `_propagate` form of `terzaghi_bearing_capacity`: 5 inputs (c, q, gamma, b, phi); `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
 export function terzaghiBearingCapacityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null; shape: number; local_shear: number; settings?: Settings }): Propagated;
-export function terzaghiBearingCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null, shape: number, localShear: number, settings?: Settings): Propagated;
+export function terzaghiBearingCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null, shape: number, localShear: number, settings?: Settings): Propagated;
 /** Terzaghi bearing capacity with the settings and a calibration set of Table 5-2 given by its key (a text). An unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`. */
 export function terzaghiBearingCapacityTable(args: { set_key: string; c: number; q: number; gamma: number; b: number; phi: number; shape: number; local_shear: number; settings?: Settings }): Bearing;
 export function terzaghiBearingCapacityTable(setKey: string, c: number, q: number, gamma: number, b: number, phi: number, shape: number, localShear: number, settings?: Settings): Bearing;
@@ -719,7 +719,7 @@ export function timeFactorFromDegree(args: { u: number | Measured }): Uncertain;
 export function timeFactorFromDegree(u: number | Measured): Uncertain;
 /** `_propagate` form of `settlement::time_factor_from_degree_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
 export function timeFactorFromDegreePropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function timeFactorFromDegreePropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function timeFactorFromDegreePropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Buoyant unit weight, N/m3. */
 export function unitWeightBuoyant(args: { specific_gravity: number; void_ratio: number; settings?: Settings }): number;
 export function unitWeightBuoyant(specificGravity: number, voidRatio: number, settings?: Settings): number;
@@ -727,7 +727,7 @@ export function unitWeightBuoyant(args: { specific_gravity: number | Measured; v
 export function unitWeightBuoyant(specificGravity: number | Measured, voidRatio: number | Measured, settings?: Settings): Uncertain;
 /** `_propagate` form of `soil::unit_weight_buoyant_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function unitWeightBuoyantPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null; settings?: Settings }): Propagated;
-export function unitWeightBuoyantPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null, settings?: Settings): Propagated;
+export function unitWeightBuoyantPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null, settings?: Settings): Propagated;
 /** Dry unit weight, N/m3. */
 export function unitWeightDry(args: { specific_gravity: number; void_ratio: number; settings?: Settings }): number;
 export function unitWeightDry(specificGravity: number, voidRatio: number, settings?: Settings): number;
@@ -738,7 +738,7 @@ export function unitWeightDryBatch(args: { specific_gravity: ArrayLike<number>; 
 export function unitWeightDryBatch(specificGravity: ArrayLike<number>, voidRatio: ArrayLike<number>, settings?: Settings): Float64Array;
 /** `_propagate` form of `soil::unit_weight_dry_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function unitWeightDryPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null; settings?: Settings }): Propagated;
-export function unitWeightDryPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null, settings?: Settings): Propagated;
+export function unitWeightDryPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null, settings?: Settings): Propagated;
 /** Moist unit weight, N/m3. */
 export function unitWeightMoist(args: { specific_gravity: number; void_ratio: number; saturation: number; settings?: Settings }): number;
 export function unitWeightMoist(specificGravity: number, voidRatio: number, saturation: number, settings?: Settings): number;
@@ -746,7 +746,7 @@ export function unitWeightMoist(args: { specific_gravity: number | Measured; voi
 export function unitWeightMoist(specificGravity: number | Measured, voidRatio: number | Measured, saturation: number | Measured, settings?: Settings): Uncertain;
 /** `_propagate` form of `soil::unit_weight_moist_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function unitWeightMoistPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null; settings?: Settings }): Propagated;
-export function unitWeightMoistPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null, settings?: Settings): Propagated;
+export function unitWeightMoistPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null, settings?: Settings): Propagated;
 /** Saturated unit weight, N/m3. */
 export function unitWeightSaturated(args: { specific_gravity: number; void_ratio: number; settings?: Settings }): number;
 export function unitWeightSaturated(specificGravity: number, voidRatio: number, settings?: Settings): number;
@@ -757,7 +757,7 @@ export function unitWeightSaturatedBatch(args: { specific_gravity: ArrayLike<num
 export function unitWeightSaturatedBatch(specificGravity: ArrayLike<number>, voidRatio: ArrayLike<number>, settings?: Settings): Float64Array;
 /** `_propagate` form of `soil::unit_weight_saturated_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function unitWeightSaturatedPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null; settings?: Settings }): Propagated;
-export function unitWeightSaturatedPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null, settings?: Settings): Propagated;
+export function unitWeightSaturatedPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null, settings?: Settings): Propagated;
 /** The four unit weights from Gs, e and S. */
 export function unitWeights(args: { gs: number; e: number; s: number; settings?: Settings }): UnitWeightsResult;
 export function unitWeights(gs: number, e: number, s: number, settings?: Settings): UnitWeightsResult;
@@ -771,7 +771,7 @@ export function voidRatioFromPorosityBatch(args: { porosity: ArrayLike<number> }
 export function voidRatioFromPorosityBatch(porosity: ArrayLike<number>): Float64Array;
 /** `_propagate` form of `soil::void_ratio_from_porosity_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
 export function voidRatioFromPorosityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function voidRatioFromPorosityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function voidRatioFromPorosityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Void ratio from the void and solid volumes, m3. */
 export function voidRatioFromVolumes(args: { void_volume: number; solid_volume: number }): number;
 export function voidRatioFromVolumes(voidVolume: number, solidVolume: number): number;
@@ -779,7 +779,7 @@ export function voidRatioFromVolumes(args: { void_volume: number | Measured; sol
 export function voidRatioFromVolumes(voidVolume: number | Measured, solidVolume: number | Measured): Uncertain;
 /** `_propagate` form of `soil::void_ratio_from_volumes_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function voidRatioFromVolumesPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function voidRatioFromVolumesPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function voidRatioFromVolumesPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
 /** Water content from the water and solid masses, kg. */
 export function waterContent(args: { water_mass: number; solid_mass: number }): number;
 export function waterContent(waterMass: number, solidMass: number): number;
@@ -787,4 +787,4 @@ export function waterContent(args: { water_mass: number | Measured; solid_mass: 
 export function waterContent(waterMass: number | Measured, solidMass: number | Measured): Uncertain;
 /** `_propagate` form of `soil::water_content_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function waterContentPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
-export function waterContentPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation?: ArrayLike<number> | null): Propagated;
+export function waterContentPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
