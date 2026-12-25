@@ -27,45 +27,45 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 // Forward-mode differentiation: a value and its exact partial derivatives.
 
 #[derive(Clone, Copy)]
-struct D<const N: usize> {
-    v: f64,
-    d: [f64; N],
+pub(crate) struct D<const N: usize> {
+    pub(crate) v: f64,
+    pub(crate) d: [f64; N],
 }
 
 impl<const N: usize> D<N> {
-    fn c(v: f64) -> Self {
+    pub(crate) fn c(v: f64) -> Self {
         Self { v, d: [0.0; N] }
     }
-    fn var(v: f64, i: usize) -> Self {
+    pub(crate) fn var(v: f64, i: usize) -> Self {
         let mut d = [0.0; N];
         d[i] = 1.0;
         Self { v, d }
     }
-    fn map(self, f: f64, df: f64) -> Self {
+    pub(crate) fn map(self, f: f64, df: f64) -> Self {
         let mut d = self.d;
         for x in &mut d {
             *x *= df;
         }
         Self { v: f, d }
     }
-    fn sin(self) -> Self {
+    pub(crate) fn sin(self) -> Self {
         self.map(libm::sin(self.v), libm::cos(self.v))
     }
-    fn cos(self) -> Self {
+    pub(crate) fn cos(self) -> Self {
         self.map(libm::cos(self.v), -libm::sin(self.v))
     }
-    fn sqrt(self) -> Self {
+    pub(crate) fn sqrt(self) -> Self {
         let s = libm::sqrt(self.v);
         self.map(s, 1.0 / (2.0 * s))
     }
-    fn atan(self) -> Self {
+    pub(crate) fn atan(self) -> Self {
         self.map(libm::atan(self.v), 1.0 / (1.0 + self.v * self.v))
     }
-    fn abs(self) -> Self {
+    pub(crate) fn abs(self) -> Self {
         if self.v < 0.0 { -self } else { self }
     }
     /// `self` to the power `p` (a measured exponent), for `self` above 0.
-    fn pow(self, p: Self) -> Self {
+    pub(crate) fn pow(self, p: Self) -> Self {
         let value = libm::pow(self.v, p.v);
         let dx = p.v * libm::pow(self.v, p.v - 1.0);
         let dp = value * libm::log(self.v);
@@ -148,12 +148,12 @@ impl<const N: usize> Div<f64> for D<N> {
     }
 }
 
-fn bad(argument: &'static str) -> Error {
+pub(crate) fn bad(argument: &'static str) -> Error {
     Error::OutOfRange { argument }
 }
 
 /// A finite argument in the closed range.
-fn within(x: f64, lo: f64, hi: f64, argument: &'static str) -> Result<(), Error> {
+pub(crate) fn within(x: f64, lo: f64, hi: f64, argument: &'static str) -> Result<(), Error> {
     if x.is_finite() && x >= lo && x <= hi {
         Ok(())
     } else {
@@ -161,7 +161,7 @@ fn within(x: f64, lo: f64, hi: f64, argument: &'static str) -> Result<(), Error>
     }
 }
 
-fn positive(x: f64, argument: &'static str) -> Result<(), Error> {
+pub(crate) fn positive(x: f64, argument: &'static str) -> Result<(), Error> {
     if x.is_finite() && x > 0.0 {
         Ok(())
     } else {
@@ -169,7 +169,7 @@ fn positive(x: f64, argument: &'static str) -> Result<(), Error> {
     }
 }
 
-fn nonneg(x: f64, argument: &'static str) -> Result<(), Error> {
+pub(crate) fn nonneg(x: f64, argument: &'static str) -> Result<(), Error> {
     if x.is_finite() && x >= 0.0 {
         Ok(())
     } else {
@@ -224,7 +224,7 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     Ok(())
 }
 
-fn value_of<const N: usize>(
+pub(crate) fn value_of<const N: usize>(
     values: &[f64; N],
     eval: impl Fn(&[D<N>; N]) -> Result<D<N>, Error>,
 ) -> Result<f64, Error> {
@@ -240,7 +240,7 @@ fn value_of<const N: usize>(
     }
 }
 
-fn propagate<const N: usize>(
+pub(crate) fn propagate<const N: usize>(
     values: &[f64; N],
     std_devs: &[f64; N],
     correlation: Option<&[[f64; N]; N]>,
@@ -302,10 +302,10 @@ fn propagate<const N: usize>(
     })
 }
 
-const ANY: (f64, f64) = (f64::NEG_INFINITY, f64::INFINITY);
-const POS: (f64, f64) = (0.0, f64::INFINITY);
-const ANGLE: (f64, f64) = (0.0, FRAC_PI_2);
-const UNIT: (f64, f64) = (0.0, 1.0);
+pub(crate) const ANY: (f64, f64) = (f64::NEG_INFINITY, f64::INFINITY);
+pub(crate) const POS: (f64, f64) = (0.0, f64::INFINITY);
+pub(crate) const ANGLE: (f64, f64) = (0.0, FRAC_PI_2);
+pub(crate) const UNIT: (f64, f64) = (0.0, 1.0);
 
 /// The plain call and the forms `_u` and `_propagate` of a function with a fixed list of inputs.
 macro_rules! forms {
@@ -336,6 +336,8 @@ macro_rules! forms {
         }
     };
 }
+
+pub(crate) use forms;
 
 // ---------------------------------------------------------------------------------------------------------
 // Infinite slope
