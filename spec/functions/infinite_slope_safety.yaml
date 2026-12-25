@@ -1,0 +1,9 @@
+name: infinite_slope_safety
+signature: pub fn infinite_slope_safety(beta: f64, h: f64, gamma: f64, c: f64, phi: f64) -> Result<f64, Error>
+formula: "F = c/(gamma H cos^2 beta tan beta) + tan(phi)/tan(beta)"
+units: "dimensionless; beta, phi in rad, h in m, gamma in N/m^3, c in Pa"
+range: "0 < beta < pi/2, 0 <= phi < pi/2, h > 0, gamma > 0, c >= 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode"
+citation: "derived from the equilibrium of a block on a plane (tools/oracle/slope.py); read: none"

@@ -1,0 +1,9 @@
+name: infinite_slope_safety_water
+signature: pub fn infinite_slope_safety_water(beta: f64, h: f64, gamma: f64, gamma_sat: f64, gamma_w: f64, c: f64, phi: f64, m: f64) -> Result<f64, Error>
+formula: "F = (c + (sigma - u) tan phi)/tau; sigma = g_m H cos^2 beta, u = gamma_w m H cos^2 beta, tau = g_m H sin beta cos beta, g_m = gamma (1-m) + gamma_sat m"
+units: "dimensionless; beta, phi in rad, h in m, unit weights in N/m^3, c in Pa, m dimensionless"
+range: "0 < beta < pi/2, 0 <= phi < pi/2, h > 0, gamma > 0, gamma_sat > 0, gamma_w > 0, c >= 0, 0 <= m <= 1"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode"
+citation: "derived from the equilibrium of a block on a plane with seepage parallel to the slope (tools/oracle/slope.py); read: none"
