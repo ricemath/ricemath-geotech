@@ -17,4 +17,9 @@ The planner of the ricemath libraries read these documents on 2026-12-24. The fi
 
 The records name their sources. A record is not a value of the library until a task reads its source again,
 see `spec/calibrations/README.md`.
-| https://arxiv.org/pdf/2409.03787 | 2026-12-25 | e28b75e78eb78978772f8bd7fb61735e62c9f7532e25d77afaf8183321c8d1a5 | docs/sources/arxiv-2409.03787.pdf |
+
+## Fetched documents (`docs/sources/`; never in the package)
+
+| Title | Address | Date | sha256 | Terms | What is used |
+|---|---|---|---|---|---|
+| CODATA recommended values of the fundamental physical constants: 2022 (Mohr, Newell, Taylor, Tiesinga) | https://arxiv.org/pdf/2409.03787 | 2026-12-25 | e28b75e78eb78978772f8bd7fb61735e62c9f7532e25d77afaf8183321c8d1a5 | arXiv e-print; the task text states the arXiv non-exclusive licence or a more open one. The file itself prints no licence line. It is read and cited; its text is not republished. | The numbers of Table XXXII for G, c, h, k, e and the Stefan-Boltzmann constant. Read: direct. |
