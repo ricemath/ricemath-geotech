@@ -1,0 +1,15 @@
+[package]
+name = "ricemath-geotech-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "C library of ricemath-geotech: error codes and the settings record with the config text."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_geotech_capi"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-geotech = { path = "..", version = "0.1.0" }
