@@ -8,7 +8,10 @@ use super::*;
 use ricemath_geotech::uncertain::Propagated;
 use ricemath_geotech::{bearing, liquefaction, pile, settlement, slope, soil, wall};
 
-fn to_measured(m: rm_geotech_measured, name: &'static str) -> Result<Measured<f64>, UncertainError> {
+fn to_measured(
+    m: rm_geotech_measured,
+    name: &'static str,
+) -> Result<Measured<f64>, UncertainError> {
     Measured::new(m.value, m.std_dev).map_err(|_| UncertainError::BadStdDev { input: name })
 }
 
@@ -66,7 +69,15 @@ unsafe fn propagate_call<const N: usize>(
             row.copy_from_slice(chunk);
         }
     }
-    match f(&v, &s, if correlation.is_null() { None } else { Some(&c) }) {
+    match f(
+        &v,
+        &s,
+        if correlation.is_null() {
+            None
+        } else {
+            Some(&c)
+        },
+    ) {
         Ok(p) => {
             // SAFETY: `out` is not null (checked); `gradient` is null or has N writable doubles.
             unsafe {
@@ -147,9 +158,15 @@ macro_rules! export_propagate {
             // SAFETY: the contract of this export is in the header.
             unsafe {
                 guard(detail, || {
-                    propagate_call::<{ $n }>(values, std_devs, correlation, out, gradient, detail, |v, s, c| {
-                        $f(v, s, c)
-                    })
+                    propagate_call::<{ $n }>(
+                        values,
+                        std_devs,
+                        correlation,
+                        out,
+                        gradient,
+                        detail,
+                        |v, s, c| $f(v, s, c),
+                    )
                 })
             }
         }
@@ -174,9 +191,15 @@ macro_rules! export_propagate_with {
             unsafe {
                 guard(detail, || {
                     let st = tri!(settings_ref(settings), detail);
-                    propagate_call::<{ $n }>(values, std_devs, correlation, out, gradient, detail, |v, s, c| {
-                        $f(st, v, s, c)
-                    })
+                    propagate_call::<{ $n }>(
+                        values,
+                        std_devs,
+                        correlation,
+                        out,
+                        gradient,
+                        detail,
+                        |v, s, c| $f(st, v, s, c),
+                    )
                 })
             }
         }
@@ -457,9 +480,17 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
         guard(detail, || {
             let st = tri!(settings_ref(settings), detail);
             let sh = tri!(terzaghi_shape(shape), detail);
-            propagate_call::<5>(values, std_devs, correlation, out, gradient, detail, |v, s, c| {
-                bearing::terzaghi_bearing_capacity_propagate(st, v, s, c, sh, local_shear != 0)
-            })
+            propagate_call::<5>(
+                values,
+                std_devs,
+                correlation,
+                out,
+                gradient,
+                detail,
+                |v, s, c| {
+                    bearing::terzaghi_bearing_capacity_propagate(st, v, s, c, sh, local_shear != 0)
+                },
+            )
         })
     }
 }
@@ -468,6 +499,21 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
 // Cyclic stress ratio: the `_u` form has 4 inputs and the `_propagate` form has 5 (the first is the setting
 // `equivalent_stress_fraction`), so these rows are not in the table.
 
-export_u!(rm_geotech_cyclic_stress_ratio_u, "`_u` form of `cyclic_stress_ratio` with the default setting.", liquefaction::cyclic_stress_ratio_u, [a_max_over_g, sigma_v, sigma_v_eff, r_d]);
-export_u_with!(rm_geotech_cyclic_stress_ratio_with_u, "`_u` form of `cyclic_stress_ratio_with`; the standard deviation of the setting counts.", liquefaction::cyclic_stress_ratio_with_u, [a_max_over_g, sigma_v, sigma_v_eff, r_d]);
-export_propagate!(rm_geotech_cyclic_stress_ratio_propagate, "`_propagate` form of `cyclic_stress_ratio`: 5 inputs, the first is `equivalent_stress_fraction`; `correlation` has 5x5 numbers or is null; `gradient` has 5 numbers or is null.", liquefaction::cyclic_stress_ratio_propagate, 5);
+export_u!(
+    rm_geotech_cyclic_stress_ratio_u,
+    "`_u` form of `cyclic_stress_ratio` with the default setting.",
+    liquefaction::cyclic_stress_ratio_u,
+    [a_max_over_g, sigma_v, sigma_v_eff, r_d]
+);
+export_u_with!(
+    rm_geotech_cyclic_stress_ratio_with_u,
+    "`_u` form of `cyclic_stress_ratio_with`; the standard deviation of the setting counts.",
+    liquefaction::cyclic_stress_ratio_with_u,
+    [a_max_over_g, sigma_v, sigma_v_eff, r_d]
+);
+export_propagate!(
+    rm_geotech_cyclic_stress_ratio_propagate,
+    "`_propagate` form of `cyclic_stress_ratio`: 5 inputs, the first is `equivalent_stress_fraction`; `correlation` has 5x5 numbers or is null; `gradient` has 5 numbers or is null.",
+    liquefaction::cyclic_stress_ratio_propagate,
+    5
+);

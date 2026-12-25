@@ -96,7 +96,9 @@ fn table_matches_public_functions() {
         for word in src.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
             let is_form = word.ends_with("_u") || word.ends_with("_propagate");
             let known = word.starts_with(|c: char| c.is_ascii_lowercase());
-            let plain_noise = ["eval_", "to_", "from_"].iter().any(|p| word.starts_with(p));
+            let plain_noise = ["eval_", "to_", "from_"]
+                .iter()
+                .any(|p| word.starts_with(p));
             if is_form && known && !plain_noise && word != "propagate" && word != "_u" {
                 found.insert(word.to_string());
             }
@@ -113,8 +115,14 @@ fn table_matches_public_functions() {
     }
     let missing: Vec<_> = found.difference(&table).collect();
     let extra: Vec<_> = table.difference(&found).collect();
-    assert!(missing.is_empty(), "forms of the crate not in the table: {missing:?}");
-    assert!(extra.is_empty(), "rows of the table not in the crate: {extra:?}");
+    assert!(
+        missing.is_empty(),
+        "forms of the crate not in the table: {missing:?}"
+    );
+    assert!(
+        extra.is_empty(),
+        "rows of the table not in the crate: {extra:?}"
+    );
     // Every row has a C export in the header.
     let header = std::fs::read_to_string(format!(
         "{}/include/ricemath_geotech.h",
@@ -298,9 +306,8 @@ fn not_available_has_its_own_status_and_the_reason() {
     let mut out = blank_u();
     let mut d = blank();
     // SAFETY: valid buffers.
-    let s = unsafe {
-        rm_geotech_degree_of_consolidation_hand_u(m(t, 0.001), &raw mut out, &raw mut d)
-    };
+    let s =
+        unsafe { rm_geotech_degree_of_consolidation_hand_u(m(t, 0.001), &raw mut out, &raw mut d) };
     assert_eq!(s, RM_GEOTECH_ERR_UNAVAILABLE);
     assert_eq!(d.kind, RM_GEOTECH_ERR_UNAVAILABLE);
     assert!(!text(&d.reason).is_empty());
@@ -312,9 +319,8 @@ fn not_available_has_its_own_status_and_the_reason() {
     assert!(matches!(e, UncertainError::Unavailable(_)));
     // A standard deviation of 0 is available.
     // SAFETY: valid buffers.
-    let s = unsafe {
-        rm_geotech_degree_of_consolidation_hand_u(m(t, 0.0), &raw mut out, &raw mut d)
-    };
+    let s =
+        unsafe { rm_geotech_degree_of_consolidation_hand_u(m(t, 0.0), &raw mut out, &raw mut d) };
     assert_eq!(s, RM_GEOTECH_OK);
 }
 
@@ -323,9 +329,7 @@ fn bad_input_has_the_status_of_its_kind() {
     let mut out = blank_u();
     let mut d = blank();
     // SAFETY: valid buffers.
-    let s = unsafe {
-        rm_geotech_pile_beta_u(m(1.0, 0.0), m(0.5, -1.0), &raw mut out, &raw mut d)
-    };
+    let s = unsafe { rm_geotech_pile_beta_u(m(1.0, 0.0), m(0.5, -1.0), &raw mut out, &raw mut d) };
     assert_eq!(s, RM_GEOTECH_ERR_BAD_STD_DEV);
     assert_eq!(text(&d.argument), "delta");
     // Bad correlation: not symmetric.
@@ -391,12 +395,7 @@ fn correlation_row_by_row_changes_the_deviation() {
         );
         assert_eq!((s0, s1), (0, 0));
     }
-    let r = pile::pile_beta_propagate(
-        &v,
-        &sd,
-        Some(&[[1.0, 0.8], [0.8, 1.0]]),
-    )
-    .unwrap();
+    let r = pile::pile_beta_propagate(&v, &sd, Some(&[[1.0, 0.8], [0.8, 1.0]])).unwrap();
     same(b.std_dev, r.output.std_dev, "correlated");
     assert!(a.std_dev != b.std_dev);
 }
@@ -420,7 +419,11 @@ fn exact_input_gives_the_value_of_the_plain_call() {
             0
         );
     }
-    same(out.value, pile::pile_tip(0.1, 50e3, 9.0, 10e3, 5.0).unwrap(), "pile_tip");
+    same(
+        out.value,
+        pile::pile_tip(0.1, 50e3, 9.0, 10e3, 5.0).unwrap(),
+        "pile_tip",
+    );
     assert_eq!(out.std_dev, 0.0);
     assert_eq!(out.warning_kind, RM_GEOTECH_WARN_NONE);
     // With settings.
@@ -449,8 +452,15 @@ fn exact_input_gives_the_value_of_the_plain_call() {
         if name == "liquefaction_safety" {
             let ms: Vec<_> = inputs.iter().map(|v| m(*v, 0.0)).collect();
             // SAFETY: valid buffers.
-            let s = unsafe { c_u("liquefaction_safety_propagate", &ms, &raw mut out, &raw mut d) }
-                .unwrap();
+            let s = unsafe {
+                c_u(
+                    "liquefaction_safety_propagate",
+                    &ms,
+                    &raw mut out,
+                    &raw mut d,
+                )
+            }
+            .unwrap();
             if s == 0 {
                 same(
                     out.value,

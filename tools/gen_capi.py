@@ -90,12 +90,12 @@ def generate():
         out.append(f"int32_t {cp}({', '.join(pre + ['const double* values', 'const double* std_devs', 'const double* correlation', 'rm_geotech_uncertain* out', 'double* gradient', 'rm_geotech_detail* detail'])});")
         out.append("")
     # Rows outside the table: lines `export_u!(...)` of the same file.
-    single = re.compile(r'^export_(u|u_with|propagate|propagate_with)!\((rm_geotech_\w+), "([^"]*)", [\w:]+, (.+)\);$', re.M)
+    single = re.compile(r'^export_(u|u_with|propagate|propagate_with)!\(\s*(rm_geotech_\w+),\s*"([^"]*)",\s*[\w:]+,\s*(\[[^\]]*\]|\d+)\s*\);', re.M)
     for m in single.finditer(table_text):
         kind, name, doc, rest = m.groups()
         pre = ["const void* settings"] if kind.endswith("_with") else []
         if kind.startswith("u"):
-            names = [a.strip() for a in rest.strip("[]").split(",")]
+            names = [a.strip() for a in rest.strip("[]").split(",") if a.strip()]
             params = pre + [f"rm_geotech_measured {a}" for a in names] + ["rm_geotech_uncertain* out", "rm_geotech_detail* detail"]
         else:
             params = pre + ["const double* values", "const double* std_devs", "const double* correlation", "rm_geotech_uncertain* out", "double* gradient", "rm_geotech_detail* detail"]
