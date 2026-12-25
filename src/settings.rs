@@ -3,8 +3,7 @@
 use crate::config::{ConfigError, ConfigErrorKind};
 use crate::uncertain::Measured;
 
-const CITATION_CODATA: &str =
-    "CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct";
+const CITATION_CODATA: &str = "CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct";
 
 /// The physical constants, in SI units. Each constant is finite and above 0.
 ///
@@ -42,10 +41,10 @@ impl Constants {
     pub const CODATA2022: Self = Self {
         gravitational_constant: Measured::new_unchecked(6.67430e-11, 0.00015e-11),
         speed_of_light: Measured::exact(299_792_458.0),
-        planck_constant: Measured::exact(6.62607015e-34),
-        boltzmann_constant: Measured::exact(1.380649e-23),
-        elementary_charge: Measured::exact(1.602176634e-19),
-        stefan_boltzmann_constant: Measured::exact(5.6703744191844294e-08),
+        planck_constant: Measured::exact(6.626_070_15e-34),
+        boltzmann_constant: Measured::exact(1.380_649e-23),
+        elementary_charge: Measured::exact(1.602_176_634e-19),
+        stefan_boltzmann_constant: Measured::exact(5.670_374_419_184_429_4e-08),
         key: "codata2022",
         citation: CITATION_CODATA,
     };
@@ -139,7 +138,13 @@ pub(crate) struct NumKey {
 
 impl NumKey {
     pub(crate) fn in_range(&self, v: f64) -> bool {
-        v.is_finite() && (v > self.lo || (!self.lo_open && v == self.lo)) && v <= self.hi
+        v.is_finite()
+            && (if self.lo_open {
+                v > self.lo
+            } else {
+                v >= self.lo
+            })
+            && v <= self.hi
     }
 }
 
@@ -211,7 +216,12 @@ pub(crate) fn resolve(key: &str) -> Option<Resolved> {
 }
 
 fn err(kind: ConfigErrorKind) -> ConfigError {
-    ConfigError { kind, line: 0, start: 0, end: 0 }
+    ConfigError {
+        kind,
+        line: 0,
+        start: 0,
+        end: 0,
+    }
 }
 
 impl Settings {
@@ -221,7 +231,9 @@ impl Settings {
     /// use ricemath_geotech::settings::Settings;
     /// assert_eq!(Settings::DEFAULT.constants.key, "codata2022");
     /// ```
-    pub const DEFAULT: Self = Self { constants: Constants::CODATA2022 };
+    pub const DEFAULT: Self = Self {
+        constants: Constants::CODATA2022,
+    };
 
     /// One entry for each numeric field and each set field, in the order of `spec/settings.tsv`.
     ///
@@ -245,7 +257,9 @@ impl Settings {
     pub fn get(&self, key: &str) -> Option<Measured<f64>> {
         match resolve(key)? {
             Resolved::Num { index, sd: false } => Some((NUMS[index].get)(self)),
-            Resolved::Num { index, sd: true } => Some(Measured::exact((NUMS[index].get)(self).std_dev())),
+            Resolved::Num { index, sd: true } => {
+                Some(Measured::exact((NUMS[index].get)(self).std_dev()))
+            }
             Resolved::Set { .. } => None,
         }
     }
@@ -357,7 +371,10 @@ pub fn named_set_value(set_key: &str, coefficient: &str) -> Option<Measured<f64>
             continue;
         }
         for n in &NUMS {
-            let rest = n.key.strip_prefix(field.key).and_then(|r| r.strip_prefix('.'));
+            let rest = n
+                .key
+                .strip_prefix(field.key)
+                .and_then(|r| r.strip_prefix('.'));
             if rest == Some(coefficient) {
                 return Some((n.get)(&s));
             }

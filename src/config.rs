@@ -3,7 +3,7 @@
 //! One scanner for each form gives lines of `key = value`; one function applies them using the table of keys in
 //! the module `settings`. Nothing here allocates memory.
 
-use crate::settings::{resolve, Resolved, Settings, MAX_ENTRIES, NUMS, SETS};
+use crate::settings::{MAX_ENTRIES, NUMS, Resolved, SETS, Settings, resolve};
 use crate::uncertain::Measured;
 use core::fmt::{self, Write};
 
@@ -117,7 +117,12 @@ fn span_of(text: &str, part: &str) -> (u32, u32) {
 }
 
 fn fail(kind: ConfigErrorKind, line: u32, span: (u32, u32)) -> ConfigError {
-    ConfigError { kind, line, start: span.0, end: span.1 }
+    ConfigError {
+        kind,
+        line,
+        start: span.0,
+        end: span.1,
+    }
 }
 
 // ---------------------------------------------------------------- the parts of a key
@@ -184,7 +189,9 @@ fn split_pair(content: &str) -> Option<(&str, &str)> {
     let bytes = content.as_bytes();
     let mut i = 0;
     while i < bytes.len() {
-        if bytes[i] == b':' && (i + 1 == bytes.len() || bytes[i + 1] == b' ' || bytes[i + 1] == b'\t') {
+        if bytes[i] == b':'
+            && (i + 1 == bytes.len() || bytes[i + 1] == b' ' || bytes[i + 1] == b'\t')
+        {
             let key = content[..i].trim_end();
             if key.is_empty() {
                 return None;
@@ -203,14 +210,21 @@ fn unquote(rest: &str) -> Option<&str> {
         Some(q @ (b'"' | b'\'')) => {
             let inner = &rest[1..];
             let end = inner.find(q as char)?;
-            if inner[end + 1..].trim().is_empty() { Some(&inner[..end]) } else { None }
+            if inner[end + 1..].trim().is_empty() {
+                Some(&inner[..end])
+            } else {
+                None
+            }
         }
         _ => Some(rest.trim_end()),
     }
 }
 
 fn is_flow_or_marker(rest: &str) -> bool {
-    matches!(rest.as_bytes().first(), Some(b'[' | b'{' | b'&' | b'*' | b'!' | b'|' | b'>')) || rest.starts_with("- ")
+    matches!(
+        rest.as_bytes().first(),
+        Some(b'[' | b'{' | b'&' | b'*' | b'!' | b'|' | b'>')
+    ) || rest.starts_with("- ")
 }
 
 struct Pending<'a> {
@@ -236,12 +250,16 @@ struct YamlState<'a> {
     empty2: Option<(&'a str, u32)>,
 }
 
-impl<'a> YamlState<'a> {
+impl YamlState<'_> {
     /// A block header without lines below it, or a `set:` line without a value, is bad syntax.
     fn flush(&mut self, text: &str) -> Result<(), ConfigError> {
         if let Some(p) = self.parent.take() {
             if !p.has_child {
-                return Err(fail(ConfigErrorKind::BadSyntax, p.line, span_of(text, p.key)));
+                return Err(fail(
+                    ConfigErrorKind::BadSyntax,
+                    p.line,
+                    span_of(text, p.key),
+                ));
             }
         }
         if let Some((k, line)) = self.empty2.take() {
@@ -251,6 +269,7 @@ impl<'a> YamlState<'a> {
     }
 }
 
+#[allow(clippy::too_many_lines)] // one pass over the lines; the state is in `YamlState`
 fn scan_yaml(text: &str, sink: Sink<'_>) -> Result<(), ConfigError> {
     let mut st = YamlState {
         place: Where::Nowhere,
@@ -288,38 +307,68 @@ fn scan_yaml(text: &str, sink: Sink<'_>) -> Result<(), ConfigError> {
                 if st.place == Where::Other {
                     continue;
                 }
-                return Err(fail(ConfigErrorKind::BadSyntax, line_no, span_of(text, content)));
+                return Err(fail(
+                    ConfigErrorKind::BadSyntax,
+                    line_no,
+                    span_of(text, content),
+                ));
             };
             if name != SECTION {
                 st.place = Where::Other;
                 continue;
             }
             if st.seen_section {
-                return Err(fail(ConfigErrorKind::DuplicateSection, line_no, span_of(text, name)));
+                return Err(fail(
+                    ConfigErrorKind::DuplicateSection,
+                    line_no,
+                    span_of(text, name),
+                ));
             }
             st.seen_section = true;
             st.place = Where::Ours;
             st.i1 = None;
             st.i2 = None;
             if !rest.is_empty() {
-                let kind = if is_flow_or_marker(rest) { ConfigErrorKind::NotSupported } else { ConfigErrorKind::BadSyntax };
+                let kind = if is_flow_or_marker(rest) {
+                    ConfigErrorKind::NotSupported
+                } else {
+                    ConfigErrorKind::BadSyntax
+                };
                 return Err(fail(kind, line_no, span_of(text, rest)));
             }
             continue;
         }
         match st.place {
             Where::Other => continue,
-            Where::Nowhere => return Err(fail(ConfigErrorKind::BadSyntax, line_no, span_of(text, content))),
+            Where::Nowhere => {
+                return Err(fail(
+                    ConfigErrorKind::BadSyntax,
+                    line_no,
+                    span_of(text, content),
+                ));
+            }
             Where::Ours => {}
         }
         if line[..lead].contains('\t') {
-            return Err(fail(ConfigErrorKind::BadSyntax, line_no, span_of(text, &line[..lead])));
+            return Err(fail(
+                ConfigErrorKind::BadSyntax,
+                line_no,
+                span_of(text, &line[..lead]),
+            ));
         }
         if content == "-" || content.starts_with("- ") {
-            return Err(fail(ConfigErrorKind::NotSupported, line_no, span_of(text, content)));
+            return Err(fail(
+                ConfigErrorKind::NotSupported,
+                line_no,
+                span_of(text, content),
+            ));
         }
         let Some((key, rest)) = split_pair(content) else {
-            return Err(fail(ConfigErrorKind::BadSyntax, line_no, span_of(text, content)));
+            return Err(fail(
+                ConfigErrorKind::BadSyntax,
+                line_no,
+                span_of(text, content),
+            ));
         };
         let key_span = span_of(text, key);
         // The level of the line.
@@ -351,29 +400,59 @@ fn scan_yaml(text: &str, sink: Sink<'_>) -> Result<(), ConfigError> {
                 continue;
             }
             st.flush(text)?;
-            st.parent = Some(Pending { key, line: line_no, has_child: false });
+            st.parent = Some(Pending {
+                key,
+                line: line_no,
+                has_child: false,
+            });
             continue;
         }
         if is_flow_or_marker(rest) {
-            return Err(fail(ConfigErrorKind::NotSupported, line_no, span_of(text, rest)));
+            return Err(fail(
+                ConfigErrorKind::NotSupported,
+                line_no,
+                span_of(text, rest),
+            ));
         }
         let Some(value) = unquote(rest) else {
-            return Err(fail(ConfigErrorKind::BadSyntax, line_no, span_of(text, rest)));
+            return Err(fail(
+                ConfigErrorKind::BadSyntax,
+                line_no,
+                span_of(text, rest),
+            ));
         };
         let value_span = span_of(text, value);
         if level2 {
-            let Some(p) = st.parent.as_mut() else { continue };
+            let Some(p) = st.parent.as_mut() else {
+                continue;
+            };
             p.has_child = true;
             let parent = p.key;
             let mut buf = [0u8; KEY_BUFFER];
-            let full = if key == "set" { Some(parent) } else { join(&mut buf, parent, key) };
+            let full = if key == "set" {
+                Some(parent)
+            } else {
+                join(&mut buf, parent, key)
+            };
             let Some(full) = full else {
                 return Err(fail(ConfigErrorKind::UnknownKey, line_no, key_span));
             };
-            sink(&Item { key: full, value, line: line_no, key_span, value_span })?;
+            sink(&Item {
+                key: full,
+                value,
+                line: line_no,
+                key_span,
+                value_span,
+            })?;
         } else {
             st.flush(text)?;
-            sink(&Item { key, value, line: line_no, key_span, value_span })?;
+            sink(&Item {
+                key,
+                value,
+                line: line_no,
+                key_span,
+                value_span,
+            })?;
         }
     }
     if st.place == Where::Ours {
@@ -398,9 +477,15 @@ fn scan_env(text: &str, sink: Sink<'_>) -> Result<(), ConfigError> {
             Some((a, b)) => (a.trim_end(), b.trim()),
             None => (line, ""),
         };
-        let Some(rest) = name.strip_prefix(PREFIX) else { continue };
+        let Some(rest) = name.strip_prefix(PREFIX) else {
+            continue;
+        };
         if !line.contains('=') {
-            return Err(fail(ConfigErrorKind::BadSyntax, line_no, span_of(text, name)));
+            return Err(fail(
+                ConfigErrorKind::BadSyntax,
+                line_no,
+                span_of(text, name),
+            ));
         }
         let value = match value.as_bytes() {
             [q @ (b'"' | b'\''), .., last] if q == last => &value[1..value.len() - 1],
@@ -411,7 +496,13 @@ fn scan_env(text: &str, sink: Sink<'_>) -> Result<(), ConfigError> {
         let Some(key) = env_key(&mut buf, rest) else {
             return Err(fail(ConfigErrorKind::UnknownKey, line_no, key_span));
         };
-        sink(&Item { key, value, line: line_no, key_span, value_span: span_of(text, value) })?;
+        sink(&Item {
+            key,
+            value,
+            line: line_no,
+            key_span,
+            value_span: span_of(text, value),
+        })?;
     }
     Ok(())
 }
@@ -438,7 +529,11 @@ fn parse_item<'a>(item: &Item<'a>) -> Result<Parsed<'a>, ConfigError> {
             if SETS[index].sets.contains(&item.value) {
                 Ok(Parsed::Select(index, item.value))
             } else {
-                Err(fail(ConfigErrorKind::UnknownSet, item.line, item.value_span))
+                Err(fail(
+                    ConfigErrorKind::UnknownSet,
+                    item.line,
+                    item.value_span,
+                ))
             }
         }
         Resolved::Num { index, sd: false } => {
@@ -446,13 +541,21 @@ fn parse_item<'a>(item: &Item<'a>) -> Result<Parsed<'a>, ConfigError> {
             if NUMS[index].in_range(v) {
                 Ok(Parsed::Value(index, v))
             } else {
-                Err(fail(ConfigErrorKind::OutOfRange, item.line, item.value_span))
+                Err(fail(
+                    ConfigErrorKind::OutOfRange,
+                    item.line,
+                    item.value_span,
+                ))
             }
         }
         Resolved::Num { index, sd: true } => {
             let v = parse_number(item.value).ok_or(bad_number)?;
             if v < 0.0 {
-                Err(fail(ConfigErrorKind::NegativeStdDev, item.line, item.value_span))
+                Err(fail(
+                    ConfigErrorKind::NegativeStdDev,
+                    item.line,
+                    item.value_span,
+                ))
             } else {
                 Ok(Parsed::StdDev(index, v))
             }
@@ -490,7 +593,11 @@ fn phase_of(p: &Parsed<'_>) -> u8 {
 }
 
 fn run(settings: &mut Settings, form: Form, text: &str) -> Result<usize, ConfigError> {
-    let scan = if form == Form::Yaml { scan_yaml } else { scan_env };
+    let scan = if form == Form::Yaml {
+        scan_yaml
+    } else {
+        scan_env
+    };
     // Phase 0 checks every line in the order of the text. Phases 1 to 3 apply: sets, values, standard deviations.
     let mut count = 0;
     let mut seen = [false; 3 * MAX_ENTRIES];
@@ -499,7 +606,11 @@ fn run(settings: &mut Settings, form: Form, text: &str) -> Result<usize, ConfigE
         if form == Form::Yaml {
             let slot = &mut seen[seen_index(&p)];
             if *slot {
-                return Err(fail(ConfigErrorKind::DuplicateKey, item.line, item.key_span));
+                return Err(fail(
+                    ConfigErrorKind::DuplicateKey,
+                    item.line,
+                    item.key_span,
+                ));
             }
             *slot = true;
         }
@@ -565,13 +676,21 @@ impl Settings {
     /// assert!(s.apply_env_var("RICEMATH_GEOTECH_CONSTANTS__SPEED_OF_LIGHT", "3e8").unwrap());
     /// ```
     pub fn apply_env_var(&mut self, name: &str, value: &str) -> Result<bool, ConfigError> {
-        let Some(rest) = name.strip_prefix(PREFIX) else { return Ok(false) };
+        let Some(rest) = name.strip_prefix(PREFIX) else {
+            return Ok(false);
+        };
         let mut buf = [0u8; KEY_BUFFER];
         let key_span = (0, to_u32(name.len()));
         let Some(key) = env_key(&mut buf, rest) else {
             return Err(fail(ConfigErrorKind::UnknownKey, 0, key_span));
         };
-        let item = Item { key, value, line: 0, key_span, value_span: (0, to_u32(value.len())) };
+        let item = Item {
+            key,
+            value,
+            line: 0,
+            key_span,
+            value_span: (0, to_u32(value.len())),
+        };
         let p = parse_item(&item)?;
         apply_parsed(self, &p);
         Ok(true)
@@ -639,7 +758,13 @@ impl fmt::Display for YamlText<'_> {
             writeln!(f, "  {}:", set.key)?;
             writeln!(f, "    set: {}  # {}", (set.current)(s), (set.current)(s))?;
             for n in &NUMS {
-                let Some(name) = n.key.strip_prefix(set.key).and_then(|r| r.strip_prefix('.')) else { continue };
+                let Some(name) = n
+                    .key
+                    .strip_prefix(set.key)
+                    .and_then(|r| r.strip_prefix('.'))
+                else {
+                    continue;
+                };
                 let m = (n.get)(s);
                 let cite = (n.citation)(s);
                 writeln!(f, "    {name}: {}  # {cite}", m.value())?;

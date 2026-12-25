@@ -44,7 +44,10 @@ impl Measured<f64> {
     /// ```
     #[must_use]
     pub const fn exact(value: f64) -> Self {
-        Self { value, std_dev: 0.0 }
+        Self {
+            value,
+            std_dev: 0.0,
+        }
     }
 
     /// The value.
@@ -198,7 +201,7 @@ impl From<Error> for UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -264,7 +267,11 @@ pub struct Budget<T> {
 pub fn linear_from_log10(value_dex: Measured<f64>) -> (f64, f64, f64) {
     let v = value_dex.value();
     let s = value_dex.std_dev();
-    (libm::pow(10.0, v), libm::pow(10.0, v - s), libm::pow(10.0, v + s))
+    (
+        libm::pow(10.0, v),
+        libm::pow(10.0, v - s),
+        libm::pow(10.0, v + s),
+    )
 }
 
 /// Change a linear value and its standard deviation into log10 and dex (first order).
@@ -298,14 +305,33 @@ pub(crate) fn quadrature(a: f64, b: f64) -> f64 {
 /// The scatter part of a budget: `scatter` itself for a log10 result, else ln(10) times the result times `scatter`.
 #[allow(dead_code)]
 pub(crate) fn scatter_part(value: f64, scatter_dex: f64, result_is_log10: bool) -> f64 {
-    if result_is_log10 { scatter_dex } else { core::f64::consts::LN_10 * value.abs() * scatter_dex }
+    if result_is_log10 {
+        scatter_dex
+    } else {
+        core::f64::consts::LN_10 * value.abs() * scatter_dex
+    }
 }
 
 impl Budget<f64> {
     /// Build a budget from its three parts; `total` is computed.
     #[allow(dead_code)]
-    pub(crate) fn from_parts(value: f64, from_inputs: f64, from_settings: f64, scatter: f64, warning: Option<Warning>) -> Self {
-        let total = libm::sqrt(from_inputs * from_inputs + from_settings * from_settings + scatter * scatter);
-        Self { value, from_inputs, from_settings, scatter, total, warning }
+    pub(crate) fn from_parts(
+        value: f64,
+        from_inputs: f64,
+        from_settings: f64,
+        scatter: f64,
+        warning: Option<Warning>,
+    ) -> Self {
+        let total = libm::sqrt(
+            from_inputs * from_inputs + from_settings * from_settings + scatter * scatter,
+        );
+        Self {
+            value,
+            from_inputs,
+            from_settings,
+            scatter,
+            total,
+            warning,
+        }
     }
 }

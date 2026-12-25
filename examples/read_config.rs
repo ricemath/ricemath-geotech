@@ -11,5 +11,8 @@ fn main() {
         },
         Err(_) => println!("no ricemath.yml: the defaults stay"),
     }
-    println!("speed of light: {}", settings.constants.speed_of_light.value());
+    println!(
+        "speed of light: {}",
+        settings.constants.speed_of_light.value()
+    );
 }

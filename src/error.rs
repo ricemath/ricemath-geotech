@@ -29,7 +29,9 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::OutOfRange { argument } => write!(f, "argument `{argument}` is outside its range"),
+            Self::OutOfRange { argument } => {
+                write!(f, "argument `{argument}` is outside its range")
+            }
             Self::NotFinite { argument } => write!(f, "result for `{argument}` is not finite"),
         }
     }
