@@ -1,0 +1,9 @@
+name: overturning_safety_factor
+signature: pub fn overturning_safety_factor(resisting_moment: f64, overturning_moment: f64) -> Result<f64, Error>
+formula: "FS = Mr/Mo"
+units: "dimensionless"
+range: "Mr > 0, Mo > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "1/Mo; -Mr/Mo^2"
+citation: "derived from the equations of this text and from a trial wedge (tools/oracle/wall.py); read: none"

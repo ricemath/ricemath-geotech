@@ -1,0 +1,9 @@
+name: rankine_lateral_force
+signature: pub fn rankine_lateral_force(k: f64, gamma: f64, h: f64, c: f64, surcharge: f64, active: bool) -> Result<LateralForce, Error>
+formula: "sigma = k (q + gamma z) -+ 2 c sqrt(k); force and line of action with the tension zone kept and left out"
+units: "Pa, N/m, m"
+range: "k, gamma, h > 0; c, surcharge >= 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact; one result for each call of rankine_lateral_force_u and rankine_lateral_force_propagate (selector LateralOutput)"
+citation: "derived from the equations of this text and from a trial wedge (tools/oracle/wall.py); read: none"

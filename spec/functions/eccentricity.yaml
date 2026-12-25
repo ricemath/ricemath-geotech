@@ -1,0 +1,9 @@
+name: eccentricity
+signature: pub fn eccentricity(b: f64, resisting_moment: f64, overturning_moment: f64, vertical: f64) -> Result<f64, Error>
+formula: "e = B/2 - (Mr - Mo)/V"
+units: "m"
+range: "B > 0, V > 0, moments >= 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "1/2; -1/V; 1/V; (Mr - Mo)/V^2"
+citation: "derived from the equations of this text and from a trial wedge (tools/oracle/wall.py); read: none"

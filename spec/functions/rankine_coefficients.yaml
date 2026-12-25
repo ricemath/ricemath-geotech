@@ -1,0 +1,9 @@
+name: rankine_coefficients
+signature: pub fn rankine_coefficients(phi: f64, beta: f64) -> Result<RankineCoefficients, Error>
+formula: "Ka and Kp of rankine_ka and rankine_kp"
+units: "dimensionless"
+range: "0 <= beta <= phi < pi/2"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "plain call only; the forms _u and _propagate are those of rankine_ka and rankine_kp"
+citation: "derived from the equations of this text and from a trial wedge (tools/oracle/wall.py); read: none"

@@ -1,0 +1,9 @@
+name: rankine_tension_crack_depth
+signature: pub fn rankine_tension_crack_depth(c: f64, gamma: f64, ka: f64) -> Result<f64, Error>
+formula: "zc = 2 c/(gamma sqrt(Ka))"
+units: "m"
+range: "c >= 0, gamma > 0, ka > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "2/(gamma sqrt(ka)); -2 c/(gamma^2 sqrt(ka)); -c/(gamma ka^(3/2))"
+citation: "derived from the equations of this text and from a trial wedge (tools/oracle/wall.py); read: none"

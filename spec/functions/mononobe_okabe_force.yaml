@@ -1,0 +1,9 @@
+name: mononobe_okabe_force
+signature: pub fn mononobe_okabe_force(phi: f64, delta: f64, beta: f64, theta: f64, kh: f64, kv: f64, gamma: f64, h: f64) -> Result<f64, Error>
+formula: "P_AE = 0.5 gamma H^2 (1 - kv) K_AE"
+units: "N/m"
+range: "as mononobe_okabe_ka, gamma > 0, h > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, by forward-mode differentiation of the formula"
+citation: "UFC 3-220-20 (16 January 2025), printed page 214 (file page 252), Eq. 4-15; read: direct (text layer and page image)"

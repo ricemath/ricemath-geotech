@@ -1,0 +1,9 @@
+name: sliding_safety_factor
+signature: pub fn sliding_safety_factor(vertical: f64, base_friction: f64, adhesion: f64, b: f64, passive: f64, horizontal: f64) -> Result<f64, Error>
+formula: "FS = (V tan(delta_b) + c_a B + Pp)/H"
+units: "dimensionless"
+range: "V > 0, H > 0, 0 <= delta_b < pi/2, c_a >= 0, Pp >= 0, B > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact"
+citation: "derived from the equations of this text and from a trial wedge (tools/oracle/wall.py); read: none"

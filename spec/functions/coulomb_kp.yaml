@@ -1,0 +1,9 @@
+name: coulomb_kp
+signature: pub fn coulomb_kp(phi: f64, delta: f64, beta: f64, theta: f64) -> Result<f64, Error>
+formula: "cos^2(phi + theta)/(cos^2 theta cos(delta - theta)(1 - sqrt(sin(phi + delta) sin(phi + beta)/(cos(delta - theta) cos(theta - beta))))^2)"
+units: "dimensionless"
+range: "as coulomb_ka; too large when delta is above phi/2"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, by forward-mode differentiation of the formula"
+citation: "derived from the equations of this text and from a trial wedge (tools/oracle/wall.py); read: none"

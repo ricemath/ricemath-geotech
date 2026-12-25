@@ -1,0 +1,9 @@
+name: retaining_wall_stability
+signature: pub fn retaining_wall_stability(forces: &[WallForce], b: f64, base_friction: f64, adhesion: f64, passive: f64) -> Result<WallStability, Error>
+formula: "sums of forces and moments about the toe; overturning and sliding safety factors, eccentricity and base pressures"
+units: "N/m, N m/m, Pa"
+range: "at least one force; sums V > 0 and H > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "plain call only (slice input); use the _u forms of the parts"
+citation: "derived from the equations of this text and from a trial wedge (tools/oracle/wall.py); read: none"
