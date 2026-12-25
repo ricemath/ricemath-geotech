@@ -21,3 +21,10 @@ version = "0.1.0"
 dependencies = [
  "ricemath-geotech",
 ]
+
+[[package]]
+name = "ricemath-geotech-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-geotech-capi",
+]

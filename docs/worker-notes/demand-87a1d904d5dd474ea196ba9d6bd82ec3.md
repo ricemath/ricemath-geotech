@@ -1,0 +1,1 @@
+- Resolved CHANGELOG.md conflict: kept python and wasm lines. The excel-xll work (large, 40 min) is not started in this merge-resolution run.
