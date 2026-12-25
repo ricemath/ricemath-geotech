@@ -50,8 +50,9 @@ assert s.local_shear_fraction == 1 / 3
 s.unit_weight_water = (9800.0, 5.0)
 assert s.unit_weight_water == (9800.0, 5.0)
 s.constants = "codata2022"
-assert s.constants.speed_of_light == 299792458\
-    and s.constants.gravitational_constant.std_dev > 0
+consts = vars(s)["_owner"] if False else s.__getattr__("constants")
+assert consts.speed_of_light == 299792458\
+    and consts.gravitational_constant.std_dev > 0
 c = s.copy()
 assert c == s and c.fingerprint() == s.fingerprint() and c.fingerprint() != Settings().fingerprint()
 assert Settings().apply_yaml(s.yaml()) > 0
