@@ -34,6 +34,8 @@ def wedge(phi, delta, beta, theta, kh, kv, passive):
         a = [[n[0] * cos(delta) + sg * t[0] * sin(delta), m[0] * cos(phi) + sg * u[0] * sin(phi)],
              [n[1] * cos(delta) + sg * t[1] * sin(delta), m[1] * cos(phi) + sg * u[1] * sin(phi)]]
         det = a[0][0] * a[1][1] - a[0][1] * a[1][0]
+        if det == 0:
+            return mpf(-1), mpf(-1)
         p = (-wx * a[1][1] + wy * a[0][1]) / det
         r = (-wy * a[0][0] + wx * a[1][0]) / det
         return p, r
@@ -44,8 +46,9 @@ def wedge(phi, delta, beta, theta, kh, kv, passive):
         p, r = force(w)
         return p if (p > 0 and r > 0) else None
 
-    grid = [pi / 2 * mpf(k) / 4000 for k in range(1, 4000)]
-    pts = [(valid(w), w) for w in grid]
+    with mpmath.workdps(15):  # coarse scan only; the root is found at full precision below
+        grid = [pi / 2 * mpf(k) / 600 for k in range(1, 600)]
+        pts = [(valid(w), w) for w in grid]
     pts = [(p, w) for p, w in pts if p is not None]
     best = (min if passive else max)(pts)
     w0 = best[1]
