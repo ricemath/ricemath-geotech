@@ -1,0 +1,9 @@
+name: degree_of_consolidation
+signature: pub fn degree_of_consolidation(tv: f64) -> Result<f64, Error>
+formula: "U = 1 - sum 2/M^2 exp(-M^2 T), M = (2k + 1) pi/2; for T < 0.2 the resummed form 2 sqrt(T) (1/sqrt(pi) + 2 sum (-1)^n ierfc(n/sqrt(T)))"
+units: "tv (no unit)"
+range: "tv >= 0"
+errors: "OutOfRange tv"
+settings: "none"
+derivatives: "dU/dT = sum 2 exp(-M^2 T), or (1/sqrt(pi T)) (1 + 2 sum (-1)^n exp(-n^2/T)) for T < 0.2"
+citation: "derived from the definition of the quantity and the Terzaghi series (the equations of the task text, derived again; no source text read); read: none"

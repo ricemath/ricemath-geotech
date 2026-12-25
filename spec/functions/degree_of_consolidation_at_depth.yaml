@@ -1,0 +1,9 @@
+name: degree_of_consolidation_at_depth
+signature: pub fn degree_of_consolidation_at_depth(z_over_h: f64, tv: f64) -> Result<f64, Error>
+formula: "Uz = 1 - sum 2/M sin(M z/H) exp(-M^2 T)"
+units: "z/H, tv (no unit)"
+range: "0 <= z/H <= 2, tv > 0"
+errors: "OutOfRange z_over_h, tv"
+settings: "none"
+derivatives: "d/d(z/H) = -sum 2 cos(M z/H) exp(-M^2 T); d/dT = sum 2 M sin(M z/H) exp(-M^2 T)"
+citation: "derived from the definition of the quantity and the Terzaghi series (the equations of the task text, derived again; no source text read); read: none"

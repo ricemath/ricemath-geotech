@@ -1,0 +1,9 @@
+name: line_load_stress
+signature: pub fn line_load_stress(load: f64, x: f64, z: f64) -> Result<f64, Error>
+formula: "2 q z^3 / (pi (x^2 + z^2)^2)"
+units: "load (N/m), x, z (m); result Pa"
+range: "z > 0"
+errors: "OutOfRange load, x, z"
+settings: "none"
+derivatives: "2 z^3/(pi D^2); -8 q z^3 x/(pi D^3); 2 q z^2 (3 x^2 - z^2)/(pi D^3), D = x^2 + z^2"
+citation: "derived from the Boussinesq point load on an elastic half space (the equations of the task text, derived again; no source text read); read: none"

@@ -1,0 +1,9 @@
+name: primary_consolidation_settlement
+signature: pub fn primary_consolidation_settlement(h: f64, e0: f64, cc: f64, cr: f64, sigma0: f64, d_sigma: f64, pc: f64) -> Result<f64, Error>
+formula: "H/(1 + e0) (Cr log10(sf/s0)) for sf <= pc; H/(1 + e0) (Cr log10(pc/s0) + Cc log10(sf/pc)) above; sf = s0 + d_sigma"
+units: "h (m), stresses (Pa)"
+range: "pc >= sigma0 > 0, sigma0 + d_sigma > 0, h, e0, cc, cr >= 0"
+errors: "OutOfRange h, e0, cc, cr, sigma0, d_sigma, pc"
+settings: "none"
+derivatives: "exact for each branch; near_limit when sf is within 2 standard deviations of pc (continuous seam)"
+citation: "derived from the definition of Cc and Cr; read: none"

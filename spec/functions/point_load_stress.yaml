@@ -1,0 +1,9 @@
+name: point_load_stress
+signature: pub fn point_load_stress(load: f64, r: f64, z: f64) -> Result<f64, Error>
+formula: "3 P z^3 / (2 pi (r^2 + z^2)^2.5)"
+units: "load (N), r, z (m); result Pa"
+range: "r >= 0, z > 0"
+errors: "OutOfRange load, r, z"
+settings: "none"
+derivatives: "dsigma/dP = 3 z^3/(2 pi D^2.5); -15 P z^3 r/(2 pi D^3.5); 3 P z^2 (3 r^2 - 2 z^2)/(2 pi D^3.5), D = r^2 + z^2"
+citation: "derived from the Boussinesq point load on an elastic half space (the equations of the task text, derived again; no source text read); read: none"

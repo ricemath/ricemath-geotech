@@ -1,0 +1,9 @@
+name: consolidation_time_factor
+signature: pub fn consolidation_time_factor(cv: f64, t: f64, h_dr: f64) -> Result<f64, Error>
+formula: "T = cv t / h_dr^2"
+units: "cv (m^2/s), t (s), h_dr (m)"
+range: "cv, t >= 0, h_dr > 0"
+errors: "OutOfRange cv, t, h_dr"
+settings: "none"
+derivatives: "t/h^2; cv/h^2; -2 cv t/h^3"
+citation: "derived from the definition of the time factor; read: none"

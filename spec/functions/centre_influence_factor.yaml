@@ -1,0 +1,9 @@
+name: centre_influence_factor
+signature: pub fn centre_influence_factor(l_over_b: f64) -> Result<f64, Error>
+formula: "2 corner_influence_factor(m) (four corners of half size)"
+units: "m (no unit)"
+range: "m > 0"
+errors: "OutOfRange l_over_b"
+settings: "none"
+derivatives: "2 d/dm of the corner factor"
+citation: "derived (Steinbrenner integral for an infinite depth); read: none"

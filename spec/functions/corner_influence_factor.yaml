@@ -1,0 +1,9 @@
+name: corner_influence_factor
+signature: pub fn corner_influence_factor(l_over_b: f64) -> Result<f64, Error>
+formula: "(m ln((1 + sqrt(1 + m^2))/m) + ln(m + sqrt(1 + m^2)))/pi, m = L/B"
+units: "m (no unit)"
+range: "m > 0"
+errors: "OutOfRange l_over_b"
+settings: "none"
+derivatives: "ln((1 + sqrt(1 + m^2))/m)/pi"
+citation: "derived (Steinbrenner integral for an infinite depth); read: none"

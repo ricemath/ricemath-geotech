@@ -17,3 +17,7 @@ linear from 0 between 0 and 2 degrees. The other columns of the table are not sh
 Hansen functions compute their N values from formulas.
 
 The module `wall` ships no calibration set: its formulas hold no fitted number.
+
+The module `settlement` ships no calibration set: its formulas hold no fitted number. The constants 1.781 and 0.933 of
+`degree_of_consolidation_hand` are the short form of the task text, as exact fractions; the function documentation
+gives the measured difference from the series.

@@ -1,0 +1,9 @@
+name: strip_load_stress
+signature: pub fn strip_load_stress(q: f64, x: f64, z: f64, b: f64) -> Result<f64, Error>
+formula: "q/pi (alpha + sin(alpha) cos(alpha + 2 delta)); alpha = atan2(x + b/2, z) - atan2(x - b/2, z), delta = atan2(x - b/2, z)"
+units: "q (Pa), x, z, b (m); result Pa"
+range: "z > 0, b > 0"
+errors: "OutOfRange q, x, z, b"
+settings: "none"
+derivatives: "chain rule through the two edge angles; d/dq = (alpha + sin(alpha) cos(alpha + 2 delta))/pi"
+citation: "derived from the Boussinesq point load on an elastic half space (the equations of the task text, derived again; no source text read); read: none"

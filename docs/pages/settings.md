@@ -111,3 +111,8 @@ s.set("local_shear_fraction", Measured::exact(0.67)).unwrap();
 
 The functions of the module `wall` use no setting. The numbers in them (such as the factor 6 in the base pressure
 `(V/B)(1 + 6e/B)`) are exact parts of a formula, not measured values.
+
+## Module `settlement`
+
+The functions of the module `settlement` use no setting. The numbers in them (the limits of the series, the two
+constants of the hand form of the degree of consolidation) are parts of a formula, written as exact fractions.
