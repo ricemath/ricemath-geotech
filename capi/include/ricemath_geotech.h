@@ -21,6 +21,7 @@ extern "C" {
 #define RM_GEOTECH_ERR_MISALIGNED 9
 #define RM_GEOTECH_ERR_BUFFER_TOO_SMALL 10
 #define RM_GEOTECH_ERR_BAD_INDEX 11
+#define RM_GEOTECH_ERR_LENGTH 12
 #define RM_GEOTECH_ERR_CFG_UNKNOWN_KEY 32
 #define RM_GEOTECH_ERR_CFG_UNKNOWN_SET 33
 #define RM_GEOTECH_ERR_CFG_BAD_NUMBER 34
@@ -239,6 +240,27 @@ size_t rm_geotech_settings_info_count(void);
 
 /* One text of the entry `index` of the settings description (`RM_GEOTECH_INFO_*`), with a final zero byte. `needed` gets the size; `exact` (may be null) gets 1 when the default has no standard deviation. */
 int32_t rm_geotech_settings_info(size_t index, int32_t field, char* buf, size_t cap, size_t* needed, int32_t* exact, rm_geotech_detail* detail);
+
+/* Void ratio from the porosity for `len` elements. */
+int32_t rm_geotech_void_ratio_from_porosity_batch(const double* porosity, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Effective vertical stress for `len` elements. */
+int32_t rm_geotech_effective_vertical_stress_batch(const double* total_stress, const double* pore_pressure, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Darcy velocity for `len` elements. */
+int32_t rm_geotech_darcy_velocity_batch(const double* permeability, const double* gradient, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Critical hydraulic gradient for `len` elements. */
+int32_t rm_geotech_critical_hydraulic_gradient_batch(const double* specific_gravity, const double* void_ratio, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Dry unit weight for `len` elements, with settings. */
+int32_t rm_geotech_unit_weight_dry_batch(const void* settings, const double* specific_gravity, const double* void_ratio, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Saturated unit weight for `len` elements, with settings. */
+int32_t rm_geotech_unit_weight_saturated_batch(const void* settings, const double* specific_gravity, const double* void_ratio, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Mohr-Coulomb shear strength for `len` elements. */
+int32_t rm_geotech_mohr_coulomb_shear_strength_batch(const double* cohesion, const double* effective_stress, const double* friction_angle, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
 
 /* Stresses at depth `z` in `n` layers (`thickness` m, `unit_weight` N/m3), water table at `water_depth` m. */
 int32_t rm_geotech_layered_vertical_stress(const double* thickness, const double* unit_weight, size_t n, double water_depth, double z, rm_geotech_stress_profile* out, rm_geotech_detail* detail);

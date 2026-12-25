@@ -28,6 +28,7 @@ pub const RM_GEOTECH_ERR_BAD_UTF8: i32 = 8;
 pub const RM_GEOTECH_ERR_MISALIGNED: i32 = 9;
 pub const RM_GEOTECH_ERR_BUFFER_TOO_SMALL: i32 = 10;
 pub const RM_GEOTECH_ERR_BAD_INDEX: i32 = 11;
+pub const RM_GEOTECH_ERR_LENGTH: i32 = 12;
 pub const RM_GEOTECH_ERR_CFG_UNKNOWN_KEY: i32 = 32;
 pub const RM_GEOTECH_ERR_CFG_UNKNOWN_SET: i32 = 33;
 pub const RM_GEOTECH_ERR_CFG_BAD_NUMBER: i32 = 34;
@@ -683,8 +684,10 @@ pub unsafe extern "C" fn rm_geotech_settings_info(
 
 #[macro_use]
 mod calls;
+mod batch_calls;
 mod calls_more;
 pub mod uncertain_calls;
+pub use batch_calls::*;
 pub use calls::*;
 pub use calls_more::*;
 pub use uncertain_calls::*;

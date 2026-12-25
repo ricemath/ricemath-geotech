@@ -26,6 +26,8 @@ The library also runs on small processors without an operating system (tested bu
 The library can write its full settings as text, with the citation of each value, and a short fingerprint of
 them. You can print the fingerprint in a paper or attach the text, so that a reader can repeat the calculation.
 
+The C library is described in [docs/c-api.md](docs/c-api.md).
+
 ## When not to use this library
 
 These are calculation aids. Soil changes from place to place: a design needs a site investigation, the governing code and the

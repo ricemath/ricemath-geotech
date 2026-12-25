@@ -13,3 +13,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [dependencies]
 ricemath-geotech = { path = "..", version = "0.1.0" }
+
+[features]
+# Switches on the feature `simd` of the root crate. The results have the same bits.
+simd = ["ricemath-geotech/simd"]
