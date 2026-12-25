@@ -619,9 +619,7 @@ pub struct MsfSet {
     pub citation: &'static str,
     /// The exponent.
     pub n: f64,
-    /// Lowest magnitude of the range of the set.
-    pub valid_min_m: f64,
-    /// Highest magnitude of the range of the set.
+    /// Highest magnitude of the stated range of the set (infinite when the source states none).
     pub valid_max_m: f64,
 }
 
@@ -629,20 +627,18 @@ impl MsfSet {
     /// The keys of the named sets.
     pub const KEYS: &'static [&'static str] = &["nceer_msf_lower", "nceer_msf_upper"];
     /// Lower bound of the 1996 NCEER workshop range (Idriss, personal communication, 1995): n = -2.56.
-    /// The report uses it for every magnitude; the upper end of the range here is 9.5, a limit of this library.
+    /// The report uses it for every magnitude.
     pub const NCEER_LOWER: Self = Self {
         key: "nceer_msf_lower",
         citation: "NIST GCR 99-777 (PB99117897), section 2.4.1, Eq. 2.13 with n = -2.56; read: direct",
         n: -2.56,
-        valid_min_m: 5.0,
-        valid_max_m: 9.5,
+        valid_max_m: f64::INFINITY,
     };
     /// Upper bound of the 1996 NCEER workshop range (Andrus and Stokoe, 1997): n = -3.3, for M at or below 7.5.
     pub const NCEER_UPPER: Self = Self {
         key: "nceer_msf_upper",
         citation: "NIST GCR 99-777 (PB99117897), section 2.4.1, Eq. 2.13 with n = -3.3 (M at or below 7.5); read: direct",
         n: -3.3,
-        valid_min_m: 5.0,
         valid_max_m: 7.5,
     };
 
