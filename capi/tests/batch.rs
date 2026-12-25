@@ -135,7 +135,11 @@ fn four_threads_own_settings_same_result() {
                 let mut d = blank();
                 for _ in 0..20 {
                     assert_eq!(run(&s, &mut out, &mut d), RM_GEOTECH_OK);
-                    assert!(out.iter().zip(&want).all(|(a, b)| a.to_bits() == b.to_bits()));
+                    assert!(
+                        out.iter()
+                            .zip(&want)
+                            .all(|(a, b)| a.to_bits() == b.to_bits())
+                    );
                 }
             });
         }

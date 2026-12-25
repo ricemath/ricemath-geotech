@@ -78,7 +78,11 @@ pub unsafe extern "C" fn rm_geotech_void_ratio_from_porosity_batch(
         guard(detail, || {
             let a = tri!(in_slice(porosity, len), detail);
             let o = tri!(out_slice(out, len), detail);
-            batch_status(batch::void_ratio_from_porosity_batch(a, o), bad_index, detail)
+            batch_status(
+                batch::void_ratio_from_porosity_batch(a, o),
+                bad_index,
+                detail,
+            )
         })
     }
 }
