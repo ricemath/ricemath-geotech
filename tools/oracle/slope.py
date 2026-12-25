@@ -10,7 +10,7 @@ from pathlib import Path
 
 import mpmath
 
-mpmath.mp.dps = 50
+mpmath.workdps(50).__enter__()
 mpf = mpmath.mpf
 sin, cos, tan = mpmath.sin, mpmath.cos, mpmath.tan
 
