@@ -1,0 +1,9 @@
+name: degree_of_saturation
+signature: pub fn degree_of_saturation(water_volume: f64, void_volume: f64) -> Result<f64, Error>
+formula: "S = Vw/Vv"
+units: "Vw, Vv (m^3)"
+range: "0 <= Vw <= Vv, Vv > 0 (S above 1 is an error)"
+errors: "OutOfRange water_volume, void_volume"
+settings: "none"
+derivatives: "1/Vv; -Vw/Vv^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"

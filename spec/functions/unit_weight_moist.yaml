@@ -1,0 +1,9 @@
+name: unit_weight_moist
+signature: pub fn unit_weight_moist(specific_gravity: f64, void_ratio: f64, saturation: f64) -> Result<f64, Error>
+formula: "g = (Gs + S e) gw/(1 + e)"
+units: "N/m^3"
+range: "Gs > 0, e >= 0, 0 <= S <= 1"
+errors: "OutOfRange"
+settings: "unit_weight_water"
+derivatives: "gw/(1 + e); gw (S - Gs)/(1 + e)^2; e gw/(1 + e)"
+citation: "derived from the definition of the quantity (no source text read); read: none"

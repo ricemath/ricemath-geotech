@@ -85,6 +85,8 @@ impl Constants {
 pub struct Settings {
     /// The physical constants.
     pub constants: Constants,
+    /// Unit weight of water, N/m^3: 1000 kg/m^3 times standard gravity (exact by choice). Above 0.
+    pub unit_weight_water: Measured<f64>,
 }
 
 impl Default for Settings {
@@ -115,14 +117,26 @@ pub struct SettingInfo {
     pub text: &'static str,
 }
 
-static INFO: [SettingInfo; 1] = [SettingInfo {
-    key: "constants",
-    unit: "-",
-    citation: "spec/constants.tsv",
-    locator: "-",
-    exact: false,
-    text: "The physical constants. Each constant is finite and above 0.",
-}];
+const CITATION_WATER: &str = "Choice of this library: 1000 kg/m^3 times standard gravity 9.80665 m/s^2 (CGPM 1901); read: none";
+
+static INFO: [SettingInfo; 2] = [
+    SettingInfo {
+        key: "constants",
+        unit: "-",
+        citation: "spec/constants.tsv",
+        locator: "-",
+        exact: false,
+        text: "The physical constants. Each constant is finite and above 0.",
+    },
+    SettingInfo {
+        key: "unit_weight_water",
+        unit: "N/m^3",
+        citation: CITATION_WATER,
+        locator: "-",
+        exact: true,
+        text: "Unit weight of water: 1000 kg/m^3 times standard gravity, exact by choice. Above 0.",
+    },
+];
 
 /// A numeric key: one entry of the table of numbers. A later task adds a setting with one entry.
 pub(crate) struct NumKey {
@@ -170,7 +184,16 @@ macro_rules! constant {
     };
 }
 
-pub(crate) static NUMS: [NumKey; 6] = [
+pub(crate) static NUMS: [NumKey; 7] = [
+    NumKey {
+        key: "unit_weight_water",
+        get: |s| s.unit_weight_water,
+        put: |s, v| s.unit_weight_water = v,
+        citation: |_| CITATION_WATER,
+        lo: 0.0,
+        lo_open: true,
+        hi: f64::INFINITY,
+    },
     constant!(gravitational_constant),
     constant!(speed_of_light),
     constant!(planck_constant),
@@ -233,6 +256,7 @@ impl Settings {
     /// ```
     pub const DEFAULT: Self = Self {
         constants: Constants::CODATA2022,
+        unit_weight_water: Measured::exact(9806.65),
     };
 
     /// One entry for each numeric field and each set field, in the order of `spec/settings.tsv`.

@@ -1,0 +1,9 @@
+name: exit_gradient_safety
+signature: pub fn exit_gradient_safety(critical_gradient: f64, exit_gradient: f64) -> Result<f64, Error>
+formula: "F = ic/ie"
+units: "-"
+range: "ic >= 0, ie > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "1/ie; -ic/ie^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"

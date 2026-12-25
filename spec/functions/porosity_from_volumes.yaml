@@ -1,0 +1,9 @@
+name: porosity_from_volumes
+signature: pub fn porosity_from_volumes(void_volume: f64, total_volume: f64) -> Result<f64, Error>
+formula: "n = Vv/V"
+units: "Vv, V (m^3)"
+range: "0 <= Vv <= V, V > 0"
+errors: "OutOfRange void_volume, total_volume"
+settings: "none"
+derivatives: "1/V; -Vv/V^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"

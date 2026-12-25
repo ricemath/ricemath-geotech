@@ -1,0 +1,9 @@
+name: equivalent_permeability
+signature: pub fn equivalent_permeability(thickness: &[f64], k: &[f64]) -> Result<struct, Error>
+formula: "along sum(k h)/sum(h); across sum(h)/sum(h/k)"
+units: "m, m/s"
+range: "h, k > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "none (slice inputs: no _propagate form)"
+citation: "derived from the definition of the quantity (no source text read); read: none"

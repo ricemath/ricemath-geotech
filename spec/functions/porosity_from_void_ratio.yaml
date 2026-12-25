@@ -1,0 +1,9 @@
+name: porosity_from_void_ratio
+signature: pub fn porosity_from_void_ratio(void_ratio: f64) -> Result<f64, Error>
+formula: "n = e/(1 + e)"
+units: "n (-), e (-)"
+range: "e >= 0"
+errors: "OutOfRange void_ratio"
+settings: "none"
+derivatives: "1/(1 + e)^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"

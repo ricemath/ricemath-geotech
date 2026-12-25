@@ -1,0 +1,9 @@
+name: unit_weights
+signature: pub fn unit_weights(specific_gravity: f64, void_ratio: f64, saturation: f64) -> Result<struct, Error>
+formula: "the four unit weights above"
+units: "N/m^3"
+range: "as the four functions"
+errors: "OutOfRange"
+settings: "unit_weight_water"
+derivatives: "see the four single functions"
+citation: "derived from the definition of the quantity (no source text read); read: none"

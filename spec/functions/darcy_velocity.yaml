@@ -1,0 +1,9 @@
+name: darcy_velocity
+signature: pub fn darcy_velocity(permeability: f64, gradient: f64) -> Result<f64, Error>
+formula: "v = k i"
+units: "m/s"
+range: "k > 0, i finite"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "i; k"
+citation: "derived from the definition of the quantity (no source text read); read: none"

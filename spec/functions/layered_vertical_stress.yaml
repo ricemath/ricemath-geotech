@@ -1,0 +1,9 @@
+name: layered_vertical_stress
+signature: pub fn layered_vertical_stress(thickness: &[f64], unit_weight: &[f64], water_depth: f64, z: f64) -> Result<struct, Error>
+formula: "sigma = sum(h g) to depth z; u = gw max(0, z - zw); sigma' = sigma - u"
+units: "m, N/m^3, Pa"
+range: "0 <= z <= sum(h); h, g > 0; zw >= 0"
+errors: "OutOfRange"
+settings: "unit_weight_water"
+derivatives: "none (slice inputs: no _propagate form)"
+citation: "derived from the definition of the quantity (no source text read); read: none"

@@ -1,0 +1,9 @@
+name: void_ratio_from_volumes
+signature: pub fn void_ratio_from_volumes(void_volume: f64, solid_volume: f64) -> Result<f64, Error>
+formula: "e = Vv/Vs"
+units: "Vv, Vs (m^3)"
+range: "Vv >= 0, Vs > 0"
+errors: "OutOfRange void_volume, solid_volume"
+settings: "none"
+derivatives: "1/Vs; -Vv/Vs^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"

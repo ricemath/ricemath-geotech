@@ -1,0 +1,9 @@
+name: void_ratio_from_porosity
+signature: pub fn void_ratio_from_porosity(porosity: f64) -> Result<f64, Error>
+formula: "e = n/(1 - n)"
+units: "e (-), n (-)"
+range: "0 <= n < 1"
+errors: "OutOfRange porosity"
+settings: "none"
+derivatives: "1/(1 - n)^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"

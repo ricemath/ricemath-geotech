@@ -1,0 +1,9 @@
+name: mohr_coulomb_safety
+signature: pub fn mohr_coulomb_safety(major_stress: f64, minor_stress: f64, cohesion: f64, friction_angle: f64) -> Result<f64, Error>
+formula: "F = (c cos(phi) + p sin(phi))/q, p = (s1 + s3)/2, q = (s1 - s3)/2"
+units: "Pa, rad"
+range: "s1 > s3 >= 0, c >= 0, 0 <= phi < pi/2"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "sin(phi)/(2q) - R/(2q^2); sin(phi)/(2q) + R/(2q^2); cos(phi)/q; (p cos(phi) - c sin(phi))/q, R = c cos(phi) + p sin(phi)"
+citation: "derived from the definition of the quantity (no source text read); read: none"

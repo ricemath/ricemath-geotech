@@ -1,0 +1,9 @@
+name: unit_weight_dry
+signature: pub fn unit_weight_dry(specific_gravity: f64, void_ratio: f64) -> Result<f64, Error>
+formula: "gd = Gs gw/(1 + e)"
+units: "N/m^3"
+range: "Gs > 0, e >= 0"
+errors: "OutOfRange"
+settings: "unit_weight_water"
+derivatives: "gw/(1 + e); -Gs gw/(1 + e)^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"

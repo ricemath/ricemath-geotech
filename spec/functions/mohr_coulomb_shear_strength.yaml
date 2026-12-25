@@ -1,0 +1,9 @@
+name: mohr_coulomb_shear_strength
+signature: pub fn mohr_coulomb_shear_strength(cohesion: f64, effective_stress: f64, friction_angle: f64) -> Result<f64, Error>
+formula: "tau = c + sigma' tan(phi)"
+units: "Pa, rad"
+range: "c >= 0, sigma' >= 0, 0 <= phi < pi/2"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "1; tan(phi); sigma' (1 + tan(phi)^2)"
+citation: "derived from the definition of the quantity (no source text read); read: none"

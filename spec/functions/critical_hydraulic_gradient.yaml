@@ -1,0 +1,9 @@
+name: critical_hydraulic_gradient
+signature: pub fn critical_hydraulic_gradient(specific_gravity: f64, void_ratio: f64) -> Result<f64, Error>
+formula: "ic = (Gs - 1)/(1 + e) = g'/gw"
+units: "-"
+range: "Gs >= 1, e >= 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "1/(1 + e); -(Gs - 1)/(1 + e)^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"
