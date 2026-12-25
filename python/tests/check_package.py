@@ -49,7 +49,7 @@ s.local_shear_fraction = Fraction(1, 3)
 assert s.local_shear_fraction == 1 / 3
 s.unit_weight_water = (9800.0, 5.0)
 assert s.unit_weight_water == (9800.0, 5.0)
-s.constants = "codata2022"
+s.set("constants", "codata2022")
 assert s.get("constants.speed_of_light").value == 299792458\
     and s.get("constants.gravitational_constant").std_dev > 0
 c = s.copy()
