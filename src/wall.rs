@@ -23,7 +23,9 @@
 )]
 
 use crate::error::Error;
-use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, Unavailable, Warning, WarningKind};
+use crate::uncertain::{
+    Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+};
 use core::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
@@ -166,13 +168,20 @@ fn within(x: f64, lo: f64, hi: f64, argument: &'static str) -> Result<(), Error>
 }
 
 fn positive(x: f64, argument: &'static str) -> Result<(), Error> {
-    if x.is_finite() && x > 0.0 { Ok(()) } else { Err(bad(argument)) }
+    if x.is_finite() && x > 0.0 {
+        Ok(())
+    } else {
+        Err(bad(argument))
+    }
 }
 
 fn nonneg(x: f64, argument: &'static str) -> Result<(), Error> {
-    if x.is_finite() && x >= 0.0 { Ok(()) } else { Err(bad(argument)) }
+    if x.is_finite() && x >= 0.0 {
+        Ok(())
+    } else {
+        Err(bad(argument))
+    }
 }
-
 
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
@@ -282,11 +291,21 @@ fn propagate<const N: usize>(
     for i in 0..N {
         let (lo, hi) = limits[i];
         if values[i] - 2.0 * std_devs[i] < lo || values[i] + 2.0 * std_devs[i] > hi {
-            warning = Some(Warning { kind: WarningKind::NearLimit, input: names[i] });
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: names[i],
+            });
             break;
         }
     }
-    Ok(Propagated { output: Uncertain { value: r.v, std_dev, warning }, gradient: r.d })
+    Ok(Propagated {
+        output: Uncertain {
+            value: r.v,
+            std_dev,
+            warning,
+        },
+        gradient: r.d,
+    })
 }
 
 const ANY: (f64, f64) = (f64::NEG_INFINITY, f64::INFINITY);
@@ -417,7 +436,10 @@ pub struct RankineCoefficients {
 /// assert!((k.ka * k.kp - 1.0).abs() < 1e-12);
 /// ```
 pub fn rankine_coefficients(phi: f64, beta: f64) -> Result<RankineCoefficients, Error> {
-    Ok(RankineCoefficients { ka: rankine_ka(phi, beta)?, kp: rankine_kp(phi, beta)? })
+    Ok(RankineCoefficients {
+        ka: rankine_ka(phi, beta)?,
+        kp: rankine_kp(phi, beta)?,
+    })
 }
 
 fn eval_crack(x: &[D<3>; 3]) -> Result<D<3>, Error> {
@@ -470,7 +492,11 @@ fn eval_lateral(out: LateralOutput, active: bool, x: &[D<5>; 5]) -> Result<D<5>,
     nonneg(c.v, "c")?;
     nonneg(q.v, "surcharge")?;
     let two_c_rk = c * 2.0 * k.sqrt();
-    let top = if active { k * q - two_c_rk } else { k * q + two_c_rk };
+    let top = if active {
+        k * q - two_c_rk
+    } else {
+        k * q + two_c_rk
+    };
     let bottom = top + k * g * h;
     let kept_f = h * (top + bottom) / 2.0;
     // Height of the line of action: h (2 top + bottom) / (3 (top + bottom)).
@@ -565,7 +591,9 @@ pub fn rankine_lateral_force(
     let get = |o| eval_lateral(o, active, &x).map(|r| r.v);
     let arm = |o| match get(o) {
         Ok(a) => Ok(Some(a)),
-        Err(Error::OutOfRange { argument: "surcharge" | "h" }) if get(LateralOutput::ForceKept).is_ok() => Ok(None),
+        Err(Error::OutOfRange {
+            argument: "surcharge" | "h",
+        }) if get(LateralOutput::ForceKept).is_ok() => Ok(None),
         Err(e) => Err(e),
     };
     Ok(LateralForce {
@@ -595,8 +623,20 @@ pub fn rankine_lateral_force_u(
     Ok(rankine_lateral_force_propagate(
         output,
         active,
-        &[k.value(), gamma.value(), h.value(), c.value(), surcharge.value()],
-        &[k.std_dev(), gamma.std_dev(), h.std_dev(), c.std_dev(), surcharge.std_dev()],
+        &[
+            k.value(),
+            gamma.value(),
+            h.value(),
+            c.value(),
+            surcharge.value(),
+        ],
+        &[
+            k.std_dev(),
+            gamma.std_dev(),
+            h.std_dev(),
+            c.std_dev(),
+            surcharge.std_dev(),
+        ],
         None,
     )?
     .output)
@@ -613,9 +653,14 @@ pub fn rankine_lateral_force_propagate(
     std_devs: &[f64; 5],
     correlation: Option<&[[f64; 5]; 5]>,
 ) -> Result<Propagated<f64, 5>, UncertainError> {
-    propagate(values, std_devs, correlation, &LATERAL_NAMES, &LATERAL_LIMITS, |x| {
-        eval_lateral(output, active, x)
-    })
+    propagate(
+        values,
+        std_devs,
+        correlation,
+        &LATERAL_NAMES,
+        &LATERAL_LIMITS,
+        |x| eval_lateral(output, active, x),
+    )
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -625,7 +670,12 @@ fn trig_check(phi: f64, delta: f64, beta: f64, theta: f64) -> Result<(), Error> 
     within(phi, 0.0, FRAC_PI_2, "phi")?;
     within(delta, 0.0, phi, "delta")?;
     within(beta, -FRAC_PI_2, FRAC_PI_2, "beta")?;
-    within(theta, -FRAC_PI_4 * 2.0 / 3.0 * 2.0, FRAC_PI_4 * 2.0 / 3.0 * 2.0, "theta")?;
+    within(
+        theta,
+        -FRAC_PI_4 * 2.0 / 3.0 * 2.0,
+        FRAC_PI_4 * 2.0 / 3.0 * 2.0,
+        "theta",
+    )?;
     Ok(())
 }
 
@@ -656,7 +706,8 @@ fn passive_k<const N: usize>(x: &[D<N>; 5]) -> Result<D<N>, Error> {
     let n2 = num * num;
     let ct = theta.cos();
     let a = (delta - theta + psi).cos();
-    let root = (((phi + delta).sin() * (phi + beta - psi).sin()) / (a * (beta - theta).cos())).sqrt();
+    let root =
+        (((phi + delta).sin() * (phi + beta - psi).sin()) / (a * (beta - theta).cos())).sqrt();
     let one = D::c(1.0) - root;
     if one.v <= 0.0 {
         return Err(bad("phi"));
@@ -728,7 +779,12 @@ pub struct CoulombCoefficients {
 /// let k = coulomb_coefficients(0.5, 0.2, 0.0, 0.0).unwrap();
 /// assert!(k.ka < k.kp);
 /// ```
-pub fn coulomb_coefficients(phi: f64, delta: f64, beta: f64, theta: f64) -> Result<CoulombCoefficients, Error> {
+pub fn coulomb_coefficients(
+    phi: f64,
+    delta: f64,
+    beta: f64,
+    theta: f64,
+) -> Result<CoulombCoefficients, Error> {
     Ok(CoulombCoefficients {
         ka: coulomb_ka(phi, delta, beta, theta)?,
         kp: coulomb_kp(phi, delta, beta, theta)?,
@@ -1070,7 +1126,12 @@ pub fn retaining_wall_stability(
     }
     let (mut v, mut h, mut mr, mut mo) = (0.0, 0.0, 0.0, 0.0);
     for f in forces {
-        for (x, n) in [(f.vertical, "vertical"), (f.horizontal, "horizontal"), (f.arm_x, "arm_x"), (f.arm_y, "arm_y")] {
+        for (x, n) in [
+            (f.vertical, "vertical"),
+            (f.horizontal, "horizontal"),
+            (f.arm_x, "arm_x"),
+            (f.arm_y, "arm_y"),
+        ] {
             if !x.is_finite() {
                 return Err(bad(n));
             }
