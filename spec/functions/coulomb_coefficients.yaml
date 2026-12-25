@@ -1,0 +1,9 @@
+name: coulomb_coefficients
+signature: pub fn coulomb_coefficients(phi: f64, delta: f64, beta: f64, theta: f64) -> Result<CoulombCoefficients, Error>
+formula: "Ka and Kp of coulomb_ka and coulomb_kp"
+units: "dimensionless"
+range: "as coulomb_ka"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "plain call only; the forms _u and _propagate are those of coulomb_ka and coulomb_kp"
+citation: "derived from the equations of this text and from a trial wedge (tools/oracle/wall.py); read: none"

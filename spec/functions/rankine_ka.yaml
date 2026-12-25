@@ -1,0 +1,9 @@
+name: rankine_ka
+signature: pub fn rankine_ka(phi: f64, beta: f64) -> Result<f64, Error>
+formula: "Ka = cos b (cos b - s)/(cos b + s), s = sqrt(cos^2 b - cos^2 phi)"
+units: "dimensionless"
+range: "0 <= beta <= phi <= pi/2"
+errors: "OutOfRange (beta above phi)"
+settings: "none"
+derivatives: "exact, by forward-mode differentiation of the formula; Unavailable at beta = phi"
+citation: "derived from the equations of this text and from a trial wedge (tools/oracle/wall.py); read: none"

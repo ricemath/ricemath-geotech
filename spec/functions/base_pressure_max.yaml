@@ -1,0 +1,9 @@
+name: base_pressure_max
+signature: pub fn base_pressure_max(vertical: f64, b: f64, e: f64) -> Result<f64, Error>
+formula: "q = (V/B)(1 + 6|e|/B) for |e| <= B/6, else 2V/(3(B/2 - |e|))"
+units: "Pa"
+range: "V > 0, B > 0, |e| < B/2"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact; the derivative is continuous at |e| = B/6"
+citation: "derived from the equations of this text and from a trial wedge (tools/oracle/wall.py); read: none"

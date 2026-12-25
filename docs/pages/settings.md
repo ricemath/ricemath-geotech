@@ -106,3 +106,8 @@ use ricemath_geotech::uncertain::Measured;
 let mut s = Settings::DEFAULT;
 s.set("local_shear_fraction", Measured::exact(0.67)).unwrap();
 ```
+
+## Module `wall`
+
+The functions of the module `wall` use no setting. The numbers in them (such as the factor 6 in the base pressure
+`(V/B)(1 + 6e/B)`) are exact parts of a formula, not measured values.

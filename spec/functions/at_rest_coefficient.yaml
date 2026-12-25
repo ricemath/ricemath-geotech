@@ -1,0 +1,9 @@
+name: at_rest_coefficient
+signature: pub fn at_rest_coefficient(phi: f64, ocr: f64) -> Result<f64, Error>
+formula: "K0 = (1 - sin phi) OCR^(sin phi)"
+units: "dimensionless"
+range: "0 <= phi <= pi/2, ocr >= 1"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "-cos phi OCR^s + (1 - s) OCR^s ln(OCR) cos phi; (1 - s) s OCR^(s - 1), s = sin phi"
+citation: "UFC 3-220-20 (16 January 2025), printed page 177 (file page 215), Eq. 4-2 (Mayne and Kulhawy 1982); read: direct (text layer)"

@@ -114,3 +114,44 @@ allowable pressures.
 
 When not to use this: layered soil, slopes near the footing, or a foundation design without a site investigation
 and a settlement check.
+
+## Module `wall`: earth pressure and retaining walls
+
+This module gives the earth pressure coefficients (Rankine, Coulomb, at rest and Mononobe-Okabe), the lateral force of
+a soil layer on a vertical wall, and the stability of a gravity wall against overturning and sliding with the
+pressure under its base. A student or an engineer uses it for a first size of a wall or a check by hand. Units are
+SI and angles are in radians. No function of this module uses a setting.
+
+| Functions | Result |
+|---|---|
+| `rankine_ka`, `rankine_kp`, `rankine_coefficients` | Ka and Kp for the friction angle `phi` and the backfill slope `beta` (`beta` not above `phi`) |
+| `rankine_tension_crack_depth` | 2 c/(gamma sqrt(Ka)), m |
+| `rankine_lateral_force` | pressure at top and bottom, force and height of its line of action; for an active case with cohesion the tension zone kept and left out |
+| `coulomb_ka`, `coulomb_kp`, `coulomb_coefficients` | Coulomb coefficients; `theta` is the angle of the back of the wall from the vertical, positive in the sense of Eq. 4-15 (the top of the back leans away from the fill; see the expansion note) |
+| `at_rest_coefficient` | K0 = (1 - sin phi) OCR^(sin phi) |
+| `mononobe_okabe_ka`, `mononobe_okabe_kp`, `mononobe_okabe_force` | seismic coefficients (Eq. 4-15) and the force 0.5 gamma H^2 (1 - kv) K; the manual calls this procedure very basic |
+| `overturning_safety_factor`, `sliding_safety_factor`, `eccentricity`, `base_pressure_max`, `base_pressure_min` | the parts of the stability check |
+| `retaining_wall_stability` | all parts for a list of forces (plain call only) |
+
+Every scalar function has the forms `_u` and `_propagate` (exact derivatives). `rankine_lateral_force_u` and
+`rankine_lateral_force_propagate` take the result to differentiate (`LateralOutput`). `rankine_coefficients`,
+`coulomb_coefficients` and `retaining_wall_stability` have the plain call only; use the forms of their parts.
+`mononobe_okabe_ka` returns the error `phi-beta-psi` when `phi - beta - psi` is below 0 (no equilibrium).
+The Coulomb and Mononobe-Okabe passive coefficients are too large when `delta` is above `phi/2`.
+The base pressure is `(V/B)(1 + 6e/B)` for `|e| <= B/6` and `2V/(3(B/2 - e))` for a larger `e` (partial contact);
+the two forms agree at `e = B/6`.
+
+Worked example (`cargo run --example wall`): sand with phi = 32 degrees (0.5585 +/- 0.03 rad) and a level fill give
+Ka = 0.3073 +/- 0.0217. For gamma = 18 kN/m^3 and a 4 m wall the force is 44245 N/m at 1.333 m above the base. With a
+vertical load of 150 kN/m at 1.4 m from the toe on a base of 2.8 m and a base friction angle of 0.5 rad, the safety
+factors are 3.56 (overturning) and 1.85 (sliding), e = 0.393 m and the largest base pressure is 98720 Pa.
+
+```rust
+use ricemath_geotech::wall::{at_rest_coefficient, coulomb_ka, rankine_ka};
+let phi = 30.0_f64.to_radians();
+assert!((rankine_ka(phi, 0.0).unwrap() - 1.0 / 3.0).abs() < 1e-12);
+assert!((coulomb_ka(phi, 0.0, 0.0, 0.0).unwrap() - 1.0 / 3.0).abs() < 1e-12);
+assert!((at_rest_coefficient(phi, 4.0).unwrap() - 1.0).abs() < 1e-12);
+```
+
+When not to use this: a wall that people depend on, water behind the wall, or anchored walls. Use the full manual.

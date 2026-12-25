@@ -1,0 +1,9 @@
+name: mononobe_okabe_ka
+signature: pub fn mononobe_okabe_ka(phi: f64, delta: f64, beta: f64, theta: f64, kh: f64, kv: f64) -> Result<f64, Error>
+formula: "Eq. 4-15 with psi = atan(kh/(1 - kv))"
+units: "dimensionless"
+range: "as coulomb_ka, kh >= 0, |kv| < 1, phi - beta - psi >= 0"
+errors: "OutOfRange (phi-beta-psi below 0: no equilibrium)"
+settings: "none"
+derivatives: "exact, by forward-mode differentiation of the formula"
+citation: "UFC 3-220-20 (16 January 2025), printed page 214 (file page 252), Eq. 4-15; read: direct (text layer and page image)"
