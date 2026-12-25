@@ -16,7 +16,9 @@
     clippy::doc_markdown,
     clippy::too_many_arguments,
     clippy::similar_names,
-    clippy::suboptimal_flops
+    clippy::suboptimal_flops,
+    clippy::cast_precision_loss,
+    clippy::manual_midpoint
 )]
 
 use crate::error::Error;
@@ -30,6 +32,9 @@ use core::f64::consts::{LN_10, PI};
 const NO_LIMIT: f64 = f64::INFINITY;
 const POS: (f64, f64) = (0.0, NO_LIMIT);
 const ANY: (f64, f64) = (f64::NEG_INFINITY, NO_LIMIT);
+
+const TINY: f64 = 1.0 / 1e20; // exact-ok: stopping tolerance of a series
+const EPS: f64 = 1.0 / 1e16; // exact-ok: tolerance of the Newton iteration
 
 /// Number of intervals of the half circle for the integrals of `circular_load_stress_at`.
 const RING_STEPS: usize = 2048;
@@ -244,7 +249,7 @@ pub fn point_load_stress(load: f64, r: f64, z: f64) -> Result<f64, Error> {
 }
 
 forms! {point_load_stress_u, point_load_stress_propagate, eval_point_load_stress, 3,
-    [load: ANY, r: (0.0, NO_LIMIT), z: POS]}
+[load: ANY, r: (0.0, NO_LIMIT), z: POS]}
 
 fn eval_line_load_stress(v: &[f64; 3]) -> Result<Eval<3>, Error> {
     let [q, x, z] = *v;
@@ -280,7 +285,7 @@ pub fn line_load_stress(load: f64, x: f64, z: f64) -> Result<f64, Error> {
 }
 
 forms! {line_load_stress_u, line_load_stress_propagate, eval_line_load_stress, 3,
-    [load: ANY, x: ANY, z: POS]}
+[load: ANY, x: ANY, z: POS]}
 
 fn eval_strip_load_stress(v: &[f64; 4]) -> Result<Eval<4>, Error> {
     let [q, x, z, b] = *v;
@@ -331,7 +336,7 @@ pub fn strip_load_stress(q: f64, x: f64, z: f64, b: f64) -> Result<f64, Error> {
 }
 
 forms! {strip_load_stress_u, strip_load_stress_propagate, eval_strip_load_stress, 4,
-    [q: ANY, x: ANY, z: POS, b: POS]}
+[q: ANY, x: ANY, z: POS, b: POS]}
 
 // ---------------------------------------------------------------------------------------------------------
 // Circular load
@@ -364,7 +369,7 @@ pub fn circular_load_stress(q: f64, z: f64, a: f64) -> Result<f64, Error> {
 }
 
 forms! {circular_load_stress_u, circular_load_stress_propagate, eval_circular_load_stress, 3,
-    [q: ANY, z: POS, a: POS]}
+[q: ANY, z: POS, a: POS]}
 
 fn eval_circular_load_stress_at(v: &[f64; 4]) -> Result<Eval<4>, Error> {
     let [q, z, r, a] = *v;
@@ -431,7 +436,7 @@ pub fn circular_load_stress_at(q: f64, z: f64, r: f64, a: f64) -> Result<f64, Er
 }
 
 forms! {circular_load_stress_at_u, circular_load_stress_at_propagate, eval_circular_load_stress_at, 4,
-    [q: ANY, z: POS, r: (0.0, NO_LIMIT), a: POS]}
+[q: ANY, z: POS, r: (0.0, NO_LIMIT), a: POS]}
 
 // ---------------------------------------------------------------------------------------------------------
 // Rectangular load
@@ -484,10 +489,7 @@ fn eval_rectangular_corner_stress(v: &[f64; 4]) -> Result<Eval<4>, Error> {
     above(z, 0.0, "z")?;
     let i = corner_i(b, l, z);
     let (ib, il) = (corner_i_b(b, l, z), corner_i_b(l, b, z));
-    eval_ok(
-        q * i,
-        [i, q * ib, q * il, -q * (b * ib + l * il) / z],
-    )
+    eval_ok(q * i, [i, q * ib, q * il, -q * (b * ib + l * il) / z])
 }
 
 /// Vertical stress increase at depth `z` under the corner of a uniform rectangular load `q` (Pa) of
@@ -511,7 +513,7 @@ pub fn rectangular_corner_stress(q: f64, b: f64, l: f64, z: f64) -> Result<f64, 
 }
 
 forms! {rectangular_corner_stress_u, rectangular_corner_stress_propagate, eval_rectangular_corner_stress, 4,
-    [q: ANY, b: POS, l: POS, z: POS]}
+[q: ANY, b: POS, l: POS, z: POS]}
 
 fn eval_rectangular_load_stress(v: &[f64; 6]) -> Result<Eval<6>, Error> {
     let [q, b, l, x, y, z] = *v;
@@ -531,10 +533,7 @@ fn eval_rectangular_load_stress(v: &[f64; 6]) -> Result<Eval<6>, Error> {
     let f_x = -t1.1 + t2.1 - t3.1 + t4.1;
     let f_y = -t1.2 - t2.2 + t3.2 + t4.2;
     let f_z = -(b * f_b + l * f_l + x * f_x + y * f_y) / z;
-    eval_ok(
-        q * f,
-        [f, q * f_b, q * f_l, q * f_x, q * f_y, q * f_z],
-    )
+    eval_ok(q * f, [f, q * f_b, q * f_l, q * f_x, q * f_y, q * f_z])
 }
 
 /// Vertical stress increase at depth `z` under a point `(x, y)` of a uniform rectangular load `q` (Pa).
@@ -565,7 +564,7 @@ pub fn rectangular_load_stress(
 }
 
 forms! {rectangular_load_stress_u, rectangular_load_stress_propagate, eval_rectangular_load_stress, 6,
-    [q: ANY, b: POS, l: POS, x: ANY, y: ANY, z: POS]}
+[q: ANY, b: POS, l: POS, x: ANY, y: ANY, z: POS]}
 
 // ---------------------------------------------------------------------------------------------------------
 // Primary consolidation settlement
@@ -592,10 +591,7 @@ fn eval_primary_consolidation_settlement(v: &[f64; 7]) -> Result<Eval<7>, Error>
     let on_b = sf > pc;
     let sum = if on_b { sum_b } else { sum_a };
     let grad_with = |b: bool| -> [f64; 7] {
-        let (l_a, l_b) = (
-            libm::log10(sf / s0),
-            libm::log10(pc / s0),
-        );
+        let (l_a, l_b) = (libm::log10(sf / s0), libm::log10(pc / s0));
         let s = if b { sum_b } else { sum_a };
         if b {
             [
@@ -660,9 +656,9 @@ pub fn primary_consolidation_settlement(
 }
 
 forms! {primary_consolidation_settlement_u, primary_consolidation_settlement_propagate,
-    eval_primary_consolidation_settlement, 7,
-    [h: (0.0, NO_LIMIT), e0: (0.0, NO_LIMIT), cc: (0.0, NO_LIMIT), cr: (0.0, NO_LIMIT), sigma0: POS,
-     d_sigma: ANY, pc: POS]}
+eval_primary_consolidation_settlement, 7,
+[h: (0.0, NO_LIMIT), e0: (0.0, NO_LIMIT), cc: (0.0, NO_LIMIT), cr: (0.0, NO_LIMIT), sigma0: POS,
+ d_sigma: ANY, pc: POS]}
 
 // ---------------------------------------------------------------------------------------------------------
 // Time rate of consolidation
@@ -695,10 +691,10 @@ pub fn consolidation_time_factor(cv: f64, t: f64, h_dr: f64) -> Result<f64, Erro
 }
 
 forms! {consolidation_time_factor_u, consolidation_time_factor_propagate, eval_consolidation_time_factor, 3,
-    [cv: (0.0, NO_LIMIT), t: (0.0, NO_LIMIT), h_dr: POS]}
+[cv: (0.0, NO_LIMIT), t: (0.0, NO_LIMIT), h_dr: POS]}
 
 /// Switch between the series of exponentials and the image form (T below this uses the image form).
-const T_SWITCH: f64 = 0.2;
+const T_SWITCH: f64 = ratio(1, 5);
 
 /// `U(T)` and `dU/dT` for `T > 0`.
 fn degree_and_slope(t: f64) -> (f64, f64) {
@@ -709,7 +705,7 @@ fn degree_and_slope(t: f64) -> (f64, f64) {
             let e = libm::exp(-m * m * t);
             s += 2.0 / (m * m) * e;
             d += 2.0 * e;
-            if e < 1e-20 {
+            if e < TINY {
                 break;
             }
         }
@@ -723,7 +719,7 @@ fn degree_and_slope(t: f64) -> (f64, f64) {
         for n in 1..40 {
             let x = f64::from(n) / sq;
             let ex = libm::exp(-x * x);
-            if ex < 1e-30 {
+            if ex < TINY {
                 break;
             }
             s += 2.0 * sign * (ex * isp - x * libm::erfc(x));
@@ -763,7 +759,7 @@ pub fn degree_of_consolidation(tv: f64) -> Result<f64, Error> {
 }
 
 forms! {degree_of_consolidation_u, degree_of_consolidation_propagate, eval_degree_of_consolidation, 1,
-    [tv: (0.0, NO_LIMIT)]}
+[tv: (0.0, NO_LIMIT)]}
 
 fn eval_time_factor_from_degree(v: &[f64; 1]) -> Result<Eval<1>, Error> {
     let u = v[0];
@@ -773,7 +769,7 @@ fn eval_time_factor_from_degree(v: &[f64; 1]) -> Result<Eval<1>, Error> {
     if u == 0.0 {
         return eval_ok(0.0, [0.0]);
     }
-    let mut t = if u < 0.6 {
+    let mut t = if u < ratio(3, 5) {
         PI * u * u / 4.0
     } else {
         -libm::log((1.0 - u) * PI * PI / 8.0) / (PI * PI / 4.0)
@@ -793,7 +789,7 @@ fn eval_time_factor_from_degree(v: &[f64; 1]) -> Result<Eval<1>, Error> {
         } else {
             0.5 * (lo + hi)
         };
-        let done = (next - t).abs() <= 1e-16 * next || hi - lo <= 1e-16 * hi;
+        let done = (next - t).abs() <= EPS * next || hi - lo <= EPS * hi;
         t = next;
         if done {
             break;
@@ -818,7 +814,7 @@ pub fn time_factor_from_degree(u: f64) -> Result<f64, Error> {
 }
 
 forms! {time_factor_from_degree_u, time_factor_from_degree_propagate, eval_time_factor_from_degree, 1,
-    [u: (0.0, 1.0)]}
+[u: (0.0, 1.0)]}
 
 fn eval_degree_at_depth(v: &[f64; 2]) -> Result<Eval<2>, Error> {
     let [zh, t] = *v;
@@ -834,7 +830,7 @@ fn eval_degree_at_depth(v: &[f64; 2]) -> Result<Eval<2>, Error> {
         s += 2.0 / m * sn * e;
         dz += 2.0 * cs * e;
         dt += 2.0 * m * sn * e;
-        if e * m < 1e-20 {
+        if e * m < TINY {
             break;
         }
     }
@@ -859,7 +855,7 @@ pub fn degree_of_consolidation_at_depth(z_over_h: f64, tv: f64) -> Result<f64, E
 }
 
 forms! {degree_of_consolidation_at_depth_u, degree_of_consolidation_at_depth_propagate, eval_degree_at_depth, 2,
-    [z_over_h: (0.0, 2.0), tv: POS]}
+[z_over_h: (0.0, 2.0), tv: POS]}
 
 /// `(T of the seam, U at the seam from both forms)`.
 fn hand_seam() -> f64 {
@@ -880,7 +876,11 @@ fn eval_degree_hand(v: &[f64; 1]) -> Result<Eval<1>, Error> {
         (libm::sqrt(4.0 * t / PI), 1.0 / libm::sqrt(PI * t)),
         hand_second(t),
     );
-    let (main, alt) = if t <= ts { (first, second) } else { (second, first) };
+    let (main, alt) = if t <= ts {
+        (first, second)
+    } else {
+        (second, first)
+    };
     let mut e = eval_ok(main.0, [main.1])?;
     let at_seam = (libm::sqrt(4.0 * ts / PI) - hand_second(ts).0).abs();
     e.seam = Some(Seam {
@@ -911,7 +911,7 @@ pub fn degree_of_consolidation_hand(tv: f64) -> Result<f64, Error> {
 }
 
 forms! {degree_of_consolidation_hand_u, degree_of_consolidation_hand_propagate, eval_degree_hand, 1,
-    [tv: (0.0, NO_LIMIT)]}
+[tv: (0.0, NO_LIMIT)]}
 
 // ---------------------------------------------------------------------------------------------------------
 // Immediate (elastic) settlement
@@ -964,8 +964,8 @@ pub fn immediate_elastic_settlement(
 }
 
 forms! {immediate_elastic_settlement_u, immediate_elastic_settlement_propagate,
-    eval_immediate_elastic_settlement, 5,
-    [q: ANY, b: POS, es: POS, nu: (0.0, 0.5), influence: (0.0, NO_LIMIT)]}
+eval_immediate_elastic_settlement, 5,
+[q: ANY, b: POS, es: POS, nu: (0.0, 0.5), influence: (0.0, NO_LIMIT)]}
 
 fn eval_corner_influence_factor(v: &[f64; 1]) -> Result<Eval<1>, Error> {
     let m = v[0];
@@ -991,7 +991,7 @@ pub fn corner_influence_factor(l_over_b: f64) -> Result<f64, Error> {
 }
 
 forms! {corner_influence_factor_u, corner_influence_factor_propagate, eval_corner_influence_factor, 1,
-    [l_over_b: POS]}
+[l_over_b: POS]}
 
 fn eval_centre_influence_factor(v: &[f64; 1]) -> Result<Eval<1>, Error> {
     let e = eval_corner_influence_factor(v)?;
@@ -1014,7 +1014,7 @@ pub fn centre_influence_factor(l_over_b: f64) -> Result<f64, Error> {
 }
 
 forms! {centre_influence_factor_u, centre_influence_factor_propagate, eval_centre_influence_factor, 1,
-    [l_over_b: POS]}
+[l_over_b: POS]}
 
 // ---------------------------------------------------------------------------------------------------------
 // Secondary compression
@@ -1069,5 +1069,5 @@ pub fn secondary_compression_settlement(
 }
 
 forms! {secondary_compression_settlement_u, secondary_compression_settlement_propagate,
-    eval_secondary_compression_settlement, 5,
-    [c_alpha: (0.0, NO_LIMIT), e_p: (0.0, NO_LIMIT), h: (0.0, NO_LIMIT), t1: POS, t2: POS]}
+eval_secondary_compression_settlement, 5,
+[c_alpha: (0.0, NO_LIMIT), e_p: (0.0, NO_LIMIT), h: (0.0, NO_LIMIT), t1: POS, t2: POS]}

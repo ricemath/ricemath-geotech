@@ -25,8 +25,15 @@ fn nums(text: &str) -> Vec<f64> {
 }
 
 fn data() -> Vec<Vec<String>> {
-    let text = fs::read_to_string(format!("{}/tests/data/settlement.tsv", env!("CARGO_MANIFEST_DIR"))).unwrap();
-    text.lines().skip(1).map(|l| l.split('\t').map(str::to_string).collect()).collect()
+    let text = fs::read_to_string(format!(
+        "{}/tests/data/settlement.tsv",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap();
+    text.lines()
+        .skip(1)
+        .map(|l| l.split('\t').map(str::to_string).collect())
+        .collect()
 }
 
 /// Compare the plain value, and the value and the gradient of the `_propagate` form, with each line.
@@ -35,7 +42,11 @@ fn check<const N: usize>(
     vtol: f64,
     gtol: f64,
     plain: impl Fn(&[f64; N]) -> Result<f64, Error>,
-    prop: impl Fn(&[f64; N], &[f64; N], Option<&[[f64; N]; N]>) -> Result<Propagated<f64, N>, UncertainError>,
+    prop: impl Fn(
+        &[f64; N],
+        &[f64; N],
+        Option<&[[f64; N]; N]>,
+    ) -> Result<Propagated<f64, N>, UncertainError>,
 ) {
     let rows = data();
     let mut count = 0;
@@ -48,7 +59,12 @@ fn check<const N: usize>(
         assert_eq!(p.output.value.to_bits(), got.to_bits(), "{name} bits");
         assert_eq!(p.output.std_dev, 0.0);
         for i in 0..N {
-            assert!(rel_ok(p.gradient[i], grad[i], gtol) || (p.gradient[i] - grad[i]).abs() < 1e-13, "{name} {x:?} d{i}: {} vs {}", p.gradient[i], grad[i]);
+            assert!(
+                rel_ok(p.gradient[i], grad[i], gtol) || (p.gradient[i] - grad[i]).abs() < 1e-13,
+                "{name} {x:?} d{i}: {} vs {}",
+                p.gradient[i],
+                grad[i]
+            );
         }
         count += 1;
     }
@@ -57,14 +73,38 @@ fn check<const N: usize>(
 
 #[test]
 fn point_and_line_against_the_oracle() {
-    check("point_load_stress", 1e-12, 1e-9, |x| point_load_stress(x[0], x[1], x[2]), point_load_stress_propagate);
-    check("line_load_stress", 1e-12, 1e-9, |x| line_load_stress(x[0], x[1], x[2]), line_load_stress_propagate);
-    check("strip_load_stress", 1e-12, 1e-9, |x| strip_load_stress(x[0], x[1], x[2], x[3]), strip_load_stress_propagate);
+    check(
+        "point_load_stress",
+        1e-12,
+        1e-9,
+        |x| point_load_stress(x[0], x[1], x[2]),
+        point_load_stress_propagate,
+    );
+    check(
+        "line_load_stress",
+        1e-12,
+        1e-9,
+        |x| line_load_stress(x[0], x[1], x[2]),
+        line_load_stress_propagate,
+    );
+    check(
+        "strip_load_stress",
+        1e-12,
+        1e-9,
+        |x| strip_load_stress(x[0], x[1], x[2], x[3]),
+        strip_load_stress_propagate,
+    );
 }
 
 #[test]
 fn circle_against_the_oracle() {
-    check("circular_load_stress", 1e-12, 1e-9, |x| circular_load_stress(x[0], x[1], x[2]), circular_load_stress_propagate);
+    check(
+        "circular_load_stress",
+        1e-12,
+        1e-9,
+        |x| circular_load_stress(x[0], x[1], x[2]),
+        circular_load_stress_propagate,
+    );
     check(
         "circular_load_stress_at",
         1e-9,
@@ -111,9 +151,27 @@ fn consolidation_against_the_oracle() {
         |x| primary_consolidation_settlement(x[0], x[1], x[2], x[3], x[4], x[5], x[6]),
         primary_consolidation_settlement_propagate,
     );
-    check("consolidation_time_factor", 1e-12, 1e-9, |x| consolidation_time_factor(x[0], x[1], x[2]), consolidation_time_factor_propagate);
-    check("degree_of_consolidation", 1e-13, 1e-9, |x| degree_of_consolidation(x[0]), degree_of_consolidation_propagate);
-    check("time_factor_from_degree", 1e-12, 1e-9, |x| time_factor_from_degree(x[0]), time_factor_from_degree_propagate);
+    check(
+        "consolidation_time_factor",
+        1e-12,
+        1e-9,
+        |x| consolidation_time_factor(x[0], x[1], x[2]),
+        consolidation_time_factor_propagate,
+    );
+    check(
+        "degree_of_consolidation",
+        1e-13,
+        1e-9,
+        |x| degree_of_consolidation(x[0]),
+        degree_of_consolidation_propagate,
+    );
+    check(
+        "time_factor_from_degree",
+        1e-12,
+        1e-9,
+        |x| time_factor_from_degree(x[0]),
+        time_factor_from_degree_propagate,
+    );
     check(
         "degree_of_consolidation_at_depth",
         1e-11,
@@ -121,7 +179,13 @@ fn consolidation_against_the_oracle() {
         |x| degree_of_consolidation_at_depth(x[0], x[1]),
         degree_of_consolidation_at_depth_propagate,
     );
-    check("degree_of_consolidation_hand", 1e-12, 1e-9, |x| degree_of_consolidation_hand(x[0]), degree_of_consolidation_hand_propagate);
+    check(
+        "degree_of_consolidation_hand",
+        1e-12,
+        1e-9,
+        |x| degree_of_consolidation_hand(x[0]),
+        degree_of_consolidation_hand_propagate,
+    );
 }
 
 #[test]
@@ -133,7 +197,13 @@ fn settlement_against_the_oracle() {
         |x| immediate_elastic_settlement(x[0], x[1], x[2], x[3], x[4]),
         immediate_elastic_settlement_propagate,
     );
-    check("corner_influence_factor", 1e-12, 1e-9, |x| corner_influence_factor(x[0]), corner_influence_factor_propagate);
+    check(
+        "corner_influence_factor",
+        1e-12,
+        1e-9,
+        |x| corner_influence_factor(x[0]),
+        corner_influence_factor_propagate,
+    );
     check(
         "secondary_compression_settlement",
         1e-12,
@@ -146,14 +216,23 @@ fn settlement_against_the_oracle() {
 #[test]
 fn numbers_of_the_task() {
     let close = |a: f64, b: f64| assert!((a - b).abs() < 1e-11, "{a} vs {b}");
-    close(rectangular_corner_stress(1.0, 1.0, 1.0, 1.0).unwrap(), 0.17522148257);
-    close(rectangular_corner_stress(1.0, 3.0, 3.0, 1.0).unwrap(), 0.243939619959);
+    close(
+        rectangular_corner_stress(1.0, 1.0, 1.0, 1.0).unwrap(),
+        0.17522148257,
+    );
+    close(
+        rectangular_corner_stress(1.0, 3.0, 3.0, 1.0).unwrap(),
+        0.243939619959,
+    );
     close(circular_load_stress(1.0, 1.0, 1.0).unwrap(), 0.646446609407);
     close(degree_of_consolidation(0.197).unwrap(), 0.500338122825);
     close(degree_of_consolidation(0.848).unwrap(), 0.899978924188);
     close(corner_influence_factor(1.0).unwrap(), 0.561099852339);
     close(centre_influence_factor(1.0).unwrap(), 2.0 * 0.561099852339);
-    close(primary_consolidation_settlement(4.0, 0.8, 0.3, 0.05, 100e3, 100e3, 150e3).unwrap(), 0.102858186523);
+    close(
+        primary_consolidation_settlement(4.0, 0.8, 0.3, 0.05, 100e3, 100e3, 150e3).unwrap(),
+        0.102858186523,
+    );
 }
 
 #[test]
@@ -201,11 +280,15 @@ fn degree_forms_agree_at_the_switch_and_invert() {
 
 #[test]
 fn hand_form_error_is_the_measured_value() {
-    let want: f64 = data().iter().find(|r| r[0] == "hand_error").unwrap()[2].parse().unwrap();
+    let want: f64 = data().iter().find(|r| r[0] == "hand_error").unwrap()[2]
+        .parse()
+        .unwrap();
     let mut worst = 0.0_f64;
     for i in 1..4000 {
         let t = f64::from(i) / 1000.0;
-        worst = worst.max((degree_of_consolidation_hand(t).unwrap() - degree_of_consolidation(t).unwrap()).abs());
+        worst = worst.max(
+            (degree_of_consolidation_hand(t).unwrap() - degree_of_consolidation(t).unwrap()).abs(),
+        );
     }
     assert!(worst <= want * 1.0001 + 1e-12, "{worst} vs {want}");
     assert!(worst < 0.01, "{worst}");
@@ -231,15 +314,27 @@ fn errors() {
     assert_eq!(strip_load_stress(1.0, 0.0, 1.0, 0.0), oor("b"));
     assert_eq!(circular_load_stress_at(1.0, 1.0, 1.0, 0.0), oor("a"));
     assert_eq!(rectangular_corner_stress(1.0, 0.0, 1.0, 1.0), oor("b"));
-    assert_eq!(rectangular_load_stress(1.0, 1.0, 1.0, 0.0, 0.0, -1.0), oor("z"));
-    assert_eq!(primary_consolidation_settlement(4.0, 0.8, 0.3, 0.05, 100e3, 10e3, 90e3), oor("pc"));
+    assert_eq!(
+        rectangular_load_stress(1.0, 1.0, 1.0, 0.0, 0.0, -1.0),
+        oor("z")
+    );
+    assert_eq!(
+        primary_consolidation_settlement(4.0, 0.8, 0.3, 0.05, 100e3, 10e3, 90e3),
+        oor("pc")
+    );
     assert_eq!(consolidation_time_factor(1.0, 1.0, 0.0), oor("h_dr"));
     assert_eq!(degree_of_consolidation(-0.1), oor("tv"));
     assert_eq!(time_factor_from_degree(1.0), oor("u"));
     assert_eq!(degree_of_consolidation_at_depth(2.5, 0.1), oor("z_over_h"));
-    assert_eq!(immediate_elastic_settlement(1.0, 1.0, 1.0, 0.6, 1.0), oor("nu"));
+    assert_eq!(
+        immediate_elastic_settlement(1.0, 1.0, 1.0, 0.6, 1.0),
+        oor("nu")
+    );
     assert_eq!(corner_influence_factor(0.0), oor("l_over_b"));
-    assert_eq!(secondary_compression_settlement(0.02, 1.0, 4.0, 10.0, 5.0), oor("t2"));
+    assert_eq!(
+        secondary_compression_settlement(0.02, 1.0, 4.0, 10.0, 5.0),
+        oor("t2")
+    );
 }
 
 #[test]
@@ -250,14 +345,26 @@ fn warnings_and_unavailable() {
     assert_eq!(u.warning.unwrap().kind, WarningKind::NearLimit);
     // preconsolidation seam: the value is continuous, the larger standard deviation is used
     let near = primary_consolidation_settlement_u(
-        m(4.0, 0.0), m(0.8, 0.0), m(0.3, 0.0), m(0.05, 0.0), m(100e3, 0.0), m(50e3, 2e3), m(150e3, 0.0),
+        m(4.0, 0.0),
+        m(0.8, 0.0),
+        m(0.3, 0.0),
+        m(0.05, 0.0),
+        m(100e3, 0.0),
+        m(50e3, 2e3),
+        m(150e3, 0.0),
     )
     .unwrap();
     assert_eq!(near.warning.unwrap().input, "d_sigma");
     let cc_slope = 4.0 / 1.8 * 0.3 / (150e3 * std::f64::consts::LN_10) * 2e3;
     assert!((near.std_dev - cc_slope).abs() < 1e-12);
     let far = primary_consolidation_settlement_u(
-        m(4.0, 0.0), m(0.8, 0.0), m(0.3, 0.0), m(0.05, 0.0), m(100e3, 0.0), m(20e3, 2e3), m(150e3, 0.0),
+        m(4.0, 0.0),
+        m(0.8, 0.0),
+        m(0.3, 0.0),
+        m(0.05, 0.0),
+        m(100e3, 0.0),
+        m(20e3, 2e3),
+        m(150e3, 0.0),
     )
     .unwrap();
     assert!(far.warning.is_none());
@@ -267,13 +374,21 @@ fn warnings_and_unavailable() {
     assert!(matches!(e, UncertainError::Unavailable(_)));
     assert!(degree_of_consolidation_hand_u(m(t, 0.0)).is_ok());
     // the slope at tv = 0 is not finite
-    assert!(matches!(degree_of_consolidation_u(m(0.0, 0.1)).unwrap_err(), UncertainError::Unavailable(_)));
+    assert!(matches!(
+        degree_of_consolidation_u(m(0.0, 0.1)).unwrap_err(),
+        UncertainError::Unavailable(_)
+    ));
     assert!(matches!(
         degree_of_consolidation_propagate(&[0.3], &[-1.0], None).unwrap_err(),
         UncertainError::BadStdDev { input: "tv" }
     ));
     assert!(matches!(
-        consolidation_time_factor_propagate(&[1.0, 1.0, 1.0], &[0.1; 3], Some(&[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 2.0]])).unwrap_err(),
+        consolidation_time_factor_propagate(
+            &[1.0, 1.0, 1.0],
+            &[0.1; 3],
+            Some(&[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 2.0]])
+        )
+        .unwrap_err(),
         UncertainError::BadCorrelation { .. }
     ));
 }
@@ -311,24 +426,56 @@ fn monte_carlo_with_a_fixed_seed() {
     // rectangular corner stress, independent inputs
     let (q, b, l, z) = (100e3, 2.0, 3.0, 1.5);
     let sd = [5e3, 0.05, 0.05, 0.05];
-    let lin = rectangular_corner_stress_propagate(&[q, b, l, z], &sd, None).unwrap().output.std_dev;
+    let lin = rectangular_corner_stress_propagate(&[q, b, l, z], &sd, None)
+        .unwrap()
+        .output
+        .std_dev;
     let mc = mc_sd(40_000, |r| {
-        rectangular_corner_stress(q + sd[0] * r.normal(), b + sd[1] * r.normal(), l + sd[2] * r.normal(), z + sd[3] * r.normal())
-            .unwrap()
+        rectangular_corner_stress(
+            q + sd[0] * r.normal(),
+            b + sd[1] * r.normal(),
+            l + sd[2] * r.normal(),
+            z + sd[3] * r.normal(),
+        )
+        .unwrap()
     });
     assert!((mc - lin).abs() < 0.03 * lin, "{mc} vs {lin}");
     // secondary compression with correlated t1 and t2 (correlation 0.8)
-    let corr = [[1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.8], [0.0, 0.0, 0.0, 0.8, 1.0]];
-    let (vals, sds) = ([0.02, 1.0, 4.0, 10.0, 1000.0], [0.002, 0.0, 0.0, 1.0, 100.0]);
-    let lin = secondary_compression_settlement_propagate(&vals, &sds, Some(&corr)).unwrap().output.std_dev;
+    let corr = [
+        [1.0, 0.0, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0, 0.8],
+        [0.0, 0.0, 0.0, 0.8, 1.0],
+    ];
+    let (vals, sds) = (
+        [0.02, 1.0, 4.0, 10.0, 1000.0],
+        [0.002, 0.0, 0.0, 1.0, 100.0],
+    );
+    let lin = secondary_compression_settlement_propagate(&vals, &sds, Some(&corr))
+        .unwrap()
+        .output
+        .std_dev;
     let mc = mc_sd(40_000, |r| {
         let (g1, g2) = (r.normal(), r.normal());
         let (e1, e2) = (g1, 0.8 * g1 + 0.6 * g2);
-        secondary_compression_settlement(vals[0] + sds[0] * r.normal(), vals[1], vals[2], vals[3] + sds[3] * e1, vals[4] + sds[4] * e2).unwrap()
+        secondary_compression_settlement(
+            vals[0] + sds[0] * r.normal(),
+            vals[1],
+            vals[2],
+            vals[3] + sds[3] * e1,
+            vals[4] + sds[4] * e2,
+        )
+        .unwrap()
     });
     assert!((mc - lin).abs() < 0.03 * lin, "{mc} vs {lin}");
     // degree of consolidation
-    let lin = degree_of_consolidation_propagate(&[0.3], &[0.03], None).unwrap().output.std_dev;
-    let mc = mc_sd(40_000, |r| degree_of_consolidation(0.3 + 0.03 * r.normal()).unwrap());
+    let lin = degree_of_consolidation_propagate(&[0.3], &[0.03], None)
+        .unwrap()
+        .output
+        .std_dev;
+    let mc = mc_sd(40_000, |r| {
+        degree_of_consolidation(0.3 + 0.03 * r.normal()).unwrap()
+    });
     assert!((mc - lin).abs() < 0.03 * lin, "{mc} vs {lin}");
 }

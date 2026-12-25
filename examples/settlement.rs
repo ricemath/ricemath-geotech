@@ -25,5 +25,8 @@ fn main() {
     // one-sided drainage, 4 m path, cv = 2e-7 m^2/s: t = T h^2/cv
     let t = tv * 16.0 / 2.0e-7;
     println!("T90 = {tv:.4}, t = {:.2} years", t / 3.156e7);
-    println!("check: {:.4}", consolidation_time_factor(2.0e-7, t, 4.0).unwrap());
+    println!(
+        "check: {:.4}",
+        consolidation_time_factor(2.0e-7, t, 4.0).unwrap()
+    );
 }
