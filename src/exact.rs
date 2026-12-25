@@ -14,6 +14,7 @@ const LIMIT: i64 = 1 << 53;
 /// assert_eq!(fraction(i64::MIN, 1), None);
 /// ```
 #[must_use]
+#[allow(clippy::cast_precision_loss)] // both parts are at most 2^53 in size: the conversions are exact
 pub const fn fraction(num: i64, den: i64) -> Option<f64> {
     if den < 1 || den > LIMIT || num > LIMIT || num < -LIMIT {
         None
@@ -64,6 +65,12 @@ fn digits_of(s: &str) -> Option<i64> {
 
 /// The smallest `q` of at most 100000 for which a fraction `p/q` gives exactly `v`, when `v` is a number that
 /// the written text should show as a fraction (section 4 rule 5 of `spec/exact.md`).
+#[allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::float_cmp
+)]
+// q is at most 100000 and |v| is at most 1e9, so p is below 2^53; the comparisons test exact values
 pub(crate) fn text_fraction(v: f64) -> Option<(i64, i64)> {
     if !v.is_finite() || v == libm::trunc(v) || sig_digits(v) <= 15 || libm::fabs(v) > 1e9 {
         return None;

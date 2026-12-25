@@ -59,3 +59,31 @@ Each error has a kind, a line (first line 1) and a byte range. Nothing changes w
 
 `settings.yaml()` writes the settings as text and `settings.fingerprint()` gives a 64-bit FNV-1a number of that
 text, to name a set of settings in a paper or a log.
+
+## Fractions in config text and `set_fraction`
+
+An exact number can be written as a fraction `p/q` (rule file: `spec/exact.md`). The form is an optional sign, digits, `/`, digits, with no space, no point and no exponent. `q` is 1 or more, and `p` and `q` are at most 2^53. The value is the `f64` nearest to the fraction. A `_sd` line can be a fraction too. Each other text with a `/` is `BadNumber`.
+
+In the `.yml` form:
+
+```yaml
+geotech:
+  constants.gravitational_constant: 1/3
+```
+
+In the `.env` form:
+
+```
+RICEMATH_GEOTECH_CONSTANTS__GRAVITATIONAL_CONSTANT=1/3
+```
+
+In code, `Settings::set_fraction` sets a value with a standard deviation of 0:
+
+```rust
+use ricemath_geotech::settings::Settings;
+let mut s = Settings::DEFAULT;
+s.set_fraction("constants.gravitational_constant", 1, 3).unwrap();
+assert_eq!(s.get("constants.gravitational_constant").unwrap().value(), 1.0 / 3.0);
+```
+
+`Settings::yaml()` writes an exact value as `p/q` when its decimal text has more than 15 significant digits and a fraction with `q` of at most 100000 gives the same `f64`.
