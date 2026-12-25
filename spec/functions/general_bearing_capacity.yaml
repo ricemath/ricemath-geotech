@@ -1,0 +1,9 @@
+name: general_bearing_capacity
+signature: pub fn general_bearing_capacity(c: f64, q: f64, gamma: f64, b: f64, nc: f64, nq: f64, ng: f64, pc: f64, pq: f64, pg: f64) -> Result<Bearing, Error>
+formula: "q_ult = c Nc Pc + q Nq Pq + 0.5 gamma B Ng Pg"
+units: "Pa, N/m^3, m"
+range: "all arguments >= 0; b > 0"
+errors: "OutOfRange, NotFinite"
+settings: "none"
+derivatives: "Nc Pc; Nq Pq; 0.5 B Ng Pg; ...: exact"
+citation: "UFC 3-220-20 (16 January 2025), Eq. 5-15; read: direct"

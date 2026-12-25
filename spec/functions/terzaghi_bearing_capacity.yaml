@@ -1,0 +1,9 @@
+name: terzaghi_bearing_capacity
+signature: pub fn terzaghi_bearing_capacity(c: f64, q: f64, gamma: f64, b: f64, phi: f64, shape: TerzaghiShape, local_shear: bool) -> Result<Bearing, Error>
+formula: "q_ult = c Nc sc + q Nq + 0.5 gamma B Ng sg; Nq = exp((3 pi/2 - phi) tan phi)/(1 - sin phi); Nc = (Nq - 1) cot phi, 3 pi/2 + 1 at phi = 0; Ng by interpolation of ln Ng of Table 5-2; local shear: c and tan phi times local_shear_fraction"
+units: "Pa, N/m^3, m, rad"
+range: "c, q, gamma >= 0; b > 0; 0 <= phi < pi/2; 0 < local_shear_fraction <= 1; the table covers 0 to 50 degrees"
+errors: "OutOfRange, NotFinite"
+settings: "local_shear_fraction"
+derivatives: "exact (forward-mode differentiation of the formula); Ng has a corner at each node of the table"
+citation: "UFC 3-220-20 (16 January 2025), Eq. 5-15, Figure 5-5, Tables 5-2, 5-4, 5-5; read: direct"

@@ -1,0 +1,9 @@
+name: hansen_bearing_capacity
+signature: pub fn hansen_bearing_capacity(c: f64, q: f64, gamma: f64, b: f64, l: f64, df: f64, phi: f64, v: f64, h: f64, ca: f64, eta: f64, beta: f64) -> Result<Bearing, Error>
+formula: "phi > 0: Table 5-8 (Nq = Kp exp(pi tan phi), Nc, Ng = 1.5 (Nq - 1) tan phi, shape, depth, inclination, base and ground factors); phi = 0: Table 5-7 with the additive factor 1 + sc + dc - ic - bc - gc (Eq. 5-21)"
+units: "Pa, N/m^3, m, N, rad"
+range: "c, q, gamma, df, h, ca >= 0; b, l, v > 0 (l = infinity is a strip); 0 <= phi, eta, beta < pi/2; 0.5 h/(v + A' ca cot phi) < 1"
+errors: "OutOfRange, NotFinite"
+settings: "none"
+derivatives: "exact (forward-mode differentiation)"
+citation: "UFC 3-220-20 (16 January 2025), Eq. 5-15 to 5-21, Tables 5-7 and 5-8; read: direct"

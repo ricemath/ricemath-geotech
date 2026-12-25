@@ -1,0 +1,9 @@
+name: net_factor_of_safety
+signature: pub fn net_factor_of_safety(q_ult: f64, q_applied: f64, q0: f64) -> Result<f64, Error>
+formula: "FS = (q_ult - q0)/(q_applied - q0), q0 the overburden pressure at the base"
+units: "Pa"
+range: "q_ult, q0 >= 0; q_applied > q0"
+errors: "OutOfRange, NotFinite"
+settings: "none"
+derivatives: "exact"
+citation: "derived from the definition of the net pressure (no source text read); read: none"

@@ -1,0 +1,9 @@
+name: meyerhof_bearing_capacity
+signature: pub fn meyerhof_bearing_capacity(c: f64, q: f64, gamma: f64, b: f64, l: f64, df: f64, phi: f64, theta: f64) -> Result<Bearing, Error>
+formula: "q_ult = c Nc Pc + q Nq Pq + 0.5 gamma B Ng Pg; Nq = Kp exp(pi tan phi); Nc = (Nq - 1) cot phi (pi + 2 at 0); Ng = (Nq - 1) tan(1.4 phi); shape, depth and inclination factors of Table 5-6; no shape factor with an inclined load"
+units: "Pa, N/m^3, m, rad"
+range: "c, q, gamma, df >= 0; 0 < b <= l (infinity is a strip); 0 <= phi < pi/2; 0 <= theta < pi/2 and theta <= phi when phi > 0"
+errors: "OutOfRange, NotFinite"
+settings: "none"
+derivatives: "exact (forward-mode differentiation); the derivative at phi = 0 or theta = 0 is that of the branch that applies"
+citation: "UFC 3-220-20 (16 January 2025), Eq. 5-15, Table 5-6; read: direct"

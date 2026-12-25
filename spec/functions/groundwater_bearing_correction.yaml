@@ -1,0 +1,9 @@
+name: groundwater_bearing_correction
+signature: pub fn groundwater_bearing_correction(gamma: f64, gamma_sat: f64, df: f64, b: f64, dw: f64) -> Result<GroundwaterCorrection, Error>
+formula: "dw <= Df: q = gamma dw + gamma'(Df - dw), weight gamma'; Df < dw < Df + B: q = gamma Df, weight gamma' + (dw - Df)/B (gamma - gamma'); deeper: q = gamma Df, weight gamma; gamma' = gamma_sat - gamma_w"
+units: "N/m^3, m, Pa"
+range: "gamma > 0; gamma_sat > unit weight of water; df, dw >= 0; b > 0"
+errors: "OutOfRange, NotFinite"
+settings: "unit_weight_water"
+derivatives: "exact; continuous in value at both limits, the derivative has a corner there"
+citation: "derived from hydrostatic pressure and the cases of UFC 3-220-20 (16 January 2025), section 5-3.2 and Figure 5-6 (cases read as text: partial); read: none for the equations"
