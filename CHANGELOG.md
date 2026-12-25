@@ -17,3 +17,4 @@
 - Module `slope`: ordinary and simplified Bishop methods of slices, and a helper that cuts a circle into slices.
 - Module `liquefaction`: cyclic stress ratio, magnitude scaling factor with the NCEER sets and the liquefaction factor of safety, with the setting `equivalent_stress_fraction`; the CRR curve is left out.
 - Module `batch`: batch calls with scalar kernels (slices in, slices out, typed length errors) for seven soil functions; the results have the same bits as the plain functions.
+- Gate: a build for a microcontroller (`thumbv7em-none-eabihf`, without `std`, with and without `simd`).
