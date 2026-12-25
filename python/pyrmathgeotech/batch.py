@@ -76,11 +76,10 @@ def _make(base: str, names: tuple[str, ...], with_settings: bool):
         return out
 
     fn.__name__ = f"{base}_batch"
-    fn.__doc__ = f"`{base}` for whole columns ({', '.join(names)}); gives `array.array('d')`.\n\n" "    A column is a list, an `array.array` or any buffer object. On an invalid element the\n" "    error has the attribute `index`."
+    fn.__doc__ = f"`{base}` for whole columns ({', '.join(names)}); gives `array.array('d')`.\n\n" "    A column is a list, an `array.array` or any buffer object. On an invalid element the\n" "    error has the attribute `index`."  # noqa: V101
     return fn
 
 
-__all__: list[str] = []
+__all__ = [f"{_b}_batch" for _b in sorted(_BATCH)]
 for _base, (_names, _ws) in sorted(_BATCH.items()):
     globals()[f"{_base}_batch"] = _make(_base, _names, _ws)
-    __all__.append(f"{_base}_batch")
