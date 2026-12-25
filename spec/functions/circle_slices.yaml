@@ -1,0 +1,9 @@
+name: circle_slices
+signature: pub fn circle_slices(height: f64, beta: f64, xc: f64, yc: f64, radius: f64, x_left: f64, x_right: f64, gamma: f64, c: f64, phi: f64, ru: f64, out: &mut [Slice]) -> Result<(), Error>
+formula: "slice of width b at x: W = gamma h b, alpha = asin((xc - x)/R), u = ru gamma h"
+units: "lengths in m, gamma in N/m^3, c in Pa, angles in rad"
+range: "height > 0, 0 < beta < pi/2, radius > 0, x_left < x_right, gamma > 0, c >= 0, 0 <= phi < pi/2, 0 <= ru <= 1"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "none (a helper)"
+citation: "geometry of a circle under a straight slope (tools/oracle/slices.py); read: none"

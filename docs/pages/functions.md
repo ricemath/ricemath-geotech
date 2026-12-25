@@ -210,4 +210,6 @@ assert!((f - 1.7591150307).abs() < 1e-9);
 
 Functions: `infinite_slope_safety(beta, h, gamma, c, phi)` and `infinite_slope_safety_water(beta, h, gamma, gamma_sat, gamma_w, c, phi, m)`, each with the forms `_u` and `_propagate`. Neither uses a setting.
 
+Slices: `fellenius_slices(slices)` (ordinary method), `bishop_simplified_slices(slices, max_iterations, tolerance)` (iteration; the outcome has `factor`, `iterations`, `converged` and `low_m_a`, a flag for `m_a` below 0.2) and the helper `circle_slices(...)`, which cuts a circle under a straight slope into slices in a caller buffer (`&mut [Slice]`; the weight uses the ground height at the middle of each slice). A `Slice` has `weight`, `width`, `alpha`, `u`, `c` and `phi`. The forms `_u` and `_propagate` take a standard deviation and, for `_propagate`, a gradient buffer for each slice. One slice with `u = 0` and `c = 0` gives `tan(phi)/tan(alpha)` in both methods. Example: a 5 m high slope of 35 degrees, a circle of radius 9.5 m with centre (3, 9) m, 12 slices, 18 kN/m^3, c = 5 kPa, phi = 25 degrees and `ru = 0.2` give F = 3.69 (ordinary) and 3.86 (Bishop); with 5 % on c and 0.03 rad on phi for each slice, the standard deviation comes from `bishop_simplified_slices_u`.
+
 When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.

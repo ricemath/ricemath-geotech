@@ -9,6 +9,7 @@
     clippy::similar_names,
     clippy::too_many_arguments,
     clippy::needless_range_loop,
+    clippy::cast_precision_loss,
     clippy::doc_markdown,
     clippy::suboptimal_flops,
     clippy::neg_cmp_op_on_partial_ord,
@@ -859,7 +860,7 @@ pub fn circle_slices(
     }
     positive(gamma, "gamma")?;
     nonneg(c, "c")?;
-    if !(phi.is_finite() && phi >= 0.0 && phi < FRAC_PI_2) {
+    if !(phi.is_finite() && (0.0..FRAC_PI_2).contains(&phi)) {
         return Err(bad("phi"));
     }
     within(ru, 0.0, 1.0, "ru")?;
