@@ -155,3 +155,43 @@ assert!((at_rest_coefficient(phi, 4.0).unwrap() - 1.0).abs() < 1e-12);
 ```
 
 When not to use this: a wall that people depend on, water behind the wall, or anchored walls. Use the full manual.
+
+## Module `settlement`: stress under loads, consolidation and settlement
+
+This module computes how much a load adds to the stress in the ground, how fast a clay layer consolidates under it
+and how far the ground settles. A person who checks a footing or an embankment by hand needs it. No function uses a
+setting, so no function has a `_with` form: each has the plain call, `_u` and `_propagate` (exact derivatives).
+
+| Function | What it computes |
+|---|---|
+| `point_load_stress(load, r, z)`, `line_load_stress(load, x, z)` | Boussinesq stress under a point load and a line load, Pa |
+| `strip_load_stress(q, x, z, b)` | stress at the horizontal distance `x` from the centre line of a strip of width `b` |
+| `circular_load_stress(q, z, a)`, `circular_load_stress_at(q, z, r, a)` | stress under the centre of a circle, and at the distance `r` from the centre (an integral over the angle, error below 1e-11 q for `z >= 0.02 a`) |
+| `rectangular_corner_stress(q, b, l, z)`, `rectangular_load_stress(q, b, l, x, y, z)` | Newmark's corner stress (`I` below 0.25), and the stress at any point by four signed corners |
+| `primary_consolidation_settlement(h, e0, cc, cr, sigma0, d_sigma, pc)` | the part below and the part above the preconsolidation pressure; `pc` below `sigma0` is an error |
+| `consolidation_time_factor(cv, t, h_dr)` | `T = cv t / h_dr^2` |
+| `degree_of_consolidation(tv)`, `time_factor_from_degree(u)`, `degree_of_consolidation_at_depth(z_over_h, tv)` | Terzaghi's series (resummed for `T < 0.2`, so all digits hold), its inverse and the value at a depth (`z/H` from 0 to 2) |
+| `degree_of_consolidation_hand(tv)` | the two short hand forms; the largest difference from the series is in the expansion note |
+| `immediate_elastic_settlement(q, b, es, nu, influence)`, `corner_influence_factor(l_over_b)`, `centre_influence_factor(l_over_b)` | `q B (1 - nu^2) I / Es`, and the factor `I` of a flexible rectangle on a deep layer |
+| `secondary_compression_settlement(c_alpha, e_p, h, t1, t2)` | `Ca H/(1 + ep) log10(t2/t1)` |
+
+Rectangles: the load covers `0 <= X <= b`, `0 <= Y <= l`; the point `(x, y)` is in the same frame and may be outside.
+`primary_consolidation_settlement_u` gives the warning `near_limit` (input `d_sigma`) when `sigma0 + d_sigma` is
+within two standard deviations of `pc`: the value is continuous there and the slope changes, so the larger
+standard deviation of the two sides is used. `degree_of_consolidation_hand_u` gives `Unavailable` near its change of
+form (the value has a step there). A derivative that is not finite (`degree_of_consolidation` at `tv = 0`) gives
+`Unavailable` in the `_u` and `_propagate` forms.
+
+Worked example (`cargo run --example settlement`): a 150 kPa load on a 2 m square footing adds 26 841 Pa at 3 m
+under its centre. For a 4 m clay layer with e0 = 0.8 +/- 0.05, Cc = 0.3 +/- 0.03, Cr = 0.05 +/- 0.01,
+sigma0 = 60 kPa, pc = 80 +/- 8 kPa and a stress increase with a 10 % standard deviation, the primary settlement is
+0.0376 +/- 0.0260 m (with the warning `near_limit: d_sigma`, because the final stress is near `pc`). The time factor
+for 90 % consolidation is 0.8481.
+
+```rust
+use ricemath_geotech::settlement::{circular_load_stress, rectangular_corner_stress};
+assert!((rectangular_corner_stress(1.0, 1.0, 1.0, 1.0).unwrap() - 0.17522148257).abs() < 1e-10);
+assert!((circular_load_stress(1.0, 1.0, 1.0).unwrap() - 0.646446609407).abs() < 1e-10);
+```
+
+When not to use this: soft or layered ground where strains are large, or loads that change fast. Use field data.
