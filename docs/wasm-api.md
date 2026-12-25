@@ -28,3 +28,10 @@ block of the size that the call gives in `needed`.
 
 `cargo test -p ricemath-geotech-wasm` runs the block tests on the host. `node wasm/tests/replay.mjs` replays
 `tests/data/*.tsv` (the rows of plain calls) and `spec/config_cases.tsv` through the built file.
+
+## JavaScript package
+
+`wasm/js/` is the package `@ricemath/geotech` (not published). It wraps the exports above: the user page is
+`wasm/js/README.md`. `tools/gen_wasm_js.py` writes `wasm/js/generated.mjs`, `functions.mjs` and `index.d.ts` from the
+C header; run it after each change of an export (the gate checks that the files are current). The gate also runs
+`tsc -p wasm/js/tsconfig.json` (strict), `node wasm/js/tests/api.test.mjs` and `node wasm/js/tests/readme.test.mjs`.
