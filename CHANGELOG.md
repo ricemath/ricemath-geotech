@@ -10,4 +10,5 @@
 - Module `wall`: Rankine, Coulomb, at-rest and Mononobe-Okabe earth pressure coefficients, Rankine lateral force with the tension zone, and gravity wall stability with the base pressure.
 - Module `settlement`: stress under point, line, strip, circular and rectangular loads, primary and secondary settlement, the time rate of consolidation (series with exact small-time form) and immediate elastic settlement.
 - Module `slope` (first part): infinite slope safety factor, dry and with a water table and seepage.
+- Module `pile`: alpha and beta side resistance, tip resistance, total and allowable load, block and group capacity (UFC 3-220-20 chapter 6).
 - Module `slope`: ordinary and simplified Bishop methods of slices, and a helper that cuts a circle into slices.

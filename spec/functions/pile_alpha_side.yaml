@@ -1,0 +1,9 @@
+name: pile_alpha_side
+signature: pub fn pile_alpha_side(alpha: f64, cu: f64, p: f64, l: f64) -> Result<f64, Error>
+formula: "Q = alpha cu p L"
+units: "N; cu in Pa, p and l in m"
+range: "alpha >= 0, cu >= 0, p > 0, l > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode"
+citation: "UFC 3-220-20 (2025), Eq. 6-8, printed page 416; read: direct"

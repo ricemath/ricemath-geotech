@@ -1,0 +1,9 @@
+name: pile_allowable_load
+signature: pub fn pile_allowable_load(q_ult: f64, fs: f64) -> Result<f64, Error>
+formula: "Q_all = Q_ult / FS"
+units: "N"
+range: "q_ult >= 0, fs > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode"
+citation: "definition of the allowable load; factors of safety in UFC 3-220-20 (2025) Table 6-12; read: direct"

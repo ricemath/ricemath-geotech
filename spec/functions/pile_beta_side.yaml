@@ -1,0 +1,9 @@
+name: pile_beta_side
+signature: pub fn pile_beta_side(beta: f64, sigma_v_eff: f64, p: f64, l: f64) -> Result<f64, Error>
+formula: "Q = beta sigma_v' p L"
+units: "N; sigma_v_eff in Pa, p and l in m"
+range: "beta >= 0, sigma_v_eff >= 0, p > 0, l > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode"
+citation: "UFC 3-220-20 (2025), Eq. 6-7, printed page 412; read: direct"
