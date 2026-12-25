@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import ctypes
 from collections.abc import Sequence
-from typing import NamedTuple
+from itertools import chain
+from typing import Any, NamedTuple
 
 from . import _native as _n
 from ._call import UncertainC, _fn, to_uncertain
@@ -18,14 +19,14 @@ _D, _DP, _P, _SZ = ctypes.c_double, ctypes.POINTER(ctypes.c_double), ctypes.c_vo
 _DET = ctypes.POINTER(_n.Detail)
 
 
-def _struct(fields: str, ints: str = "") -> type:
+def _struct(fields: str, ints: str = "") -> Any:
     kinds = [(f, _D) for f in fields.split()] + [(f, ctypes.c_int32) for f in ints.split()]
     return type("S", (ctypes.Structure,), {"_fields_": kinds})
 
 
 def _arr(name: str, xs: Sequence[float]):
     try:
-        return (_D * len(xs))(*[float(x) for x in xs])
+        return (_D * len(xs))(*[x for x in xs])
     except (TypeError, ValueError):
         raise TypeError(f"argument {name}: a sequence of numbers is needed") from None
 
@@ -133,7 +134,7 @@ def _slices(slices: Sequence[Slice]):
     arr = (_SliceC * len(slices))()
     for i, s in enumerate(slices):
         for field, v in zip(Slice._fields, s):
-            setattr(arr[i], field, float(v))
+            setattr(arr[i], field, v)
     return arr
 
 
@@ -185,7 +186,7 @@ def retaining_wall_stability(forces: Sequence[WallForce], b: float, base_frictio
     arr = (_WallForceC * len(forces))()
     for i, f in enumerate(forces):
         for field, v in zip(WallForce._fields, f):
-            setattr(arr[i], field, float(v))
+            setattr(arr[i], field, v)
     out = _WallStabC()
     _go("retaining_wall_stability", [ctypes.POINTER(_WallForceC), _SZ, _D, _D, _D, _D,
                                      ctypes.POINTER(_WallStabC)],
@@ -239,7 +240,7 @@ def _terzaghi_u(args, sh, ls, s, calibration, correlation):
     _go("terzaghi_bearing_capacity_propagate",
         [_P, _DP, _DP, _DP] + [ctypes.c_int32] * 2 + [ctypes.POINTER(UncertainC), _DP],
         s._ptr, _arr("values", [m.value for m in ms]), _arr("std_devs", [m.std_dev for m in ms]),
-        _arr("correlation", [x for r in rows for x in r]), sh, ls, ctypes.byref(out), grad)
+        _arr("correlation", list(chain.from_iterable(rows))), sh, ls, ctypes.byref(out), grad)
     return to_uncertain(out, tuple(grad))
 
 
@@ -250,7 +251,7 @@ def magnitude_scaling_factor_set(m: float, calibration: str, *,
     key = calibration.encode("utf-8")
     out = _D()
     _go("magnitude_scaling_factor_set", [_D, ctypes.c_char_p, _SZ, _DP],
-        float(m), key, len(key), ctypes.byref(out))
+        m, key, len(key), ctypes.byref(out))
     return out.value
 
 
@@ -259,7 +260,7 @@ def pile_total_capacity(side: Sequence[float], tip: float, *,
     """Total pile capacity (N): the sum of the side resistances (N) and the tip resistance (N).
     Source: sum of the parts. Example: pile_total_capacity([100.0, 200.0], 50.0)"""
     out = _D()
-    _go("pile_total_capacity", [_DP, _SZ, _D, _DP], _arr("side", side), len(side), float(tip),
+    _go("pile_total_capacity", [_DP, _SZ, _D, _DP], _arr("side", side), len(side), tip,
         ctypes.byref(out))
     return out.value
 

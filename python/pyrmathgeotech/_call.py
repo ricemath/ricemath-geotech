@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import ctypes
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from itertools import starmap
+from typing import Any
 
 from . import _native as _n
 from .errors import from_status
@@ -19,11 +21,11 @@ class UncertainC(ctypes.Structure):
                 ("warning_input", ctypes.c_char * 32)]
 
 
-_structs: dict[str, type] = {}
-_fns: dict[tuple[str, str], object] = {}
+_structs: dict[str, Any] = {}
+_fns: dict[tuple[str, str], Callable[..., Any]] = {}
 
 
-def struct_type(c_name: str, fields: list) -> type:
+def struct_type(c_name: str, fields: list) -> Any:
     if c_name not in _structs:
         kinds = {"double": _D, "int32_t": ctypes.c_int32, "uint32_t": ctypes.c_uint32}
         _structs[c_name] = type(c_name, (ctypes.Structure,),
@@ -31,7 +33,7 @@ def struct_type(c_name: str, fields: list) -> type:
     return _structs[c_name]
 
 
-def _fn(symbol: str, argtypes: list):
+def _fn(symbol: str, argtypes: list) -> Callable[..., Any]:
     key = (symbol, repr(argtypes))
     if key not in _fns:
         fn = getattr(_n.lib, "rm_geotech_" + symbol)
@@ -53,7 +55,7 @@ def to_uncertain(c: UncertainC, gradient=None) -> Uncertain:
 
 
 def run(name: str, args: tuple, settings: Settings | None,
-        correlation: Sequence[Sequence[float]] | None):
+        correlation: Sequence[Sequence[float]] | None) -> Any:
     from . import functions as f  # late: functions.py imports this module
 
     form = f.FORMS[name]
@@ -65,7 +67,7 @@ def run(name: str, args: tuple, settings: Settings | None,
         return _run_uncertain(name, form, names, args, s, correlation, d)
     if correlation is not None:
         raise TypeError("correlation= needs at least one Uncertain argument")
-    vals = [_num(n, a) for n, a in zip(names, args)]
+    vals = list(starmap(_num, zip(names, args)))
     out_t = form["out"]
     out = _D() if out_t == "double" else struct_type(out_t, f.SHAPES[out_t])()
     sym = form["with"] or name
@@ -80,7 +82,7 @@ def run(name: str, args: tuple, settings: Settings | None,
     return cls(*[getattr(out, n) for n, _ in f.SHAPES[out_t]])
 
 
-def _run_uncertain(name, form, names, args, s, correlation, d):
+def _run_uncertain(name, form, names, args, s, correlation, d) -> Uncertain:
     measured = [a if isinstance(a, Uncertain) else Uncertain(_num(n, a)) for n, a in zip(names, args)]
     out = UncertainC()
     if correlation is not None:
@@ -92,7 +94,7 @@ def _run_uncertain(name, form, names, args, s, correlation, d):
             raise ValueError(f"correlation must be a {n}x{n} matrix")
         arr = (_D * n)
         values, sds = arr(*[m.value for m in measured]), arr(*[m.std_dev for m in measured])
-        corr = (_D * (n * n))(*[float(x) for r in rows for x in r])
+        corr = (_D * (n * n))(*[x for r in rows for x in r])
         grad = arr()
         lead = form["propagate_settings"]
         types = ([ctypes.c_void_p] if lead else []) + [_DP, _DP, _DP, ctypes.POINTER(UncertainC), _DP,
