@@ -1,0 +1,1 @@
+- fix lint: setattr removed, __all__ via append, vulture whitelist python/vulture_whitelist.py; CHANGELOG had no markers; excel-xll not started (PARTIAL)
