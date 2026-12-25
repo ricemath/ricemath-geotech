@@ -108,23 +108,108 @@ fn settlement_reference_rows_through_the_exports() {
     let mut n = 0;
     for (name, x) in rows("settlement") {
         match name.as_str() {
-            "point_load_stress" => both!(rm_geotech_point_load_stress, settlement::point_load_stress, x, [0, 1, 2]),
-            "line_load_stress" => both!(rm_geotech_line_load_stress, settlement::line_load_stress, x, [0, 1, 2]),
-            "strip_load_stress" => both!(rm_geotech_strip_load_stress, settlement::strip_load_stress, x, [0, 1, 2, 3]),
-            "circular_load_stress" => both!(rm_geotech_circular_load_stress, settlement::circular_load_stress, x, [0, 1, 2]),
-            "circular_load_stress_at" => both!(rm_geotech_circular_load_stress_at, settlement::circular_load_stress_at, x, [0, 1, 2, 3]),
-            "rectangular_corner_stress" => both!(rm_geotech_rectangular_corner_stress, settlement::rectangular_corner_stress, x, [0, 1, 2, 3]),
-            "rectangular_load_stress" => both!(rm_geotech_rectangular_load_stress, settlement::rectangular_load_stress, x, [0, 1, 2, 3, 4, 5]),
-            "primary_consolidation_settlement" => both!(rm_geotech_primary_consolidation_settlement, settlement::primary_consolidation_settlement, x, [0, 1, 2, 3, 4, 5, 6]),
-            "consolidation_time_factor" => both!(rm_geotech_consolidation_time_factor, settlement::consolidation_time_factor, x, [0, 1, 2]),
-            "degree_of_consolidation" => both!(rm_geotech_degree_of_consolidation, settlement::degree_of_consolidation, x, [0]),
-            "time_factor_from_degree" => both!(rm_geotech_time_factor_from_degree, settlement::time_factor_from_degree, x, [0]),
-            "degree_of_consolidation_at_depth" => both!(rm_geotech_degree_of_consolidation_at_depth, settlement::degree_of_consolidation_at_depth, x, [0, 1]),
-            "degree_of_consolidation_hand" => both!(rm_geotech_degree_of_consolidation_hand, settlement::degree_of_consolidation_hand, x, [0]),
-            "immediate_elastic_settlement" => both!(rm_geotech_immediate_elastic_settlement, settlement::immediate_elastic_settlement, x, [0, 1, 2, 3, 4]),
-            "corner_influence_factor" => both!(rm_geotech_corner_influence_factor, settlement::corner_influence_factor, x, [0]),
-            "centre_influence_factor" => both!(rm_geotech_centre_influence_factor, settlement::centre_influence_factor, x, [0]),
-            "secondary_compression_settlement" => both!(rm_geotech_secondary_compression_settlement, settlement::secondary_compression_settlement, x, [0, 1, 2, 3, 4]),
+            "point_load_stress" => both!(
+                rm_geotech_point_load_stress,
+                settlement::point_load_stress,
+                x,
+                [0, 1, 2]
+            ),
+            "line_load_stress" => both!(
+                rm_geotech_line_load_stress,
+                settlement::line_load_stress,
+                x,
+                [0, 1, 2]
+            ),
+            "strip_load_stress" => both!(
+                rm_geotech_strip_load_stress,
+                settlement::strip_load_stress,
+                x,
+                [0, 1, 2, 3]
+            ),
+            "circular_load_stress" => both!(
+                rm_geotech_circular_load_stress,
+                settlement::circular_load_stress,
+                x,
+                [0, 1, 2]
+            ),
+            "circular_load_stress_at" => both!(
+                rm_geotech_circular_load_stress_at,
+                settlement::circular_load_stress_at,
+                x,
+                [0, 1, 2, 3]
+            ),
+            "rectangular_corner_stress" => both!(
+                rm_geotech_rectangular_corner_stress,
+                settlement::rectangular_corner_stress,
+                x,
+                [0, 1, 2, 3]
+            ),
+            "rectangular_load_stress" => both!(
+                rm_geotech_rectangular_load_stress,
+                settlement::rectangular_load_stress,
+                x,
+                [0, 1, 2, 3, 4, 5]
+            ),
+            "primary_consolidation_settlement" => both!(
+                rm_geotech_primary_consolidation_settlement,
+                settlement::primary_consolidation_settlement,
+                x,
+                [0, 1, 2, 3, 4, 5, 6]
+            ),
+            "consolidation_time_factor" => both!(
+                rm_geotech_consolidation_time_factor,
+                settlement::consolidation_time_factor,
+                x,
+                [0, 1, 2]
+            ),
+            "degree_of_consolidation" => both!(
+                rm_geotech_degree_of_consolidation,
+                settlement::degree_of_consolidation,
+                x,
+                [0]
+            ),
+            "time_factor_from_degree" => both!(
+                rm_geotech_time_factor_from_degree,
+                settlement::time_factor_from_degree,
+                x,
+                [0]
+            ),
+            "degree_of_consolidation_at_depth" => both!(
+                rm_geotech_degree_of_consolidation_at_depth,
+                settlement::degree_of_consolidation_at_depth,
+                x,
+                [0, 1]
+            ),
+            "degree_of_consolidation_hand" => both!(
+                rm_geotech_degree_of_consolidation_hand,
+                settlement::degree_of_consolidation_hand,
+                x,
+                [0]
+            ),
+            "immediate_elastic_settlement" => both!(
+                rm_geotech_immediate_elastic_settlement,
+                settlement::immediate_elastic_settlement,
+                x,
+                [0, 1, 2, 3, 4]
+            ),
+            "corner_influence_factor" => both!(
+                rm_geotech_corner_influence_factor,
+                settlement::corner_influence_factor,
+                x,
+                [0]
+            ),
+            "centre_influence_factor" => both!(
+                rm_geotech_centre_influence_factor,
+                settlement::centre_influence_factor,
+                x,
+                [0]
+            ),
+            "secondary_compression_settlement" => both!(
+                rm_geotech_secondary_compression_settlement,
+                settlement::secondary_compression_settlement,
+                x,
+                [0, 1, 2, 3, 4]
+            ),
             _ => continue,
         }
         n += 1;
@@ -137,22 +222,62 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports() {
     let mut n = 0;
     for (name, x) in rows("slope") {
         match name.as_str() {
-            "infinite_slope_safety" => both!(rm_geotech_infinite_slope_safety, slope::infinite_slope_safety, x, [0, 1, 2, 3, 4]),
-            "infinite_slope_safety_water" => both!(rm_geotech_infinite_slope_safety_water, slope::infinite_slope_safety_water, x, [0, 1, 2, 3, 4, 5, 6, 7]),
+            "infinite_slope_safety" => both!(
+                rm_geotech_infinite_slope_safety,
+                slope::infinite_slope_safety,
+                x,
+                [0, 1, 2, 3, 4]
+            ),
+            "infinite_slope_safety_water" => both!(
+                rm_geotech_infinite_slope_safety_water,
+                slope::infinite_slope_safety_water,
+                x,
+                [0, 1, 2, 3, 4, 5, 6, 7]
+            ),
             _ => continue,
         }
         n += 1;
     }
     for (name, x) in rows("pile") {
         match name.as_str() {
-            "pile_alpha_side" => both!(rm_geotech_pile_alpha_side, pile::pile_alpha_side, x, [0, 1, 2, 3]),
+            "pile_alpha_side" => both!(
+                rm_geotech_pile_alpha_side,
+                pile::pile_alpha_side,
+                x,
+                [0, 1, 2, 3]
+            ),
             "pile_beta" => both!(rm_geotech_pile_beta, pile::pile_beta, x, [0, 1]),
-            "pile_beta_side" => both!(rm_geotech_pile_beta_side, pile::pile_beta_side, x, [0, 1, 2, 3]),
+            "pile_beta_side" => both!(
+                rm_geotech_pile_beta_side,
+                pile::pile_beta_side,
+                x,
+                [0, 1, 2, 3]
+            ),
             "pile_tip" => both!(rm_geotech_pile_tip, pile::pile_tip, x, [0, 1, 2, 3, 4]),
-            "pile_allowable_load" => both!(rm_geotech_pile_allowable_load, pile::pile_allowable_load, x, [0, 1]),
-            "pile_alpha_transition" => both!(rm_geotech_pile_alpha_transition, pile::pile_alpha_transition, x, [0, 1, 2, 3]),
-            "pile_block_capacity" => both!(rm_geotech_pile_block_capacity, pile::pile_block_capacity, x, [0, 1, 2, 3, 4]),
-            "pile_group_capacity" => both!(rm_geotech_pile_group_capacity, pile::pile_group_capacity, x, [0, 1, 2, 3]),
+            "pile_allowable_load" => both!(
+                rm_geotech_pile_allowable_load,
+                pile::pile_allowable_load,
+                x,
+                [0, 1]
+            ),
+            "pile_alpha_transition" => both!(
+                rm_geotech_pile_alpha_transition,
+                pile::pile_alpha_transition,
+                x,
+                [0, 1, 2, 3]
+            ),
+            "pile_block_capacity" => both!(
+                rm_geotech_pile_block_capacity,
+                pile::pile_block_capacity,
+                x,
+                [0, 1, 2, 3, 4]
+            ),
+            "pile_group_capacity" => both!(
+                rm_geotech_pile_group_capacity,
+                pile::pile_group_capacity,
+                x,
+                [0, 1, 2, 3]
+            ),
             _ => continue,
         }
         n += 1;
@@ -163,20 +288,44 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports() {
             // the first input is the equivalent stress fraction (the default 0.65)
             "cyclic_stress_ratio" => {
                 assert_eq!(x[0], 0.65);
-                both!(rm_geotech_cyclic_stress_ratio, liquefaction::cyclic_stress_ratio, x, [1, 2, 3, 4]);
+                both!(
+                    rm_geotech_cyclic_stress_ratio,
+                    liquefaction::cyclic_stress_ratio,
+                    x,
+                    [1, 2, 3, 4]
+                );
                 let mut out = f64::NAN;
                 let mut d = blank();
                 let st = unsafe {
                     rm_geotech_cyclic_stress_ratio_with(
                         std::ptr::from_ref(&s).cast::<c_void>(),
-                        x[1], x[2], x[3], x[4], &raw mut out, &raw mut d,
+                        x[1],
+                        x[2],
+                        x[3],
+                        x[4],
+                        &raw mut out,
+                        &raw mut d,
                     )
                 };
                 assert_eq!(st, RM_GEOTECH_OK);
-                same(out, liquefaction::cyclic_stress_ratio_with(&s, x[1], x[2], x[3], x[4]).unwrap(), "csr_with");
+                same(
+                    out,
+                    liquefaction::cyclic_stress_ratio_with(&s, x[1], x[2], x[3], x[4]).unwrap(),
+                    "csr_with",
+                );
             }
-            "magnitude_scaling_factor" => both!(rm_geotech_magnitude_scaling_factor, liquefaction::magnitude_scaling_factor, x, [0, 1]),
-            "liquefaction_safety" => both!(rm_geotech_liquefaction_safety, liquefaction::liquefaction_safety, x, [0, 1, 2]),
+            "magnitude_scaling_factor" => both!(
+                rm_geotech_magnitude_scaling_factor,
+                liquefaction::magnitude_scaling_factor,
+                x,
+                [0, 1]
+            ),
+            "liquefaction_safety" => both!(
+                rm_geotech_liquefaction_safety,
+                liquefaction::liquefaction_safety,
+                x,
+                [0, 1, 2]
+            ),
             _ => continue,
         }
         n += 1;
@@ -195,12 +344,28 @@ fn slice_rows_through_the_exports() {
                 let mut d = blank();
                 if name == "fellenius_slices" {
                     let mut out = f64::NAN;
-                    let st = unsafe { rm_geotech_fellenius_slices(cs.as_ptr(), cs.len(), &raw mut out, &raw mut d) };
+                    let st = unsafe {
+                        rm_geotech_fellenius_slices(cs.as_ptr(), cs.len(), &raw mut out, &raw mut d)
+                    };
                     assert_eq!(st, RM_GEOTECH_OK);
                     same(out, slope::fellenius_slices(&rs).unwrap(), "fellenius");
                 } else {
-                    let mut o = rm_geotech_bishop_outcome { factor: f64::NAN, iterations: 0, converged: 9, low_m_a: 9 };
-                    let st = unsafe { rm_geotech_bishop_simplified_slices(cs.as_ptr(), cs.len(), 100, 1e-13, &raw mut o, &raw mut d) };
+                    let mut o = rm_geotech_bishop_outcome {
+                        factor: f64::NAN,
+                        iterations: 0,
+                        converged: 9,
+                        low_m_a: 9,
+                    };
+                    let st = unsafe {
+                        rm_geotech_bishop_simplified_slices(
+                            cs.as_ptr(),
+                            cs.len(),
+                            100,
+                            1e-13,
+                            &raw mut o,
+                            &raw mut d,
+                        )
+                    };
                     assert_eq!(st, RM_GEOTECH_OK);
                     let want = slope::bishop_simplified_slices(&rs, 100, 1e-13).unwrap();
                     same(o.factor, want.factor, "bishop");
@@ -212,11 +377,29 @@ fn slice_rows_through_the_exports() {
             "circle_fellenius" | "circle_bishop" => {
                 let k = x[11] as usize;
                 let mut rs = vec![Slice::default(); k];
-                slope::circle_slices(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], &mut rs).unwrap();
+                slope::circle_slices(
+                    x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], &mut rs,
+                )
+                .unwrap();
                 let mut cs = vec![rm_geotech_slice::default(); k];
                 let mut d = blank();
                 let st = unsafe {
-                    rm_geotech_circle_slices(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], cs.as_mut_ptr(), k, &raw mut d)
+                    rm_geotech_circle_slices(
+                        x[0],
+                        x[1],
+                        x[2],
+                        x[3],
+                        x[4],
+                        x[5],
+                        x[6],
+                        x[7],
+                        x[8],
+                        x[9],
+                        x[10],
+                        cs.as_mut_ptr(),
+                        k,
+                        &raw mut d,
+                    )
                 };
                 assert_eq!(st, RM_GEOTECH_OK);
                 assert_eq!(cs, to_c(&rs));
@@ -267,53 +450,156 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     let sp = std::ptr::from_ref(&s).cast::<c_void>();
     // _with call: a null settings pointer, an invalid value
     assert_eq!(
-        unsafe { rm_geotech_cyclic_stress_ratio_with(std::ptr::null(), 0.2, 1e5, 6e4, 0.9, &raw mut out, &raw mut d) },
+        unsafe {
+            rm_geotech_cyclic_stress_ratio_with(
+                std::ptr::null(),
+                0.2,
+                1e5,
+                6e4,
+                0.9,
+                &raw mut out,
+                &raw mut d,
+            )
+        },
         RM_GEOTECH_ERR_NULL_POINTER
     );
     assert_ne!(
-        unsafe { rm_geotech_cyclic_stress_ratio_with(sp, f64::NAN, 1e5, 6e4, 0.9, &raw mut out, &raw mut d) },
+        unsafe {
+            rm_geotech_cyclic_stress_ratio_with(
+                sp,
+                f64::NAN,
+                1e5,
+                6e4,
+                0.9,
+                &raw mut out,
+                &raw mut d,
+            )
+        },
         RM_GEOTECH_OK
     );
     // a key of a set: an unknown key, a value outside the set, a null key
     let st = |m: f64, k: &str, o: &mut f64, d: &mut rm_geotech_detail| unsafe {
         rm_geotech_magnitude_scaling_factor_set(m, k.as_ptr().cast(), k.len(), o, d)
     };
-    assert_eq!(st(6.0, "nope", &mut out, &mut d), RM_GEOTECH_ERR_CFG_UNKNOWN_SET);
+    assert_eq!(
+        st(6.0, "nope", &mut out, &mut d),
+        RM_GEOTECH_ERR_CFG_UNKNOWN_SET
+    );
     assert_ne!(st(8.0, "nceer_msf_upper", &mut out, &mut d), RM_GEOTECH_OK);
     assert_eq!(
-        unsafe { rm_geotech_magnitude_scaling_factor_set(6.0, std::ptr::null(), 3, &raw mut out, &raw mut d) },
+        unsafe {
+            rm_geotech_magnitude_scaling_factor_set(
+                6.0,
+                std::ptr::null(),
+                3,
+                &raw mut out,
+                &raw mut d,
+            )
+        },
         RM_GEOTECH_ERR_NULL_POINTER
     );
     assert_eq!(st(6.0, "nceer_msf_lower", &mut out, &mut d), RM_GEOTECH_OK);
-    same(out, liquefaction::magnitude_scaling_factor(6.0, -2.56).unwrap(), "msf set");
+    same(
+        out,
+        liquefaction::magnitude_scaling_factor(6.0, -2.56).unwrap(),
+        "msf set",
+    );
     // slices: no slice, a null pointer, a bad Bishop limit, a bad circle
-    let one = [rm_geotech_slice { weight: 100.0, width: 1.0, alpha: 0.4, u: 0.0, c: 0.0, phi: 0.5 }];
+    let one = [rm_geotech_slice {
+        weight: 100.0,
+        width: 1.0,
+        alpha: 0.4,
+        u: 0.0,
+        c: 0.0,
+        phi: 0.5,
+    }];
     let mut o = 12345.0_f64;
-    assert_ne!(unsafe { rm_geotech_fellenius_slices(one.as_ptr(), 0, &raw mut o, &raw mut d) }, RM_GEOTECH_OK);
-    assert_eq!(unsafe { rm_geotech_fellenius_slices(std::ptr::null(), 1, &raw mut o, &raw mut d) }, RM_GEOTECH_ERR_NULL_POINTER);
-    let mut bo = rm_geotech_bishop_outcome { factor: 1.0, iterations: 7, converged: 7, low_m_a: 7 };
-    assert_ne!(unsafe { rm_geotech_bishop_simplified_slices(one.as_ptr(), 1, 0, 1e-9, &raw mut bo, &raw mut d) }, RM_GEOTECH_OK);
+    assert_ne!(
+        unsafe { rm_geotech_fellenius_slices(one.as_ptr(), 0, &raw mut o, &raw mut d) },
+        RM_GEOTECH_OK
+    );
+    assert_eq!(
+        unsafe { rm_geotech_fellenius_slices(std::ptr::null(), 1, &raw mut o, &raw mut d) },
+        RM_GEOTECH_ERR_NULL_POINTER
+    );
+    let mut bo = rm_geotech_bishop_outcome {
+        factor: 1.0,
+        iterations: 7,
+        converged: 7,
+        low_m_a: 7,
+    };
+    assert_ne!(
+        unsafe {
+            rm_geotech_bishop_simplified_slices(one.as_ptr(), 1, 0, 1e-9, &raw mut bo, &raw mut d)
+        },
+        RM_GEOTECH_OK
+    );
     assert_eq!((bo.iterations, bo.converged), (7, 7));
     assert_eq!(o, 12345.0);
     let mut buf = [rm_geotech_slice::default(); 4];
     assert_ne!(
-        unsafe { rm_geotech_circle_slices(-5.0, 0.6, 3.0, 9.0, 9.5, -1.0, 7.0, 1.8e4, 5e3, 0.5, 0.0, buf.as_mut_ptr(), 4, &raw mut d) },
+        unsafe {
+            rm_geotech_circle_slices(
+                -5.0,
+                0.6,
+                3.0,
+                9.0,
+                9.5,
+                -1.0,
+                7.0,
+                1.8e4,
+                5e3,
+                0.5,
+                0.0,
+                buf.as_mut_ptr(),
+                4,
+                &raw mut d,
+            )
+        },
         RM_GEOTECH_OK
     );
     assert_eq!(
-        unsafe { rm_geotech_circle_slices(5.0, 0.6, 3.0, 9.0, 9.5, -1.0, 7.0, 1.8e4, 5e3, 0.5, 0.0, std::ptr::null_mut(), 4, &raw mut d) },
+        unsafe {
+            rm_geotech_circle_slices(
+                5.0,
+                0.6,
+                3.0,
+                9.0,
+                9.5,
+                -1.0,
+                7.0,
+                1.8e4,
+                5e3,
+                0.5,
+                0.0,
+                std::ptr::null_mut(),
+                4,
+                &raw mut d,
+            )
+        },
         RM_GEOTECH_ERR_NULL_POINTER
     );
     // pile total: no pointer, a NaN side
     let nan = [f64::NAN];
-    assert_eq!(unsafe { rm_geotech_pile_total_capacity(std::ptr::null(), 1, 1.0, &raw mut o, &raw mut d) }, RM_GEOTECH_ERR_NULL_POINTER);
     assert_eq!(
-        unsafe { rm_geotech_pile_total_capacity(nan.as_ptr(), 1, 1.0, &raw mut o, &raw mut d) } == RM_GEOTECH_OK,
+        unsafe { rm_geotech_pile_total_capacity(std::ptr::null(), 1, 1.0, &raw mut o, &raw mut d) },
+        RM_GEOTECH_ERR_NULL_POINTER
+    );
+    assert_eq!(
+        unsafe { rm_geotech_pile_total_capacity(nan.as_ptr(), 1, 1.0, &raw mut o, &raw mut d) }
+            == RM_GEOTECH_OK,
         pile::pile_total_capacity(&nan, 1.0).is_ok()
     );
     let two = [1.0e5, 2.0e5];
-    assert_eq!(unsafe { rm_geotech_pile_total_capacity(two.as_ptr(), 2, 5e4, &raw mut o, &raw mut d) }, RM_GEOTECH_OK);
-    same(o, pile::pile_total_capacity(&two, 5e4).unwrap(), "pile total");
+    assert_eq!(
+        unsafe { rm_geotech_pile_total_capacity(two.as_ptr(), 2, 5e4, &raw mut o, &raw mut d) },
+        RM_GEOTECH_OK
+    );
+    same(
+        o,
+        pile::pile_total_capacity(&two, 5e4).unwrap(),
+        "pile total",
+    );
 }
 
 #[test]
@@ -323,7 +609,15 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
         let mut out = f64::NAN;
         let mut d = blank();
         let st = unsafe {
-            rm_geotech_cyclic_stress_ratio_with(std::ptr::from_ref(s).cast(), 0.2, 1e5, 6e4, 0.95, &raw mut out, &raw mut d)
+            rm_geotech_cyclic_stress_ratio_with(
+                std::ptr::from_ref(s).cast(),
+                0.2,
+                1e5,
+                6e4,
+                0.95,
+                &raw mut out,
+                &raw mut d,
+            )
         };
         assert_eq!(st, RM_GEOTECH_OK);
         out
@@ -331,15 +625,31 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     let plain = call(&s);
     let mut plain_c = f64::NAN;
     let mut d = blank();
-    assert_eq!(unsafe { rm_geotech_cyclic_stress_ratio(0.2, 1e5, 6e4, 0.95, &raw mut plain_c, &raw mut d) }, RM_GEOTECH_OK);
+    assert_eq!(
+        unsafe {
+            rm_geotech_cyclic_stress_ratio(0.2, 1e5, 6e4, 0.95, &raw mut plain_c, &raw mut d)
+        },
+        RM_GEOTECH_OK
+    );
     same(plain, plain_c, "default settings equal the plain call");
     let key = "equivalent_stress_fraction";
     let st = unsafe {
-        rm_geotech_settings_set(std::ptr::from_mut(&mut s).cast(), key.as_ptr().cast(), key.len(), 0.5, 0.0, &raw mut d)
+        rm_geotech_settings_set(
+            std::ptr::from_mut(&mut s).cast(),
+            key.as_ptr().cast(),
+            key.len(),
+            0.5,
+            0.0,
+            &raw mut d,
+        )
     };
     assert_eq!(st, RM_GEOTECH_OK);
     let changed = call(&s);
     assert_ne!(changed.to_bits(), plain.to_bits());
-    same(changed, liquefaction::cyclic_stress_ratio_with(&s, 0.2, 1e5, 6e4, 0.95).unwrap(), "changed setting");
+    same(
+        changed,
+        liquefaction::cyclic_stress_ratio_with(&s, 0.2, 1e5, 6e4, 0.95).unwrap(),
+        "changed setting",
+    );
     assert!((changed / plain - 0.5 / 0.65).abs() < 1e-12);
 }
