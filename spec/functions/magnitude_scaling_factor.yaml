@@ -1,0 +1,9 @@
+name: magnitude_scaling_factor
+signature: pub fn magnitude_scaling_factor(m: f64, n: f64) -> Result<f64, Error>
+formula: "MSF = (M/7.5)^n"
+units: "dimensionless"
+range: "m > 0, n finite"
+errors: "OutOfRange"
+settings: "none; sets nceer_msf_lower (n = -2.56) and nceer_msf_upper (n = -3.3)"
+derivatives: "exact, forward-mode"
+citation: "NIST GCR 99-777 (PB99117897) Eq. 2.13, section 2.4.1; read: direct"

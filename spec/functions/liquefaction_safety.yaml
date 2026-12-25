@@ -1,0 +1,9 @@
+name: liquefaction_safety
+signature: pub fn liquefaction_safety(crr75: f64, msf: f64, csr: f64) -> Result<f64, Error>
+formula: "FS = CRR7.5 MSF / CSR"
+units: "dimensionless"
+range: "crr75 >= 0, msf > 0, csr > 0"
+errors: "OutOfRange"
+settings: "none"
+derivatives: "exact, forward-mode"
+citation: "Definition of the factor of safety as resistance over demand; NIST GCR 99-777 (PB99117897) section 2.4 for the MSF scaling; read: direct"
