@@ -458,7 +458,14 @@ pub struct Slice {
 
 impl Slice {
     fn array(&self) -> [f64; 6] {
-        [self.weight, self.width, self.alpha, self.u, self.c, self.phi]
+        [
+            self.weight,
+            self.width,
+            self.alpha,
+            self.u,
+            self.c,
+            self.phi,
+        ]
     }
     fn set(&mut self, a: [f64; 6]) {
         self.weight = a[0];
@@ -665,11 +672,17 @@ fn fellenius_slices_run(
     gradient: Option<&mut [Slice]>,
 ) -> Result<Uncertain<f64>, UncertainError> {
     let f = fellenius_slices(slices)?;
-    let den: f64 = slices
-        .iter()
-        .map(|s| s.weight * libm::sin(s.alpha))
-        .sum();
-    slices_uncertain(slices, std_devs, gradient, f, den, fellenius_terms, 1.0, false)
+    let den: f64 = slices.iter().map(|s| s.weight * libm::sin(s.alpha)).sum();
+    slices_uncertain(
+        slices,
+        std_devs,
+        gradient,
+        f,
+        den,
+        fellenius_terms,
+        1.0,
+        false,
+    )
 }
 
 /// Safety factor by the simplified method of Bishop, by iteration:
