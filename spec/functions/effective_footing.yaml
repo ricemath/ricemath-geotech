@@ -1,0 +1,9 @@
+name: effective_footing
+signature: pub fn effective_footing(b: f64, l: f64, e_b: f64, e_l: f64) -> Result<EffectiveFooting, Error>
+formula: "B' = B - 2 e_b; L' = L - 2 e_l"
+units: "m"
+range: "b, l > 0; e_b, e_l >= 0; B' > 0 and L' > 0"
+errors: "OutOfRange, NotFinite"
+settings: "none"
+derivatives: "1; -2"
+citation: "UFC 3-220-20 (16 January 2025), Eq. 5-8 and 5-9 as named on printed page 293; the equations themselves are on pages that this task did not read; derived from the definition; read: none"

@@ -92,3 +92,17 @@ assert_eq!(s.get("constants.gravitational_constant").unwrap().value(), 1.0 / 3.0
 ```
 
 `Settings::yaml()` writes an exact value as `p/q` when its decimal text has more than 15 significant digits and a fraction with `q` of at most 100000 gives the same `f64`.
+
+## `local_shear_fraction`
+
+Fraction of the cohesion and of tan(phi) that the Terzaghi function keeps for local shear (its argument
+`local_shear`). Default 2/3 (exact, standard deviation 0). Range: above 0 and at most 1. Source: UFC 3-220-20
+(16 January 2025), Table 5-4, which prints 0.67; the library keeps the fraction 2/3. Used by
+`terzaghi_bearing_capacity_with`, `_u` and `_propagate`; no other bearing function uses it.
+
+```rust
+use ricemath_geotech::settings::Settings;
+use ricemath_geotech::uncertain::Measured;
+let mut s = Settings::DEFAULT;
+s.set("local_shear_fraction", Measured::exact(0.67)).unwrap();
+```

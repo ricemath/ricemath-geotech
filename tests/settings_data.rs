@@ -41,8 +41,15 @@ fn settings_info_equals_its_rows() {
 }
 
 #[test]
-fn no_calibration_set_is_shipped_yet() {
-    assert_eq!(rows("spec/calibrations/shipped.tsv").len(), 0);
+fn shipped_sets_equal_their_rows() {
+    let rows = rows("spec/calibrations/shipped.tsv");
+    assert_eq!(rows.len(), 44);
+    for r in &rows {
+        let m = named_set_value(&r[0], &r[1]).unwrap_or_else(|| panic!("no value for {}", r[1]));
+        let want: f64 = r[2].parse().unwrap();
+        assert_eq!(m.value(), want, "{} {}", r[0], r[1]);
+        assert_eq!(m.std_dev(), r[3].parse::<f64>().unwrap());
+    }
 }
 
 fn unescape(s: &str) -> String {

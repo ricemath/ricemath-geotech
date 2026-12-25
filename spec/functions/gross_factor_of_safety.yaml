@@ -1,0 +1,9 @@
+name: gross_factor_of_safety
+signature: pub fn gross_factor_of_safety(q_ult: f64, q_applied: f64) -> Result<f64, Error>
+formula: "FS = q_ult / q_applied"
+units: "Pa"
+range: "q_ult >= 0; q_applied > 0"
+errors: "OutOfRange, NotFinite"
+settings: "none"
+derivatives: "1/q; -q_ult/q^2"
+citation: "derived from the definition of the quantity (no source text read); read: none"
