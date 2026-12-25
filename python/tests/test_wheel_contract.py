@@ -7,12 +7,12 @@ empty folder. When a build tool is missing, only the steps that need it do not r
 import glob
 import importlib.util
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+from pathlib import Path
 
 root = sys.argv[1]
 NAMES = {"linux": "libricemath_geotech_capi.so", "darwin": "libricemath_geotech_capi.dylib",
