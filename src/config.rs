@@ -336,6 +336,9 @@ fn scan_yaml(text: &str, sink: Sink<'_>) -> Result<(), ConfigError> {
             if indent < i2 {
                 return Err(fail(ConfigErrorKind::BadSyntax, line_no, key_span));
             }
+            if let Some((k, l)) = st.empty2.take() {
+                return Err(fail(ConfigErrorKind::BadSyntax, l, span_of(text, k)));
+            }
             true
         };
         if rest.is_empty() {
