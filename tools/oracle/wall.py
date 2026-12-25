@@ -4,7 +4,8 @@ Written from the mechanics, with no code of the crate. The Coulomb and Mononobe-
 trial wedge: the force polygon of the weight, the wall reaction (inclined by delta from the normal of the wall
 back) and the reaction of the failure plane (inclined by phi) is solved for each failure angle, and the
 largest (active) or smallest (passive) wall force is found at 50 digits. The pseudo-static load adds the
-horizontal force kh W toward the wall and reduces the weight to (1 - kv) W. For positive theta the top of the wall back leans away from the
+horizontal force kh W in the harmful direction (toward the wall for the active case, away from it for
+the passive case) and reduces the weight to (1 - kv) W. For positive theta the top of the wall back leans away from the
 fill (the fill lies on the sloping back); this is the sign of the equations of the manual. Lateral pressures are integrated with mpmath.quad. Derivatives are numerical
 differentiation at 50 digits (mpmath.diff). Each line: name, inputs (`;`), value, gradient (`;`).
 """
@@ -29,7 +30,7 @@ def wedge(phi, delta, beta, theta, kh, kv, passive):
         m = (-sin(w), cos(w))
         xs = (yt - xt * tan(beta)) / (tan(w) - tan(beta))
         area = abs(xt * xs * tan(w) - yt * xs) / 2
-        wx, wy = -kh * area, -(1 - kv) * area
+        wx, wy = (kh if passive else -kh) * area, -(1 - kv) * area  # the harmful direction for each case
         # P (n cos d + sg t sin d) + R (m cos f + sg' u sin f) = -W
         a = [[n[0] * cos(delta) + sg * t[0] * sin(delta), m[0] * cos(phi) + sg * u[0] * sin(phi)],
              [n[1] * cos(delta) + sg * t[1] * sin(delta), m[1] * cos(phi) + sg * u[1] * sin(phi)]]
