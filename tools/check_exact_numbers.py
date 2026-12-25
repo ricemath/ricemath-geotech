@@ -9,7 +9,6 @@ from contextlib import suppress
 from fractions import Fraction
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parent.parent
 TABLES = ("spec/constants.tsv", "spec/settings.tsv", "spec/calibrations/shipped.tsv")
 

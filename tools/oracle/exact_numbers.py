@@ -9,7 +9,7 @@ from pathlib import Path
 
 import mpmath
 
-mpmath.mp.prec = 200  # about 60 digits
+mpmath.mp.dps = 60
 
 
 def bits(x):
