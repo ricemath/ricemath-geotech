@@ -110,7 +110,7 @@ macro_rules! export_u {
             unsafe {
                 guard(detail, || {
                     let o = tri!(out_ptr(out), detail);
-                    let r = (|| Ok($f($(to_measured($a, stringify!($a))?),+)?))();
+                    let r = (|| $f($(to_measured($a, stringify!($a))?),+))();
                     report_u(r, o, detail)
                 })
             }
@@ -134,7 +134,7 @@ macro_rules! export_u_with {
                 guard(detail, || {
                     let st = tri!(settings_ref(settings), detail);
                     let o = tri!(out_ptr(out), detail);
-                    let r = (|| Ok($f(st, $(to_measured($a, stringify!($a))?),+)?))();
+                    let r = (|| $f(st, $(to_measured($a, stringify!($a))?),+))();
                     report_u(r, o, detail)
                 })
             }
