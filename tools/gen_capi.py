@@ -66,6 +66,28 @@ def generate():
         out.append(f"/* {doc} */")
         out.append(f"int32_t {name}({', '.join(params)});")
         out.append("")
+    # Calls with uncertainty: the rows of `forms_table!` in capi/src/uncertain_calls.rs.
+    table = (SRC_DIR / "uncertain_calls.rs").read_text()
+    table = table[table.index("forms_table! {\n    plain {"):]
+    section = None
+    row = re.compile(r"\((rm_geotech_\w+), (rm_geotech_\w+), ([\w:]+), ([\w:]+), \[([^\]]*)\]\),")
+    for line in table.splitlines():
+        if line.strip() == "plain {":
+            section = False
+        elif line.strip() == "with_settings {":
+            section = True
+        m = row.search(line)
+        if not m or section is None:
+            continue
+        cu, cp, fu, fp, names = m.groups()
+        names = [a.strip() for a in names.split(",")]
+        pre = ["const void* settings"] if section else []
+        out.append(f"/* `_u` form of `{fu}`: a value and a standard deviation for each input. */")
+        out.append(f"int32_t {cu}({', '.join(pre + [f'rm_geotech_measured {a}' for a in names] + ['rm_geotech_uncertain* out', 'rm_geotech_detail* detail'])});")
+        out.append("")
+        out.append(f"/* `_propagate` form of `{fp}`: {len(names)} inputs; `correlation` has {len(names)}x{len(names)} numbers row by row or is null; `gradient` has {len(names)} numbers or is null. */")
+        out.append(f"int32_t {cp}({', '.join(pre + ['const double* values', 'const double* std_devs', 'const double* correlation', 'rm_geotech_uncertain* out', 'double* gradient', 'rm_geotech_detail* detail'])});")
+        out.append("")
     out += ["#ifdef __cplusplus", "}", "#endif", "", "#endif /* RICEMATH_GEOTECH_H */", ""]
     return "\n".join(out)
 

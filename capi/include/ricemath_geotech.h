@@ -528,6 +528,414 @@ int32_t rm_geotech_magnitude_scaling_factor(double m, double n, double* out, rm_
 /* Factor of safety against liquefaction crr75 msf / csr. */
 int32_t rm_geotech_liquefaction_safety(double crr75, double msf, double csr, double* out, rm_geotech_detail* detail);
 
+/* `_u` form of `soil::void_ratio_from_porosity_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_void_ratio_from_porosity_u(rm_geotech_measured porosity, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::void_ratio_from_porosity_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
+int32_t rm_geotech_void_ratio_from_porosity_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::porosity_from_void_ratio_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_porosity_from_void_ratio_u(rm_geotech_measured void_ratio, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::porosity_from_void_ratio_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
+int32_t rm_geotech_porosity_from_void_ratio_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::void_ratio_from_volumes_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_void_ratio_from_volumes_u(rm_geotech_measured void_volume, rm_geotech_measured solid_volume, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::void_ratio_from_volumes_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_void_ratio_from_volumes_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::porosity_from_volumes_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_porosity_from_volumes_u(rm_geotech_measured void_volume, rm_geotech_measured total_volume, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::porosity_from_volumes_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_porosity_from_volumes_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::degree_of_saturation_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_degree_of_saturation_u(rm_geotech_measured water_volume, rm_geotech_measured void_volume, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::degree_of_saturation_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_degree_of_saturation_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::water_content_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_water_content_u(rm_geotech_measured water_mass, rm_geotech_measured solid_mass, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::water_content_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_water_content_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::saturation_from_water_content_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_saturation_from_water_content_u(rm_geotech_measured water_content, rm_geotech_measured specific_gravity, rm_geotech_measured void_ratio, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::saturation_from_water_content_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_saturation_from_water_content_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::relative_density_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_relative_density_u(rm_geotech_measured void_ratio, rm_geotech_measured e_max, rm_geotech_measured e_min, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::relative_density_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_relative_density_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::effective_vertical_stress_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_effective_vertical_stress_u(rm_geotech_measured total_stress, rm_geotech_measured pore_pressure, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::effective_vertical_stress_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_effective_vertical_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::darcy_velocity_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_darcy_velocity_u(rm_geotech_measured permeability, rm_geotech_measured gradient, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::darcy_velocity_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_darcy_velocity_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::darcy_flow_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_darcy_flow_u(rm_geotech_measured permeability, rm_geotech_measured gradient, rm_geotech_measured area, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::darcy_flow_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_darcy_flow_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::seepage_velocity_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_seepage_velocity_u(rm_geotech_measured permeability, rm_geotech_measured gradient, rm_geotech_measured porosity, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::seepage_velocity_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_seepage_velocity_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::critical_hydraulic_gradient_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_critical_hydraulic_gradient_u(rm_geotech_measured specific_gravity, rm_geotech_measured void_ratio, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::critical_hydraulic_gradient_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_critical_hydraulic_gradient_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::exit_gradient_safety_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_exit_gradient_safety_u(rm_geotech_measured critical_gradient, rm_geotech_measured exit_gradient, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::exit_gradient_safety_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_exit_gradient_safety_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::mohr_coulomb_shear_strength_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_mohr_coulomb_shear_strength_u(rm_geotech_measured cohesion, rm_geotech_measured effective_stress, rm_geotech_measured friction_angle, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::mohr_coulomb_shear_strength_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_mohr_coulomb_shear_strength_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::mohr_coulomb_safety_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_mohr_coulomb_safety_u(rm_geotech_measured major_stress, rm_geotech_measured minor_stress, rm_geotech_measured cohesion, rm_geotech_measured friction_angle, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::mohr_coulomb_safety_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
+int32_t rm_geotech_mohr_coulomb_safety_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::rankine_ka_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_rankine_ka_u(rm_geotech_measured phi, rm_geotech_measured beta, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::rankine_ka_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_rankine_ka_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::rankine_kp_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_rankine_kp_u(rm_geotech_measured phi, rm_geotech_measured beta, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::rankine_kp_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_rankine_kp_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::rankine_tension_crack_depth_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_rankine_tension_crack_depth_u(rm_geotech_measured c, rm_geotech_measured gamma, rm_geotech_measured ka, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::rankine_tension_crack_depth_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_rankine_tension_crack_depth_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::coulomb_ka_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_coulomb_ka_u(rm_geotech_measured phi, rm_geotech_measured delta, rm_geotech_measured beta, rm_geotech_measured theta, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::coulomb_ka_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
+int32_t rm_geotech_coulomb_ka_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::coulomb_kp_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_coulomb_kp_u(rm_geotech_measured phi, rm_geotech_measured delta, rm_geotech_measured beta, rm_geotech_measured theta, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::coulomb_kp_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
+int32_t rm_geotech_coulomb_kp_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::at_rest_coefficient_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_at_rest_coefficient_u(rm_geotech_measured phi, rm_geotech_measured ocr, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::at_rest_coefficient_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_at_rest_coefficient_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::mononobe_okabe_ka_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_mononobe_okabe_ka_u(rm_geotech_measured phi, rm_geotech_measured delta, rm_geotech_measured beta, rm_geotech_measured theta, rm_geotech_measured kh, rm_geotech_measured kv, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::mononobe_okabe_ka_propagate`: 6 inputs; `correlation` has 6x6 numbers row by row or is null; `gradient` has 6 numbers or is null. */
+int32_t rm_geotech_mononobe_okabe_ka_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::mononobe_okabe_kp_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_mononobe_okabe_kp_u(rm_geotech_measured phi, rm_geotech_measured delta, rm_geotech_measured beta, rm_geotech_measured theta, rm_geotech_measured kh, rm_geotech_measured kv, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::mononobe_okabe_kp_propagate`: 6 inputs; `correlation` has 6x6 numbers row by row or is null; `gradient` has 6 numbers or is null. */
+int32_t rm_geotech_mononobe_okabe_kp_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::mononobe_okabe_force_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_mononobe_okabe_force_u(rm_geotech_measured phi, rm_geotech_measured delta, rm_geotech_measured beta, rm_geotech_measured theta, rm_geotech_measured kh, rm_geotech_measured kv, rm_geotech_measured gamma, rm_geotech_measured h, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::mononobe_okabe_force_propagate`: 8 inputs; `correlation` has 8x8 numbers row by row or is null; `gradient` has 8 numbers or is null. */
+int32_t rm_geotech_mononobe_okabe_force_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::overturning_safety_factor_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_overturning_safety_factor_u(rm_geotech_measured resisting_moment, rm_geotech_measured overturning_moment, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::overturning_safety_factor_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_overturning_safety_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::sliding_safety_factor_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_sliding_safety_factor_u(rm_geotech_measured vertical, rm_geotech_measured base_friction, rm_geotech_measured adhesion, rm_geotech_measured b, rm_geotech_measured passive, rm_geotech_measured horizontal, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::sliding_safety_factor_propagate`: 6 inputs; `correlation` has 6x6 numbers row by row or is null; `gradient` has 6 numbers or is null. */
+int32_t rm_geotech_sliding_safety_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::eccentricity_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_eccentricity_u(rm_geotech_measured b, rm_geotech_measured resisting_moment, rm_geotech_measured overturning_moment, rm_geotech_measured vertical, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::eccentricity_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
+int32_t rm_geotech_eccentricity_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::base_pressure_max_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_base_pressure_max_u(rm_geotech_measured vertical, rm_geotech_measured b, rm_geotech_measured e, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::base_pressure_max_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_base_pressure_max_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `wall::base_pressure_min_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_base_pressure_min_u(rm_geotech_measured vertical, rm_geotech_measured b, rm_geotech_measured e, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `wall::base_pressure_min_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_base_pressure_min_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::point_load_stress_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_point_load_stress_u(rm_geotech_measured load, rm_geotech_measured r, rm_geotech_measured z, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::point_load_stress_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_point_load_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::line_load_stress_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_line_load_stress_u(rm_geotech_measured load, rm_geotech_measured x, rm_geotech_measured z, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::line_load_stress_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_line_load_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::strip_load_stress_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_strip_load_stress_u(rm_geotech_measured q, rm_geotech_measured x, rm_geotech_measured z, rm_geotech_measured b, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::strip_load_stress_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
+int32_t rm_geotech_strip_load_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::circular_load_stress_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_circular_load_stress_u(rm_geotech_measured q, rm_geotech_measured z, rm_geotech_measured a, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::circular_load_stress_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_circular_load_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::circular_load_stress_at_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_circular_load_stress_at_u(rm_geotech_measured q, rm_geotech_measured z, rm_geotech_measured r, rm_geotech_measured a, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::circular_load_stress_at_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
+int32_t rm_geotech_circular_load_stress_at_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::rectangular_corner_stress_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_rectangular_corner_stress_u(rm_geotech_measured q, rm_geotech_measured b, rm_geotech_measured l, rm_geotech_measured z, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::rectangular_corner_stress_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
+int32_t rm_geotech_rectangular_corner_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::rectangular_load_stress_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_rectangular_load_stress_u(rm_geotech_measured q, rm_geotech_measured b, rm_geotech_measured l, rm_geotech_measured x, rm_geotech_measured y, rm_geotech_measured z, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::rectangular_load_stress_propagate`: 6 inputs; `correlation` has 6x6 numbers row by row or is null; `gradient` has 6 numbers or is null. */
+int32_t rm_geotech_rectangular_load_stress_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::primary_consolidation_settlement_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_primary_consolidation_settlement_u(rm_geotech_measured h, rm_geotech_measured e0, rm_geotech_measured cc, rm_geotech_measured cr, rm_geotech_measured sigma0, rm_geotech_measured d_sigma, rm_geotech_measured pc, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::primary_consolidation_settlement_propagate`: 7 inputs; `correlation` has 7x7 numbers row by row or is null; `gradient` has 7 numbers or is null. */
+int32_t rm_geotech_primary_consolidation_settlement_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::consolidation_time_factor_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_consolidation_time_factor_u(rm_geotech_measured cv, rm_geotech_measured t, rm_geotech_measured h_dr, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::consolidation_time_factor_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_consolidation_time_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::degree_of_consolidation_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_degree_of_consolidation_u(rm_geotech_measured tv, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::degree_of_consolidation_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
+int32_t rm_geotech_degree_of_consolidation_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::time_factor_from_degree_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_time_factor_from_degree_u(rm_geotech_measured u, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::time_factor_from_degree_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
+int32_t rm_geotech_time_factor_from_degree_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::degree_of_consolidation_at_depth_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_degree_of_consolidation_at_depth_u(rm_geotech_measured z_over_h, rm_geotech_measured tv, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::degree_of_consolidation_at_depth_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_degree_of_consolidation_at_depth_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::degree_of_consolidation_hand_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_degree_of_consolidation_hand_u(rm_geotech_measured tv, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::degree_of_consolidation_hand_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
+int32_t rm_geotech_degree_of_consolidation_hand_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::immediate_elastic_settlement_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_immediate_elastic_settlement_u(rm_geotech_measured q, rm_geotech_measured b, rm_geotech_measured es, rm_geotech_measured nu, rm_geotech_measured influence, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::immediate_elastic_settlement_propagate`: 5 inputs; `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
+int32_t rm_geotech_immediate_elastic_settlement_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::corner_influence_factor_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_corner_influence_factor_u(rm_geotech_measured l_over_b, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::corner_influence_factor_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
+int32_t rm_geotech_corner_influence_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::centre_influence_factor_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_centre_influence_factor_u(rm_geotech_measured l_over_b, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::centre_influence_factor_propagate`: 1 inputs; `correlation` has 1x1 numbers row by row or is null; `gradient` has 1 numbers or is null. */
+int32_t rm_geotech_centre_influence_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `settlement::secondary_compression_settlement_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_secondary_compression_settlement_u(rm_geotech_measured c_alpha, rm_geotech_measured e_p, rm_geotech_measured h, rm_geotech_measured t1, rm_geotech_measured t2, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `settlement::secondary_compression_settlement_propagate`: 5 inputs; `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
+int32_t rm_geotech_secondary_compression_settlement_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `slope::infinite_slope_safety_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_infinite_slope_safety_u(rm_geotech_measured beta, rm_geotech_measured h, rm_geotech_measured gamma, rm_geotech_measured c, rm_geotech_measured phi, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `slope::infinite_slope_safety_propagate`: 5 inputs; `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
+int32_t rm_geotech_infinite_slope_safety_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `slope::infinite_slope_safety_water_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_infinite_slope_safety_water_u(rm_geotech_measured beta, rm_geotech_measured h, rm_geotech_measured gamma, rm_geotech_measured gamma_sat, rm_geotech_measured gamma_w, rm_geotech_measured c, rm_geotech_measured phi, rm_geotech_measured m, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `slope::infinite_slope_safety_water_propagate`: 8 inputs; `correlation` has 8x8 numbers row by row or is null; `gradient` has 8 numbers or is null. */
+int32_t rm_geotech_infinite_slope_safety_water_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `pile::pile_alpha_side_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_pile_alpha_side_u(rm_geotech_measured alpha, rm_geotech_measured cu, rm_geotech_measured p, rm_geotech_measured l, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `pile::pile_alpha_side_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
+int32_t rm_geotech_pile_alpha_side_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `pile::pile_beta_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_pile_beta_u(rm_geotech_measured k, rm_geotech_measured delta, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `pile::pile_beta_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_pile_beta_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `pile::pile_beta_side_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_pile_beta_side_u(rm_geotech_measured beta, rm_geotech_measured sigma_v_eff, rm_geotech_measured p, rm_geotech_measured l, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `pile::pile_beta_side_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
+int32_t rm_geotech_pile_beta_side_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `pile::pile_tip_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_pile_tip_u(rm_geotech_measured area, rm_geotech_measured c, rm_geotech_measured nc, rm_geotech_measured sigma_v_eff, rm_geotech_measured nq, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `pile::pile_tip_propagate`: 5 inputs; `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
+int32_t rm_geotech_pile_tip_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `pile::pile_allowable_load_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_pile_allowable_load_u(rm_geotech_measured q_ult, rm_geotech_measured fs, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `pile::pile_allowable_load_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_pile_allowable_load_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `pile::pile_alpha_transition_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_pile_alpha_transition_u(rm_geotech_measured su, rm_geotech_measured pa, rm_geotech_measured coefficient, rm_geotech_measured exponent, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `pile::pile_alpha_transition_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
+int32_t rm_geotech_pile_alpha_transition_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `pile::pile_block_capacity_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_pile_block_capacity_u(rm_geotech_measured b, rm_geotech_measured l, rm_geotech_measured z, rm_geotech_measured side_shear, rm_geotech_measured base_resistance, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `pile::pile_block_capacity_propagate`: 5 inputs; `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
+int32_t rm_geotech_pile_block_capacity_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `pile::pile_group_capacity_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_pile_group_capacity_u(rm_geotech_measured n, rm_geotech_measured single, rm_geotech_measured efficiency, rm_geotech_measured block, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `pile::pile_group_capacity_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
+int32_t rm_geotech_pile_group_capacity_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `liquefaction::magnitude_scaling_factor_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_magnitude_scaling_factor_u(rm_geotech_measured m, rm_geotech_measured n, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `liquefaction::magnitude_scaling_factor_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_magnitude_scaling_factor_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `liquefaction::liquefaction_safety_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_liquefaction_safety_u(rm_geotech_measured crr75, rm_geotech_measured msf, rm_geotech_measured csr, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `liquefaction::liquefaction_safety_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_liquefaction_safety_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `bearing::meyerhof_bearing_capacity_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_meyerhof_bearing_capacity_u(rm_geotech_measured c, rm_geotech_measured q, rm_geotech_measured gamma, rm_geotech_measured b, rm_geotech_measured l, rm_geotech_measured df, rm_geotech_measured phi, rm_geotech_measured theta, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `bearing::meyerhof_bearing_capacity_propagate`: 8 inputs; `correlation` has 8x8 numbers row by row or is null; `gradient` has 8 numbers or is null. */
+int32_t rm_geotech_meyerhof_bearing_capacity_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `bearing::hansen_bearing_capacity_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_hansen_bearing_capacity_u(rm_geotech_measured c, rm_geotech_measured q, rm_geotech_measured gamma, rm_geotech_measured b, rm_geotech_measured l, rm_geotech_measured df, rm_geotech_measured phi, rm_geotech_measured v, rm_geotech_measured h, rm_geotech_measured ca, rm_geotech_measured eta, rm_geotech_measured beta, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `bearing::hansen_bearing_capacity_propagate`: 12 inputs; `correlation` has 12x12 numbers row by row or is null; `gradient` has 12 numbers or is null. */
+int32_t rm_geotech_hansen_bearing_capacity_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `bearing::general_bearing_capacity_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_general_bearing_capacity_u(rm_geotech_measured c, rm_geotech_measured q, rm_geotech_measured gamma, rm_geotech_measured b, rm_geotech_measured nc, rm_geotech_measured nq, rm_geotech_measured ng, rm_geotech_measured pc, rm_geotech_measured pq, rm_geotech_measured pg, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `bearing::general_bearing_capacity_propagate`: 10 inputs; `correlation` has 10x10 numbers row by row or is null; `gradient` has 10 numbers or is null. */
+int32_t rm_geotech_general_bearing_capacity_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `bearing::gross_factor_of_safety_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_gross_factor_of_safety_u(rm_geotech_measured q_ult, rm_geotech_measured q_applied, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `bearing::gross_factor_of_safety_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_gross_factor_of_safety_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `bearing::net_factor_of_safety_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_net_factor_of_safety_u(rm_geotech_measured q_ult, rm_geotech_measured q_applied, rm_geotech_measured q0, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `bearing::net_factor_of_safety_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_net_factor_of_safety_propagate(const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::unit_weight_dry_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_unit_weight_dry_u(const void* settings, rm_geotech_measured specific_gravity, rm_geotech_measured void_ratio, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::unit_weight_dry_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_unit_weight_dry_propagate(const void* settings, const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::unit_weight_moist_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_unit_weight_moist_u(const void* settings, rm_geotech_measured specific_gravity, rm_geotech_measured void_ratio, rm_geotech_measured saturation, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::unit_weight_moist_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
+int32_t rm_geotech_unit_weight_moist_propagate(const void* settings, const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::unit_weight_saturated_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_unit_weight_saturated_u(const void* settings, rm_geotech_measured specific_gravity, rm_geotech_measured void_ratio, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::unit_weight_saturated_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_unit_weight_saturated_propagate(const void* settings, const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
+/* `_u` form of `soil::unit_weight_buoyant_u`: a value and a standard deviation for each input. */
+int32_t rm_geotech_unit_weight_buoyant_u(const void* settings, rm_geotech_measured specific_gravity, rm_geotech_measured void_ratio, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `soil::unit_weight_buoyant_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
+int32_t rm_geotech_unit_weight_buoyant_propagate(const void* settings, const double* values, const double* std_devs, const double* correlation, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
 #ifdef __cplusplus
 }
 #endif
