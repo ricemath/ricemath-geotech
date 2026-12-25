@@ -44,7 +44,7 @@ out_dir = os.path.join(work, "dist")
 env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "RICEMATH_CONFIG")}
 env.update(PIP_NO_INDEX="1", PIP_DISABLE_PIP_VERSION_CHECK="1")
 run = subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-build-isolation", "--no-deps",
-                      "--no-index", "-q", "-w", out_dir, copy], capture_output=True, text=True, env=env)
+                      "--no-index", "-q", "-w", out_dir, copy], capture_output=True, text=True, env=env, check=False)
 if run.returncode != 0:
     sys.exit("the wheel build failed:\n" + run.stdout + run.stderr)
 wheels = glob.glob(os.path.join(out_dir, "pyrmathgeotech-*.whl"))
@@ -65,7 +65,7 @@ code = ("import sys; sys.path.insert(0, sys.argv[1]); import pyrmathgeotech as g
         "print(repr(g.void_ratio_from_porosity(0.25)))")
 env["CARGO_TARGET_DIR"] = os.path.join(work, "no-target")
 call = subprocess.run([sys.executable, "-c", code, empty], capture_output=True, text=True,
-                      cwd=cwd, env=env)
+                      cwd=cwd, env=env, check=False)
 assert call.returncode == 0, call.stdout + call.stderr
 assert abs(float(call.stdout.strip()) - 1 / 3) < 1e-12, call.stdout
 print("step 4 ok: function called from the unpacked wheel:", call.stdout.strip())

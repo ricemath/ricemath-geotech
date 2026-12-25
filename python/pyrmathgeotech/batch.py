@@ -85,4 +85,4 @@ def _make(base: str, names: tuple[str, ...], with_settings: bool):
 for _base, (_names, _ws) in _BATCH.items():
     globals()[f"{_base}_batch"] = _make(_base, _names, _ws)
 
-__all__ = sorted(f"{b}_batch" for b in _BATCH)
+__all__ = sorted([f"{b}_batch" for b in _BATCH])
