@@ -279,6 +279,12 @@ int32_t rm_geotech_pile_total_capacity(const double* side, size_t n, double tip,
 /* Magnitude scaling factor with a named exponent set given by its key (a text). An unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`. */
 int32_t rm_geotech_magnitude_scaling_factor_set(double m, const char* set_key, size_t set_key_len, double* out, rm_geotech_detail* detail);
 
+/* `_u` form of `terzaghi_bearing_capacity`: `shape` is 0 (continuous), 1 (square) or 2 (circular); `local_shear` is 0 or not 0. A friction angle above the table gives the warning `outside_calibration`. */
+int32_t rm_geotech_terzaghi_bearing_capacity_u(const void* settings, rm_geotech_measured c, rm_geotech_measured q, rm_geotech_measured gamma, rm_geotech_measured b, rm_geotech_measured phi, int32_t shape, int32_t local_shear, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `terzaghi_bearing_capacity`: 5 inputs (c, q, gamma, b, phi); `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. */
+int32_t rm_geotech_terzaghi_bearing_capacity_propagate(const void* settings, const double* values, const double* std_devs, const double* correlation, int32_t shape, int32_t local_shear, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
+
 /* Void ratio from the porosity. */
 int32_t rm_geotech_void_ratio_from_porosity(double porosity, double* out, rm_geotech_detail* detail);
 

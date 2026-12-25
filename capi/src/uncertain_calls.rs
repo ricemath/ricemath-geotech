@@ -380,3 +380,79 @@ forms_table! {
     (rm_geotech_unit_weight_buoyant_u, rm_geotech_unit_weight_buoyant_propagate, soil::unit_weight_buoyant_u, soil::unit_weight_buoyant_propagate, [specific_gravity, void_ratio]),
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// Terzaghi: the shape and the local-shear flag are extra arguments, so the rows are written by hand.
+
+fn terzaghi_shape(shape: i32) -> Result<bearing::TerzaghiShape, i32> {
+    match shape {
+        0 => Ok(bearing::TerzaghiShape::Continuous),
+        1 => Ok(bearing::TerzaghiShape::Square),
+        2 => Ok(bearing::TerzaghiShape::Circular),
+        _ => Err(RM_GEOTECH_ERR_OUT_OF_RANGE),
+    }
+}
+
+/// `_u` form of `terzaghi_bearing_capacity`: `shape` is 0 (continuous), 1 (square) or 2 (circular);
+/// `local_shear` is 0 or not 0. A friction angle above the table gives the warning `outside_calibration`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_u(
+    settings: *const c_void,
+    c: rm_geotech_measured,
+    q: rm_geotech_measured,
+    gamma: rm_geotech_measured,
+    b: rm_geotech_measured,
+    phi: rm_geotech_measured,
+    shape: i32,
+    local_shear: i32,
+    out: *mut rm_geotech_uncertain,
+    detail: *mut rm_geotech_detail,
+) -> i32 {
+    // SAFETY: the contract of this export is in the header.
+    unsafe {
+        guard(detail, || {
+            let st = tri!(settings_ref(settings), detail);
+            let o = tri!(out_ptr(out), detail);
+            let sh = tri!(terzaghi_shape(shape), detail);
+            let r = (|| {
+                Ok(bearing::terzaghi_bearing_capacity_u(
+                    st,
+                    to_measured(c, "c")?,
+                    to_measured(q, "q")?,
+                    to_measured(gamma, "gamma")?,
+                    to_measured(b, "b")?,
+                    to_measured(phi, "phi")?,
+                    sh,
+                    local_shear != 0,
+                )?)
+            })();
+            report_u(r, o, detail)
+        })
+    }
+}
+
+/// `_propagate` form of `terzaghi_bearing_capacity`: 5 inputs (c, q, gamma, b, phi); `correlation` has 5x5
+/// numbers row by row or is null; `gradient` has 5 numbers or is null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
+    settings: *const c_void,
+    values: *const f64,
+    std_devs: *const f64,
+    correlation: *const f64,
+    shape: i32,
+    local_shear: i32,
+    out: *mut rm_geotech_uncertain,
+    gradient: *mut f64,
+    detail: *mut rm_geotech_detail,
+) -> i32 {
+    // SAFETY: the contract of this export is in the header.
+    unsafe {
+        guard(detail, || {
+            let st = tri!(settings_ref(settings), detail);
+            let sh = tri!(terzaghi_shape(shape), detail);
+            propagate_call::<5>(values, std_devs, correlation, out, gradient, detail, |v, s, c| {
+                bearing::terzaghi_bearing_capacity_propagate(st, v, s, c, sh, local_shear != 0)
+            })
+        })
+    }
+}
