@@ -1,6 +1,8 @@
 """Public result fields and enum members that vulture cannot see used."""
 # ruff: noqa
-_ = type("_", (), {})()
+from typing import Any
+
+_: Any = type("_", (), {})()
 _.CIRCULAR
 _.dry
 _.moist
