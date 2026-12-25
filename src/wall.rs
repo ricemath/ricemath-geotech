@@ -173,7 +173,6 @@ fn nonneg(x: f64, argument: &'static str) -> Result<(), Error> {
     if x.is_finite() && x >= 0.0 { Ok(()) } else { Err(bad(argument)) }
 }
 
-type Eval<const N: usize> = dyn Fn(&[D<N>; N]) -> Result<D<N>, Error>;
 
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
@@ -222,7 +221,10 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     Ok(())
 }
 
-fn value_of<const N: usize>(values: &[f64; N], eval: &Eval<N>) -> Result<f64, Error> {
+fn value_of<const N: usize>(
+    values: &[f64; N],
+    eval: impl Fn(&[D<N>; N]) -> Result<D<N>, Error>,
+) -> Result<f64, Error> {
     let mut x = [D::<N>::c(0.0); N];
     for i in 0..N {
         x[i] = D::var(values[i], i);
@@ -241,7 +243,7 @@ fn propagate<const N: usize>(
     correlation: Option<&[[f64; N]; N]>,
     names: &[&'static str; N],
     limits: &[(f64, f64); N],
-    eval: &Eval<N>,
+    eval: impl Fn(&[D<N>; N]) -> Result<D<N>, Error>,
 ) -> Result<Propagated<f64, N>, UncertainError> {
     for (sd, name) in std_devs.iter().zip(names) {
         if !(sd.is_finite() && *sd >= 0.0) {
@@ -297,7 +299,7 @@ macro_rules! forms {
      [$($a:ident : $lim:expr),+]) => {
         $(#[$m])*
         pub fn $plain($($a: f64),+) -> Result<f64, Error> {
-            value_of(&[$($a),+], &$eval)
+            value_of(&[$($a),+], $eval)
         }
 
         /// The same with a standard deviation for each input.
@@ -319,7 +321,7 @@ macro_rules! forms {
             std_devs: &[f64; $n],
             correlation: Option<&[[f64; $n]; $n]>,
         ) -> Result<Propagated<f64, $n>, UncertainError> {
-            propagate(values, std_devs, correlation, &[$(stringify!($a)),+], &[$($lim),+], &$eval)
+            propagate(values, std_devs, correlation, &[$(stringify!($a)),+], &[$($lim),+], $eval)
         }
     };
 }
@@ -611,7 +613,7 @@ pub fn rankine_lateral_force_propagate(
     std_devs: &[f64; 5],
     correlation: Option<&[[f64; 5]; 5]>,
 ) -> Result<Propagated<f64, 5>, UncertainError> {
-    propagate(values, std_devs, correlation, &LATERAL_NAMES, &LATERAL_LIMITS, &|x| {
+    propagate(values, std_devs, correlation, &LATERAL_NAMES, &LATERAL_LIMITS, |x| {
         eval_lateral(output, active, x)
     })
 }
@@ -628,7 +630,7 @@ fn trig_check(phi: f64, delta: f64, beta: f64, theta: f64) -> Result<(), Error> 
 }
 
 /// Coulomb / Mononobe-Okabe active coefficient with the seismic angle `psi` (0 gives Coulomb).
-fn active_k(x: &[D<5>; 5]) -> Result<D<5>, Error> {
+fn active_k<const N: usize>(x: &[D<N>; 5]) -> Result<D<N>, Error> {
     let (phi, delta, beta, theta, psi) = (x[0], x[1], x[2], x[3], x[4]);
     trig_check(phi.v, delta.v, beta.v, theta.v)?;
     within(psi.v, 0.0, FRAC_PI_2, "psi")?;
@@ -646,7 +648,7 @@ fn active_k(x: &[D<5>; 5]) -> Result<D<5>, Error> {
 }
 
 /// Coulomb / Mononobe-Okabe passive coefficient with the seismic angle `psi` (0 gives Coulomb).
-fn passive_k(x: &[D<5>; 5]) -> Result<D<5>, Error> {
+fn passive_k<const N: usize>(x: &[D<N>; 5]) -> Result<D<N>, Error> {
     let (phi, delta, beta, theta, psi) = (x[0], x[1], x[2], x[3], x[4]);
     trig_check(phi.v, delta.v, beta.v, theta.v)?;
     within(psi.v, 0.0, FRAC_PI_2, "psi")?;
@@ -663,31 +665,10 @@ fn passive_k(x: &[D<5>; 5]) -> Result<D<5>, Error> {
 }
 
 fn eval_coulomb_ka(x: &[D<4>; 4]) -> Result<D<4>, Error> {
-    let y = [x[0], x[1], x[2], x[3], D::c(0.0)];
-    let r = active_k(&widen(&y))?;
-    Ok(narrow(r))
+    active_k(&[x[0], x[1], x[2], x[3], D::c(0.0)])
 }
 fn eval_coulomb_kp(x: &[D<4>; 4]) -> Result<D<4>, Error> {
-    let y = [x[0], x[1], x[2], x[3], D::c(0.0)];
-    let r = passive_k(&widen(&y))?;
-    Ok(narrow(r))
-}
-
-// The coefficient functions are written once for five variables; the four-input forms embed them.
-fn widen(y: &[D<4>; 5]) -> [D<5>; 5] {
-    let mut out = [D::<5>::c(0.0); 5];
-    for i in 0..5 {
-        out[i].v = y[i].v;
-        for j in 0..4 {
-            out[i].d[j] = y[i].d[j];
-        }
-    }
-    out
-}
-fn narrow(r: D<5>) -> D<4> {
-    let mut d = [0.0; 4];
-    d.copy_from_slice(&r.d[..4]);
-    D { v: r.v, d }
+    passive_k(&[x[0], x[1], x[2], x[3], D::c(0.0)])
 }
 
 forms! {
@@ -781,39 +762,16 @@ forms! {
     [phi: ANGLE, ocr: (1.0, f64::INFINITY)]
 }
 
-fn eval_mo(passive: bool, x: &[D<6>; 6]) -> Result<D<6>, Error> {
-    let (phi, delta, beta, theta, kh, kv) = (x[0], x[1], x[2], x[3], x[4], x[5]);
+fn eval_mo<const N: usize>(passive: bool, x: &[D<N>; 6]) -> Result<D<N>, Error> {
+    let (kh, kv) = (x[4], x[5]);
     nonneg(kh.v, "kh")?;
     within(kv.v, -1.0, 1.0, "kv")?;
     if kv.v >= 1.0 {
         return Err(bad("kv"));
     }
     let psi = (kh / (D::c(1.0) - kv)).atan();
-    let y = [phi, delta, beta, theta, psi];
-    let mut z = [D::<5>::c(0.0); 5];
-    for i in 0..5 {
-        z[i].v = y[i].v;
-        z[i].d.copy_from_slice(&y[i].d[..5]);
-    }
-    // Chain rule: kv enters only through psi; carry its derivative separately.
-    let r = if passive { passive_k(&z)? } else { active_k(&z)? };
-    // r.d is with respect to the five inputs (phi, delta, beta, theta, psi); psi depends on kh and kv.
-    let mut d = [0.0; 6];
-    for i in 0..4 {
-        d[i] = r.d[i];
-    }
-    // d psi / d kh and d psi / d kv, from the definition psi = atan(kh/(1-kv)).
-    let w = D::<6>::c(1.0) - kv;
-    let u = kh / w;
-    let dpsi_dkh = 1.0 / (w.v * (1.0 + u.v * u.v));
-    let dpsi_dkv = kh.v / (w.v * w.v * (1.0 + u.v * u.v));
-    // z[4] was built from the first five derivative slots; psi's own derivative with respect to phi... is 0.
-    // The kh and kv slots of psi come from `psi` itself.
-    let dk_dpsi = r.d[4];
-    // The partials of r with respect to the four angles also run through psi's slots 0..5 (zero); fix up.
-    d[4] = dk_dpsi * dpsi_dkh;
-    d[5] = dk_dpsi * dpsi_dkv;
-    Ok(D { v: r.v, d })
+    let y = [x[0], x[1], x[2], x[3], psi];
+    if passive { passive_k(&y) } else { active_k(&y) }
 }
 
 fn eval_mo_ae(x: &[D<6>; 6]) -> Result<D<6>, Error> {
@@ -866,15 +824,8 @@ fn eval_mo_force(x: &[D<8>; 8]) -> Result<D<8>, Error> {
     // inputs: phi, delta, beta, theta, kh, kv, gamma, h
     positive(x[6].v, "gamma")?;
     positive(x[7].v, "h")?;
-    let mut y = [D::<6>::c(0.0); 6];
-    for i in 0..6 {
-        y[i].v = x[i].v;
-        y[i].d[i] = 1.0;
-    }
-    let k = eval_mo(false, &y)?;
-    let mut kd = D::<8>::c(k.v);
-    kd.d[..6].copy_from_slice(&k.d);
-    Ok(x[6] * x[7] * x[7] * (D::c(1.0) - x[5]) * kd / 2.0)
+    let k = eval_mo(false, &[x[0], x[1], x[2], x[3], x[4], x[5]])?;
+    Ok(x[6] * x[7] * x[7] * (D::c(1.0) - x[5]) * k / 2.0)
 }
 
 forms! {
