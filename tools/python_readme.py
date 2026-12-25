@@ -32,7 +32,7 @@ def units_of(name):
 
 def function_list():
     sys.path.insert(0, str(ROOT / "python"))
-    import pyrmathgeotech as g
+    import pyrmathgeotech as g  # pyright: ignore[reportMissingImports]
 
     rows = ["| Function | Arguments (SI) | Result unit |", "| --- | --- | --- |"]
     for name in sorted(g.__all__):
@@ -56,7 +56,7 @@ def run_examples(text):
     os.environ.pop("RICEMATH_CONFIG", None)
     blocks = re.findall(r"```(python|output)\n(.*?)```", text, re.DOTALL)
     names, count = {}, 0
-    cwd = os.getcwd()
+    cwd = Path.cwd()
     with tempfile.TemporaryDirectory() as tmp:
         os.chdir(tmp)  # the examples write ricemath.yml here
         try:

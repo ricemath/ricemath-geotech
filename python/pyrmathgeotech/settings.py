@@ -63,6 +63,7 @@ class Settings:
 
     _ptr: ctypes.c_void_p
     _fields: dict
+    _origin: dict[str, str]
 
     def __init__(self) -> None:
         size, align = _n.lib.rm_geotech_settings_size(), _n.lib.rm_geotech_settings_align()
@@ -291,10 +292,10 @@ class Settings:
             return rows
         out = []
         for key, r in rows.items():
-            out.append(f"{key} = {r['value']!r}" + (f" +- {r['std_dev']!r}" if r["std_dev"] else "")
-                       + f" [{r['unit']}]")
-            out.append(f"    source: {r['citation']}")
-            out.append(f"    from: {r['origin']}")
+            out.extend((f"{key} = {r['value']!r}" + (f" +- {r['std_dev']!r}" if r["std_dev"] else "")
+                        + f" [{r['unit']}]",
+                        f"    source: {r['citation']}",
+                        f"    from: {r['origin']}"))
         return "\n".join(out) + "\n"
 
     @staticmethod

@@ -7,6 +7,7 @@ empty folder. When a build tool is missing, only the steps that need it do not r
 import glob
 import importlib.util
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -19,7 +20,7 @@ NAMES = {"linux": "libricemath_geotech_capi.so", "darwin": "libricemath_geotech_
 LIB = NAMES.get(sys.platform, NAMES["linux"])
 target = os.environ.get("CARGO_TARGET_DIR", os.path.join(root, "target"))
 built = next((p for p in (os.path.join(target, "debug", LIB), os.path.join(target, "release", LIB))
-              if os.path.isfile(p)), None)
+              if Path(p).is_file()), None)
 assert built, f"the C library is not built in {target}"
 
 work = tempfile.mkdtemp(prefix="wheel-contract-")
@@ -27,10 +28,10 @@ copy = os.path.join(work, "python")
 shutil.copytree(os.path.join(root, "python"), copy,
                 ignore=shutil.ignore_patterns("__pycache__", "build", "*.egg-info", "*.whl", "tests"))
 lib_dir = os.path.join(copy, "pyrmathgeotech", "_lib")
-os.makedirs(lib_dir, exist_ok=True)
+Path(lib_dir).mkdir(exist_ok=True, parents=True)
 for old in glob.glob(os.path.join(lib_dir, "*")):
     if os.path.basename(old) != ".gitignore":
-        os.remove(old)
+        Path(old).unlink()
 shutil.copy2(built, lib_dir)
 print("step 1 ok: C library put in _lib/")
 

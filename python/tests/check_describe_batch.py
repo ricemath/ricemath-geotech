@@ -2,8 +2,9 @@
 
 Argument: repo root.
 """
-# pyright: reportAttributeAccessIssue=false, reportArgumentType=false
+# pyright: reportAttributeAccessIssue=false, reportArgumentType=false, reportCallIssue=false
 import array
+from itertools import starmap
 import os
 import sys
 
@@ -27,7 +28,7 @@ assert d["unit_weight_water"]["origin"] == "file x.yml, line 4" and d["unit_weig
 s.apply_environ({"RICEMATH_GEOTECH_LOCAL_SHEAR_FRACTION": "0.5"})
 assert s.describe(as_dict=True)["local_shear_fraction"]["origin"] == \
     "environment variable RICEMATH_GEOTECH_LOCAL_SHEAR_FRACTION"
-s.equivalent_stress_fraction = 0.7
+setattr(s, "equivalent_stress_fraction", 0.7)
 s.set("constants.speed_of_light", (2.9e8, 1e5))
 d = s.describe(as_dict=True)
 assert d["equivalent_stress_fraction"]["origin"] == "program"
@@ -44,7 +45,7 @@ except g.ConfigError:
 
 # batch: list, array, buffer, same result as the scalar call
 sg, ev = [2.65, 2.7, 2.6], [0.6, 0.7, 0.5]
-want = [g.unit_weight_dry(a, b) for a, b in zip(sg, ev)]
+want = list(starmap(g.unit_weight_dry, zip(sg, ev)))
 for cols in ((sg, ev), (array.array("d", sg), array.array("d", ev)),
              (array.array("f", [2.5]), memoryview(array.array("d", [0.5]))), (tuple(sg), tuple(ev))):
     out = g.unit_weight_dry_batch(*cols)
@@ -52,7 +53,7 @@ for cols in ((sg, ev), (array.array("d", sg), array.array("d", ev)),
 assert list(g.unit_weight_dry_batch(sg, ev)) == want
 assert g.unit_weight_dry_batch([], []) == array.array("d")
 custom = g.Settings()
-custom.unit_weight_water = 9810.0
+setattr(custom, "unit_weight_water", 9810.0)
 assert g.unit_weight_dry_batch(sg, ev, settings=custom)[0] == g.unit_weight_dry(2.65, 0.6, settings=custom)
 for name in (n for n in g.__all__ if n.endswith("_batch")):
     assert callable(getattr(g, name))

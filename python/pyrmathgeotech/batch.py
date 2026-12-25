@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ctypes
 from array import array
+from itertools import starmap
 
 from . import _native as _n
 from .errors import from_status
@@ -52,7 +53,7 @@ def _make(base: str, names: tuple[str, ...], with_settings: bool):
         if len(columns) != len(names):
             raise TypeError(f"{base}_batch takes {len(names)} columns ({', '.join(names)}), "
                             f"not {len(columns)}")
-        arrays = [to_array(n, c) for n, c in zip(names, columns)]
+        arrays = list(starmap(to_array, zip(names, columns)))
         size = len(arrays[0])
         if any(len(a) != size for a in arrays):
             raise ValueError(f"{base}_batch: the columns have different lengths: "
@@ -70,19 +71,19 @@ def _make(base: str, names: tuple[str, ...], with_settings: bool):
         status = sym(*lead, *ptrs, size, (_D * size).from_buffer(out), ctypes.byref(bad), d)
         if status != 0:
             err = from_status(status, d)
-            err.index = bad.value
+            setattr(err, "index", bad.value)
             err.args = (f"{err} (element {bad.value})",)
             raise err
         return out
 
-    fn.__name__ = fn.__qualname__ = f"{base}_batch"
-    fn.__doc__ = (f"`{base}` for whole columns ({', '.join(names)}); gives `array.array('d')`.\n\n"
+    fn.__name__ = f"{base}_batch"
+    setattr(fn, "__doc__", (f"`{base}` for whole columns ({', '.join(names)}); gives `array.array('d')`.\n\n"
                   "    A column is a list, an `array.array` or any buffer object. On an invalid element the\n"
-                  "    error has the attribute `index`.")
+                  "    error has the attribute `index`."))
     return fn
 
 
 for _base, (_names, _ws) in _BATCH.items():
     globals()[f"{_base}_batch"] = _make(_base, _names, _ws)
 
-__all__ = sorted([f"{b}_batch" for b in _BATCH])
+__all__ = [f"{b}_batch" for b in sorted(_BATCH)]
