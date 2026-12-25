@@ -96,12 +96,12 @@ fn reference_values_and_gradients() {
                 |a| pile_allowable_load(a[0], a[1]),
                 |a, s| pile_allowable_load_propagate(a, s, None),
             ),
-            "pile_alpha_transition" => check::<2>(
+            "pile_alpha_transition" => check::<4>(
                 r[0],
                 &x,
                 v,
                 &g,
-                |a| pile_alpha_transition(a[0], a[1]),
+                |a| pile_alpha_transition(a[0], a[1], a[2], a[3]),
                 |a, s| pile_alpha_transition_propagate(a, s, None),
             ),
             "pile_block_capacity" => check::<5>(
@@ -136,7 +136,7 @@ fn sum_and_limits() {
         Err(Error::OutOfRange { argument: "side" })
     ));
     // alpha = 0.28 at su = Pa; the group is limited by the block, not by n eta R, when the block is smaller
-    assert!((pile_alpha_transition(1.0, 1.0).unwrap() - 0.28).abs() < 1e-15);
+    assert!((pile_alpha_transition(1.0, 1.0, 0.28, -0.44).unwrap() - 0.28).abs() < 1e-15);
     assert_eq!(pile_group_capacity(4.0, 1.0, 1.0, 3.0).unwrap(), 3.0);
 }
 

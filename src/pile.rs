@@ -16,7 +16,7 @@
 )]
 
 use crate::error::Error;
-use crate::slope::{ANGLE, D, POS, bad, forms, nonneg, positive, propagate, value_of, within};
+use crate::slope::{ANGLE, ANY, D, POS, bad, forms, nonneg, positive, propagate, value_of, within};
 use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 use core::f64::consts::FRAC_PI_2;
 
@@ -201,34 +201,41 @@ forms! {
     [q_ult: POS, fs: POS]
 }
 
-fn eval_alpha_transition(x: &[D<2>; 2]) -> Result<D<2>, Error> {
-    // su, pa
+fn eval_alpha_transition(x: &[D<4>; 4]) -> Result<D<4>, Error> {
+    // su, pa, coefficient, exponent
     positive(x[0].v, "su")?;
     positive(x[1].v, "pa")?;
-    Ok((x[0] / x[1]).pow(D::c(-0.44)) * 0.28) // numbers of Eq. 6-9: see spec/calibrations/shipped.tsv
+    positive(x[2].v, "coefficient")?;
+    if !x[3].v.is_finite() {
+        return Err(bad("exponent"));
+    }
+    Ok((x[0] / x[1]).pow(x[3]) * x[2])
 }
 
 forms! {
-    /// The value of `alpha` in the transition zone of a stiff clay under soft clay, along 10 pile widths from
-    /// the top of the stiff clay: `alpha = 0.28 (su/Pa)^-0.44` (UFC 3-220-20 Eq. 6-9, after Tomlinson 1994).
+    /// The form of Eq. 6-9 of UFC 3-220-20 (after Tomlinson 1994) for `alpha` in the transition zone of a
+    /// stiff clay under soft clay, along 10 pile widths from the top of the stiff clay:
+    /// `alpha = a (su/Pa)^n`. The manual prints `a = 0.28` and `n = -0.44` (printed page 416; the exponent
+    /// was read on the page image). Both are arguments: the numbers are not stored in the function.
     /// `pa` is the atmospheric pressure in the unit of `su`. The equation has no printed range; the manual
     /// applies it to stiff clay (`su/Pa` of 0.71 or more, Table 6-16).
     ///
-    /// Units: `su`, `pa` in Pa; result dimensionless. Range: `su > 0`, `pa > 0`.
+    /// Units: `su`, `pa` in Pa; `coefficient`, `exponent` and the result dimensionless.
+    /// Range: `su > 0`, `pa > 0`, `coefficient > 0`, `exponent` finite.
     ///
     /// # Errors
     /// `OutOfRange` for an argument outside the range.
     ///
     /// ```
     /// use ricemath_geotech::pile::pile_alpha_transition;
-    /// let a = pile_alpha_transition(101325.0, 101325.0).unwrap();
+    /// let a = pile_alpha_transition(101325.0, 101325.0, 0.28, -0.44).unwrap();
     /// assert!((a - 0.28).abs() < 1e-15);
     /// ```
-    pub fn pile_alpha_transition(su: f64, pa: f64) -> Result<f64, Error> {
-        value_of(&[su, pa], eval_alpha_transition)
+    pub fn pile_alpha_transition(su: f64, pa: f64, coefficient: f64, exponent: f64) -> Result<f64, Error> {
+        value_of(&[su, pa, coefficient, exponent], eval_alpha_transition)
     },
-    pile_alpha_transition_u, pile_alpha_transition_propagate, eval_alpha_transition, 2,
-    [su: POS, pa: POS]
+    pile_alpha_transition_u, pile_alpha_transition_propagate, eval_alpha_transition, 4,
+    [su: POS, pa: POS, coefficient: POS, exponent: ANY]
 }
 
 fn eval_block(x: &[D<5>; 5]) -> Result<D<5>, Error> {

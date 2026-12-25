@@ -18,7 +18,7 @@ CASES = {
     "pile_beta_side": (lambda b, s, p, l: b * s * p * l, [(0.3, 100e3, 1.0, 5), (0.8, 60e3, 1.6, 12)]),
     "pile_tip": (lambda a, c, nc, s, nq: a * (c * nc + s * nq), [(0.1, 50e3, 9, 0, 0), (0.2, 5e3, 9, 120e3, 20)]),
     "pile_allowable_load": (lambda q, fs: q / fs, [(900e3, 3), (1.2e6, 2.5)]),
-    "pile_alpha_transition": (lambda su, pa: mpf("0.28") * (su / pa) ** mpf("-0.44"), [(101325 * 2, 101325), (150e3, 101.325e3)]),
+    "pile_alpha_transition": (lambda su, pa, a, n: a * (su / pa) ** n, [(101325 * 2, 101325, 0.28, -0.44), (150e3, 101.325e3, 0.28, -0.44)]),
     "pile_block_capacity": (lambda b, l, z, t, q: 2 * (b + l) * z * t + b * l * q, [(3, 3, 10, 50e3, 450e3), (4, 6, 12, 30e3, 270e3)]),
     "pile_group_capacity": (lambda n, r, e, blk: min(n * r * e, blk), [(9, 300e3, 0.8, 3000e3), (9, 300e3, 0.8, 2000e3)]),
 }
