@@ -105,37 +105,37 @@ _CALIBRATIONS: dict[str, str] = {
 
 class UnitWeightsResult(NamedTuple):
     """Result of the C struct `rm_geotech_unit_weights_result`."""
-    dry: float  # noqa: V107
-    moist: float  # noqa: V107
-    saturated: float  # noqa: V107
-    buoyant: float  # noqa: V107
+    dry: float
+    moist: float
+    saturated: float
+    buoyant: float
 
 
 class RelativeDensityResult(NamedTuple):
     """Result of the C struct `rm_geotech_relative_density_result`."""
     value: float
-    outside_limits: int  # noqa: V107
+    outside_limits: int
 
 
 class Seepage(NamedTuple):
     """Result of the C struct `rm_geotech_seepage`."""
-    velocity: float  # noqa: V107
-    flow: float  # noqa: V107
+    velocity: float
+    flow: float
     seepage_velocity: float
 
 
 class EarthPressureCoefficients(NamedTuple):
     """Result of the C struct `rm_geotech_earth_pressure_coefficients`."""
     ka: float
-    kp: float  # noqa: V107
+    kp: float
 
 
 class Bearing(NamedTuple):
     """Result of the C struct `rm_geotech_bearing`."""
     q_ult: float
-    term_c: float  # noqa: V107
-    term_q: float  # noqa: V107
-    term_g: float  # noqa: V107
+    term_c: float
+    term_q: float
+    term_g: float
     nc: float
     nq: float
     ng: float
@@ -147,7 +147,7 @@ class Bearing(NamedTuple):
 class GroundwaterCorrection(NamedTuple):
     """Result of the C struct `rm_geotech_groundwater_correction`."""
     surcharge: float
-    weight: float  # noqa: V107
+    weight: float
 
 
 class EffectiveFootingResult(NamedTuple):
