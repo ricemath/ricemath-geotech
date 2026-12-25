@@ -1,0 +1,4 @@
+# The C library is built by cargo. The gate sets RICEMATH_CAPI_DIR (the folder of libricemath_geotech_capi.a)
+# and RICEMATH_CAPI_INCLUDE (capi/include).
+PKG_CPPFLAGS = -I$(RICEMATH_CAPI_INCLUDE)
+PKG_LIBS = -L$(RICEMATH_CAPI_DIR) -lricemath_geotech_capi -lpthread -ldl -lm
