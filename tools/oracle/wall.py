@@ -150,11 +150,14 @@ rows = []
 for name, (f, points) in CASES.items():
     for pt in points:
         x = [mpf(v) for v in pt]
-        value = f(*x)
-        grad = []
-        for i in range(len(x)):
-            order = tuple(1 if j == i else 0 for j in range(len(x)))
-            grad.append(mpmath.diff(f, x, order))
+        try:
+            value = f(*x)
+            grad = []
+            for i in range(len(x)):
+                order = tuple(1 if j == i else 0 for j in range(len(x)))
+                grad.append(mpmath.diff(f, x, order))
+        except ZeroDivisionError:  # a line of action of a force of 0 is not defined
+            continue
         rows.append("\t".join([name, ";".join(fmt(v) for v in x), fmt(value), ";".join(fmt(g) for g in grad)]))
 
 out_path = Path(__file__).resolve().parent.parent.parent / "tests" / "data" / "wall.tsv"
