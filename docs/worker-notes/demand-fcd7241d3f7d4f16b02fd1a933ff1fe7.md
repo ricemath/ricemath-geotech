@@ -1,0 +1,1 @@
+Plan: perl/ dist Math::RiceMath::Geotech via FFI::Platypus; gen with tools/gen_perl.py from header; tests; gate steps. FFI::Platypus absent here so perl tests cannot run; gate step must fail loudly if missing.
