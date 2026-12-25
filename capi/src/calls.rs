@@ -533,3 +533,226 @@ pub unsafe extern "C" fn rm_geotech_retaining_wall_stability(
         })
     }
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// bearing
+
+use ricemath_geotech::bearing;
+use ricemath_geotech::settings::UfcTable52;
+
+/// Terzaghi footing shape: strip.
+pub const RM_GEOTECH_SHAPE_CONTINUOUS: i32 = 0;
+/// Terzaghi footing shape: square.
+pub const RM_GEOTECH_SHAPE_SQUARE: i32 = 1;
+/// Terzaghi footing shape: circle.
+pub const RM_GEOTECH_SHAPE_CIRCULAR: i32 = 2;
+
+/// The bearing capacity (Pa) with its three terms and the factors.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct rm_geotech_bearing {
+    pub q_ult: f64,
+    pub term_c: f64,
+    pub term_q: f64,
+    pub term_g: f64,
+    pub nc: f64,
+    pub nq: f64,
+    pub ng: f64,
+    pub pc: f64,
+    pub pq: f64,
+    pub pg: f64,
+}
+
+impl From<bearing::Bearing> for rm_geotech_bearing {
+    fn from(b: bearing::Bearing) -> Self {
+        Self {
+            q_ult: b.q_ult,
+            term_c: b.term_c,
+            term_q: b.term_q,
+            term_g: b.term_g,
+            nc: b.nc,
+            nq: b.nq,
+            ng: b.ng,
+            pc: b.pc,
+            pq: b.pq,
+            pg: b.pg,
+        }
+    }
+}
+
+/// The surcharge (Pa) and the unit weight (N/m3) after the correction for the groundwater.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct rm_geotech_groundwater_correction {
+    pub surcharge: f64,
+    pub weight: f64,
+}
+
+impl From<bearing::GroundwaterCorrection> for rm_geotech_groundwater_correction {
+    fn from(g: bearing::GroundwaterCorrection) -> Self {
+        Self {
+            surcharge: g.surcharge,
+            weight: g.weight,
+        }
+    }
+}
+
+/// The effective width and length of a footing, m.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct rm_geotech_effective_footing {
+    pub b: f64,
+    pub l: f64,
+}
+
+impl From<bearing::EffectiveFooting> for rm_geotech_effective_footing {
+    fn from(g: bearing::EffectiveFooting) -> Self {
+        Self { b: g.b, l: g.l }
+    }
+}
+
+fn shape_of(v: i32) -> Option<bearing::TerzaghiShape> {
+    match v {
+        RM_GEOTECH_SHAPE_CONTINUOUS => Some(bearing::TerzaghiShape::Continuous),
+        RM_GEOTECH_SHAPE_SQUARE => Some(bearing::TerzaghiShape::Square),
+        RM_GEOTECH_SHAPE_CIRCULAR => Some(bearing::TerzaghiShape::Circular),
+        _ => None,
+    }
+}
+
+/// The status of a bad enum value: `OutOfRange` with the argument name.
+unsafe fn bad_enum(argument: &'static str, detail: *mut rm_geotech_detail) -> i32 {
+    let (s, d) = error_status(&Error::OutOfRange { argument });
+    // SAFETY: same contract as `finish`.
+    unsafe { finish(s, d, detail) }
+}
+
+export_record!(rm_geotech_meyerhof_bearing_capacity, "Meyerhof bearing capacity (theta in rad).", bearing::meyerhof_bearing_capacity, [c, q, gamma, b, l, df, phi, theta], rm_geotech_bearing);
+export_record!(rm_geotech_hansen_bearing_capacity, "Hansen bearing capacity (angles in rad).", bearing::hansen_bearing_capacity, [c, q, gamma, b, l, df, phi, v, h, ca, eta, beta], rm_geotech_bearing);
+export_record!(rm_geotech_general_bearing_capacity, "General bearing capacity from the factors nc, nq, ng and the shape terms pc, pq, pg.", bearing::general_bearing_capacity, [c, q, gamma, b, nc, nq, ng, pc, pq, pg], rm_geotech_bearing);
+export_record!(rm_geotech_groundwater_bearing_correction, "Surcharge and unit weight for a water table at depth dw (m).", bearing::groundwater_bearing_correction, [gamma, gamma_sat, df, b, dw], rm_geotech_groundwater_correction);
+export_record_with!(rm_geotech_groundwater_bearing_correction_with, "The same with the settings.", bearing::groundwater_bearing_correction_with, [gamma, gamma_sat, df, b, dw], rm_geotech_groundwater_correction);
+export_record!(rm_geotech_effective_footing, "Effective footing dimensions B - 2 e_b and L - 2 e_l (m).", bearing::effective_footing, [b, l, e_b, e_l], rm_geotech_effective_footing);
+export_scalar!(rm_geotech_gross_factor_of_safety, "Gross factor of safety.", bearing::gross_factor_of_safety, [q_ult, q_applied]);
+export_scalar!(rm_geotech_net_factor_of_safety, "Net factor of safety.", bearing::net_factor_of_safety, [q_ult, q_applied, q0]);
+
+/// Terzaghi bearing capacity. `shape` is `RM_GEOTECH_SHAPE_*`; `local_shear` is 0 or 1.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity(
+    c: f64,
+    q: f64,
+    gamma: f64,
+    b: f64,
+    phi: f64,
+    shape: i32,
+    local_shear: i32,
+    out: *mut rm_geotech_bearing,
+    detail: *mut rm_geotech_detail,
+) -> i32 {
+    // SAFETY: the contract of this export is in the header.
+    unsafe {
+        guard(detail, || {
+            let o = tri!(out_ptr(out), detail);
+            let Some(sh) = shape_of(shape) else {
+                return bad_enum("shape", detail);
+            };
+            match bearing::terzaghi_bearing_capacity(c, q, gamma, b, phi, sh, local_shear != 0) {
+                Ok(v) => {
+                    o.write(v.into());
+                    RM_GEOTECH_OK
+                }
+                Err(e) => {
+                    let (s, d) = error_status(&e);
+                    finish(s, d, detail)
+                }
+            }
+        })
+    }
+}
+
+/// Terzaghi bearing capacity with the settings (`local_shear_fraction`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_with(
+    settings: *const c_void,
+    c: f64,
+    q: f64,
+    gamma: f64,
+    b: f64,
+    phi: f64,
+    shape: i32,
+    local_shear: i32,
+    out: *mut rm_geotech_bearing,
+    detail: *mut rm_geotech_detail,
+) -> i32 {
+    // SAFETY: the contract of this export is in the header.
+    unsafe {
+        guard(detail, || {
+            let st = tri!(settings_ref(settings), detail);
+            let o = tri!(out_ptr(out), detail);
+            let Some(sh) = shape_of(shape) else {
+                return bad_enum("shape", detail);
+            };
+            match bearing::terzaghi_bearing_capacity_with(st, c, q, gamma, b, phi, sh, local_shear != 0) {
+                Ok(v) => {
+                    o.write(v.into());
+                    RM_GEOTECH_OK
+                }
+                Err(e) => {
+                    let (s, d) = error_status(&e);
+                    finish(s, d, detail)
+                }
+            }
+        })
+    }
+}
+
+/// Terzaghi bearing capacity with the settings and a calibration set of Table 5-2 given by its key (a text).
+/// An unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_table(
+    settings: *const c_void,
+    set_key: *const c_char,
+    set_key_len: usize,
+    c: f64,
+    q: f64,
+    gamma: f64,
+    b: f64,
+    phi: f64,
+    shape: i32,
+    local_shear: i32,
+    out: *mut rm_geotech_bearing,
+    detail: *mut rm_geotech_detail,
+) -> i32 {
+    // SAFETY: the contract of this export is in the header.
+    unsafe {
+        guard(detail, || {
+            let st = tri!(settings_ref(settings), detail);
+            let key = tri!(text(set_key, set_key_len), detail);
+            let o = tri!(out_ptr(out), detail);
+            let Some(sh) = shape_of(shape) else {
+                return bad_enum("shape", detail);
+            };
+            let Some(table) = UfcTable52::by_key(key) else {
+                return cfg_status(
+                    &ConfigError {
+                        kind: ConfigErrorKind::UnknownSet,
+                        line: 0,
+                        start: 0,
+                        end: set_key_len as u32,
+                    },
+                    detail,
+                );
+            };
+            match bearing::terzaghi_bearing_capacity_table(st, &table, c, q, gamma, b, phi, sh, local_shear != 0) {
+                Ok(v) => {
+                    o.write(v.into());
+                    RM_GEOTECH_OK
+                }
+                Err(e) => {
+                    let (s, d) = error_status(&e);
+                    finish(s, d, detail)
+                }
+            }
+        })
+    }
+}
