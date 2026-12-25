@@ -358,7 +358,7 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
 const POS: (f64, f64) = (0.0, f64::INFINITY);
 const FRICTION: (f64, f64) = (0.0, FRAC_PI_2);
 
-fn uncertain_of(p: Propagated<f64, impl Sized>) -> Uncertain<f64> {
+fn uncertain_of<const N: usize>(p: Propagated<f64, N>) -> Uncertain<f64> {
     p.output
 }
 
