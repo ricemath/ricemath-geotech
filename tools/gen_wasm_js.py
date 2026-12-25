@@ -23,19 +23,21 @@ def camel(name):
 
 def parse_structs(text):
     structs = {}
-    for m in re.finditer(r"typedef struct \{(.*?)\} (rm_geotech_\w+);", text, re.S):
+    for m in re.finditer(r"typedef struct \{(.*?)\} (rm_geotech_\w+);", text, re.DOTALL):
         off, align, fields = 0, 1, []
         for line in m.group(1).split(";"):
             line = line.strip()
             if not line:
                 continue
             fm = re.fullmatch(r"(\w+) (\w+)(?:\[(\d+)\])?", line)
+            if fm is None:
+                raise SystemExit(f"gen_wasm_js: bad struct field {line}")
             ctype, name, count = fm.groups()
             if count:
                 size, al, kind, length = int(count), 1, "chars", int(count)
             else:
-                size, (al, kind), length = SIZES[ctype][0], SIZES[ctype], 0
-                size = al
+                (size, kind), length = SIZES[ctype], 0
+                al = size
             off = (off + al - 1) // al * al
             fields.append({"name": name, "kind": kind, "off": off, "len": length})
             off += size
@@ -48,58 +50,56 @@ def parse_structs(text):
 def split_params(s):
     out = []
     for p in s.split(","):
-        p = p.strip()
-        m = re.fullmatch(r"(.+?)\s*(\w+)", p)
+        m = re.fullmatch(r"(.+?)\s*(\w+)", p.strip())
+        if m is None:
+            raise SystemExit(f"gen_wasm_js: bad parameter {p}")
         out.append((m.group(1).strip(), m.group(2)))
     return out
 
 
-def classify(params, fname, n_prop):
+def _kind_special(base, name):
+    if name in ("detail", "settings"):
+        return {"detail": "oX", "settings": "S"}[name]
+    return {"rm_geotech_measured": "m", "rm_geotech_measured*": "oM",
+            "rm_geotech_uncertain*": "oU"}.get(base) or ("oB" if name == "bad_index" else None)
+
+
+def _kind_named(name, fname, prev_text):
+    if fname.endswith("_propagate"):
+        found = {"values": "P", "std_devs": "P", "correlation": "PC", "gradient": "oG"}.get(name)
+        if found:
+            return found
+    if name in ("set_key_len", "key_len") or (name.endswith("_len") and name != "len" and prev_text):
+        return "TL"
+    return None
+
+
+def _kind_typed(ctype, base, name, fname, kinds):
+    const = "const" in ctype
+    is_rm_ptr = base.startswith("rm_geotech_") and base.endswith("*")
+    if base == "char*" and const:
+        return "T"
+    if is_rm_ptr:
+        return ("A:" if const else "o:") + base[len("rm_geotech_"):-1]
+    if base == "const double*" or (base == "double*" and const):
+        return "D"
+    if base == "double*":
+        return "oD" if fname.endswith("_batch") else "od"
+    if base == "size_t" and name in ("len", "n") and any(x.startswith(("D", "A:")) for x in kinds):
+        return "L"
+    return {"size_t": "i", "int32_t": "i", "uint32_t": "i", "double": "d"}.get(base)
+
+
+def classify(params, fname):
     """Give a kind for each C parameter. See wasm/js/index.mjs for the meaning."""
-    kinds, prev_ptr = [], False
+    kinds, prev_text = [], False
     for ctype, name in params:
         base = ctype.replace("const ", "").strip()
-        if name == "detail":
-            k = "oX"
-        elif name == "settings":
-            k = "S"
-        elif base == "rm_geotech_measured":
-            k = "m"
-        elif base == "rm_geotech_measured*":
-            k = "oM"
-        elif base == "rm_geotech_uncertain*":
-            k = "oU"
-        elif name == "bad_index":
-            k = "oB"
-        elif fname.endswith("_propagate") and name in ("values", "std_devs"):
-            k = "P"
-        elif fname.endswith("_propagate") and name == "correlation":
-            k = "PC"
-        elif fname.endswith("_propagate") and name == "gradient":
-            k = "oG"
-        elif name == "set_key_len" or name == "key_len" or (name.endswith("_len") and name != "len" and prev_ptr == "text"):
-            k = "TL"
-        elif base == "char*" and "const" in ctype:
-            k = "T"
-        elif base.startswith("rm_geotech_") and base.endswith("*") and "const" in ctype:
-            k = "A:" + base[len("rm_geotech_"):-1]
-        elif base == "const double*" or (base == "double*" and "const" in ctype):
-            k = "D"
-        elif base.startswith("rm_geotech_") and base.endswith("*"):
-            k = "o:" + base[len("rm_geotech_"):-1]
-        elif base == "double*":
-            k = "oD" if fname.endswith("_batch") else "od"
-        elif base == "size_t" and name in ("len", "n") and any(x.startswith(("D", "A:")) for x in kinds):
-            k = "L"
-        elif base == "size_t":
-            k = "i"
-        elif base in ("int32_t", "uint32_t"):
-            k = "i"
-        elif base == "double":
-            k = "d"
-        else:
+        k = (_kind_special(base, name) or _kind_named(name, fname, prev_text)
+             or _kind_typed(ctype, base, name, fname, kinds))
+        if k is None:
             raise SystemExit(f"gen_wasm_js: cannot classify {ctype} {name} of {fname}")
-        prev_ptr = "text" if k == "T" else False
+        prev_text = k == "T"
         kinds.append(k)
     for i in range(len(kinds) - 1):
         if kinds[i].startswith("o:") and params[i + 1][1] == "n":
@@ -107,12 +107,8 @@ def classify(params, fname, n_prop):
     return kinds
 
 
-def main():
-    text = HEADER.read_text()
-    structs = parse_structs(text)
-    errors = {int(v): n[len("RM_GEOTECH_ERR_"):] for n, v in re.findall(r"#define (RM_GEOTECH_ERR_\w+) (\d+)", text)}
-    funcs = {}
-    docs = {}
+def read_funcs(text):
+    funcs, docs = {}, {}
     for m in re.finditer(r"(?:/\* (.*?) \*/\n)?int32_t (rm_geotech_\w+)\((.*?)\);", text):
         doc, cname, args = m.groups()
         base = cname[len("rm_geotech_"):]
@@ -120,6 +116,10 @@ def main():
             continue
         funcs[base] = split_params(args)
         docs[base] = doc or ""
+    return funcs, docs
+
+
+def group_names(funcs):
     groups = {}
     for base in funcs:
         for suffix, form in (("_with", "with"), ("_u", "u"), ("_propagate", "propagate"), ("_batch", "batch")):
@@ -132,48 +132,57 @@ def main():
     for (stem, form), base in sorted(groups.items()):
         js = camel(stem) + {"propagate": "Propagate", "batch": "Batch"}.get(form, "")
         names.setdefault(js, {"stem": stem, "doc": ""})[form] = base
+    return names
+
+
+def build_table(funcs, docs, names):
     table = {}
     for js, entry in names.items():
-        stem = entry["stem"]
-        n_prop = 0
-        if "u" in entry:
-            n_prop = sum(1 for t, _ in funcs[entry["u"]] if t == "rm_geotech_measured")
-        elif "propagate" in entry:
-            n_prop = 0
-        item = {"stem": stem, "forms": {}}
+        item = {"stem": entry["stem"], "forms": {}}
         for form in ("plain", "with", "u", "propagate", "batch"):
             if form in entry:
-                base = entry[form]
-                params = funcs[base]
-                kinds = classify(params, base, n_prop)
-                item["forms"][form] = {"c": "rm_geotech_" + base,
+                params = funcs[entry[form]]
+                kinds = classify(params, entry[form])
+                item["forms"][form] = {"c": "rm_geotech_" + entry[form],
                                        "params": [[n, k] for (_, n), k in zip(params, kinds)]}
         sib = entry.get("plain") or entry.get("with") or entry.get("batch") or entry.get("propagate") or entry.get("u")
         item["doc"] = docs.get(sib, "")
         if "propagate" in entry:
-            u_name = [n for n in names if names[n]["stem"] == stem and "u" in names[n]]
+            u_name = [n for n in names if names[n]["stem"] == entry["stem"] and "u" in names[n]]
             item["n"] = sum(1 for t, _ in funcs[names[u_name[0]]["u"]] if t == "rm_geotech_measured") if u_name else 0
         table[js] = item
-    # js file
-    dump = lambda o: json.dumps(o, sort_keys=True, separators=(",", ":"))
+    return table
+
+
+def dump(o):
+    return json.dumps(o, sort_keys=True, separators=(",", ":"))
+
+
+def main():
+    text = HEADER.read_text()
+    structs = parse_structs(text)
+    errors = {int(v): n[len("RM_GEOTECH_ERR_"):] for n, v in re.findall(r"#define (RM_GEOTECH_ERR_\w+) (\d+)", text)}
+    funcs, docs = read_funcs(text)
+    table = build_table(funcs, docs, group_names(funcs))
     lines = [f" {dump(k)}: {dump(v)}" for k, v in sorted(table.items())]
     js_text = ("// Generated by tools/gen_wasm_js.py from capi/include/ricemath_geotech.h. Do not edit.\n"
                f"export const STRUCTS = {dump(structs)};\n"
                f"export const ERRORS = {dump(errors)};\n"
                "export const FUNCTIONS = {\n" + ",\n".join(lines) + "\n};\n")
-    OUT_JS_text = js_text
     dts = make_dts(structs, table)
     fn_text = ("// Generated by tools/gen_wasm_js.py from capi/include/ricemath_geotech.h. Do not edit.\n"
                'import { make } from "./core.mjs";\n'
                + "".join(f'export const {k} = make("{k}");\n' for k in sorted(table)))
+    outputs = ((OUT_JS, js_text), (OUT_DTS, dts), (OUT_FN, fn_text))
     if "--check" in sys.argv:
-        bad = [p.name for p, t in ((OUT_JS, OUT_JS_text), (OUT_DTS, dts), (OUT_FN, fn_text)) if not p.exists() or p.read_text() != t]
+        bad = [p.name for p, t in outputs if not p.exists() or p.read_text() != t]
         if bad:
             sys.exit("gen_wasm_js: committed file differs: " + ", ".join(bad))
         return
-    OUT_JS.write_text(OUT_JS_text)
-    OUT_DTS.write_text(dts)
-    OUT_FN.write_text(fn_text)
+    for p, t in outputs:
+        p.write_text(t)
+
+
 
 
 STATIC_DTS = '''// Generated by tools/gen_wasm_js.py from capi/include/ricemath_geotech.h. Do not edit.
@@ -242,17 +251,54 @@ export class Settings {
 '''
 
 
-def tsname(k):
-    return k
+KIND_NAMES = (
+    "NULL_POINTER INTERNAL OUT_OF_RANGE NOT_FINITE BAD_STD_DEV BAD_CORRELATION UNAVAILABLE BAD_UTF8 MISALIGNED "
+    "BUFFER_TOO_SMALL BAD_INDEX LENGTH CFG_UNKNOWN_KEY CFG_UNKNOWN_SET CFG_BAD_NUMBER CFG_OUT_OF_RANGE "
+    "CFG_NEGATIVE_STD_DEV CFG_BAD_SYNTAX CFG_TOO_DEEP CFG_DUPLICATE_KEY CFG_DUPLICATE_SECTION CFG_NOT_SUPPORTED")
+USER_KINDS = ("d", "i", "m", "T", "D", "A", "P", "PC")
+
+
+def _is_user(k):
+    return k in USER_KINDS or k.startswith("A:")
+
+
+def _fn_decls(js, item):
+    forms = item["forms"]
+    form = forms.get("plain") or forms.get("with") or forms.get("u") or forms.get("propagate") or forms["batch"]
+    user = [(n, k) for n, k in form["params"] if _is_user(k)]
+    outkind = next((k for _, k in form["params"] if k.startswith("o") and k not in ("oX", "oB")), "od")
+    only = len(forms) == 1
+    if "batch" in forms and only:
+        rtype = "Float64Array"
+    elif "propagate" in forms and only:
+        rtype = "Propagated"
+    else:
+        rtype = ret_type(outkind)
+    takes_settings = any(k == "S" for f in forms.values() for _, k in f["params"])
+    doc = item["doc"] or js
+    out = [f"/** {doc.replace('*/', '').splitlines()[0]} */"]
+    plain_fields = "; ".join(f"{n}{'?' if k == 'PC' else ''}: {arg_type(k)}" for n, k in user)
+    so = "; settings?: Settings" if takes_settings else ""
+    pos = ", ".join(f"{camel(n)}: {arg_type(k)}" for n, k in user)
+    sp = (", " if pos else "") + "settings?: Settings" if takes_settings else ""
+    out.append(f"export function {js}(args: {{ {plain_fields}{so} }}): {rtype};")
+    out.append(f"export function {js}({pos}{sp}): {rtype};")
+    if "u" in forms:
+        ufor = forms["u"]["params"]
+        uu = [(n, k) for n, k in ufor if k in ("d", "i", "m", "T", "D") or k.startswith("A:")]
+        u_set = any(k == "S" for _, k in ufor)
+        uso = "; settings?: Settings" if u_set else ""
+        usp = ", settings?: Settings" if u_set else ""
+        uf = "; ".join(f"{n}: {arg_type(k)}" for n, k in uu)
+        upos = ", ".join(f"{camel(n)}: {arg_type(k)}" for n, k in uu)
+        out.append(f"export function {js}(args: {{ {uf}{uso} }}): Uncertain;")
+        out.append(f"export function {js}({upos}{usp}): Uncertain;")
+    return out
 
 
 def make_dts(structs, table):
-    kinds = sorted({n.title().replace("_", "") for n in (
-        "NULL_POINTER INTERNAL OUT_OF_RANGE NOT_FINITE BAD_STD_DEV BAD_CORRELATION UNAVAILABLE BAD_UTF8 MISALIGNED "
-        "BUFFER_TOO_SMALL BAD_INDEX LENGTH CFG_UNKNOWN_KEY CFG_UNKNOWN_SET CFG_BAD_NUMBER CFG_OUT_OF_RANGE "
-        "CFG_NEGATIVE_STD_DEV CFG_BAD_SYNTAX CFG_TOO_DEEP CFG_DUPLICATE_KEY CFG_DUPLICATE_SECTION CFG_NOT_SUPPORTED").split()})
+    kinds = sorted({n.title().replace("_", "") for n in KIND_NAMES.split()})
     out = [STATIC_DTS % {"kinds": " | ".join(json.dumps(k) for k in kinds) + " | \"Unknown\""}]
-    # struct interfaces (not for measured and uncertain)
     for name, st in sorted(structs.items()):
         if name in ("measured", "uncertain", "budget", "detail"):
             continue
@@ -261,43 +307,9 @@ def make_dts(structs, table):
             out.append(f"  {f['name']}: {'boolean' if is_flag(f['name']) else 'number'};")
         out.append("}")
     for js, item in sorted(table.items()):
-        forms = item["forms"]
-        form = forms.get("plain") or forms.get("with") or forms.get("u") or forms.get("propagate") or forms["batch"]
-        user = [(n, k) for n, k in form["params"] if k in ("d", "i", "m", "T", "D", "A") or k.startswith("A:") or k in ("P", "PC")]
-        if "batch" in forms and len(forms) == 1:
-            user = [(n, k) for n, k in user]
-        outkind = next((k for _, k in form["params"] if k.startswith("o") and k not in ("oX", "oB")), "od")
-        is_u = "u" in forms
-        if "batch" in forms and len(forms) == 1:
-            rtype = "Float64Array"
-        elif "propagate" in forms and len(forms) == 1:
-            rtype = "Propagated"
-        else:
-            rtype = ret_type(outkind)
-        if "u" in forms:
-            ukind = next(k for _, k in forms["u"]["params"] if k.startswith("o") and k not in ("oX", "oB"))
-            utype = "Uncertain"
-        takes_settings = any(k == "S" for f in forms.values() for _, k in f["params"])
-        doc = item["doc"] or js
-        out.append(f"/** {doc.replace('*/', '').splitlines()[0] if doc else js} */")
-        plain_fields = "; ".join(f"{n}{'?' if k == 'PC' else ''}: {arg_type(k, False)}" for n, k in user if k != "m" or not is_u or True)
-        # object form
-        so = "; settings?: Settings" if takes_settings else ""
-        pos = ", ".join(f"{camel(n)}: {arg_type(k, False)}" for n, k in user)
-        sp = (", " if pos else "") + "settings?: Settings" if takes_settings else ""
-        out.append(f"export function {js}(args: {{ {plain_fields}{so} }}): {rtype};")
-        out.append(f"export function {js}({pos}{sp}): {rtype};")
-        if is_u:
-            ufor = forms["u"]["params"]
-            uu = [(n, k) for n, k in ufor if k in ("d", "i", "m", "T", "D") or k.startswith("A:")]
-            u_set = any(k == "S" for _, k in ufor)
-            uso = "; settings?: Settings" if u_set else ""
-            usp = ", settings?: Settings" if u_set else ""
-            uf = "; ".join(f"{n}: {arg_type(k, True)}" for n, k in uu)
-            upos = ", ".join(f"{camel(n)}: {arg_type(k, True)}" for n, k in uu)
-            out.append(f"export function {js}(args: {{ {uf}{uso} }}): {utype};")
-            out.append(f"export function {js}({upos}{usp}): {utype};")
+        out.extend(_fn_decls(js, item))
     return "\n".join(out) + "\n"
+
 
 
 def is_flag(n):
@@ -308,14 +320,14 @@ def pascal(n):
     return "".join(p.title() for p in n.split("_"))
 
 
-def arg_type(k, measured):
+def arg_type(k):
     if k == "m":
         return "number | Measured"
     if k in ("d", "i"):
         return "number"
     if k == "T":
         return "string"
-    if k == "D" or k == "P":
+    if k in ("D", "P"):
         return "ArrayLike<number>"
     if k == "PC":
         return "ArrayLike<number> | null"
