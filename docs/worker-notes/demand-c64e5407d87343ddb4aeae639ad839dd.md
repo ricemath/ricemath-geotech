@@ -1,1 +1,0 @@
-- CHANGELOG.md has no conflict markers. Fixed B010 (setattr), F822/pyright __all__ in python/pyrmathgeotech/batch.py (explicit names); vulture names already in python/pyproject.toml ignore_names. C# work (csharp/) not started in this attempt.
