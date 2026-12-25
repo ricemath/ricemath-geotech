@@ -91,7 +91,12 @@ def build():
         if out_t != "double":
             shapes[out_t] = structs[out_t]
         u = funcs.get(base + "_u") or funcs.get(base + "_with_u")
-        u_with = base + "_with_u" if base + "_with_u" in funcs else (base + "_u" if u and u[1][0] == "const void* settings" else None)
+        if base + "_with_u" in funcs:
+            u_with = base + "_with_u"
+        elif u and u[1][0] == "const void* settings":
+            u_with = base + "_u"
+        else:
+            u_with = None
         prop = funcs.get(base + "_propagate")
         n_prop = 0
         if prop:
@@ -101,7 +106,7 @@ def build():
             "args": names, "out": out_t,
             "with": base + "_with" if base + "_with" in funcs else None,
             "u": base + "_u" if base + "_u" in funcs else None,
-            "u_with": u_with if u_with != base + "_u" or (u and u[1][0] == "const void* settings") else None,
+            "u_with": u_with,
             "propagate": base + "_propagate" if prop and n_prop == len(names) else None,
             "propagate_settings": bool(prop and prop[1][0] == "const void* settings"),
         }
