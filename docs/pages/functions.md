@@ -195,3 +195,19 @@ assert!((circular_load_stress(1.0, 1.0, 1.0).unwrap() - 0.646446609407).abs() < 
 ```
 
 When not to use this: soft or layered ground where strains are large, or loads that change fast. Use field data.
+
+## Slopes (module `slope`)
+
+This module gives the safety factor of an infinite slope: a soil layer of constant depth over a plane that is parallel to the ground. It is for students and engineers who check a shallow slide by hand. The water version covers a water table at a part `m` of the depth with seepage along the slope.
+
+Worked example: a slope of 20 degrees, a slip plane 5 m deep, unit weight 18 kN/m^3, c = 5 kPa and phi = 30 degrees (dry) give F = 1.7591. With standard deviations of 0.02 rad for the slope angle, 1 kPa for c and 0.03 rad for phi, the result is 1.759 +/- 0.157.
+
+```rust
+use ricemath_geotech::slope::infinite_slope_safety;
+let f = infinite_slope_safety(20.0_f64.to_radians(), 5.0, 18e3, 5e3, 30.0_f64.to_radians()).unwrap();
+assert!((f - 1.7591150307).abs() < 1e-9);
+```
+
+Functions: `infinite_slope_safety(beta, h, gamma, c, phi)` and `infinite_slope_safety_water(beta, h, gamma, gamma_sat, gamma_w, c, phi, m)`, each with the forms `_u` and `_propagate`. Neither uses a setting.
+
+When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.

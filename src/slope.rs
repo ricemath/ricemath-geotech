@@ -336,14 +336,13 @@ macro_rules! forms {
     };
 }
 
-
 // ---------------------------------------------------------------------------------------------------------
 // Infinite slope
 
 fn eval_infinite(x: &[D<5>; 5]) -> Result<D<5>, Error> {
     // beta, h, gamma, c, phi
     within(x[0].v, 0.0, FRAC_PI_2, "beta")?;
-    if x[0].v == 0.0 || x[0].v == FRAC_PI_2 {
+    if !(x[0].v > 0.0 && x[0].v < FRAC_PI_2) {
         return Err(bad("beta"));
     }
     positive(x[1].v, "h")?;
@@ -382,7 +381,7 @@ forms! {
 fn eval_infinite_water(x: &[D<8>; 8]) -> Result<D<8>, Error> {
     // beta, h, gamma (above the water table), gamma_sat, gamma_w, c, phi, m
     within(x[0].v, 0.0, FRAC_PI_2, "beta")?;
-    if x[0].v == 0.0 || x[0].v == FRAC_PI_2 {
+    if !(x[0].v > 0.0 && x[0].v < FRAC_PI_2) {
         return Err(bad("beta"));
     }
     positive(x[1].v, "h")?;
