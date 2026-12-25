@@ -269,15 +269,13 @@ fn warnings_and_unavailable() {
     // the slope at tv = 0 is not finite
     assert!(matches!(degree_of_consolidation_u(m(0.0, 0.1)).unwrap_err(), UncertainError::Unavailable(_)));
     assert!(matches!(
-        degree_of_consolidation_u(m(0.3, -1.0)).unwrap_err(),
+        degree_of_consolidation_propagate(&[0.3], &[-1.0], None).unwrap_err(),
         UncertainError::BadStdDev { input: "tv" }
     ));
-    let bad = [[1.0, 0.5], [0.4, 1.0]];
     assert!(matches!(
         consolidation_time_factor_propagate(&[1.0, 1.0, 1.0], &[0.1; 3], Some(&[[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 2.0]])).unwrap_err(),
         UncertainError::BadCorrelation { .. }
     ));
-    let _ = bad;
 }
 
 /// A small generator with a fixed seed (splitmix64) and normal numbers (Box-Muller through the std library).
