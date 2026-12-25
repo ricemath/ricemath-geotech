@@ -53,3 +53,9 @@ The crate `ricemath-geotech-capi` in capi/ is the C boundary. `unsafe` code is a
 C boundary, and each use has a `// SAFETY:` comment. The root crate keeps `#![forbid(unsafe_code)]`.
 `tools/gen_capi.py` writes capi/include/ricemath_geotech.h from capi/src/lib.rs; the gate fails when the
 committed header differs. Run it after each change of an export.
+
+## The JavaScript package (wasm/js/)
+
+`wasm/js/` is the package `@ricemath/geotech` (not published). `tools/gen_wasm_js.py` writes `generated.mjs`,
+`functions.mjs` and `index.d.ts` from the C header: run it after each change of an export; never edit these files.
+The package reads no file and no environment. The user page `wasm/js/README.md` has its example checked by the gate.
