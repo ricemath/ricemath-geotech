@@ -452,3 +452,16 @@ fn monte_carlo_agrees_with_the_first_order_standard_deviation() {
         u.std_dev
     );
 }
+
+#[test]
+fn the_unit_weight_of_water_is_a_setting_in_config_text() {
+    let mut s = S;
+    assert_eq!(s.get("unit_weight_water").unwrap().value(), 9806.65);
+    s.apply_yaml("geotech:\n  unit_weight_water: 9810\n  unit_weight_water_sd: 5\n")
+        .unwrap();
+    let m = s.get("unit_weight_water").unwrap();
+    assert_eq!((m.value(), m.std_dev()), (9810.0, 5.0));
+    let back = Settings::from_yaml(&s.yaml()).unwrap();
+    assert_eq!(back, s);
+    assert!(s.set("unit_weight_water", Measured::exact(0.0)).is_err());
+}
