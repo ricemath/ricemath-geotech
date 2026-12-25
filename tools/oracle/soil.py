@@ -12,7 +12,7 @@ from pathlib import Path
 
 import mpmath
 
-mpmath.mp.dps = 50
+mpmath.mp.prec = 169  # about 50 digits
 mpf = mpmath.mpf
 tan, sin, cos = mpmath.tan, mpmath.sin, mpmath.cos
 
