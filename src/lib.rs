@@ -22,6 +22,7 @@ pub mod error;
 pub mod exact;
 pub mod settings;
 pub mod settlement;
+pub mod slope;
 pub mod soil;
 pub mod uncertain;
 pub mod wall;
