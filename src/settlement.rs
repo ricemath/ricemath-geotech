@@ -136,7 +136,7 @@ fn propagate<const N: usize>(
     let mut warning = None;
     if let Some(seam) = &e.seam {
         let sd_g = libm::sqrt(variance(&seam.g_grad, std_devs, correlation));
-        if seam.g.abs() <= 2.0 * sd_g {
+        if sd_g > 0.0 && seam.g.abs() <= 2.0 * sd_g {
             let alt = libm::sqrt(variance(&seam.alt_grad, std_devs, correlation));
             let larger = std_dev.max(alt);
             if seam.step <= larger * ratio(1, 100) {
@@ -414,8 +414,8 @@ fn eval_circular_load_stress_at(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 ///
 /// The point load is integrated over the disc. One integral over the angle remains. It is done with the
 /// trapezoid rule on 2048 intervals of the half circle; the integrand is periodic and analytic, so the rule
-/// converges at a geometric rate (the Gauss rule of a periodic function). The measured error is 1e-13 of `q`
-/// or less for `z >= 0.01 a` (see the expansion note).
+/// converges at a geometric rate (the Gauss rule of a periodic function). The measured error is 1e-11 of `q`
+/// or less for `z >= 0.02 a` (see the expansion note).
 ///
 /// # Errors
 /// `OutOfRange` for `z` or `a` not above 0, a negative `r`, or a value that is not finite.

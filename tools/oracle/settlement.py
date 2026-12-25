@@ -164,7 +164,7 @@ for name, (f, points) in CASES.items():
         rows.append("\t".join([name, ";".join(fmt(v) for v in x), fmt(value), ";".join(fmt(g) for g in grad)]))
 
 mpmath.mp.dps = 20
-worst = max(abs(hand(mpf(i) / 1000) - series(mpf(i) / 1000)) for i in range(1, 4000, 3))
+worst = max(abs(hand(mpf(i) / 1000) - series(mpf(i) / 1000)) for i in range(1, 4000))
 rows.append("\t".join(["hand_error", "0", fmt(worst), "0"]))
 out = Path(__file__).resolve().parent.parent.parent / "tests" / "data" / "settlement.tsv"
 out.parent.mkdir(exist_ok=True)
