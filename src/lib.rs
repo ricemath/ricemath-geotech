@@ -16,5 +16,12 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+pub mod config;
+pub mod error;
+pub mod settings;
+pub mod uncertain;
+
+pub use error::Error;
+
 // All transcendental mathematics of this library goes through `libm`.
 use libm as _;
