@@ -540,7 +540,7 @@ impl UfcTable52 {
         ng_terzaghi: NG_VALUES,
         scatter: 0.0,
         valid_min_phi: 0.0,
-        valid_max_phi: 0.8726646259971648,
+        valid_max_phi: 0.872_664_625_997_164_8,
     };
 
     /// Find a named set.

@@ -7,6 +7,16 @@
 //! Every function is written one time as a formula over a small forward-mode differentiation type, so the
 //! plain value, the `_u` form and the exact partial derivatives of the `_propagate` form share one code path.
 
+#![allow(
+    clippy::many_single_char_names,
+    clippy::trivially_copy_pass_by_ref,
+    clippy::neg_cmp_op_on_partial_ord,
+    clippy::needless_range_loop,
+    clippy::doc_markdown,
+    clippy::unnecessary_wraps,
+    clippy::too_many_arguments
+)]
+
 use crate::error::Error;
 use crate::exact::ratio;
 use crate::settings::{Settings, UfcTable52};
