@@ -10,11 +10,11 @@ use core::ffi::{c_char, c_void};
 use core::fmt::Write;
 use core::mem::{align_of, size_of};
 use core::slice;
+use ricemath_geotech::Error;
 use ricemath_geotech::config::{ConfigError, ConfigErrorKind};
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::uncertain::{Budget, Measured, Uncertain, UncertainError, WarningKind};
-use ricemath_geotech::Error;
-use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::panic::{AssertUnwindSafe, catch_unwind};
 
 pub const RM_GEOTECH_OK: i32 = 0;
 pub const RM_GEOTECH_ERR_NULL_POINTER: i32 = 1;
@@ -116,7 +116,12 @@ fn warning_parts(w: Option<ricemath_geotech::uncertain::Warning>) -> (i32, [c_ch
 #[must_use]
 pub fn uncertain_to_c(u: &Uncertain<f64>) -> rm_geotech_uncertain {
     let (warning_kind, warning_input) = warning_parts(u.warning);
-    rm_geotech_uncertain { value: u.value, std_dev: u.std_dev, warning_kind, warning_input }
+    rm_geotech_uncertain {
+        value: u.value,
+        std_dev: u.std_dev,
+        warning_kind,
+        warning_input,
+    }
 }
 
 /// The C form of a budget.
@@ -135,7 +140,14 @@ pub fn budget_to_c(b: &Budget<f64>) -> rm_geotech_budget {
 }
 
 fn blank_detail(kind: i32) -> rm_geotech_detail {
-    rm_geotech_detail { kind, argument: [0; 32], reason: [0; 48], line: 0, start: 0, end: 0 }
+    rm_geotech_detail {
+        kind,
+        argument: [0; 32],
+        reason: [0; 48],
+        line: 0,
+        start: 0,
+        end: 0,
+    }
 }
 
 /// The status and the detail of an [`Error`].
@@ -171,7 +183,10 @@ pub fn uncertain_error_status(e: &UncertainError) -> (i32, rm_geotech_detail) {
             text_into(&mut d.reason, u.reason);
             (d.kind, d)
         }
-        _ => (RM_GEOTECH_ERR_INTERNAL, blank_detail(RM_GEOTECH_ERR_INTERNAL)),
+        _ => (
+            RM_GEOTECH_ERR_INTERNAL,
+            blank_detail(RM_GEOTECH_ERR_INTERNAL),
+        ),
     }
 }
 
@@ -242,12 +257,23 @@ unsafe fn settings_ref<'a>(p: *const c_void) -> Result<&'a Settings, i32> {
 }
 
 unsafe fn settings_mut<'a>(p: *mut c_void) -> Result<&'a mut Settings, i32> {
-    // SAFETY: same contract as `settings_ref`; the caller has no other access during the call.
-    unsafe { settings_ref(p.cast_const()) }.map(|r| unsafe { &mut *core::ptr::from_ref(r).cast_mut() })
+    if p.is_null() {
+        return Err(RM_GEOTECH_ERR_NULL_POINTER);
+    }
+    if (p as usize) % align_of::<Settings>() != 0 {
+        return Err(RM_GEOTECH_ERR_MISALIGNED);
+    }
+    // SAFETY: the caller gives a block that `rm_geotech_settings_default` has filled, it is aligned (checked),
+    // and the caller has no other access during the call.
+    Ok(unsafe { &mut *p.cast::<Settings>() })
 }
 
 unsafe fn out_ptr<T>(p: *mut T) -> Result<*mut T, i32> {
-    if p.is_null() { Err(RM_GEOTECH_ERR_NULL_POINTER) } else { Ok(p) }
+    if p.is_null() {
+        Err(RM_GEOTECH_ERR_NULL_POINTER)
+    } else {
+        Ok(p)
+    }
 }
 
 /// Take the result of a step, or give its status.
@@ -255,7 +281,7 @@ macro_rules! tri {
     ($e:expr, $detail:expr) => {
         match $e {
             Ok(v) => v,
-            Err(s) => return unsafe { fail(s, $detail) },
+            Err(s) => return fail(s, $detail),
         }
     };
 }
@@ -280,7 +306,10 @@ pub extern "C" fn rm_geotech_settings_align() -> usize {
 
 /// Write the default settings into the block of the caller.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_geotech_settings_default(settings: *mut c_void, detail: *mut rm_geotech_detail) -> i32 {
+pub unsafe extern "C" fn rm_geotech_settings_default(
+    settings: *mut c_void,
+    detail: *mut rm_geotech_detail,
+) -> i32 {
     // SAFETY: the contract of this export is in the header.
     unsafe {
         guard(detail, || {
@@ -313,11 +342,19 @@ pub unsafe extern "C" fn rm_geotech_settings_get(
             let o = tri!(out_ptr(out), detail);
             match s.get(k) {
                 Some(m) => {
-                    o.write(rm_geotech_measured { value: m.value(), std_dev: m.std_dev() });
+                    o.write(rm_geotech_measured {
+                        value: m.value(),
+                        std_dev: m.std_dev(),
+                    });
                     RM_GEOTECH_OK
                 }
                 None => cfg_status(
-                    &ConfigError { kind: ConfigErrorKind::UnknownKey, line: 0, start: 0, end: key_len as u32 },
+                    &ConfigError {
+                        kind: ConfigErrorKind::UnknownKey,
+                        line: 0,
+                        start: 0,
+                        end: key_len as u32,
+                    },
                     detail,
                 ),
             }
@@ -342,7 +379,12 @@ pub unsafe extern "C" fn rm_geotech_settings_set(
             let k = tri!(text(key, key_len), detail);
             let Ok(m) = Measured::new(value, std_dev) else {
                 return cfg_status(
-                    &ConfigError { kind: ConfigErrorKind::NegativeStdDev, line: 0, start: 0, end: 0 },
+                    &ConfigError {
+                        kind: ConfigErrorKind::NegativeStdDev,
+                        line: 0,
+                        start: 0,
+                        end: 0,
+                    },
                     detail,
                 );
             };
@@ -502,7 +544,13 @@ impl Write for SliceWriter<'_> {
 }
 
 /// Write the text of the string `s` with a final zero byte into the buffer, or only count when it is too small.
-unsafe fn give_text(s: &str, buf: *mut c_char, cap: usize, needed: *mut usize, detail: *mut rm_geotech_detail) -> i32 {
+unsafe fn give_text(
+    s: &str,
+    buf: *mut c_char,
+    cap: usize,
+    needed: *mut usize,
+    detail: *mut rm_geotech_detail,
+) -> i32 {
     let total = s.len() + 1;
     // SAFETY: `needed` is checked by the caller; `buf` has `cap` writable bytes when it is not null.
     unsafe {
@@ -532,7 +580,10 @@ pub unsafe extern "C" fn rm_geotech_settings_yaml(
         guard(detail, || {
             let s = tri!(settings_ref(settings), detail);
             let n = tri!(out_ptr(needed), detail);
-            let mut counter = SliceWriter { buf: &mut [], pos: 0 };
+            let mut counter = SliceWriter {
+                buf: &mut [],
+                pos: 0,
+            };
             if write!(counter, "{}", s.yaml()).is_err() {
                 return fail(RM_GEOTECH_ERR_INTERNAL, detail);
             }
@@ -542,7 +593,10 @@ pub unsafe extern "C" fn rm_geotech_settings_yaml(
                 return fail(RM_GEOTECH_ERR_BUFFER_TOO_SMALL, detail);
             }
             let dst = slice::from_raw_parts_mut(buf.cast::<u8>(), total);
-            let mut w = SliceWriter { buf: &mut dst[..total - 1], pos: 0 };
+            let mut w = SliceWriter {
+                buf: &mut dst[..total - 1],
+                pos: 0,
+            };
             let _ = write!(w, "{}", s.yaml());
             dst[total - 1] = 0;
             RM_GEOTECH_OK
@@ -570,7 +624,10 @@ pub unsafe extern "C" fn rm_geotech_settings_fingerprint(
 
 /// Check that all settings are in their ranges.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_geotech_settings_validate(settings: *const c_void, detail: *mut rm_geotech_detail) -> i32 {
+pub unsafe extern "C" fn rm_geotech_settings_validate(
+    settings: *const c_void,
+    detail: *mut rm_geotech_detail,
+) -> i32 {
     // SAFETY: the contract of this export is in the header.
     unsafe {
         guard(detail, || {
