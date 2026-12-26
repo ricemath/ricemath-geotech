@@ -194,7 +194,7 @@ def dispatch():
           "   function Propagated\n     (S : Settings.Settings_Type; Name : String; X, Std_Dev : Real_Array) return Uncertain_Result;",
           "   function First_Argument (Name : String) return String;",
           "end Soil_Dispatch;"]
-    bd = [FIRST, "with Ricemath_Geotech.Settings;", "with Ricemath_Geotech.Soil;", "",
+    bd = [FIRST, "with Ricemath_Geotech.Soil;", "",
           "package body Soil_Dispatch is", "   use Ricemath_Geotech.Soil;", "",
           "   function Plain (Name : String; X : Real_Array) return Result is", "   begin"]
     pr = ["   function Propagated",

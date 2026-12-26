@@ -10,6 +10,6 @@ project Ricemath_Geotech_Tests is
 
    package Compiler is
       for Default_Switches ("Ada") use
-        ("-gnat2022", "-gnatwa", "-gnatwJ", "-gnatwe", "-gnatVa", "-gnato", "-O1");
+        ("-gnat2022", "-gnatwa", "-gnatwJ", "-gnatw_A", "-gnatwe", "-gnatVa", "-gnato", "-O1");
    end Compiler;
 end Ricemath_Geotech_Tests;
