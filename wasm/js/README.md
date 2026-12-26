@@ -91,4 +91,4 @@ The package has `index.d.ts`; the types are checked with `tsc --strict`. The lic
 
 ## Other languages
 
-The same functions are in Python (`python/README.md`), in Java (`java/README.md`), in Go (`go/README.md`), in Fortran (`fortran/README.md`) and in MATLAB / GNU Octave (`matlab/README.md`).
+The same functions are in Python (`python/README.md`), in Java (`java/README.md`), in Go (`go/README.md`), in Fortran (`fortran/README.md`), in Perl (`perl/README.md`) and in MATLAB / GNU Octave (`matlab/README.md`).

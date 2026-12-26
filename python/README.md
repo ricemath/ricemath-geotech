@@ -213,4 +213,4 @@ Batch forms (columns in, `array.array` out): `critical_hydraulic_gradient_batch`
 
 ## Other languages
 
-The same functions are in JavaScript and TypeScript (`wasm/js/README.md`), in Java (`java/README.md`), in Go (`go/README.md`), in Fortran (`fortran/README.md`) and in MATLAB / GNU Octave (`matlab/README.md`).
+The same functions are in JavaScript and TypeScript (`wasm/js/README.md`), in Java (`java/README.md`), in Go (`go/README.md`), in Fortran (`fortran/README.md`), in Perl (`perl/README.md`) and in MATLAB / GNU Octave (`matlab/README.md`).

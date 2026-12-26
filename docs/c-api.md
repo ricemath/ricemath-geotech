@@ -127,6 +127,13 @@ Errors are `ConfigError` or `CalculationError` (both `ValueError`) with `kind`, 
 Python only opens files and reads the environment; the C library parses the text. Not done yet: wrappers
 for the other functions (only `unit_weight_dry` is wrapped). The test is `tests/python_package.rs`.
 
+## Perl package
+
+`perl/` holds `Math::RiceMath::Geotech`, a package over this library with FFI::Platypus. The loader looks in
+`perl/native/` first, then in `target/release/` and `target/debug/` (a build from source). The package reads
+settings files and variables itself and gives the text to the parser of the C library. Functions with plain number
+inputs have a Perl function; uncertain results use the `_propagate` calls. See perl/README.md.
+
 ## C# package
 
 `csharp/` holds the assembly `Ricemath.Geotech`, a `LibraryImport` binding over this library. The loader reads

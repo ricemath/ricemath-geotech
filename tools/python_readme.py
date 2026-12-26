@@ -88,4 +88,5 @@ def main():
     print(f"python_readme: function list current, {run_examples(text)} examples run and match")
 
 
-main()
+if __name__ == "__main__":
+    main()

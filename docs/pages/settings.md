@@ -136,6 +136,12 @@ citation and the origin (`default`, `file <path>, line <n>`, `environment variab
 `s.describe(as_dict=True)` gives `{key: {"value", "std_dev", "unit", "citation", "origin"}}`. The origin of a key
 that a source set to its default value stays `default`. See python/README.md.
 
+## Perl
+
+The package `Math::RiceMath::Geotech` (perl/) has the same settings in the class
+`Math::RiceMath::Geotech::Settings`: `new`, `from_file`, `from_env`, `get`, `set`, `apply_yaml`, `apply_env_text`,
+`yaml`, `describe` and `set_default`. The C library parses the text. See perl/README.md.
+
 ## C#
 
 The assembly `Ricemath.Geotech` (csharp/) has the same settings. `new Settings()` gives the defaults;
