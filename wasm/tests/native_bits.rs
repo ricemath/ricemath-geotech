@@ -5,6 +5,13 @@
 //! the function, the status and the bits of the result as 16 hex digits (`NaN` for any NaN, `-` for an error).
 //! `wasm/tests/replay.mjs` reads this file and compares the bits of the WebAssembly calls with no tolerance.
 //! The match table below is generated from the `export_scalar!` calls of `capi/src` for the names of the rows.
+#![expect(
+    clippy::format_push_string,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::std_instead_of_core,
+    clippy::too_many_lines,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
 use ricemath_geotech_wasm::*;
 use std::ptr::null_mut;
 

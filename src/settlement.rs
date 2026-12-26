@@ -8,17 +8,17 @@
 //! The elastic formulas follow from the Boussinesq point load on an elastic half space. The text of each
 //! function gives its range. See `docs/expansion/stress-under-loads-and-settlement-rs.md` for the accuracy.
 
-#![allow(
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
+)]
+#![expect(
     clippy::many_single_char_names,
     clippy::trivially_copy_pass_by_ref,
-    clippy::neg_cmp_op_on_partial_ord,
-    clippy::needless_range_loop,
-    clippy::doc_markdown,
-    clippy::too_many_arguments,
-    clippy::similar_names,
     clippy::suboptimal_flops,
     clippy::cast_precision_loss,
-    clippy::manual_midpoint
+    clippy::manual_midpoint,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
 use crate::error::Error;

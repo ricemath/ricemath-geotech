@@ -2,13 +2,13 @@
 //! `tools/oracle/slices.py` (tests/data/slices.tsv), the one-slice limit, errors, and a Monte Carlo check
 //! with a fixed seed.
 
-#![allow(
+#![expect(
     clippy::unreadable_literal,
-    clippy::float_cmp,
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
-    clippy::many_single_char_names
+    clippy::many_single_char_names,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
 use ricemath_geotech::Error;

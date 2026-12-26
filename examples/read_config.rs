@@ -1,5 +1,9 @@
 //! Read the file `ricemath.yml` with the standard library and apply its section `geotech`.
 
+#![expect(
+    clippy::print_stdout,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
 use ricemath_geotech::settings::Settings;
 
 fn main() {

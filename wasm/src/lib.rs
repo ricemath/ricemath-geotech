@@ -6,8 +6,15 @@
 //! The caller gets memory with `rm_wasm_alloc` and gives it back with `rm_wasm_free`. A length that does
 //! not match the block gives an error status and never a trap.
 //! `unsafe` is only at this boundary and each use has a `// SAFETY:` comment.
+#![expect(
+    clippy::std_instead_of_core,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
 // `rm_wasm_free` only frees a pointer that the registry holds, so a wrong pointer is a status.
-#![allow(clippy::missing_safety_doc, clippy::not_unsafe_ptr_arg_deref)]
+#![expect(
+    clippy::not_unsafe_ptr_arg_deref,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)]
 
 // Link the C library: its exports are the exports of this module.
 pub use ricemath_geotech_capi::*;

@@ -7,14 +7,17 @@
 //! Every function is written one time as a formula over a small forward-mode differentiation type, so the
 //! plain value, the `_u` form and the exact partial derivatives of the `_propagate` form share one code path.
 
-#![allow(
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
+)]
+#![expect(
     clippy::many_single_char_names,
-    clippy::trivially_copy_pass_by_ref,
     clippy::neg_cmp_op_on_partial_ord,
     clippy::needless_range_loop,
     clippy::doc_markdown,
     clippy::unnecessary_wraps,
-    clippy::too_many_arguments
+    reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
 use crate::error::Error;
@@ -538,7 +541,6 @@ pub fn terzaghi_bearing_capacity(
 ///
 /// # Errors
 /// As the plain call.
-#[allow(clippy::too_many_arguments)]
 pub fn terzaghi_bearing_capacity_with(
     settings: &Settings,
     c: f64,
@@ -563,7 +565,10 @@ pub fn terzaghi_bearing_capacity_with(
 ///
 /// # Errors
 /// As the plain call.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)]
 pub fn terzaghi_bearing_capacity_table(
     settings: &Settings,
     table: &UfcTable52,
@@ -591,7 +596,6 @@ pub fn terzaghi_bearing_capacity_table(
 ///
 /// # Errors
 /// As the plain call, `BadStdDev` and `BadCorrelation`.
-#[allow(clippy::too_many_arguments)]
 pub fn terzaghi_bearing_capacity_propagate(
     settings: &Settings,
     values: &[f64; 5],
@@ -671,7 +675,6 @@ pub fn terzaghi_bearing_capacity_propagate(
 ///
 /// # Errors
 /// As the `_propagate` form.
-#[allow(clippy::too_many_arguments)]
 pub fn terzaghi_bearing_capacity_u(
     settings: &Settings,
     c: Measured<f64>,
@@ -780,7 +783,6 @@ fn eval_meyerhof<const K: usize>(x: &[D<K>; MEYERHOF_IN]) -> Result<Out<K>, Erro
 /// let r = meyerhof_bearing_capacity(0.0, 18.0e3, 18.0e3, 2.0, 2.0, 0.0, 30f64.to_radians(), 0.0).unwrap();
 /// assert!((r.ng - 15.668040821).abs() < 1e-8);
 /// ```
-#[allow(clippy::too_many_arguments)]
 pub fn meyerhof_bearing_capacity(
     c: f64,
     q: f64,
@@ -829,7 +831,6 @@ pub fn meyerhof_bearing_capacity_propagate(
 ///
 /// # Errors
 /// As the `_propagate` form.
-#[allow(clippy::too_many_arguments)]
 pub fn meyerhof_bearing_capacity_u(
     c: Measured<f64>,
     q: Measured<f64>,
@@ -855,6 +856,10 @@ const HANSEN_IN: usize = 12;
 
 /// Inputs: c, q, gamma, b, l, df, phi, v, h, ca, eta (base tilt), beta (ground slope).
 /// The horizontal load H acts along the dimension `b`; for H along `l` give the two dimensions swapped.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one formula in one function: the steps share the same inputs"
+)]
 fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
     nonneg(x[0].v, "c")?;
     nonneg(x[1].v, "q")?;
@@ -964,7 +969,10 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
 /// let r = hansen_bearing_capacity(0.0, 18.0e3, 18.0e3, 2.0, f64::INFINITY, 0.0, 30f64.to_radians(), 1.0, 0.0, 0.0, 0.0, 0.0).unwrap();
 /// assert!((r.q_ult - 602.47685006e3).abs() < 1e-4);
 /// ```
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)]
 pub fn hansen_bearing_capacity(
     c: f64,
     q: f64,
@@ -1013,7 +1021,10 @@ pub fn hansen_bearing_capacity_propagate(
 ///
 /// # Errors
 /// As the `_propagate` form.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)]
 pub fn hansen_bearing_capacity_u(
     c: Measured<f64>,
     q: Measured<f64>,
@@ -1073,7 +1084,10 @@ fn eval_general<const K: usize>(x: &[D<K>; GENERAL_IN]) -> Result<Out<K>, Error>
 /// let r = general_bearing_capacity(10.0e3, 20.0e3, 18.0e3, 2.0, 30.0, 18.0, 15.0, 1.0, 1.0, 1.0).unwrap();
 /// assert_eq!(r.term_c, 300.0e3);
 /// ```
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)]
 pub fn general_bearing_capacity(
     c: f64,
     q: f64,
@@ -1126,7 +1140,10 @@ pub fn general_bearing_capacity_propagate(
 ///
 /// # Errors
 /// As the `_propagate` form.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)]
 pub fn general_bearing_capacity_u(
     c: Measured<f64>,
     q: Measured<f64>,
@@ -1573,7 +1590,10 @@ fn fs_out<const K: usize>(q: D<K>) -> Result<Out<K>, Error> {
     })
 }
 
-#[allow(dead_code)]
+#[expect(
+    dead_code,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)]
 fn unused(_: f64) -> f64 {
     FRAC_PI_4 + ln(k::<0>(1.0)).v
 }

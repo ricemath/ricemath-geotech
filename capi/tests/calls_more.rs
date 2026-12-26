@@ -1,7 +1,20 @@
 //! The C calls of the modules settlement, slope, pile and liquefaction: the reference files
 //! (tests/data/*.tsv) through the exports give the bits of the Rust calls; each call has an invalid input;
 //! a changed setting changes a `_with` result as in Rust.
-#![allow(clippy::float_cmp, clippy::too_many_lines, clippy::type_complexity)]
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cognitive_complexity,
+    clippy::indexing_slicing,
+    clippy::std_instead_of_core,
+    clippy::undocumented_unsafe_blocks,
+    clippy::unwrap_used,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
+    clippy::too_many_lines,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)]
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::slope::{self, Slice};
 use ricemath_geotech::{liquefaction, pile, settlement};

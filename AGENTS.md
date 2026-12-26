@@ -47,6 +47,14 @@ README.md is for users of the library: plain words, examples that run, nothing a
 
 Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard or code (ISO, IEC, ASTM, ASME, AGMA and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 
+## Lint
+
+The crate has lint standard v1 (tools/lint/: clippy.toml, ruff.toml, check_lints.py, baseline.txt).
+New code has no `[i]` index, unwrap, panic or `#[allow]` in src/.
+An exception is an `expect` with a reason, and its line is in tools/lint/baseline.txt
+(`python3 -I tools/lint/check_lints.py --write` makes it).
+A new Python file has no ruff finding (tools/lint/ruff-baseline.toml lists the old findings).
+
 ## The C library (capi/)
 
 The crate `ricemath-geotech-capi` in capi/ is the C boundary. `unsafe` code is allowed only there, only at the

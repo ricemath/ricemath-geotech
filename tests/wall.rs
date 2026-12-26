@@ -1,13 +1,19 @@
 //! Tests of the module `wall`: reference values from `tools/oracle/wall.py` (tests/data/wall.tsv),
 //! the numbers of the task, errors, warnings and a Monte Carlo check with a fixed seed.
 
-#![allow(
+#![expect(
     clippy::unreadable_literal,
-    clippy::many_single_char_names,
-    clippy::float_cmp,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
+    clippy::std_instead_of_core,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
+    clippy::lossy_float_literal,
     clippy::cast_precision_loss,
-    clippy::similar_names,
-    clippy::too_many_lines
+    clippy::too_many_lines,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
 use ricemath_geotech::Error;

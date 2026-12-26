@@ -1,14 +1,21 @@
 //! Tests of the module `soil`: reference values from `tools/oracle/soil.py` (tests/data/soil.tsv),
 //! the numbers of the task, errors, warnings and a Monte Carlo check with a fixed seed.
 
-#![allow(
+#![expect(
     clippy::unreadable_literal,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
+    clippy::std_instead_of_core,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
     clippy::many_single_char_names,
     clippy::float_cmp,
     clippy::cast_precision_loss,
-    clippy::similar_names,
     clippy::too_many_lines,
-    clippy::manual_midpoint
+    clippy::manual_midpoint,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
 use ricemath_geotech::Error;

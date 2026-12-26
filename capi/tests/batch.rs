@@ -1,5 +1,10 @@
 //! The batch exports: bits of the plain functions, errors, 4 threads with their own settings.
-#![allow(clippy::float_cmp)]
+#![expect(
+    clippy::cast_precision_loss,
+    clippy::std_instead_of_core,
+    clippy::undocumented_unsafe_blocks,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::soil;
 use ricemath_geotech_capi::*;
