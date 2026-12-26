@@ -31,9 +31,9 @@ def jname(name):
 
 
 def doc_text(text):
-    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("*/", "")
+    text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("*/", "").replace("@", "&#64;")
     text = re.sub(r"`([^`]*)`", lambda m: "{@code " + m.group(1).replace("{", "(").replace("}", ")") + "}", text)
-    return text.replace("@", "&#64;") if "@" in text else text
+    return text
 
 
 def parse_structs(text):
@@ -133,17 +133,17 @@ class Fn:
     def __init__(self, cname, doc, params, structs, has_with, propagate_n):
         self.cname, self.doc, self.structs = cname, doc, structs
         self.has_with, self.propagate_n = has_with, propagate_n
-        self.params, self.cargs, self.outs = [], [], []   # params: (java type, name)
+        self.params, self.cargs = [], []   # params: (java type, name)
         self.settings = False
-        self.arrays, self.len_from = [], None
+        self.arrays = []
         self.form = next((f for f in ("batch", "u", "propagate") if cname.endswith("_" + f)), "plain")
         self.stem = cname[:-5] if cname.endswith("_with") else cname
         self.jname = camel(self.stem) if self.form == "plain" else camel(self.stem[: -len(self.form) - 1]) + pascal(self.form)
         self.build(params)
+        self.outs = [a for a in self.cargs if a.startswith("Out.")]
 
     def build(self, params):
         i = 0
-        names = [n for _, n in params]
         while i < len(params):
             ctype, name = params[i]
             base, const = ctype.replace("const ", "").strip(), "const" in ctype
@@ -159,24 +159,25 @@ class Fn:
                 self.params.append(("String", j))
                 self.cargs.append(j)
                 i += 1
-            elif base == "double*" and name == "gradient":
-                self.outs.append("Out.doubles(values.length)")
-            elif base == "double*" and name == "out":
-                self.outs.append("Out.doubles(rmLen)" if self.form == "batch" else "Out.dbl()")
+            elif base == "double*" and not const and name == "gradient":
+                self.cargs.append("Out.doubles(values.length)")
+            elif base == "double*" and not const and name == "out":
+                self.cargs.append("Out.doubles(rmLen)" if self.form == "batch" else "Out.dbl()")
                 self.kind = "doubles" if self.form == "batch" else "double"
             elif base == "size_t*" and name == "bad_index":
-                self.outs.append("Out.index()")
+                self.cargs.append("Out.index()")
             elif base == "rm_geotech_uncertain*":
-                self.outs.append("Out.struct(Uncertain.LAYOUT, Uncertain::read)")
+                self.cargs.append("Out.struct(Uncertain.LAYOUT, Uncertain::read)")
             elif base.startswith("rm_geotech_") and base.endswith("*") and not const:
                 st = pascal(base[len("rm_geotech_"):-1])
                 if nxt[1] == "n":
-                    self.outs.append(f"Out.structs(Results.{st}.LAYOUT, Results.{st}::read, n, Results.{st}[]::new)")
+                    self.cargs.append(f"Out.structs(Results.{st}.LAYOUT, Results.{st}::read, n, Results.{st}[]::new)")
                     self.kind = f"Results.{st}[]"
                     self.params.append(("int", "n"))
+                    self.cargs.append("(long) n")
                     i += 1
                 else:
-                    self.outs.append(f"Out.struct(Results.{st}.LAYOUT, Results.{st}::read)")
+                    self.cargs.append(f"Out.struct(Results.{st}.LAYOUT, Results.{st}::read)")
                     self.kind = "Results." + st
             elif base == "double*" and const or ctype == "const double*":
                 if name == "correlation":
@@ -186,8 +187,6 @@ class Fn:
                     self.params.append(("double[]", j))
                     self.cargs.append(j)
                     self.arrays.append(j)
-                    if nxt[1] in ("len", "n"):
-                        self.len_from, self.cargs.append("(long) rmLen") if False else None
             elif base.startswith("rm_geotech_") and base.endswith("*") and const:
                 st = pascal(base[len("rm_geotech_"):-1])
                 self.params.append((f"Results.{st}[]", j))
@@ -210,25 +209,26 @@ class Fn:
             else:
                 raise SystemExit(f"gen_java: cannot map {ctype} {name} of {self.cname}")
             i += 1
-        del names
+
+    def stem_c(self):
+        return self.cname
 
     def result(self):
         if self.form == "propagate":
-            return "Propagated", "new Propagated((Uncertain) r[0], (double[]) r[1])"
+            return "Propagated", "new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1])"
         if any("Uncertain" in o for o in self.outs):
-            return "Uncertain", "(Uncertain) r[0]"
+            return "Uncertain", "(Uncertain) rmOut[0]"
         k = getattr(self, "kind", "double")
-        return {"double": ("double", "(Double) r[0]"), "doubles": ("double[]", "(double[]) r[0]")}.get(
-            k, (k, f"({k}) r[0]"))
+        return {"double": ("double", "(Double) rmOut[0]"), "doubles": ("double[]", "(double[]) rmOut[0]")}.get(
+            k, (k, f"({k}) rmOut[0]"))
 
     def java(self):
         rtype, ret = self.result()
         decl = ", ".join(f"{t} {n}" for t, n in self.params)
-        lines = [f"    /**", f"     * {doc_text(self.doc) if self.doc else self.jname}."]
-        if self.doc and not self.doc.rstrip().endswith("."):
-            lines[-1] = lines[-1][:-1] + "."
+        sentence = doc_text(self.doc).rstrip() if self.doc else self.jname
+        lines = ["    /**", f"     * {sentence if sentence.endswith('.') else sentence + '.'}"]
         lines.append("     *")
-        lines += [f"     * @param {n} an input of the function (see the C header for the unit)" for _, n in self.params]
+        lines += [f"     * @param {n} an input; the unit is in docs/pages/functions.md" for _, n in self.params]
         lines += [f"     * @return the result", "     * @throws GeotechException when an input is invalid", "     */"]
         body = []
         if self.arrays and self.form != "propagate":
@@ -238,9 +238,9 @@ class Fn:
                             + ", ".join(a + ".length" for a in self.arrays) + ");")
         if self.form == "propagate":
             body.append(f"        Native.sameLength(\"values,std_devs\", values.length, std_devs.length, {self.propagate_n});")
-        args = ", ".join(['"' + self.cname + '"'] + self.cargs + self.outs)
+        args = ", ".join(['"' + self.stem_c() + '"'] + self.cargs)
         head = f"    public static {rtype} {self.jname}({decl}) {{"
-        main = lines + [head] + body + [f"        Object[] r = Native.call({args});", f"        return {ret};", "    }", ""]
+        main = lines + [head] + body + [f"        Object[] rmOut = Native.call({args});", f"        return {ret};", "    }", ""]
         return main
 
     def delegate(self):
@@ -271,7 +271,6 @@ def geotech_file(text, structs):
             n_inputs = sum(1 for t, _ in u if t == "rm_geotech_measured")
         fn = Fn(name, doc, params, structs, has_with, n_inputs)
         if has_with:
-            out += fn.delegate_plain(structs, funcs) if False else []
             continue
         out += fn.java()
         if fn.settings:

@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** The loader of the C library and the generic call. No formula is here. */
+@SuppressWarnings("restricted")
 final class Native {
     static final MemoryLayout DETAIL = MemoryLayout.structLayout(
         ValueLayout.JAVA_INT, MemoryLayout.sequenceLayout(32, ValueLayout.JAVA_BYTE),
