@@ -103,7 +103,7 @@ package body Ricemath_Geotech.Uncertainty is
       N   : constant Natural := Values'Length;
       Res : Uncertain_Result;
       E   : Eval;
-      Var, R, From_Water : Real;
+      Var, R, From_Water, From_Local : Real;
       SD_Water : constant Real := S.Unit_Weight_Water.Std_Dev;
    begin
       if N = 0 or else N > Max_Inputs or else Std_Dev'Length /= N or else Limits'Length /= N then
@@ -153,7 +153,8 @@ package body Ricemath_Geotech.Uncertainty is
          end loop;
       end loop;
       From_Water := E.D_Gw * SD_Water;
-      Var := Var + From_Water * From_Water;
+      From_Local := E.D_Local * S.Local_Shear_Fraction.Std_Dev;
+      Var := Var + From_Water * From_Water + From_Local * From_Local;
       Res.Output.Value := E.Value;
       Res.Output.Std_Dev := Sqrt (Real'Max (Var, 0.0));
       Res.Gradient := E.Grad;

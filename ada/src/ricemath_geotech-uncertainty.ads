@@ -12,6 +12,7 @@ package Ricemath_Geotech.Uncertainty is
       Value    : Real := 0.0;
       Grad     : Gradient_Array := (others => 0.0);
       D_Gw     : Real := 0.0;
+      D_Local  : Real := 0.0;  --  derivative with respect to the local shear fraction
    end record;
 
    type Eval_Function is access function
