@@ -86,3 +86,7 @@ error. A `Settings` object holds memory until `free()` (or until it is garbage c
 ## TypeScript
 
 The package has `index.d.ts`; the types are checked with `tsc --strict`. The licence is MIT OR Apache-2.0.
+
+## Other languages
+
+The same functions are in Python (`python/README.md`) and in Fortran (`fortran/README.md`).

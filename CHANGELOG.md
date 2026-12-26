@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fortran package `ricemath_geotech` (`fortran/`, `fpm`, iso_c_binding): every function of the C library with optional `stat` and `errmsg`, a generic name for `measured` arguments, `_propagate` forms, the settings calls, the generator `tools/gen_fortran.py`, replay and coverage tests, and the user page `fortran/README.md`.
 - C library `capi/` (crate `ricemath-geotech-capi`): status codes, the settings record and the config text through `rm_geotech_*` calls, with the generated header `capi/include/ricemath_geotech.h`.
 - C library: the plain calls and the `_with` calls (settings block first) of the modules `soil`, `bearing` and `wall`. Enums are `int32_t` with named constants (`RM_GEOTECH_SHAPE_*`), a slice is a pointer and a length, and a calibration set goes in by its key (an unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`). Wall has no `_with` call because no wall function takes settings.
 - C library: the plain calls of the modules `settlement`, `slope`, `pile` and `liquefaction`, and the `_with` call of `cyclic_stress_ratio`. `magnitude_scaling_factor_set` takes the key of the set (an unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`). Slices are `rm_geotech_slice` arrays with a length; the Bishop call writes `rm_geotech_bishop_outcome`. The other functions of these modules use no setting, so they have no `_with` call. The `_u` and `_propagate` forms are not in the C library yet.
