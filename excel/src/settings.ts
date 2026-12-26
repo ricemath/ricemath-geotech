@@ -48,7 +48,8 @@ export function describeRows(yaml: string): Out {
       continue;
     }
     const key = indent.length >= 4 ? `${section}.${name}` : name;
-    const num = Number(rawValue);
+    const frac = /^(-?\d+)\/(\d+)$/.exec(rawValue);
+    const num = frac ? Number(frac[1]) / Number(frac[2]) : Number(rawValue);
     if (key.endsWith("_sd") && Number.isFinite(num)) {
       sd.set(key.slice(0, -3), num);
       continue;
