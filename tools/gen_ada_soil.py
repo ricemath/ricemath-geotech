@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write ada/src/ricemath_geotech-soil.ads and .adb (the repeated forms of the module soil).
 
 Run it without an argument to write the files, and with --check to compare them with the files on disk.
