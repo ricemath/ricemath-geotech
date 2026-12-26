@@ -5,6 +5,10 @@
 //! through the boundary. After an error the outputs are unchanged.
 //! `tools/gen_capi.py` writes `capi/include/ricemath_geotech.h` from this file.
 #![expect(
+    clippy::indexing_slicing,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
     clippy::multiple_unsafe_ops_per_block,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
@@ -21,12 +25,6 @@
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
 #![expect(
-    clippy::cast_possible_wrap,
-    
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    non_camel_case_types,
     clippy::missing_safety_doc,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
@@ -119,7 +117,7 @@ pub struct rm_geotech_detail {
 fn text_into<const N: usize>(out: &mut [c_char; N], s: &str) {
     *out = [0; N];
     for (slot, b) in out.iter_mut().take(N - 1).zip(s.bytes()) {
-        *slot = b as c_char;
+        *slot = c_char::from_ne_bytes([b]);
     }
 }
 

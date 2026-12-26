@@ -1,5 +1,10 @@
 //! A strip footing on sand by the three methods, with the uncertainty of the Meyerhof result.
 #![expect(
+    clippy::print_stdout,
+    clippy::unwrap_used,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
     clippy::many_single_char_names,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
