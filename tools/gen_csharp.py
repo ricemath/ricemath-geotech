@@ -45,6 +45,7 @@ def parse(text):
             if p == "void":
                 continue
             mm = re.match(r"(.*?)\s*(\w+)$", p)
+            assert mm, p
             params.append((mm.group(1).replace(" *", "*").strip(), mm.group(2)))
         funcs.append((m.group(3)[len("rm_geotech_"):], m.group(2), params, m.group(1) or ""))
     defines = re.findall(r"#define RM_GEOTECH_(\w+) (\d+)", text)
@@ -99,7 +100,6 @@ def emit_types(structs, defines):
             o.append("}")
             o.append("")
             continue
-        extra = ""
         o.append("[StructLayout(LayoutKind.Sequential)]")
         props = ", ".join(f"{PRIM[t]} {pascal(n)}" for t, n, _ in fields)
         if name == "Measured":
@@ -126,178 +126,207 @@ def emit_native(funcs):
     return "\n".join(o) + "\n"
 
 
+class Ctx:
+    """The pieces of one wrapper method."""
+
+    def __init__(self):
+        self.pub, self.pre, self.call, self.opt, self.fixed = [], [], [], [], []
+        self.arrays = []  # names of the array parameters
+        self.local_len = None
+        self.result_type = None
+        self.needs_settings = False
+
+
+def _array(x, t, n, c):
+    x.fixed.append(("double", f"p_{n}", c))
+    x.call.append(f"p_{n}")
+    if n == "correlation":
+        x.opt.append(f"double[]? {c} = null")
+        return
+    x.pub.append(f"double[] {c}")
+    x.arrays.append(c)
+
+
+def _struct_array(x, t, n, c):
+    ty = struct_type(t[6:-1])
+    x.fixed.append((ty, f"p_{n}", c))
+    x.pub.append(f"{ty}[] {c}")
+    x.arrays.append(c)
+    x.call.append(f"p_{n}")
+
+
+def _length(x, t, n, c):
+    if x.arrays:
+        x.pre.append(f"int count = {x.arrays[0]}.Length;")
+        for other in x.arrays[1:]:
+            x.pre.append(f'if ({other}.Length != count) throw new GeotechException(ErrorKind.Length, "{other}", "length differs");')
+    else:
+        x.pub.append(f"int {c}")
+        x.pre.append(f"int count = {c};")
+    x.call.append("(nuint)count")
+    x.local_len = "count"
+
+
+def _text(x, t, n, c):
+    x.pub.append(f"string {c}")
+    x.pre.append(f"byte[] {c}Bytes = System.Text.Encoding.UTF8.GetBytes({c});")
+    x.fixed.append(("byte", f"p_{n}", f"{c}Bytes"))
+    x.call.append(f"p_{n}")
+
+
+def _int(x, t, n, c):
+    if n == "shape":
+        x.pub.append(f"Shape {c}")
+        x.call.append(f"(int){c}")
+    elif n in ("local_shear", "active"):
+        x.pub.append(f"bool {c}")
+        x.call.append(f"{c} ? 1 : 0")
+    else:
+        x.pub.append(f"int {c}")
+        x.call.append(c)
+
+
+def _plain(typ):
+    def f(x, t, n, c):
+        x.pub.append(f"{typ} {c}")
+        x.call.append(c)
+    return f
+
+
+def _bad_index(x, t, n, c):
+    x.pre.append("nuint badIndex = 0;")
+    x.call.append("&badIndex")
+
+
+def _gradient(x, t, n, c):
+    x.opt.append("double[]? gradient = null")
+    x.fixed.append(("double", "p_gradient", "gradient"))
+    x.call.append("p_gradient")
+    x.pre.append('if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");')
+
+
+def _out_double(x, t, n, c):
+    if x.local_len:
+        x.result_type = "double[]"
+        x.pre.append("double[] result = new double[count];")
+        x.fixed.append(("double", "p_result", "result"))
+        x.call.append("p_result")
+    else:
+        x.result_type = "double"
+        x.pre.append("double result = 0.0;")
+        x.call.append("&result")
+
+
+def _out_uncertain(x, t, n, c):
+    x.result_type = "Uncertain"
+    x.pre.append("NativeUncertain result = default;")
+    x.call.append("&result")
+
+
+def _out_slice(x, t, n, c):
+    x.result_type = "Slice[]"
+    x.pre.append("Slice[] result = new Slice[n];")
+    x.fixed.append(("Slice", "p_result", "result"))
+    x.call.append("p_result")
+
+
+def _out_struct(x, t, n, c):
+    x.result_type = struct_type(t[:-1])
+    x.pre.append(f"{x.result_type} result = default;")
+    x.call.append("&result")
+
+
+TYPE_HANDLERS = {"const double*": _array, "const rm_geotech_slice*": _struct_array,
+                 "const rm_geotech_wall_force*": _struct_array, "const char*": _text,
+                 "double": _plain("double"), "rm_geotech_measured": _plain("Measured"), "int32_t": _int,
+                 "uint32_t": _plain("uint"), "double*": _out_double, "rm_geotech_uncertain*": _out_uncertain,
+                 "rm_geotech_slice*": _out_slice}
+
+
+def _handler(t, n):
+    if n == "gradient" and t == "double*":
+        return _gradient
+    if t == "size_t*" and n == "bad_index":
+        return _bad_index
+    if t == "size_t":
+        return _length if n in ("n", "len") else None
+    if t.startswith("rm_geotech_") and t.endswith("*") and t not in TYPE_HANDLERS:
+        return _out_struct
+    return TYPE_HANDLERS.get(t)
+
+
+def _length_checks(x, name, names, sizes):
+    if "values" not in names or "std_devs" not in names:
+        return
+    k = sizes[name[: -len("_propagate")]]
+    x.pre.insert(0, f'if (values.Length != {k}) throw new GeotechException(ErrorKind.Length, "values", "needs {k} numbers");')
+    if "correlation" in names:
+        x.pre.insert(1, f'if (correlation != null && correlation.Length != {k * k}) throw new GeotechException(ErrorKind.Length, "correlation", "needs {k * k} numbers or null");')
+    x.pre.insert(0, 'if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");')
+
+
+def _collect(x, name, body_params):
+    for t, n in body_params:
+        if n == "settings":
+            x.needs_settings = True
+            x.call.append("sp")
+            continue
+        if t == "size_t" and n.endswith("_len"):
+            x.call.append(f"(nuint){camel(n[:-4])}Bytes.Length")
+            continue
+        h = _handler(t, n)
+        if h is None:
+            raise SystemExit(f"gen_csharp: cannot wrap {name}: {t} {n}")
+        h(x, t, n, camel(n))
+
+
+def _body(x, name, names, doc):
+    sig = ", ".join(x.pub + x.opt)
+    o = []
+    if doc:
+        o.append("    /// <summary>" + doc.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("`", "") + "</summary>")
+    o.append(f"    public static {x.result_type} {pascal(name)}({sig})")
+    o.append("    {")
+    o += ["        " + line for line in x.pre]
+    o.append("        NativeDetail detail = default;")
+    if x.needs_settings:
+        o += ["        Settings used = settings ?? Settings.Current;", "        void* sp = used.Pointer;"]
+    o.append("        int status;")
+    ind = "        "
+    for ty, local, expr in x.fixed:
+        o += [f"{ind}fixed ({ty}* {local} = {expr})", f"{ind}{{"]
+        ind += "    "
+    o.append(f"{ind}status = Native.rm_geotech_{name}({', '.join(x.call)}, &detail);")
+    for _ in x.fixed:
+        ind = ind[:-4]
+        o.append(f"{ind}}}")
+    if x.needs_settings:
+        o.append("        GC.KeepAlive(used);")
+    idx = "(long)badIndex" if "bad_index" in names else "null"
+    o.append(f"        if (status != 0) throw GeotechException.From(status, &detail, {idx});")
+    o.append("        return Uncertain.From(&result);" if x.result_type == "Uncertain" else "        return result;")
+    o += ["    }", ""]
+    return "\n".join(o)
+
+
 def wrapper(name, params, doc, sizes):
     """One method of `Geotech`, or None for a call written by hand."""
     if name.startswith("settings_"):
         return None
-    body_params = params[:-1]  # the last one is the detail
-    assert body_params is not None and params[-1][0] == "rm_geotech_detail*", name
-    pub, pre, call, post = [], [], [], []
-    opt = []  # optional parameters go last
-    fixed = []  # (type, local, expression)
-    outs = []
-    needs_settings = False
-    settings_required = name.endswith("_with")
+    assert params[-1][0] == "rm_geotech_detail*", name  # the last one is the detail
+    body_params = params[:-1]
     names = [n for _, n in body_params]
-    result_type = None
-    result_expr = None
-    n_arrays = []  # names of the array parameters of the current group
-    local_len = None
-    out_array = None
-    for i, (t, n) in enumerate(body_params):
-        c = camel(n)
-        if n == "settings":
-            needs_settings = True
-            call.append("sp")
-            continue
-        if t == "const double*":
-            fixed.append(("double", f"p_{n}", c))
-            pub.append(f"double[] {c}")
-            if n == "correlation":
-                pub.pop()
-                opt.append(f"double[]? {c} = null")
-                fixed[-1] = ("double", f"p_{n}", c)
-                call.append(f"p_{n}")
-                continue
-            call.append(f"p_{n}")
-            n_arrays.append(c)
-            continue
-        if t == "const rm_geotech_slice*" or t == "const rm_geotech_wall_force*":
-            ty = struct_type(t[6:-1])
-            fixed.append((ty, f"p_{n}", c))
-            pub.append(f"{ty}[] {c}")
-            n_arrays.append(c)
-            call.append(f"p_{n}")
-            continue
-        if t == "size_t" and n in ("n", "len"):
-            if n_arrays:
-                first = n_arrays[0]
-                pre.append(f"int count = {first}.Length;")
-                for other in n_arrays[1:]:
-                    pre.append(f'if ({other}.Length != count) throw new GeotechException(ErrorKind.Length, "{other}", "length differs");')
-                call.append("(nuint)count")
-                local_len = "count"
-            else:
-                pub.append(f"int {c}")
-                pre.append(f"int count = {c};")
-                call.append("(nuint)count")
-                local_len = "count"
-            continue
-        if t == "size_t" and n.endswith("_len"):
-            call.append(f"(nuint){camel(n[:-4])}Bytes.Length")
-            continue
-        if t == "const char*":
-            pub.append(f"string {c}")
-            pre.append(f"byte[] {c}Bytes = System.Text.Encoding.UTF8.GetBytes({c});")
-            fixed.append(("byte", f"p_{n}", f"{c}Bytes"))
-            call.append(f"p_{n}")
-            continue
-        if t == "double":
-            pub.append(f"double {c}")
-            call.append(c)
-            continue
-        if t == "rm_geotech_measured":
-            pub.append(f"Measured {c}")
-            call.append(c)
-            continue
-        if t == "int32_t":
-            if n == "shape":
-                pub.append(f"Shape {c}")
-                call.append(f"(int){c}")
-            elif n in ("local_shear", "active"):
-                pub.append(f"bool {c}")
-                call.append(f"{c} ? 1 : 0")
-            else:
-                pub.append(f"int {c}")
-                call.append(c)
-            continue
-        if t == "uint32_t":
-            pub.append(f"uint {c}")
-            call.append(c)
-            continue
-        if t == "size_t*" and n == "bad_index":
-            pre.append("nuint badIndex = 0;")
-            call.append("&badIndex")
-            continue
-        if t == "double*" and n == "gradient":
-            opt.append("double[]? gradient = null")
-            fixed.append(("double", "p_gradient", "gradient"))
-            call.append("p_gradient")
-            pre.append('if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");')
-            continue
-        # the output
-        if t == "double*":
-            if local_len:
-                result_type = "double[]"
-                pre.append("double[] result = new double[count];")
-                fixed.append(("double", "p_result", "result"))
-                call.append("p_result")
-            else:
-                result_type = "double"
-                pre.append("double result = 0.0;")
-                call.append("&result")
-        elif t == "rm_geotech_uncertain*":
-            result_type = "Uncertain"
-            pre.append("NativeUncertain result = default;")
-            call.append("&result")
-        elif t == "rm_geotech_slice*":
-            result_type = "Slice[]"
-            pre.append("Slice[] result = new Slice[n];")
-            fixed.append(("Slice", "p_result", "result"))
-            call.append("p_result")
-        elif t.endswith("*"):
-            result_type = struct_type(t[:-1])
-            pre.append(f"{result_type} result = default;")
-            call.append("&result")
+    x = Ctx()
+    _collect(x, name, body_params)
+    _length_checks(x, name, names, sizes)
+    if x.needs_settings:
+        if name.endswith("_with"):
+            x.pub.insert(0, "Settings settings")
         else:
-            raise SystemExit(f"gen_csharp: cannot wrap {name}: {t} {n}")
-    if "values" in names and "std_devs" in names:
-        k = sizes[name[: -len("_propagate")]]
-        pre.insert(0, f'if (values.Length != {k}) throw new GeotechException(ErrorKind.Length, "values", "needs {k} numbers");')
-        if "correlation" in names:
-            pre.insert(1, f'if (correlation != null && correlation.Length != {k * k}) throw new GeotechException(ErrorKind.Length, "correlation", "needs {k * k} numbers or null");')
-        pre.insert(0, 'if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");')
-    if needs_settings:
-        if settings_required:
-            pub.insert(0, "Settings settings")
-        else:
-            opt.append("Settings? settings = null")
-    sig = ", ".join(pub + opt)
-    ret = result_type or "void"
-    if result_type is None:
+            x.opt.append("Settings? settings = null")
+    if x.result_type is None:
         raise SystemExit(f"gen_csharp: no output for {name}")
-    o = []
-    if doc:
-        o.append("    /// <summary>" + doc.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("`", "") + "</summary>")
-    o.append(f"    public static {ret} {pascal(name)}({sig})")
-    o.append("    {")
-    for line in pre:
-        o.append("        " + line)
-    o.append("        NativeDetail detail = default;")
-    if needs_settings:
-        o.append("        Settings used = settings ?? Settings.Current;")
-        o.append("        void* sp = used.Pointer;")
-    o.append("        int status;")
-    ind = "        "
-    for ty, local, expr in fixed:
-        o.append(f"{ind}fixed ({ty}* {local} = {expr})")
-        o.append(f"{ind}{{")
-        ind += "    "
-    o.append(f"{ind}status = Native.rm_geotech_{name}({', '.join(call)}, &detail);")
-    for _ in fixed:
-        ind = ind[:-4]
-        o.append(f"{ind}}}")
-    if needs_settings:
-        o.append("        GC.KeepAlive(used);")
-    bad = "badIndex" if "bad_index" in names else "null"
-    o.append(f"        if (status != 0) throw GeotechException.From(status, &detail, {'(long)badIndex' if bad != 'null' else 'null'});")
-    if result_type == "Uncertain":
-        o.append("        return Uncertain.From(&result);")
-    else:
-        o.append("        return result;")
-    o.append("    }")
-    o.append("")
-    return "\n".join(o)
+    return _body(x, name, names, doc)
 
 
 def emit_geotech(funcs):
@@ -333,8 +362,6 @@ def function_table(funcs):
         if name.endswith(("_u", "_propagate", "_batch", "_with")):
             forms.append(pascal(name))
             continue
-        ins = [camel(n) for t, n in params[:-1] if n not in ("settings", "correlation") and not n.endswith("_len")
-               and not t.endswith("*") or t.startswith("const")]
         ins = [camel(n) for t, n in params[:-1] if (not t.endswith("*") or t.startswith("const")) and n not in ("settings", "correlation") and not n.endswith("_len")]
         rows.append(f"| `{pascal(name)}` | {', '.join(ins)} | {doc.replace('|', '/').replace('`', '')} | {units_of(name)} |")
     rows += ["", "The same functions have these other forms (see the sections above): " + ", ".join(f"`{n}`" for n in forms) + "."]
@@ -354,14 +381,13 @@ def build():
     structs, funcs, defines = parse(text)
     if not funcs:
         raise SystemExit("gen_csharp: no function found in the header")
-    build.funcs = funcs
-    return {"Types.g.cs": emit_types(structs, defines), "Native.g.cs": emit_native(funcs),
-            "Geotech.g.cs": emit_geotech(funcs)}
+    return funcs, {"Types.g.cs": emit_types(structs, defines), "Native.g.cs": emit_native(funcs),
+                   "Geotech.g.cs": emit_geotech(funcs)}
 
 
 def main():
-    files = build()
-    page = readme_text(build.funcs)
+    funcs, files = build()
+    page = readme_text(funcs)
     if "--check" in sys.argv:
         if page is None or page != README.read_text(encoding="utf-8"):
             sys.exit("gen_csharp: the function list of csharp/README.md is not current")
