@@ -22,7 +22,7 @@ contains
   subroutine replay_file(path, compared, nfail)
     character(len=*), intent(in) :: path
     integer, intent(inout) :: compared, nfail
-    character(len=:), allocatable :: text, line, f
+    character(len=:), allocatable :: text, line, f, rest, vtext
     integer :: pos, n, ios, k
     logical :: ok, handled
     real(c_double) :: args(32), want, got, tol
@@ -36,27 +36,26 @@ contains
       if (field(line, 1) == 'name') cycle
       f = replace_all(field(line, 2), ';', ' ')
       n = 0
-      k = 1
-      do while (k <= len_trim(f))
-        if (f(k:k) == ' ') then
-          k = k + 1
-          cycle
-        end if
+      rest = f
+      do while (len_trim(rest) > 0)
+        rest = adjustl(rest)
+        k = index(rest, ' ')
+        if (k == 0) k = len(rest) + 1
         n = n + 1
         if (n > size(args)) exit
-        read (f(k:), *, iostat=ios) args(n)
+        read (rest(:k - 1), *, iostat=ios) args(n)
         if (ios /= 0) exit
-        k = k + index(f(k:), ' ') - 1
-        if (index(f(k:), ' ') == 0) exit
+        rest = rest(k:)
       end do
-      read (field(line, 3), *, iostat=ios) want
+      vtext = field(line, 3)
+      read (vtext, *, iostat=ios) want
       if (ios /= 0) cycle
       call replay_row(field(line, 1), args, n, got, st, handled)
       if (.not. handled) cycle
       compared = compared + 1
       call check(st == 0, trim(path) // ' ' // field(line, 1) // ' status', nfail)
       tol = 1.0e-9_c_double * max(abs(want), 1.0e-300_c_double)
-      call check(got == want .or. abs(got - want) <= tol, &
+      call check(abs(got - want) <= tol, &
                  trim(path) // ' ' // field(line, 1) // ' ' // field(line, 2), nfail)
     end do
   end subroutine replay_file
