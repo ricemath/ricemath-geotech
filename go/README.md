@@ -55,6 +55,8 @@ All units are SI. A ratio has no unit.
 - `CriticalHydraulicGradient(specificGravity, voidRatio)`: critical gradient.
 - `ExitGradientSafety(criticalGradient, exitGradient)`: safety factor.
 - `RelativeDensityValue(voidRatio, eMax, eMin)`: relative density as a number.
+- `MohrCoulombShearStrength(cohesion, effectiveStress, frictionAngle)`: shear strength in Pa; angle in radians, 0 up to, not including, pi/2.
+- `MohrCoulombSafety(majorStress, minorStress, cohesion, frictionAngle)`: safety factor; the major stress must be above the minor stress.
 
 ## Settings and uncertain numbers
 
@@ -62,4 +64,4 @@ Not yet available in the Go library.
 
 ## Release notes
 
-- First version: fourteen soil functions.
+- First version: sixteen soil functions.

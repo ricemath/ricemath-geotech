@@ -1,5 +1,7 @@
 package geotech
 
+import "math"
+
 // VoidRatioFromPorosity gives e = n/(1 - n) from the porosity n (0 up to, not including, 1).
 func VoidRatioFromPorosity(porosity float64) (float64, error) {
 	if !(isFinite(porosity) && porosity >= 0 && porosity < 1) {
@@ -174,4 +176,48 @@ func RelativeDensityValue(voidRatio, eMax, eMin float64) (float64, error) {
 		return 0, outOfRange("e_max")
 	}
 	return result((eMax - voidRatio) / (eMax - eMin))
+}
+
+// frictionAngle checks 0 <= phi < pi/2 (radians).
+func frictionAngle(phi float64) error {
+	if !(isFinite(phi) && phi >= 0 && phi < math.Pi/2) {
+		return outOfRange("friction_angle")
+	}
+	return nil
+}
+
+// MohrCoulombShearStrength gives tau = c + sigma' tan(phi) (Pa); phi is in radians.
+func MohrCoulombShearStrength(cohesion, effectiveStress, frictionAngleRad float64) (float64, error) {
+	if err := atLeast(cohesion, 0, "cohesion"); err != nil {
+		return 0, err
+	}
+	if err := atLeast(effectiveStress, 0, "effective_stress"); err != nil {
+		return 0, err
+	}
+	if err := frictionAngle(frictionAngleRad); err != nil {
+		return 0, err
+	}
+	return result(cohesion + effectiveStress*math.Tan(frictionAngleRad))
+}
+
+// MohrCoulombSafety gives the factor (c cos(phi) + p sin(phi)) / q with p, q the mean and half difference of the stresses (Pa).
+func MohrCoulombSafety(majorStress, minorStress, cohesion, frictionAngleRad float64) (float64, error) {
+	if err := atLeast(minorStress, 0, "minor_stress"); err != nil {
+		return 0, err
+	}
+	if err := finite(majorStress, "major_stress"); err != nil {
+		return 0, err
+	}
+	if majorStress <= minorStress {
+		return 0, outOfRange("major_stress")
+	}
+	if err := atLeast(cohesion, 0, "cohesion"); err != nil {
+		return 0, err
+	}
+	if err := frictionAngle(frictionAngleRad); err != nil {
+		return 0, err
+	}
+	p := (majorStress + minorStress) / 2
+	q := (majorStress - minorStress) / 2
+	return result((cohesion*math.Cos(frictionAngleRad) + p*math.Sin(frictionAngleRad)) / q)
 }

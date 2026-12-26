@@ -16,6 +16,8 @@ var plain = map[string]func(...float64) (float64, error){
 	"critical_hydraulic_gradient":   wrap2(CriticalHydraulicGradient),
 	"exit_gradient_safety":          wrap2(ExitGradientSafety),
 	"relative_density_value":        wrap3(RelativeDensityValue),
+	"mohr_coulomb_shear_strength":   wrap3(MohrCoulombShearStrength),
+	"mohr_coulomb_safety":           wrap4(MohrCoulombSafety),
 }
 
 func wrap1(f func(float64) (float64, error)) func(...float64) (float64, error) {
@@ -47,4 +49,8 @@ func Call(name string, args ...float64) (float64, error, bool) {
 	}
 	v, err := f(args...)
 	return v, err, true
+}
+
+func wrap4(f func(a, b, c, d float64) (float64, error)) func(...float64) (float64, error) {
+	return func(a ...float64) (float64, error) { return f(a[0], a[1], a[2], a[3]) }
 }
