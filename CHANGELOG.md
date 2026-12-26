@@ -4,6 +4,7 @@
 
 ## Unreleased
 - Excel XLL add-in (`excel-xll/`, not in a registry): native add-in over the C library with every function, the settings forms and the uncertain forms; built with mingw in the gate.
+- Ada library: the module wall (earth pressure coefficients, lateral force, gravity wall stability) with the plain, `_u` and `_propagate` forms.
 - Ada library: the module settlement (17 functions with the plain, `_u` and `_propagate` forms; `tools/gen_ada_settlement.py` writes the repeated forms); the status `Unavailable` and up to 7 inputs for the uncertain forms.
 - Ada library `ricemath_geotech` started in ada/ (Ada 2022 port, built from the source folder): the module soil with the plain, `_with`, `_u` and `_propagate` forms, the settings record and the types for uncertain numbers; the other modules are open.
 - COBOL package (`cobol/`, GnuCOBOL, not in a registry): copybooks, a small C wrapper for the `_u` calls, replay, invalid-input, coverage and settings tests, written from the C header by `tools/gen_cobol.py`; the gate builds and runs them.
@@ -16,7 +17,8 @@
 - Java package `com.ricemath.geotech` (`java/`, not in a registry): Java 22 or later, no dependency, the C library through the Foreign Function and Memory API; `Geotech` has one static method for each function, a record for each result, `GeotechException`, `Settings` and the uncertain and batch forms. `tools/gen_java.py` writes `java/generated/` from the C header; the gate runs it with `--check`, compiles with `-Xlint:all -Werror`, runs javadoc with doclint and the tests of `java/tests/`.
 - Fortran package `ricemath_geotech` (`fortran/`, `fpm`, iso_c_binding): every function of the C library with optional `stat` and `errmsg`, a generic name for `measured` arguments, `_propagate` forms, the settings calls, the generator `tools/gen_fortran.py`, replay and coverage tests, and the user page `fortran/README.md`.
 - Go library in go/: the wall functions (`go/wall.go`, `tools/gen_go_wall_forms.py`) with the plain, `U` and `Propagate` forms; `wall` leaves the open modules of `TestCoverage`.
-- Go library in go/: all soil functions with the plain, `With`, `U` and `Propagate` forms, the settings record (`tools/gen_go_settings.py`), config text, `YAML`, `Fingerprint`, `Info`, measured numbers with the propagation of `spec/uncertainty.md`; `TestCoverage` fails when a function of a module that is not on its list of open modules (bearing, settlement, slope, pile, liquefaction) is missing.
+- Go library in go/: the bearing module (Terzaghi, Meyerhof, Hansen, general form, groundwater correction, effective footing, factors of safety) with the plain, `With`, `Table`, `U` and `Propagate` forms.
+- Go library in go/: all soil functions with the plain, `With`, `U` and `Propagate` forms, the settings record (`tools/gen_go_settings.py`), config text, `YAML`, `Fingerprint`, `Info`, measured numbers with the propagation of `spec/uncertainty.md`; `TestCoverage` fails when a function of a module that is not on its list of open modules (settlement, slope, pile, liquefaction) is missing.
 
 - MATLAB / GNU Octave package `ricemath.geotech` (`matlab/`): MEX gateway over the C library, a generated `.m` file for each function with plain-number inputs (arrays, uncertain numbers, settings), tests in Octave, user page `matlab/README.md`.
 - C library `capi/` (crate `ricemath-geotech-capi`): status codes, the settings record and the config text through `rm_geotech_*` calls, with the generated header `capi/include/ricemath_geotech.h`.

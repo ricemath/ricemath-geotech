@@ -355,7 +355,8 @@ package body Ricemath_Geotech.Settlement_Core is
                           K * L_B,
                           K * (-Cr / S0 + Cc / Sf) / Ln_10,
                           K * Cc / (Ln_10 * Sf),
-                          K * (Cr - Cc) / (Ln_10 * Pc)];
+                          K * (Cr - Cc) / (Ln_10 * Pc),
+                          0.0];
                end if;
                return [Sm / (1.0 + E0),
                        -Sm * H / ((1.0 + E0) * (1.0 + E0)),
@@ -363,7 +364,7 @@ package body Ricemath_Geotech.Settlement_Core is
                        K * L_A,
                        K * Cr * (1.0 / Sf - 1.0 / S0) / Ln_10,
                        K * Cr / (Ln_10 * Sf),
-                       0.0];
+                       0.0, 0.0];
             end Grad_With;
 
             Result : Eval := Make (K * (if On_B then Sum_B else Sum_A), Grad_With (On_B));
