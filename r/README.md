@@ -59,7 +59,32 @@ variables `RICEMATH_GEOTECH_*`, and no other file. The parser is the one of the 
 
 ## Functions
 
-Each function and its units are in `?functions`. The functions that take arrays, text or structures
-(`layered_vertical_stress`, `equivalent_permeability`, `rankine_lateral_force`, `retaining_wall_stability`,
-`terzaghi_bearing_capacity`, `fellenius_slices`, `bishop_simplified_slices`, `circle_slices`,
-`pile_total_capacity`, `magnitude_scaling_factor_set`) are not in the R package yet.
+Each function and its units are in `?functions` (plain numbers, recycled) and `?arrays` (arrays, slices, texts and
+records).
+
+### Functions with arrays, slices, texts and records
+
+A list of layers or slices is one numeric vector for each column, in the order of the table. The vectors have the
+same length and at least one element; if not, the call signals a `ricemath_geotech_error` of kind `Length` or
+`OutOfRange`. A choice is a text. A result of more than one number is a named list with one field for each number.
+
+| Function | Inputs | Units | Result |
+| --- | --- | --- | --- |
+| `layered_vertical_stress` | `thickness`, `unit_weight`, `water_depth`, `z`, `settings` | m, N/m3, m, m | list: total, pore, effective (Pa) |
+| `equivalent_permeability` | `thickness`, `k` | m, m/s | list: along, across (m/s) |
+| `rankine_lateral_force` | `k`, `gamma`, `h`, `c`, `surcharge`, `active` (TRUE active, FALSE passive) | -, N/m3, m, Pa, Pa | list: top_pressure, bottom_pressure (Pa), force_kept, force_cut (N/m), arm_kept, arm_cut (m; NA when not defined) |
+| `retaining_wall_stability` | `vertical`, `horizontal`, `arm_x`, `arm_y`, `b`, `base_friction`, `adhesion`, `passive` | N/m, m, rad, Pa, N/m | list: vertical, horizontal, resisting_moment, overturning_moment, overturning, sliding, eccentricity, q_max, q_min |
+| `terzaghi_bearing_capacity` | `c`, `q`, `gamma`, `b`, `phi`, `shape` ("continuous", "square", "circular"), `local_shear`, `settings`, `calibration` (key of a table, for example "ufc_table_5_2"), `std_dev`, `correlation` | Pa, Pa, N/m3, m, rad | list: q_ult, term_c, term_q, term_g, nc, nq, ng, pc, pq, pg; with `std_dev` an uncertain result for q_ult |
+| `fellenius_slices` | `weight`, `width`, `alpha`, `u`, `c`, `phi` | N/m, m, rad, Pa, Pa, rad | safety factor |
+| `bishop_simplified_slices` | the six slice vectors, `max_iterations` (50), `tolerance` (1e-9) | as above | list: factor, iterations, converged, low_m_a |
+| `circle_slices` | `height`, `beta`, `xc`, `yc`, `radius`, `x_left`, `x_right`, `gamma`, `c`, `phi`, `ru`, `n` | m, rad, N/m3, Pa | list of six vectors (the slice columns) |
+| `pile_total_capacity` | `side`, `tip` | N | total capacity (N) |
+| `magnitude_scaling_factor_set` | `m`, `set_key` ("nceer_msf_lower", "nceer_msf_upper") | - | factor |
+
+The `_batch` calls of the C library are not in the package: the plain functions take vectors.
+
+```r
+s <- circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 6)
+fellenius_slices(s$weight, s$width, s$alpha, s$u, s$c, s$phi)
+bishop_simplified_slices(s$weight, s$width, s$alpha, s$u, s$c, s$phi)$factor
+```
