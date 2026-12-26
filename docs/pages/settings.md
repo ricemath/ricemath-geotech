@@ -176,7 +176,7 @@ and `settings_apply_file` read config text, `settings_apply_environment` reads t
 sets the settings for each call without the argument. The C library parses the text, so the cases of
 `spec/config_cases.tsv` give the same results as in the other languages. See fortran/README.md.
 
-Go: `geotech.DefaultSettings()` gives the defaults. `s.ApplyYAML(text)`, `s.ApplyEnvText(text)` and `s.ApplyEnvVar(name, value)` read config text (the program reads the file and the environment), `geotech.SettingsFromYAML(text)` makes settings from text, `s.Get`, `s.Set`, `s.SetFraction` and `s.SetNamed` change one key, `s.YAML()` writes the settings, `s.Fingerprint()` identifies them and `geotech.Info()` describes them. A function takes the settings in its `With` form (and the `U` and `Propagate` forms of a function that uses a setting). Go has no global default to set: pass the settings you want. See `go/README.md`.
+Go: `geotech.DefaultSettings()` gives the defaults. `s.ApplyYAML(text)`, `s.ApplyEnvText(text)` and `s.ApplyEnvVar(name, value)` read config text (the program reads the file and the environment), `geotech.SettingsFromYAML(text)` makes settings from text, `s.Get`, `s.Set`, `s.SetFraction` and `s.SetNamed` change one key, `s.YAML()` writes the settings, `s.Fingerprint()` identifies them and `geotech.Info()` describes them. No wall function uses a setting. A function takes the settings in its `With` form (and the `U` and `Propagate` forms of a function that uses a setting). Go has no global default to set: pass the settings you want. See `go/README.md`.
 
 ## MATLAB and GNU Octave
 
@@ -189,3 +189,10 @@ them. The C library parses the text; the package opens the file. See matlab/READ
 In Ada, `Ricemath_Geotech.Settings.Settings_Type` has the fields `Unit_Weight_Water`, `Local_Shear_Fraction` and
 `Equivalent_Stress_Fraction`; `Settings.Default` has the defaults and a `_With` function takes the record first.
 Settings from text, from a file and from the variables `RICEMATH_GEOTECH_*` are not in Ada yet. See ada/README.md.
+
+## COBOL
+
+The COBOL package (`cobol/`) has the same settings. A program calls `rm_geotech_settings_default`,
+`_set`, `_get`, `_apply_yaml`, `_apply_env_text`, `_apply_env_var`, `_yaml` and `_info` of the C library
+with the settings block `GT-SETTINGS-BUF`; the parser is the one of the C library. The cases of
+`spec/config_cases.tsv` give the same results as in the other languages. See cobol/README.md.
