@@ -262,6 +262,12 @@ let mut out = [0.0; 2];
 darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 ```
 
+## Java
+
+The package `com.ricemath.geotech` (`java/`) has each function above as a static method of `Geotech`, with the Rust name
+in camel case (`void_ratio_from_porosity` is `voidRatioFromPorosity`). The `_with` form is the method with a `Settings`
+argument, `_u` is `...U`, `_propagate` is `...Propagate` and `_batch` is `...Batch`. See `java/README.md`.
+
 Go: the soil functions with plain forms are in `go/` (see `go/README.md`).
 
 ## MATLAB and GNU Octave

@@ -85,6 +85,9 @@ node wasm/js/tests/readme.test.mjs
 echo "== R package ricemathgeotech: generated files, install into a temporary library, testthat"
 python3 tools/gen_r.py --check
 sh tools/r_gate.sh
+echo "== Java package com.ricemath.geotech: generated files, javac -Werror, javadoc, tests, user page"
+python3 -I tools/gen_java.py --check
+sh java/build.sh
 echo "== Fortran package: generated files, build (-std=f2018 -Wall -Wextra -Werror), tests, example"
 python3 -I tools/gen_fortran.py --check
 for tool in gfortran fpm; do
