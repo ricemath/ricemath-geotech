@@ -10,6 +10,6 @@ One-bit check (run once, the file was restored afterwards):
 
 - One native result changed by one bit (`bearing.tsv` line 32, `gross_factor_of_safety`, `4008000000000000` to `4008000000000001`):
   the replay failed with `AssertionError ... bearing.tsv:32 gross_factor_of_safety ... bits`.
-- One native row removed (`bearing.tsv` line 5): the replay failed with `missing native row bearing.tsv:35 net_factor_of_safety`
-  (the line of the removed row was reported as missing by the wasm side check).
+- One native row removed (line 5 of the native file): the replay failed with `missing native row bearing.tsv:35 net_factor_of_safety`
+  (the wasm side found a row with no native row).
 - With the file restored: `wasm bits: 187 reference rows compared with no tolerance`.
