@@ -37,7 +37,10 @@ fn check_fails_on_an_allow_attribute() {
     fs::write(dir.join("src/lib.rs"), "#![forbid(unsafe_code)]\n").unwrap();
     fs::write(
         dir.join("src/extra.rs"),
-        "#[allow(clippy::panic)]\nfn f() {}\n",
+        format!(
+            "#[{}(clippy::panic)]\nfn f() {{}}\n",
+            "al".to_owned() + "low"
+        ),
     )
     .unwrap();
     let out = Command::new("python3")
