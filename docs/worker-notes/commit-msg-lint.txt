@@ -1,0 +1,6 @@
+GEOTECH-GO-PORT-REST-1-SOIL: fix lint findings in the Go generators
+
+Reuse pascal from gen_csharp, split render in gen_go_settings into parts,
+and parenthesise the implicit string concatenations.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
