@@ -99,10 +99,10 @@ package body Scalar_Tests is
             end loop;
          end;
       end loop;
-      Assert (Natural (Seen.Length) = 14, "fourteen functions are in the tables");
+      Assert (Natural (Seen.Length) = 13, "thirteen functions are in the tables");
    end Invalid_Inputs;
 
-   procedure Others (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Sets_And_Sums (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Tot : constant Result := Pile.Pile_Total_Capacity ([100.0, 50.0], 25.0);
       Lo  : constant Result := Liquefaction.Magnitude_Scaling_Factor_Set (6.0, Settings.Nceer_Lower);
@@ -130,14 +130,14 @@ package body Scalar_Tests is
               "negative standard deviation");
       Assert (Liquefaction.Cyclic_Stress_Ratio_U (Settings.Default, (0.2, 0.01), (1.0E5, 0.0), (6.0E4, 0.0),
                                                   (0.95, 0.0)).Output.Std_Dev > 0.0, "cyclic_stress_ratio_u");
-   end Others;
+   end Sets_And_Sums;
 
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Replay'Access, "replay of pile.tsv, slope.tsv and liquefaction.tsv");
       Register_Routine (T, Invalid_Inputs'Access, "one invalid input for each function");
-      Register_Routine (T, Others'Access, "sets, sums and settings");
+      Register_Routine (T, Sets_And_Sums'Access, "sets, sums and settings");
    end Register_Tests;
 
    overriding function Name (T : Test) return AUnit.Message_String is

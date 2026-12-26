@@ -157,7 +157,7 @@ def module(mod):
 
 
 def dispatch():
-    sp = [FIRST, "with Ricemath_Geotech; use Ricemath_Geotech;", "with Ricemath_Geotech.Settings;", "",
+    sp = [FIRST, "with Ricemath_Geotech; use Ricemath_Geotech;", "",
           "--  Calls the functions of the modules pile, liquefaction and slope by their Rust names (replay tests).",
           "package Scalar_Dispatch is",
           "   function Plain (Name : String; X : Real_Array) return Result;",
@@ -184,7 +184,7 @@ def dispatch():
              "         return Liquefaction.Cyclic_Stress_Ratio_Propagate (X, Std_Dev);", "      end if;"]
     first += ['      if Name = "cyclic_stress_ratio" then', '         return "equivalent_stress_fraction";',
               "      end if;"]
-    bd = [FIRST, "with Ricemath_Geotech.Liquefaction;", "with Ricemath_Geotech.Pile;",
+    bd = [FIRST, "with Ricemath_Geotech.Liquefaction;", "with Ricemath_Geotech.Settings;", "with Ricemath_Geotech.Pile;",
           "with Ricemath_Geotech.Slope;", "", "package body Scalar_Dispatch is", "",
           "   function Plain (Name : String; X : Real_Array) return Result is", "   begin"] + plain + [
           '      return (Status => Bad_Setting, others => <>);', "   end Plain;", "",
