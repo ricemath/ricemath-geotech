@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- COBOL package (`cobol/`, GnuCOBOL, not in a registry): copybooks, a small C wrapper for the `_u` calls, replay, invalid-input, coverage and settings tests, written from the C header by `tools/gen_cobol.py`; the gate builds and runs them.
 - The compiled MEX file `matlab/build/ricemath_geotech_mex.mex` is no longer tracked by git; `matlab/build.sh` builds it, and the gate fails when git tracks a compiled file (`tools/check_no_compiled_files.py`).
 - GitHub gate (`ci.yml`) runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on the developer's machine before merge.
 - Perl package `Math::RiceMath::Geotech` (`perl/`): FFI::Platypus over the C library; the functions with plain number inputs, `std_dev` and `correlation` options, settings, error objects, replay tests, user page; `tools/gen_perl.py` writes the function file.

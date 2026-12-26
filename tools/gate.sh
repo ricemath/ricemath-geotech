@@ -147,6 +147,8 @@ cp target/debug/libricemath_geotech_capi.a "$fortran_lib/"
 (cd fortran && nice -n 10 fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$fortran_lib")
 fortran_example="$(find fortran/build -type f -path '*/example/example' | head -n 1)"
 "$fortran_example" | diff - fortran/example/example.expected
+echo "== COBOL package: generated files, cobc -Wall, replay, invalid inputs, coverage, settings, example"
+sh cobol/build.sh
 echo "== Go library: gofmt, vet, golangci-lint, tests with -race"
 for tool in go golangci-lint gofmt; do
     if ! command -v "$tool" >/dev/null 2>&1; then
