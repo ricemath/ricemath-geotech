@@ -1,4 +1,5 @@
 """Checks of the package, stdlib only. Run by tests/python_package.rs. Arguments: repo root."""
+# pyright: reportAttributeAccessIssue=false, reportOperatorIssue=false, reportArgumentType=false
 import os
 import subprocess
 import sys

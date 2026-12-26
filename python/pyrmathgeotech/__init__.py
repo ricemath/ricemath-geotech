@@ -1,26 +1,64 @@
 """Python interface of ricemath-geotech."""
 from __future__ import annotations
 
-import ctypes
-
-from . import _native as _n
+from . import functions
+from .enums import Shape
 from .errors import CalculationError, ConfigError, RicemathError, from_status
+from .functions import *
+from .manual import (
+    Bearing,
+    BishopOutcome,
+    EquivalentPermeabilityResult,
+    LateralForce,
+    Slice,
+    StressProfile,
+    WallForce,
+    WallStability,
+    bishop_simplified_slices,
+    circle_slices,
+    equivalent_permeability,
+    fellenius_slices,
+    layered_vertical_stress,
+    magnitude_scaling_factor_set,
+    pile_total_capacity,
+    rankine_lateral_force,
+    retaining_wall_stability,
+    terzaghi_bearing_capacity,
+)
 from .settings import Settings, Value, load_env_file, settings
+from .uncertain import Uncertain, Warning_, WarningKind
 
-__all__ = ["CalculationError", "ConfigError", "RicemathError", "Settings", "Value",
-           "load_env_file", "settings", "unit_weight_dry"]
+__all__ = [
+    "Bearing",
+    "BishopOutcome",
+    "CalculationError",
+    "ConfigError",
+    "EquivalentPermeabilityResult",
+    "LateralForce",
+    "RicemathError",
+    "Settings",
+    "Shape",
+    "Slice",
+    "StressProfile",
+    "Uncertain",
+    "Value",
+    "WallForce",
+    "WallStability",
+    "WarningKind",
+    "Warning_",
+    "bishop_simplified_slices",
+    "circle_slices",
+    "equivalent_permeability",
+    "fellenius_slices",
+    "from_status",
+    "layered_vertical_stress",
+    "load_env_file",
+    "magnitude_scaling_factor_set",
+    "pile_total_capacity",
+    "rankine_lateral_force",
+    "retaining_wall_stability",
+    "settings",
+    "terzaghi_bearing_capacity",
+]
+__all__ += functions.__all__
 __version__ = "0.1.0"
-_default: Settings = settings
-
-
-def unit_weight_dry(specific_gravity: float, void_ratio: float,
-                    settings: Settings | None = None) -> float:
-    """Dry unit weight, N/m3. `settings=` is used for this call only; the default is the
-    module-level object."""
-    s = settings if settings is not None else _default
-    out, d = ctypes.c_double(), _n.Detail()
-    st = _n.lib.rm_geotech_unit_weight_dry_with(s._ptr, specific_gravity, void_ratio,
-                                                ctypes.byref(out), d)
-    if st != 0:
-        raise from_status(st, d)
-    return out.value
