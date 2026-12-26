@@ -124,3 +124,12 @@ test_that("RICEMATH_CONFIG and RICEMATH_GEOTECH_* are read when the package load
                  env = c(paste0("RICEMATH_CONFIG=", f), "RICEMATH_GEOTECH_UNIT_WEIGHT_WATER=9600", lib))
   expect_equal(out, "9600")
 })
+
+test_that("the example of r/README.md prints the output of the page", {
+  text <- paste(readLines(file.path(root, "r", "README.md"), encoding = "UTF-8"), collapse = "\n")
+  expect_true(grepl("<!-- user-page -->", text, fixed = TRUE))
+  code <- sub("^.*<!-- example -->\n```r\n(.*?)\n```\n.*$", "\\1", text, perl = TRUE)
+  want <- sub("^.*<!-- output -->\n```text\n(.*?)\n```.*$", "\\1", text, perl = TRUE)
+  got <- paste(capture.output(eval(parse(text = code), envir = new.env())), collapse = "\n")
+  expect_identical(got, want)
+})

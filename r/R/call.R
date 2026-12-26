@@ -40,6 +40,6 @@
 
 #' @export
 print.ricemath_uncertain <- function(x, ...) {
-  cat(sprintf("%s +- %s", format(x$value, digits = 15), format(x$std_dev, digits = 6)), sep = "\n")
+  cat(sprintf("%s +- %s", format(x$value, digits = 7), format(x$std_dev, digits = 6)), sep = "\n")
   invisible(x)
 }
