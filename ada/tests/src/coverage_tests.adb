@@ -15,8 +15,9 @@ package body Coverage_Tests is
    --  The modules of src/ that Ada does not have in full yet. Remove a module from this list when
    --  its last function is in Ada: the test fails for a complete module on the list.
    Open_Modules : constant array (Positive range <>) of access constant String :=
-     [new String'("bearing"), new String'("config"), new String'("liquefaction"),
-      new String'("pile"), new String'("settings"), new String'("slope")];
+     [new String'("config"), new String'("liquefaction"),
+      new String'("pile"), new String'("settings"),
+      new String'("slope")];
 
    function Is_Open (Module : String) return Boolean is
      (for some M of Open_Modules => M.all = Module);
