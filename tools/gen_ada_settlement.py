@@ -47,7 +47,8 @@ def spec_and_body():
           "--  input) and _Propagate (correlation and gradient). The module uses no setting.",
           "--  The array calls (_batch) are not in Ada: use a loop.",
           "package Ricemath_Geotech.Settlement is", ""]
-    bd = [FIRST, "with Ricemath_Geotech.Settings;", "with Ricemath_Geotech.Uncertainty;", "",
+    bd = [FIRST, "with Ricemath_Geotech.Settings;", "with Ricemath_Geotech.Settlement_Core;",
+          "with Ricemath_Geotech.Uncertainty;", "",
           "package body Ricemath_Geotech.Settlement is", "",
           "   use Ricemath_Geotech.Uncertainty;", ""]
     for name, args in FUNCS:

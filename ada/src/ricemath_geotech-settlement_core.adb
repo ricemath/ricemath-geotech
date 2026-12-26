@@ -144,10 +144,10 @@ package body Ricemath_Geotech.Settlement_Core is
          D1    : constant Real := (X + H) * (X + H) + Z * Z;
          D2    : constant Real := (X - H) * (X - H) + Z * Z;
          Alpha : constant Real := T1 - T2;
-         Delta : constant Real := T2;
-         Phase : constant Real := Alpha + 2.0 * Delta;
+         Dl    : constant Real := T2;
+         Phase : constant Real := Alpha + 2.0 * Dl;
          Phi   : constant Real := Alpha + Sin (Alpha) * Cos (Phase);
-         Phi_A : constant Real := 1.0 + Cos (2.0 * Alpha + 2.0 * Delta);
+         Phi_A : constant Real := 1.0 + Cos (2.0 * Alpha + 2.0 * Dl);
          Phi_D : constant Real := -2.0 * Sin (Alpha) * Sin (Phase);
          F1    : constant Real := Phi_A;
          F2    : constant Real := Phi_D - Phi_A;
@@ -244,6 +244,12 @@ package body Ricemath_Geotech.Settlement_Core is
       return Z * Z * Z * L * (2.0 * L * L + 3.0 * C2) / (2.0 * Pi * C2 * C2 * D * Sqrt (D));
    end Corner_I_B;
 
+   --  The derivative with respect to the side L.
+   function Corner_I_L (Side_1, Side_2, Depth : Real) return Real is
+   begin
+      return Corner_I_B (Side_2, Side_1, Depth);
+   end Corner_I_L;
+
    function Sg (U : Real) return Real is
      (if U > 0.0 then 1.0 elsif U < 0.0 then -1.0 else 0.0);
 
@@ -255,7 +261,7 @@ package body Ricemath_Geotech.Settlement_Core is
    begin
       return [Sg (U) * Sg (V) * Corner_I (Au, Av, Z),
               Sg (V) * Corner_I_B (Au, Av, Z),
-              Sg (U) * Corner_I_B (Av, Au, Z)];
+              Sg (U) * Corner_I_L (Au, Av, Z)];
    end Signed_Corner;
 
    function Eval_Rectangular_Corner_Stress (S : Settings_Type; V : V_Array) return Eval is
@@ -272,7 +278,7 @@ package body Ricemath_Geotech.Settlement_Core is
       declare
          I  : constant Real := Corner_I (B, L, Z);
          Ib : constant Real := Corner_I_B (B, L, Z);
-         Il : constant Real := Corner_I_B (L, B, Z);
+         Il : constant Real := Corner_I_L (B, L, Z);
       begin
          return Make (Q * I, [I, Q * Ib, Q * Il, -Q * (B * Ib + L * Il) / Z, others => 0.0]);
       end;
@@ -349,8 +355,7 @@ package body Ricemath_Geotech.Settlement_Core is
                           K * L_B,
                           K * (-Cr / S0 + Cc / Sf) / Ln_10,
                           K * Cc / (Ln_10 * Sf),
-                          K * (Cr - Cc) / (Ln_10 * Pc),
-                          others => 0.0];
+                          K * (Cr - Cc) / (Ln_10 * Pc)];
                end if;
                return [Sm / (1.0 + E0),
                        -Sm * H / ((1.0 + E0) * (1.0 + E0)),
@@ -358,8 +363,7 @@ package body Ricemath_Geotech.Settlement_Core is
                        K * L_A,
                        K * Cr * (1.0 / Sf - 1.0 / S0) / Ln_10,
                        K * Cr / (Ln_10 * Sf),
-                       0.0,
-                       others => 0.0];
+                       0.0];
             end Grad_With;
 
             Result : Eval := Make (K * (if On_B then Sum_B else Sum_A), Grad_With (On_B));
