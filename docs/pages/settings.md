@@ -146,6 +146,8 @@ and `settings_apply_file` read config text, `settings_apply_environment` reads t
 sets the settings for each call without the argument. The C library parses the text, so the cases of
 `spec/config_cases.tsv` give the same results as in the other languages. See fortran/README.md.
 
+Go: settings are not yet available in the Go library (`go/`).
+
 ## MATLAB and GNU Octave
 
 The package `ricemath.geotech` (matlab/) has the same settings. `ricemath.geotech.settings_defaults()` gives the

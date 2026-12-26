@@ -136,6 +136,8 @@ of an export. Each C function has a subroutine with `intent` on each argument an
 `errmsg`. A generic name gives the `measured` form, and `settings` is an optional argument. The tests replay
 `tests/data/*.tsv` and `spec/config_cases.tsv`, and a coverage test reads the header. See fortran/README.md.
 
+The Go library in `go/` is a port, not a binding of the C library; it does not use cgo.
+
 ## MATLAB and GNU Octave package
 
 `matlab/` holds the package `ricemath.geotech`: one MEX file over this library (`matlab/src/ricemath_geotech_mex.c`)

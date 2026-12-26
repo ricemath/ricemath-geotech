@@ -262,6 +262,8 @@ let mut out = [0.0; 2];
 darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 ```
 
+Go: the soil functions with plain forms are in `go/` (see `go/README.md`).
+
 ## MATLAB and GNU Octave
 
 The package `ricemath.geotech` (matlab/) has the plain, settings, `_u` and `_propagate` forms of the functions whose

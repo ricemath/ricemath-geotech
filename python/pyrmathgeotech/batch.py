@@ -79,20 +79,7 @@ def _make(base: str, names: tuple[str, ...], with_settings: bool):
     return fn
 
 
-void_ratio_from_porosity_batch = _make("void_ratio_from_porosity", *_BATCH["void_ratio_from_porosity"])
-effective_vertical_stress_batch = _make("effective_vertical_stress", *_BATCH["effective_vertical_stress"])
-darcy_velocity_batch = _make("darcy_velocity", *_BATCH["darcy_velocity"])
-critical_hydraulic_gradient_batch = _make("critical_hydraulic_gradient", *_BATCH["critical_hydraulic_gradient"])
-unit_weight_dry_batch = _make("unit_weight_dry", *_BATCH["unit_weight_dry"])
-unit_weight_saturated_batch = _make("unit_weight_saturated", *_BATCH["unit_weight_saturated"])
-mohr_coulomb_shear_strength_batch = _make("mohr_coulomb_shear_strength", *_BATCH["mohr_coulomb_shear_strength"])
-
-__all__ = [
-    "critical_hydraulic_gradient_batch",
-    "darcy_velocity_batch",
-    "effective_vertical_stress_batch",
-    "mohr_coulomb_shear_strength_batch",
-    "unit_weight_dry_batch",
-    "unit_weight_saturated_batch",
-    "void_ratio_from_porosity_batch",
-]
+__all__: list[str] = []
+for _base, (_names, _ws) in _BATCH.items():
+    globals()[f"{_base}_batch"] = _make(_base, _names, _ws)
+    __all__.append(f"{_base}_batch")
