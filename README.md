@@ -39,7 +39,7 @@ review of a licensed engineer. Do not use these results as the only basis for th
 MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
 
-Go: see `go/README.md` (the Go library has the soil, bearing, wall, slope, pile and liquefaction functions, the settings and the uncertain forms; the settlement module is not in it yet).
+Go: see `go/README.md` (the Go library has the soil, bearing, wall, settlement, slope, pile and liquefaction functions, the settings and the uncertain forms).
 
 Ada: see `ada/README.md` (an Ada 2022 port; it has the soil, bearing, settlement and wall functions).
 The Excel XLL add-in in `excel-xll/` is a native add-in with the same functions; see `excel-xll/README.md`.
