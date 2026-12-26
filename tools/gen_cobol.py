@@ -72,6 +72,7 @@ ARGS = """01 GT-STATUS PIC S9(9) COMP-5.
 01 GT-ZERO COMP-2 VALUE 0.
 01 GT-ZERO-I PIC S9(9) COMP-5 VALUE 0.
 01 GT-ZERO-S PIC 9(18) COMP-5 VALUE 0.
+01 GT-ONE-S PIC 9(18) COMP-5 VALUE 1.
 01 GT-NULLP USAGE POINTER VALUE NULL.
 01 GT-NAN-BYTES PIC X(8) VALUE X"000000000000F87F".
 01 GT-NAN REDEFINES GT-NAN-BYTES COMP-2.
@@ -79,15 +80,20 @@ ARGS = """01 GT-STATUS PIC S9(9) COMP-5.
 01 GT-ARGS.
     05 GT-ARG COMP-2 OCCURS 40 TIMES.
 01 GT-MEAS-TABLE.
-    05 GT-MEAS OCCURS 8 TIMES.
+    05 GT-MEAS OCCURS 16 TIMES.
         10 GT-MEAS-VALUE COMP-2.
         10 GT-MEAS-STD-DEV COMP-2.
-01 GT-SETTINGS-BUF PIC X(8192).
+@@FLAT@@01 GT-SETTINGS-BUF PIC X(8192).
 01 GT-TEXT PIC X(8192).
 01 GT-TEXT-LEN PIC 9(18) COMP-5.
 01 GT-APPLIED PIC 9(18) COMP-5.
 01 GT-NEEDED PIC 9(18) COMP-5.
 """
+
+
+FLAT = "01 GT-MEAS-FLAT REDEFINES GT-MEAS-TABLE.\n" + "".join(f"    05 GT-M{i}.\n        10 FILLER COMP-2.\n        10 FILLER COMP-2.\n" for i in range(1, 17))
+
+ARGS = ARGS.replace("@@FLAT@@", FLAT)
 
 
 def cw_name(name, params):
@@ -129,7 +135,7 @@ def cobol_arg(t, ptr, nan=False, name=""):
 
 
 INVALID_HEAD = """IDENTIFICATION DIVISION.
-PROGRAM-ID. INVALID.
+PROGRAM-ID. GT-INVALID.
 *> Gives each function an invalid input and checks its status. A null pointer gives
 *> GT-ERR-NULL-POINTER. A function of the plain form with only real inputs also gets NaN.
 DATA DIVISION.
@@ -184,6 +190,13 @@ def gen_invalid(funcs):
             body.append("    PERFORM CHECK-SIZE")
             continue
         args = [cobol_arg(t, ptr) for t, n, ptr, _c in sp]
+        k = 0
+        for i, (t, n, ptr, _c) in enumerate(sp):
+            if name.endswith("_batch") and n == "len":
+                args[i] = "BY VALUE GT-ONE-S"
+            if t == "rm_geotech_measured" and not ptr:
+                k += 1
+                args[i] = f"BY REFERENCE GT-M{k}"
         body.append(f'    CALL "{target}" USING')
         body += ["        " + a for a in args]
         body.append("        RETURNING GT-STATUS")
@@ -208,7 +221,7 @@ def gen_invalid(funcs):
 
 
 REPLAY_HEAD = """IDENTIFICATION DIVISION.
-PROGRAM-ID. REPLAY.
+PROGRAM-ID. GT-REPLAY.
 *> Replays the rows of tests/data/*.tsv (read in place) through the C functions. A row whose
 *> name is a function with only real inputs is compared (value, and the standard deviation of
 *> the uncertain form from the gradient column). Other rows are not compared here.
@@ -394,7 +407,7 @@ def gen_replay(funcs):
             L.append("                MOVE 1 TO HAS-U")
             L.append("                PERFORM SET-MEAS")
             L.append(f'                CALL "{CWRAP}{name}_u" USING')
-            L += [f"                    BY REFERENCE GT-MEAS({i + 1})" for i in range(n_in)]
+            L += [f"                    BY REFERENCE GT-M{i + 1}" for i in range(n_in)]
             L += ["                    BY REFERENCE GT-UNCERTAIN", "                    BY REFERENCE GT-DETAIL",
                   "                    RETURNING STATUS-U", "                END-CALL"]
         L.append("            END-IF")
