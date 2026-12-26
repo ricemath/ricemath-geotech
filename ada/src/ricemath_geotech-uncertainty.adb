@@ -1,3 +1,5 @@
+--  An input can be infinity (a strip has l = infinity): the checks of valid data would stop it.
+pragma Validity_Checks (Off);
 with Ada.Numerics.Long_Elementary_Functions;
 
 package body Ricemath_Geotech.Uncertainty is
@@ -112,7 +114,7 @@ package body Ricemath_Geotech.Uncertainty is
       N   : constant Natural := Values'Length;
       Res : Uncertain_Result;
       E   : Eval;
-      Var, From_Water, Std : Real;
+      Var, From_Water, From_Local, Std : Real;
       Seam_Warning : Boolean := False;
 
       function Variance (G : Gradient_Array) return Real is
@@ -171,7 +173,8 @@ package body Ricemath_Geotech.Uncertainty is
       end if;
       Var := Variance (E.Grad);
       From_Water := E.D_Gw * SD_Water;
-      Var := Var + From_Water * From_Water;
+      From_Local := E.D_Local * S.Local_Shear_Fraction.Std_Dev;
+      Var := Var + From_Water * From_Water + From_Local * From_Local;
       Std := Sqrt (Real'Max (Var, 0.0));
       if E.Has_Seam then
          declare

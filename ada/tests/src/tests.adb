@@ -3,6 +3,7 @@ with AUnit;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
+with Bearing_Tests;
 with Coverage_Tests;
 with Scalar_Tests;
 with Slices_Tests;
@@ -20,6 +21,7 @@ procedure Tests is
       S.Add_Test (new Soil_Tests.Test);
       S.Add_Test (new Scalar_Tests.Test);
       S.Add_Test (new Slices_Tests.Test);
+      S.Add_Test (new Bearing_Tests.Test);
       S.Add_Test (new Wall_Tests.Test);
       S.Add_Test (new Settlement_Tests.Test);
       S.Add_Test (new Coverage_Tests.Test);
