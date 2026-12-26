@@ -5,7 +5,11 @@ import java.lang.foreign.MemorySegment;
 
 /** A record that has the memory form of a C struct. */
 public interface CStruct {
-    /** The layout of the C struct. @return the layout */
+    /**
+     * The layout of the C struct.
+     *
+     * @return the layout
+     */
     MemoryLayout layout();
 
     /**

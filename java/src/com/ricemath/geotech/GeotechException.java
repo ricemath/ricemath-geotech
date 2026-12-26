@@ -3,10 +3,15 @@ package com.ricemath.geotech;
 /** An error of a call: the kind, the name of the invalid argument and the reason. */
 public final class GeotechException extends RuntimeException {
     private static final long serialVersionUID = 1L;
+    /** The name of the kind. */
     private final String kind;
+    /** The name of the invalid argument. */
     private final String argument;
+    /** The reason. */
     private final String reason;
+    /** The line of a settings text. */
     private final int line;
+    /** The index of a bad batch element. */
     private final long badIndex;
 
     /**
@@ -27,27 +32,47 @@ public final class GeotechException extends RuntimeException {
         this.badIndex = badIndex;
     }
 
-    /** The kind, for example {@code OutOfRange} or {@code CfgUnknownKey}. @return the kind */
+    /**
+     * The kind, for example {@code OutOfRange} or {@code CfgUnknownKey}.
+     *
+     * @return the kind
+     */
     public String kind() {
         return kind;
     }
 
-    /** The name of the invalid argument. @return the name, maybe empty */
+    /**
+     * The name of the invalid argument.
+     *
+     * @return the name, maybe empty
+     */
     public String argument() {
         return argument;
     }
 
-    /** The reason. @return the reason, maybe empty */
+    /**
+     * The reason.
+     *
+     * @return the reason, maybe empty
+     */
     public String reason() {
         return reason;
     }
 
-    /** The line of a settings text. @return the line, or 0 */
+    /**
+     * The line of a settings text.
+     *
+     * @return the line, or 0
+     */
     public int line() {
         return line;
     }
 
-    /** The index of the first invalid element of a batch call. @return the index, or -1 */
+    /**
+     * The index of the first invalid element of a batch call.
+     *
+     * @return the index, or -1
+     */
     public long badIndex() {
         return badIndex;
     }
