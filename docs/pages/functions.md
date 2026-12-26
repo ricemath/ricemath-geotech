@@ -271,7 +271,7 @@ take ranges. The list with inputs, units and results is in `excel/README.md`.
 ## Other languages
 
 The same functions are in Python (`python/README.md`), JavaScript (`wasm/js/README.md`), Excel (`excel/README.md`), Java (`java/README.md`) Perl (`perl/README.md`) and Ada (`ada/README.md`).
-The Ada library has the modules `soil`, `slope`, `pile` and `liquefaction` with the plain, `_with`, `_u` and `_propagate` forms, and `settlement` with the plain, `_u` and `_propagate` forms; the modules bearing and wall are open. The array calls are not in Ada: use a loop.
+The Ada library has the modules `soil`, `slope`, `pile` and `liquefaction` with the plain, `_with`, `_u` and `_propagate` forms, and `settlement` and `wall` with the plain, `_u` and `_propagate` forms; the module bearing is open. The array calls are not in Ada: use a loop.
 The Perl package has the functions with plain number inputs; its page lists them with their units.
 
 ## C#
@@ -286,7 +286,7 @@ The package `com.ricemath.geotech` (`java/`) has each function above as a static
 in camel case (`void_ratio_from_porosity` is `voidRatioFromPorosity`). The `_with` form is the method with a `Settings`
 argument, `_u` is `...U`, `_propagate` is `...Propagate` and `_batch` is `...Batch`. See `java/README.md`.
 
-Go: the soil functions with the plain, `With`, `U` and `Propagate` forms are in `go/` (see `go/README.md`). The wall functions are there too, with the plain, `U` and `Propagate` forms (`RankineLateralForceU` takes the result to give as its first argument); the modules bearing, settlement, slope, pile and liquefaction are not in the Go library yet. There is no `Batch` form in Go: use a loop.
+Go: the soil, bearing and wall functions with the plain, `With`, `U` and `Propagate` forms are in `go/` (see `go/README.md`; the wall functions have the plain, `U` and `Propagate` forms, and `RankineLateralForceU` takes the result to give as its first argument). The modules settlement, slope, pile and liquefaction are not in the Go library yet. There is no `Batch` form in Go: use a loop.
 
 ## MATLAB and GNU Octave
 

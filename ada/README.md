@@ -1,7 +1,7 @@
 <!-- user-page -->
 # ricemath_geotech for Ada
 
-Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. At present the Ada library has the modules `soil` (phase relations, effective stress, seepage and shear strength), `slope` (infinite slope and the method of slices), `settlement` (stress under loads, consolidation and settlement), `pile` (axial pile capacity) and `liquefaction` (cyclic stress ratio and factor of safety), the settings record and the types for uncertain numbers. The other modules (bearing, wall) are open and are added in later releases.
+Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. At present the Ada library has the modules `soil` (phase relations, effective stress, seepage and shear strength), `slope` (infinite slope and the method of slices), `settlement` (stress under loads, consolidation and settlement), `wall` (earth pressure and retaining walls), `pile` (axial pile capacity) and `liquefaction` (cyclic stress ratio and factor of safety), the settings record and the types for uncertain numbers. The other module (bearing) is open and is added in a later release.
 
 ## Install
 
@@ -87,7 +87,29 @@ Module `Ricemath_Geotech.Soil`. Units are SI: m, m^3, kg, N/m^3, Pa, s; angles i
 | `Mohr_Coulomb_Shear_Strength` | cohesion c, effective stress sigma' (Pa), friction angle phi (rad) | c + sigma' tan(phi), Pa |
 | `Mohr_Coulomb_Safety` | major stress, minor stress, cohesion (Pa), friction angle (rad) | radius of the strength circle over the radius of the stress circle; below 1 the circle crosses the line |
 
-The array calls (`_batch`) are not in Ada: use a loop.
+
+### Wall
+
+Module `Ricemath_Geotech.Wall`. Units are SI: m, N/m^3, Pa, N per m of wall, N m per m of wall; angles in radians. No function of this module uses a setting, so there is no `_With` form. Each function with a fixed number of real inputs has the plain call, `_U` and `_Propagate`. In the Ada names the friction angle `delta` is `Delta_Angle`.
+
+| Function | Inputs | Result |
+|---|---|---|
+| `Rankine_Ka`, `Rankine_Kp` | friction angle phi, backfill slope beta (rad; beta not above phi) | active or passive coefficient |
+| `Rankine_Coefficients` | phi, beta | Ka and Kp (plain call only) |
+| `Rankine_Tension_Crack_Depth`, `_U`, `_Propagate` | cohesion c (Pa), unit weight gamma (N/m^3), Ka | 2 c/(gamma sqrt(Ka)), m |
+| `Rankine_Lateral_Force`, `Rankine_Lateral_Force_U`, `_Propagate` | k, gamma, height h (m), c, surcharge (Pa), active or passive | pressure at the top and bottom (Pa), force and height of its line of action (m), with the tension zone kept and left out. `_U` and `_Propagate` take the output to differentiate (`Wall.Top_Pressure`, `Bottom_Pressure`, `Force_Kept`, `Arm_Kept`, `Force_Cut`, `Arm_Cut`). An arm that is not defined has its `Has_Arm_` flag False |
+| `Coulomb_Ka`, `Coulomb_Kp` | phi, delta (`Delta_Angle`, wall friction), beta, theta (angle of the wall back from the vertical) | Coulomb coefficients |
+| `Coulomb_Coefficients` | phi, delta, beta, theta | Ka and Kp (plain call only) |
+| `At_Rest_Coefficient` | phi, overconsolidation ratio (1 or more) | K0 = (1 - sin phi) OCR^(sin phi) |
+| `Mononobe_Okabe_Ka`, `Mononobe_Okabe_Kp` | phi, delta, beta, theta, horizontal and vertical seismic coefficients kh, kv (in gravity) | seismic coefficients; `phi-beta-psi` is the argument of the error when there is no equilibrium |
+| `Mononobe_Okabe_Force` | the same, and gamma (N/m^3), height h (m) | 0.5 gamma H^2 (1 - kv) K, N per m |
+| `Overturning_Safety_Factor` | resisting moment, overturning moment (N m per m) | Mr/Mo |
+| `Sliding_Safety_Factor` | vertical force, base friction angle (rad), adhesion (Pa), base width b (m), passive force, horizontal force (N per m) | (V tan(delta_b) + c_a B + Pp)/H |
+| `Eccentricity` | b, resisting moment, overturning moment, vertical force | e = B/2 - (Mr - Mo)/V, m; positive toward the toe |
+| `Base_Pressure_Max`, `Base_Pressure_Min` | vertical force (N per m), b (m), eccentricity e (m) | largest and smallest pressure under the base, Pa (the smallest is 0 for partial contact) |
+| `Retaining_Wall_Stability` | an array of `Wall_Force` (vertical, horizontal, arm_x, arm_y), b, base friction, adhesion, passive force | the sums, moments, safety factors, eccentricity and pressures (plain call only: the number of forces is not fixed) |
+
+Not in Ada: use a loop (the array calls, `_batch`).
 
 ### Slope (`Ricemath_Geotech.Slope`)
 
@@ -163,5 +185,6 @@ Not in Ada: use a loop (the array calls `_batch` of these functions).
 ## Release notes
 
 - 0.1.0: first Ada release: module `soil`, the settings record, the types and propagation of uncertain numbers.
-- Next: modules `slope`, `pile` and `liquefaction`.
+- Module `wall`: the earth pressure coefficients, the lateral force and the stability of a gravity wall.
+- Next: module `bearing`.
 - Module `settlement`: the plain, `_U` and `_Propagate` forms of all its functions.
