@@ -80,7 +80,14 @@ cc -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -Icapi/include capi/
 "$smoke_dir/batch" | diff - capi/examples/batch.expected
 "$smoke_dir/smoke"
 echo "== WebAssembly: build the file and replay the reference files and spec/config_cases.tsv"
+for tool in node rustup; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool (WebAssembly)" >&2
+        exit 1
+    fi
+done
 sh wasm/build.sh
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-geotech-wasm --test native_bits
 node wasm/tests/replay.mjs wasm/ricemath_geotech.wasm
 echo "== JavaScript package @ricemath/geotech: generated files, types (tsc strict), Node tests, user page"
 python3 tools/gen_wasm_js.py --check
