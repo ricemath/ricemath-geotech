@@ -267,6 +267,12 @@ darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 The same functions are in Python (`python/README.md`), JavaScript (`wasm/js/README.md`), Java (`java/README.md`) and Perl (`perl/README.md`).
 The Perl package has the functions with plain number inputs; its page lists them with their units.
 
+## C#
+
+Each function above is a method of the static class `Geotech` in csharp/ with the name in PascalCase
+(`void_ratio_from_porosity` is `VoidRatioFromPorosity`). The `_u`, `_propagate`, `_batch` and `_with` forms have
+the suffixes `U`, `Propagate`, `Batch` and `With`. See csharp/README.md.
+
 ## Java
 
 The package `com.ricemath.geotech` (`java/`) has each function above as a static method of `Geotech`, with the Rust name

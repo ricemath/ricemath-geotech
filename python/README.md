@@ -115,6 +115,8 @@ OutOfRange porosity
 OutOfRange porosity 1
 ```
 
+The same library is also available for C# (csharp/README.md) and JavaScript (wasm/js/README.md).
+
 ## Functions and units
 
 <!-- functions -->

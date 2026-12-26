@@ -142,6 +142,14 @@ The package `Math::RiceMath::Geotech` (perl/) has the same settings in the class
 `Math::RiceMath::Geotech::Settings`: `new`, `from_file`, `from_env`, `get`, `set`, `apply_yaml`, `apply_env_text`,
 `yaml`, `describe` and `set_default`. The C library parses the text. See perl/README.md.
 
+## C#
+
+The assembly `Ricemath.Geotech` (csharp/) has the same settings. `new Settings()` gives the defaults;
+`Get`, `Set`, `SetFraction`, `SetNamed`, `ApplyYaml`, `ApplyEnvText`, `Settings.FromFile`,
+`Settings.FromEnvironment`, `Settings.SetDefault`, `Yaml`, `Fingerprint`, `Validate` and `Settings.Describe` are
+the calls of the C library. A function that uses a setting takes an optional last argument `Settings? settings`.
+See csharp/README.md.
+
 ## Java
 
 The package `com.ricemath.geotech` (java/) has the same settings. `Settings.defaults()` gives the defaults,
