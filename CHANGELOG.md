@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- Ada library: the module wall (earth pressure coefficients, lateral force, gravity wall stability) with the plain, `_u` and `_propagate` forms.
 - Ada library: the module settlement (17 functions with the plain, `_u` and `_propagate` forms; `tools/gen_ada_settlement.py` writes the repeated forms); the status `Unavailable` and up to 7 inputs for the uncertain forms.
 - Ada library `ricemath_geotech` started in ada/ (Ada 2022 port, built from the source folder): the module soil with the plain, `_with`, `_u` and `_propagate` forms, the settings record and the types for uncertain numbers; the other modules are open.
 - COBOL package (`cobol/`, GnuCOBOL, not in a registry): copybooks, a small C wrapper for the `_u` calls, replay, invalid-input, coverage and settings tests, written from the C header by `tools/gen_cobol.py`; the gate builds and runs them.

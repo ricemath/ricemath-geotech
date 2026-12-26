@@ -41,4 +41,4 @@ Copyright (c) 2026 Kevin J. Rice.
 
 Go: see `go/README.md` (the Go library has the soil, bearing and wall functions, the settings and the uncertain forms; the modules settlement, slope, pile and liquefaction are not in it yet).
 
-Ada: see `ada/README.md` (an Ada 2022 port; it has the soil and settlement functions so far).
+Ada: see `ada/README.md` (an Ada 2022 port; it has the soil, settlement and wall functions).
