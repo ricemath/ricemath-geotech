@@ -7,6 +7,6 @@ project Ricemath_Geotech is
 
    package Compiler is
       for Default_Switches ("Ada") use
-        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnatVa", "-gnato", "-O1", "-gnatf");
+        ("-gnat2022", "-gnatwa", "-gnatwJ", "-gnatwe", "-gnatVa", "-gnato", "-O1", "-gnatf");
    end Compiler;
 end Ricemath_Geotech;
