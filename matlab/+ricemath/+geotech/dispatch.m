@@ -1,7 +1,7 @@
 function varargout = dispatch(name, varargin)
 % DISPATCH  Internal: call one function of the library through the MEX gateway.
 %   The generated files of this package call it; a user calls the function itself.
-    [info, ~] = ricemath_geotech_mex('arity', name);
+    [info, ~, prop_key] = ricemath_geotech_mex('arity', name);
     n = info(1);
     uses_settings = info(2) == 1;
     args = varargin;
@@ -52,6 +52,12 @@ function varargout = dispatch(name, varargin)
             end
             v(i) = vals{i};
             s(i) = sds{i}(1);
+        end
+        if ~isempty(prop_key)
+            % The form has one more input, first: the setting of this name, with its standard deviation.
+            [sv, ssd] = ricemath.geotech.settings_get(settings, prop_key);
+            v = [sv; v];
+            s = [ssd; s];
         end
         [value, sd, wk, wi, grad] = ricemath_geotech_mex('propagate', name, settings, v, s, corr);
         extra = {'gradient', grad};
