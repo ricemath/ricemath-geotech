@@ -2,3 +2,4 @@ Plan: write excel-xll/ (generator tools/gen_excel_xll.py -> generated C, host te
 - 2026-12-26T08:58:21Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-4c902b9ddf634bbe8baccd9fb63df8d0.md.
 10min: read header; design: generic marshalling gen
 17min: wrote xlcall_decl.h rt.h; next rt.c, generator
+- 2026-12-26T09:01:23Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: docs/worker-notes/demand-4c902b9ddf634bbe8baccd9fb63df8d0.md, excel-xll/src/rt.c, excel-xll/src/rt.h, excel-xll/src/xlcall_decl.h.
