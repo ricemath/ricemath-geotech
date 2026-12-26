@@ -7,5 +7,5 @@ use lib "$Bin/../lib";
 use_ok('Math::RiceMath::Geotech');
 use_ok('Math::RiceMath::Geotech::Settings');
 use_ok('Math::RiceMath::Geotech::Error');
-cmp_ok( scalar( () = Math::RiceMath::Geotech::function_names() ), '>', 0, 'functions are installed' );
+cmp_ok(scalar(() = Math::RiceMath::Geotech::function_names()), '>', 0, 'functions are installed');
 done_testing;

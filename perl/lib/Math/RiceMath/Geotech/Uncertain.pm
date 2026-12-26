@@ -6,7 +6,7 @@ use overload '0+' => sub { $_[0]{value} }, '""' => \&to_string, fallback => 1;
 our $VERSION = '0.001';
 
 sub new {
-    my ( $class, %f ) = @_;
+    my ($class, %f) = @_;
     return bless {
         value    => $f{value},
         std_dev  => $f{std_dev} // 0,
@@ -21,9 +21,9 @@ sub warning  { return $_[0]{warning} }
 sub gradient { return $_[0]{gradient} }
 
 sub to_string {
-    my $s = shift;
+    my $s    = shift;
     my $text = "$s->{value} +/- $s->{std_dev}";
-    if ( $s->{warning} ) {
+    if ($s->{warning}) {
         $text .= " (warning: $s->{warning}{kind}: $s->{warning}{input})";
     }
     return $text;

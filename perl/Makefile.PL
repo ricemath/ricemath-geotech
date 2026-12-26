@@ -8,7 +8,7 @@ WriteMakefile(
     ABSTRACT         => 'Geotechnical engineering formulas over the ricemath-geotech C library',
     LICENSE          => 'open_source',
     MIN_PERL_VERSION => '5.020',
-    PREREQ_PM        => { 'FFI::Platypus' => '2.00', 'File::Temp' => 0, 'Test::More' => 0 },
-    TEST_REQUIRES    => { 'Test::More' => 0 },
-    test             => { TESTS => 't/*.t' },
+    PREREQ_PM        => {'FFI::Platypus' => '2.00', 'File::Temp' => 0, 'Test::More' => 0},
+    TEST_REQUIRES    => {'Test::More'    => 0},
+    test             => {TESTS           => 't/*.t'},
 );
