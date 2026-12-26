@@ -67,7 +67,6 @@ void rt_set_str(xret *r, int index, const char *s);
 int rt_ret_num(xret *r, double v);
 int rt_ret_text(xret *r, const char *s);
 int rt_map(int32_t status, const rm_geotech_detail *d);
-int rt_ret_text_buf(xret *r, int32_t (*call)(void *ctx, char *buf, size_t cap, size_t *needed, rm_geotech_detail *d), void *ctx);
 
 /* the detail of the last error, for the worksheet function LAST_ERROR and for tests */
 extern rm_geotech_detail rt_last_detail;
