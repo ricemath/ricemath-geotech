@@ -619,7 +619,7 @@ contains
       call raise_length('layered_vertical_stress', stat, errmsg)
       return
     end if
-    if (present(settings)) then
+    if (present(settings) .or. default_is_set()) then
       call settings_view(settings, x_local)
       x_status = c_layered_vertical_stress_with(x_local%block, thickness, unit_weight, x_n, &
         water_depth, z, out, x_det)
@@ -728,7 +728,7 @@ contains
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    if (present(settings)) then
+    if (present(settings) .or. default_is_set()) then
       call settings_view(settings, x_local)
       x_status = c_terzaghi_bearing_capacity_with(x_local%block, c, q, gamma, b, phi, shape, &
         local_shear, out, x_det)
@@ -1101,7 +1101,7 @@ contains
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    if (present(settings)) then
+    if (present(settings) .or. default_is_set()) then
       call settings_view(settings, x_local)
       x_status = c_unit_weight_dry_with(x_local%block, specific_gravity, void_ratio, out, x_det)
     else
@@ -1128,7 +1128,7 @@ contains
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    if (present(settings)) then
+    if (present(settings) .or. default_is_set()) then
       call settings_view(settings, x_local)
       x_status = c_unit_weight_moist_with(x_local%block, specific_gravity, void_ratio, saturation, &
         out, x_det)
@@ -1154,7 +1154,7 @@ contains
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    if (present(settings)) then
+    if (present(settings) .or. default_is_set()) then
       call settings_view(settings, x_local)
       x_status = c_unit_weight_saturated_with(x_local%block, specific_gravity, void_ratio, out, &
         x_det)
@@ -1180,7 +1180,7 @@ contains
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    if (present(settings)) then
+    if (present(settings) .or. default_is_set()) then
       call settings_view(settings, x_local)
       x_status = c_unit_weight_buoyant_with(x_local%block, specific_gravity, void_ratio, out, x_det)
     else
@@ -1206,7 +1206,7 @@ contains
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    if (present(settings)) then
+    if (present(settings) .or. default_is_set()) then
       call settings_view(settings, x_local)
       x_status = c_unit_weights_with(x_local%block, gs, e, s, out, x_det)
     else
@@ -1846,7 +1846,7 @@ contains
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    if (present(settings)) then
+    if (present(settings) .or. default_is_set()) then
       call settings_view(settings, x_local)
       x_status = c_groundwater_bearing_correction_with(x_local%block, gamma, gamma_sat, df, b, dw, &
         out, x_det)
@@ -2464,7 +2464,7 @@ contains
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    if (present(settings)) then
+    if (present(settings) .or. default_is_set()) then
       call settings_view(settings, x_local)
       x_status = c_cyclic_stress_ratio_with(x_local%block, a_max_over_g, sigma_v, sigma_v_eff, r_d, &
         out, x_det)
@@ -6608,7 +6608,7 @@ contains
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    if (present(settings)) then
+    if (present(settings) .or. default_is_set()) then
       call settings_view(settings, x_local)
       x_status = c_cyclic_stress_ratio_with_u(x_local%block, a_max_over_g, sigma_v, sigma_v_eff, &
         r_d, out, x_det)

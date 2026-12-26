@@ -26,7 +26,7 @@ module ricemath_geotech_core
   public :: settings_apply_yaml, settings_apply_env_text, settings_apply_env_var
   public :: settings_apply_file, settings_from_file, settings_apply_environment
   public :: settings_to_yaml, settings_fingerprint, settings_validate, settings_describe
-  public :: set_default_settings, reset_default_settings
+  public :: set_default_settings, reset_default_settings, default_is_set
 
 contains
 
@@ -143,6 +143,10 @@ contains
     type(geotech_settings), intent(in) :: settings
     module_default%block = settings%block
   end subroutine set_default_settings
+
+  logical function default_is_set()
+    default_is_set = allocated(module_default%block)
+  end function default_is_set
 
   subroutine reset_default_settings()
     if (allocated(module_default%block)) deallocate (module_default%block)

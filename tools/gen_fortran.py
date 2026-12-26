@@ -209,7 +209,7 @@ def wrapper(spec, base, e, byname):
         return wrap(f"      x_status = c_{cname}(", a, ")", "    ")
     if withn and plain:
         no_settings = [a for a, p in zip(call_args, params) if p[1] != "settings"]
-        L.append("    if (present(settings)) then")
+        L.append("    if (present(settings) .or. default_is_set()) then")
         L.append("      call settings_view(settings, x_local)")
         L += call(withn, call_args)
         L.append("    else")

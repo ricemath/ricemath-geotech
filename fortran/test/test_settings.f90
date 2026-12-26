@@ -125,7 +125,7 @@ contains
     call settings_set(t, 'constants.speed_of_light', 3.0e8_c_double, stat=st)
     call check(st == 0, 'set a number', nfail)
     call settings_fingerprint(t, f2)
-    call check(f1 /= f2, 'fingerprint changes with the settings', nfail)
+    call check(f1 - f2 /= 0_c_int64_t, 'fingerprint changes with the settings', nfail)
     call settings_validate(t, st)
     call check(st == 0, 'validate', nfail)
     call settings_set(t, 'no.such_key', 1.0_c_double, stat=st, errmsg=msg)
@@ -158,7 +158,7 @@ contains
     call terzaghi_bearing_capacity(1.0e4_c_double, 1.0e4_c_double, 1.8e4_c_double, 2.0_c_double, 0.5_c_double, &
                                    geotech_shape_continuous, 1_c_int32_t, bearing_b, stat=st)
     call reset_default_settings()
-    call check(bearing_a%q_ult /= bearing_b%q_ult, 'set_default changes the call', nfail)
+    call check(abs(bearing_a%q_ult - bearing_b%q_ult) > 1.0_c_double, 'set_default changes the call', nfail)
     a = bearing_b%q_ult
     call terzaghi_bearing_capacity(1.0e4_c_double, 1.0e4_c_double, 1.8e4_c_double, 2.0_c_double, 0.5_c_double, &
                                    geotech_shape_continuous, 1_c_int32_t, bearing_b, settings=s, stat=st)
