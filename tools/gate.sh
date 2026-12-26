@@ -8,6 +8,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/check_spec_functions.py
+python3 -I tools/check_no_compiled_files.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python.py --check
 python3 -I tools/gen_csharp.py --check
