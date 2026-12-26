@@ -1,0 +1,1 @@
+- split Gen.param into const_ptr/scalar/output_skip; used starmap; generator --check still ok

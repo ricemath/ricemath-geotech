@@ -12,6 +12,7 @@ SETTINGS_DESCRIBE, LAST_ERROR); their lines are in the list with the C functions
 """
 import re
 import sys
+from itertools import starmap
 from pathlib import Path
 from typing import Any
 
@@ -101,35 +102,45 @@ class Gen:
     def param(self, i, nxt):
         """Handle parameter i; return the number of extra parameters used."""
         typ, name, ptr, const = self.params[i]
-        prop = self.name.endswith("_propagate")
         if name == "detail":
             self.args.append("&d")
         elif name == "settings":
             self.p_settings()
-        elif typ == "char" and ptr and const:
+        elif ptr and const and (typ == "char" or typ == "double" or typ.startswith(PREFIX)):
+            return self.const_ptr(typ, name, nxt)
+        elif not ptr:
+            self.scalar(typ, name)
+        else:
+            return self.output_skip(i)
+        return 0
+
+    def const_ptr(self, typ, name, nxt):
+        if typ == "char":
             self.p_str(name)
             return 1
-        elif typ == "double" and ptr and const and prop:
-            self.p_prop_array(name)
-        elif typ == "double" and ptr and const:
+        if typ == "double":
+            if self.name.endswith("_propagate"):
+                self.p_prop_array(name)
+                return 0
             return self.p_array(name, nxt)
-        elif typ.startswith(PREFIX) and ptr and const:
-            self.p_table(typ, name)
-            return 1
-        elif typ == "rm_geotech_measured" and not ptr:
+        self.p_table(typ, name)
+        return 1
+
+    def scalar(self, typ, name):
+        if typ == "rm_geotech_measured":
             self.p_measured(typ, name)
-        elif not ptr and typ == "double":
+        elif typ == "double":
             k = self.ws("n", name)
             self.decl.append(f"double v{k};")
             self.dec.append(f"if (!rt_num(&L[{k}], &v{k})) return XL_VALUE;")
             self.args.append(f"v{k}")
-        elif not ptr:
-            self.p_int(typ, name)
         else:
-            self.output(i)
-            extra, self.skip = self.skip, 0
-            return extra
-        return 0
+            self.p_int(typ, name)
+
+    def output_skip(self, i):
+        self.output(i)
+        extra, self.skip = self.skip, 0
+        return extra
 
     def p_settings(self):
         if self.settings_fn:
@@ -384,7 +395,7 @@ def render(structs, funcs):
         core, ws, kinds, nmin, nmax, cn, bad, an, hp = must(ROW.match(line)).groups()
         gen.append(f"    {{{cn}, {ws}, {kinds}, {nmin}, {nmax}, {core}, {bad}, {an}, {hp}}},")
     gen += ["};", f"const int xl_udf_count = {len(allines)};", ""]
-    gen += [export_line(idx, line) for idx, line in enumerate(allines)]
+    gen += list(starmap(export_line, enumerate(allines)))
     gen += ["", "const xl_export xl_exports[] = {"]
     for line in allines:
         ws = must(re.match(r'XLL_UDF\(\w+, "(\w+)"', line)).group(1)
