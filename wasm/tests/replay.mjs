@@ -66,6 +66,52 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".tsv")).sort()) {
 }
 assert.ok(compared >= 50, `only ${compared} reference rows compared`);
 
+// Bits: the native calls of the same rows (wasm/tests/native_bits.rs) against the calls of this file.
+// No tolerance: the bits of each result are compared as 16 hex digits, a NaN as "NaN". A missing row on
+// either side fails.
+{
+  const nativePath = join(root, "target", "wasm-bits", "native-bits.tsv");
+  const native = new Map();
+  const lines = readFileSync(nativePath, "utf8").split("\n");
+  assert.equal(lines[0], "file\trow\tfunction\tstatus\tbits", "native file header");
+  for (const line of lines.slice(1)) {
+    if (!line) continue;
+    const [file, row, fname, st, bits] = line.split("\t");
+    native.set(`${file}:${row}`, { fname, st: Number(st), bits });
+  }
+  let bitRows = 0;
+  const seen = new Set();
+  const dir2 = join(root, "tests", "data");
+  for (const file of readdirSync(dir2).filter((f) => f.endsWith(".tsv")).sort()) {
+    const lines2 = readFileSync(join(dir2, file), "utf8").split("\n");
+    for (let i = 0; i < lines2.length; i += 1) {
+      const f = lines2[i].split("\t");
+      if (f.length < 3 || f[0] === "name") continue;
+      const fn = x[`rm_geotech_${f[0]}`];
+      const args = f[1].split(";").map(Number);
+      if (!fn || fn.length !== args.length + 2) continue;
+      const key = `${file}:${i + 1}`;
+      const want = native.get(key);
+      assert.ok(want, `missing native row ${key} ${f[0]}`);
+      assert.equal(want.fname, f[0], key);
+      mem().setFloat64(out, NaN, true);
+      const st = fn(...args, out, 0);
+      assert.equal(st, want.st, `${key} ${f[0]} status`);
+      let bits = "-";
+      if (st === OK) {
+        const v = mem().getFloat64(out, true);
+        bits = Number.isNaN(v) ? "NaN" : mem().getBigUint64(out, true).toString(16).padStart(16, "0");
+      }
+      assert.equal(bits, want.bits, `${key} ${f[0]} ${f[1]}: bits`);
+      seen.add(key);
+      bitRows += 1;
+    }
+  }
+  assert.equal(seen.size, native.size, `${native.size - seen.size} native rows have no wasm row`);
+  assert.ok(bitRows >= 50, `only ${bitRows} rows compared by bits`);
+  console.log(`wasm bits: ${bitRows} reference rows compared with no tolerance`);
+}
+
 // An invalid input gives a status and leaves the output.
 {
   mem().setFloat64(out, 123.5, true);

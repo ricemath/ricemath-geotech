@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- WebAssembly bits: `wasm/tests/native_bits.rs` writes the bits of the native calls of each reference row to `target/wasm-bits/native-bits.tsv`; `wasm/tests/replay.mjs` compares them with the bits of the `.wasm` calls with no tolerance (a NaN as `NaN`), and fails on a missing row on either side. The gate runs the native step before the replay and fails when node is missing. No function differed in bits, so no `src/` change was made. Check of a one-bit change: `docs/wasm-bits-check.md`.
 - Go library: the slope, pile and liquefaction functions (`FelleniusSlices`, `BishopSimplifiedSlices`, `CircleSlices`, `InfiniteSlopeSafety`, the pile functions, `CyclicStressRatio`, `MagnitudeScalingFactor`, `LiquefactionSafety`) with their `U` and `Propagate` forms; `tools/gen_go_geo_forms.py` writes the repeated forms.
 - Ada library: the modules slope (infinite slope and the method of slices), pile and liquefaction, with replay tests of tests/data and a generator (`tools/gen_ada_scalar.py`); the open-module list of the coverage test is shorter.
 - Go library in go/: the settlement module (17 functions with the plain, `U` and `Propagate` forms, written by `tools/gen_go_settlement_forms.py`), the `ErrUnavailable` error of the uncertain forms, and replay tests of `tests/data/settlement.tsv`.
