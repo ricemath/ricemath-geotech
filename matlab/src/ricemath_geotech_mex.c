@@ -39,10 +39,11 @@ static void fail(int32_t st, const rm_geotech_detail* d, const char* where) {
         }
     }
     snprintf(id, sizeof id, "ricemath:geotech:%s", kind);
+    const char* reason = (d && d->reason[0]) ? d->reason : kind;
     if (d && d->line) {
-        mexErrMsgIdAndTxt(id, "%s%s: %s (line %u)", where, d->argument, d->reason, (unsigned)d->line);
+        mexErrMsgIdAndTxt(id, "%s%s: %s (line %u)", where, d->argument, reason, (unsigned)d->line);
     }
-    mexErrMsgIdAndTxt(id, "%s%s: %s", where, d ? d->argument : "", d ? d->reason : "");
+    mexErrMsgIdAndTxt(id, "%s%s: %s", where, d ? d->argument : "", reason);
 }
 
 static void fail_arg(const char* kind, const char* arg, const char* reason) {
