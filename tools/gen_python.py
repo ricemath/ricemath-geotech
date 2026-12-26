@@ -197,7 +197,7 @@ def render():
         out.append(f"class {_cls(s)}(NamedTuple):")
         out.append(f'    """Result of the C struct `{s}`."""')
         for n, t in fields:
-            out.append(f"    {n}: {'float' if t == 'double' else 'int'}")
+            out.append(f"    {n}: {'float' if t == 'double' else 'int'}  # noqa: V107")
         out.append("")
         out.append("")
     out.append("def calibrations() -> dict[str, str]:")
