@@ -41,7 +41,9 @@ typedef struct {
     const char *kinds;   /* one letter per argument: n number, i integer, s text, r range, t table, o settings text */
     int min_args, max_args;
     xl_core_fn core;
-    const char *bad_text; /* a text that no function of the library accepts here */
+    const char *bad_text; /* a text that the function does not accept, or the empty text */
+    const char *arg_names; /* the names of the arguments, with commas */
+    const char *help;
 } xl_udf;
 
 extern const xl_udf xl_udfs[];
