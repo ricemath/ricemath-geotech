@@ -33,7 +33,7 @@ print(unit_weight_saturated(2.7, 0.6, settings = s))
 
 # An error is a condition of class `ricemath_geotech_error` with kind, argument and reason.
 e <- tryCatch(unit_weight_saturated(2.7, NaN), ricemath_geotech_error = function(e) e)
-cat(e$kind, e$argument, "\n")
+cat(e$kind, e$argument, sep = " ", fill = TRUE)
 ```
 
 Output:

@@ -78,6 +78,9 @@ fi
 tsc -p wasm/js/tsconfig.json
 node wasm/js/tests/api.test.mjs
 node wasm/js/tests/readme.test.mjs
+echo "== R package ricemathgeotech: generated files, install into a temporary library, testthat"
+python3 tools/gen_r.py --check
+sh tools/r_gate.sh
 echo "== microcontroller: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
