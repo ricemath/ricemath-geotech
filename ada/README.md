@@ -88,6 +88,8 @@ Module `Ricemath_Geotech.Soil`. Units are SI: m, m^3, kg, N/m^3, Pa, s; angles i
 | `Mohr_Coulomb_Safety` | major stress, minor stress, cohesion (Pa), friction angle (rad) | radius of the strength circle over the radius of the stress circle; below 1 the circle crosses the line |
 
 
+### Wall
+
 Module `Ricemath_Geotech.Wall`. Units are SI: m, N/m^3, Pa, N per m of wall, N m per m of wall; angles in radians. No function of this module uses a setting, so there is no `_With` form. Each function with a fixed number of real inputs has the plain call, `_U` and `_Propagate`. In the Ada names the friction angle `delta` is `Delta_Angle`.
 
 | Function | Inputs | Result |
