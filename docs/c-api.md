@@ -134,6 +134,14 @@ for the other functions (only `unit_weight_dry` is wrapped). The test is `tests/
 settings files and variables itself and gives the text to the parser of the C library. Functions with plain number
 inputs have a Perl function; uncertain results use the `_propagate` calls. See perl/README.md.
 
+## Java package
+
+`java/` holds the package `com.ricemath.geotech`. It calls this library with the Foreign Function and Memory API
+(Java 22 or later). `tools/gen_java.py` reads `capi/include/ricemath_geotech.h` and writes `java/generated/`; the gate fails
+when a committed file differs. The loader looks in `target/release/` and `target/debug/` of the current folder and of each
+folder above it, or in the file of the property `ricemath.geotech.lib`. Java only reads files and the environment; the C
+library parses the text. See `java/README.md`.
+
 ## Fortran package
 
 `fortran/` holds the Fortran module `ricemath_geotech` (iso_c_binding, built with `fpm`). It calls each

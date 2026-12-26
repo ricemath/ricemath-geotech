@@ -104,6 +104,9 @@ perlcritic --profile perl/.perlcriticrc --quiet perl/lib perl/Makefile.PL
 perlcritic --profile perl/.perlcriticrc --quiet --severity 5 perl/t
 prove -I perl/lib perl/t
 
+echo "== Java package com.ricemath.geotech: generated files, javac -Werror, javadoc, tests, user page"
+python3 -I tools/gen_java.py --check
+sh java/build.sh
 echo "== Fortran package: generated files, build (-std=f2018 -Wall -Wextra -Werror), tests, example"
 python3 -I tools/gen_fortran.py --check
 for tool in gfortran fpm; do

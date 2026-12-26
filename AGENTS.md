@@ -67,6 +67,13 @@ The package reads no file and no environment. The user page `wasm/js/README.md` 
 from the C header: run it after each change of an export; never edit these parts. The gate runs perltidy, perlcritic
 and `prove`; a missing tool or module is an error. The user page `perl/README.md` has its example checked by `perl/t/07-readme.t`.
 
+## The Java package (java/)
+
+`java/` is the package `com.ricemath.geotech` (not published). `tools/gen_java.py` writes `java/generated/` and the function
+table of `java/README.md` from the C header: run it after each change of an export; never edit these files.
+`java/build.sh` compiles with `-Xlint:all -Werror`, runs javadoc with doclint and the tests of `java/tests/` (programs with a
+`main`). The package reads files and the environment only in `Settings`; the C library parses the text.
+
 ## The Fortran package (fortran/)
 
 `fortran/` is the package `ricemath_geotech` (fpm, not published). `tools/gen_fortran.py` writes
