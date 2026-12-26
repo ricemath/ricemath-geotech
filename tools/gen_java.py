@@ -6,7 +6,8 @@ import re
 import sys
 from pathlib import Path
 
-from gen_wasm_js import camel
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_wasm_js import camel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi" / "include" / "ricemath_geotech.h"
