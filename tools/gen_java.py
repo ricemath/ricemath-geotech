@@ -256,9 +256,47 @@ class Fn:
                f"        return {self.jname}({call});", "    }", ""]
 
 
+PAGE = ROOT / "java" / "README.md"
+START, END = "<!-- functions -->", "<!-- /functions -->"
+
+
+def units_of(stem):
+    path = ROOT / "spec" / "functions" / f"{stem}.yaml"
+    if path.is_file():
+        m = re.search(r'^units: "?(.*?)"?$', path.read_text(encoding="utf-8"), re.MULTILINE)
+        if m:
+            return m.group(1).replace("|", "/")
+    return "see docs/pages/functions.md"
+
+
+def function_table(fns):
+    rows = ["| Method | Arguments | Units | Result |", "| --- | --- | --- | --- |"]
+    forms = {}
+    for fn in fns:
+        if fn.form == "plain":
+            args = ", ".join(n for t, n in fn.params if n != "settings")
+            rows.append(f"| `{fn.jname}` | {args} | {units_of(fn.stem)} | `{fn.result()[0]}` |")
+        else:
+            forms.setdefault(fn.form, set()).add(fn.jname)
+    names = {"u": "uncertain forms (`Measured` in, `Uncertain` out)", "propagate": "forms with correlation (`Propagated` out)",
+             "batch": "batch forms (`double[]` in and out)"}
+    for form, label in names.items():
+        rows += ["", f"The {label}: " + ", ".join(f"`{n}`" for n in sorted(forms.get(form, ()))) + "."]
+    return "\n".join(rows)
+
+
+def render_page(fns):
+    if not PAGE.exists():
+        return None
+    text = PAGE.read_text()
+    a, b = text.index(START) + len(START), text.index(END)
+    return text[:a] + "\n" + function_table(fns) + "\n" + text[b:]
+
+
 def geotech_file(text, structs):
     funcs = read_funcs(text)
     names = {n for n, _, _ in funcs}
+    fns = []
     out = [FIRST + "package com.ricemath.geotech;", "", "/** One static method for each function of the C library. */",
            "public final class Geotech {", "    /** The shape argument: a continuous (strip) footing. */",
            "    public static final int SHAPE_CONTINUOUS = 0;", "    /** The shape argument: a square footing. */",
@@ -273,22 +311,29 @@ def geotech_file(text, structs):
         fn = Fn(name, doc, params, structs, has_with, n_inputs)
         if has_with:
             continue
+        fns.append(fn)
         out += fn.java()
         if fn.settings:
             out += fn.delegate()
-    return "\n".join(out) + "}\n"
+    return "\n".join(out) + "}\n", fns
 
 
 def main():
     text = HEADER.read_text()
     structs = parse_structs(text)
-    outputs = {"Results.java": results_file(structs), "Kinds.java": kinds_file(text),
-               "Geotech.java": geotech_file(text, structs)}
+    geotech, fns = geotech_file(text, structs)
+    outputs = {"Results.java": results_file(structs), "Kinds.java": kinds_file(text), "Geotech.java": geotech}
     if "--check" in sys.argv:
         bad = [n for n, t in outputs.items() if not (OUT / n).exists() or (OUT / n).read_text() != t]
+        page = render_page(fns)
+        if page is None or page != PAGE.read_text():
+            bad.append("java/README.md")
         if bad:
             sys.exit("gen_java: committed file differs: " + ", ".join(bad))
         return
+    page = render_page(fns)
+    if page is not None:
+        PAGE.write_text(page)
     OUT.mkdir(parents=True, exist_ok=True)
     for n, t in outputs.items():
         (OUT / n).write_text(t)
