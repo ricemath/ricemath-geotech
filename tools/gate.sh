@@ -59,6 +59,7 @@ EOF
 python3 tools/gen_go_settings.py --check
 python3 tools/gen_go_soil_forms.py --check
 python3 tools/gen_go_geo_forms.py --check
+python3 tools/gen_go_wall_forms.py --check
 test -z "$(gofmt -l go)"
 (cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race ./...)
 nice -n 10 cargo fmt --all --check

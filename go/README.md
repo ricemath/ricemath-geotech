@@ -1,7 +1,7 @@
 <!-- user-page -->
 # ricemath-geotech for Go
 
-This library is not complete. The Go port has the soil, slope, pile and liquefaction functions, the settings and the uncertain numbers listed below. The modules bearing, wall and settlement are not yet available.
+This library is not complete. The Go port has the soil, wall, slope, pile and liquefaction functions, the settings and the uncertain numbers listed below. The modules bearing and settlement are not yet available.
 
 ## Install
 
@@ -66,6 +66,24 @@ All units are SI. A ratio has no unit.
 - `LayeredVerticalStress(thickness, unitWeight, waterDepth, z)` and `LayeredVerticalStressWith(settings, ...)`: total stress, pore pressure and effective stress in Pa at depth z (m). Give `math.Inf(1)` as water depth for no water table.
 - `DarcySeepage(k, i, area, porosity)`: Darcy velocity, flow and seepage velocity.
 - `EquivalentPermeability(thickness, k)`: permeability along and across the layers, m/s.
+
+Wall (earth pressure and gravity walls). Angles are in radians; `phi` is the friction angle of the soil, `delta` the friction angle between soil and wall, `beta` the slope of the backfill and `theta` the angle of the back of the wall from the vertical. Forces are in N per m of wall, moments in N m per m, lengths in m, pressures in Pa. Each function below has a `U` and a `Propagate` form (see "Uncertain forms"); no wall function uses a setting, so there is no `With` form. The array calls (`_batch`): not in Go: use a loop.
+
+- `RankineKa(phi, beta)` and `RankineKp(phi, beta)`: Rankine active and passive coefficients; `0 <= beta <= phi <= pi/2`.
+- `RankineCoefficients(phi, beta)`: both in one result (`Ka`, `Kp`).
+- `RankineTensionCrackDepth(c, gamma, ka)`: depth of the tension crack in m; `c` in Pa, `gamma` in N/m^3.
+- `RankineLateralForce(k, gamma, h, c, surcharge, active)`: pressure at the top and bottom (Pa), and the force (N/m) and its height above the base (m) with the tension zone kept (`ForceKept`, `ArmKept`) and left out (`ForceCut`, `ArmCut`). An arm is `nil` when the force is 0. `RankineLateralForceU(output, active, ...)` and `RankineLateralForcePropagate(output, active, ...)` give one result, chosen with `TopPressure`, `BottomPressure`, `ForceKept`, `ArmKept`, `ForceCut` or `ArmCut`.
+- `CoulombKa(phi, delta, beta, theta)` and `CoulombKp(phi, delta, beta, theta)`: Coulomb coefficients.
+- `CoulombCoefficients(phi, delta, beta, theta)`: both in one result (`Ka`, `Kp`).
+- `AtRestCoefficient(phi, ocr)`: `(1 - sin phi) OCR^(sin phi)`; the over-consolidation ratio is 1 or more.
+- `MononobeOkabeKa(phi, delta, beta, theta, kh, kv)` and `MononobeOkabeKp(...)`: seismic coefficients; `kh` and `kv` are the horizontal and vertical seismic coefficients (no unit).
+- `MononobeOkabeForce(phi, delta, beta, theta, kh, kv, gamma, h)`: active force `gamma h^2 (1 - kv) Kae / 2` in N per m.
+- `OverturningSafetyFactor(resistingMoment, overturningMoment)`: ratio of the moments.
+- `SlidingSafetyFactor(vertical, baseFriction, adhesion, b, passive, horizontal)`: safety factor against sliding; `baseFriction` in rad, `adhesion` in Pa, `b` in m, forces in N per m.
+- `Eccentricity(b, resistingMoment, overturningMoment, vertical)`: eccentricity of the base load in m.
+- `BasePressureMax(vertical, b, e)` and `BasePressureMin(vertical, b, e)`: largest and smallest pressure under the base in Pa.
+- `RetainingWallStability(forces, b, baseFriction, adhesion, passive)`: sums a list of `WallForce` (`Vertical`, `Horizontal`, `ArmX`, `ArmY`) and gives the sums, the moments, and the results of the five functions above (`Overturning`, `Sliding`, `Eccentricity`, `QMax`, `QMin`).
+
 - Each unit weight function has a `...With(settings, ...)` form. Use `DefaultSettings()` to get the unit weight of water (9806.65 N/m^3).
 
 ### Slope
@@ -144,9 +162,10 @@ The format of the text is in the page `docs/pages/settings.md`. The default sett
 ## Not in Go
 
 - The array calls (`_batch`): Not in Go: use a loop.
-- The modules bearing, wall and settlement.
+- The modules bearing and settlement.
 
 ## Release notes
 
 - First version: twenty soil functions, and the soil functions that give a result with several values.
+- The wall functions with the plain, `U` and `Propagate` forms.
 - The `With`, `U` and `Propagate` forms of the soil functions, the settings, config text and the uncertain numbers.
