@@ -1,3 +1,0 @@
-geotech go: uncertain numbers, settings record, config text, soil U and Propagate forms
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
