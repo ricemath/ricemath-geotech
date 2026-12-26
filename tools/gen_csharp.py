@@ -242,7 +242,7 @@ def wrapper(name, params, doc):
             call.append("&result")
         elif t == "rm_geotech_slice*":
             result_type = "Slice[]"
-            pre.append("Slice[] result = new Slice[count];")
+            pre.append("Slice[] result = new Slice[n];")
             fixed.append(("Slice", "p_result", "result"))
             call.append("p_result")
         elif t.endswith("*"):

@@ -336,7 +336,7 @@ public static unsafe partial class Geotech
     /// <summary>Cut a circle under a straight slope into n slices in the buffer of the caller (angles in rad).</summary>
     public static Slice[] CircleSlices(double height, double beta, double xc, double yc, double radius, double xLeft, double xRight, double gamma, double c, double phi, double ru, int n)
     {
-        Slice[] result = new Slice[count];
+        Slice[] result = new Slice[n];
         int count = n;
         NativeDetail detail = default;
         int status;

@@ -11,6 +11,7 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <RestoreSources></RestoreSources>
     <NuGetAudit>false</NuGetAudit>
+    <NoWarn>CA2255</NoWarn>
     <Version>0.1.0</Version>
     <Description>Geotechnical engineering functions over the ricemath-geotech C library.</Description>
   </PropertyGroup>
