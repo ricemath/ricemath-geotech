@@ -30,3 +30,6 @@ uses it for each magnitude). The upper set has n = -3.3 (the upper bound of that
 below 7.5). Each has one coefficient, `n`, with standard deviation 0. The source gives no scatter. Each set is data
 that a function takes as an argument (`MsfSet`); it has no field in `Settings`.
 
+The calibration sets of the library are named by key in each language. In Excel (Office.js), give a row with the
+key and the name of the set in the `settings` argument, for example `constants` and `codata2022`; see `excel/README.md`.
+
