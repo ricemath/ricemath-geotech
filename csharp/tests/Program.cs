@@ -15,7 +15,13 @@ void Check(bool ok, string what)
     if (!ok) { failures++; Console.Error.WriteLine("FAIL: " + what); }
 }
 
-double Num(string s) => double.Parse(s, CultureInfo.InvariantCulture);
+double Num(string s) => s switch
+{
+    "inf" => double.PositiveInfinity,
+    "-inf" => double.NegativeInfinity,
+    "nan" => double.NaN,
+    _ => double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double v) ? v : double.NaN,
+};
 string Pascal(string n) => string.Concat(n.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
 var geotech = typeof(Geotech).GetMethods(BindingFlags.Public | BindingFlags.Static).ToList();
 
@@ -28,23 +34,24 @@ foreach (string file in Directory.GetFiles(Path.Combine(root, "tests", "data"), 
         string[] f = line.Split('\t');
         if (f.Length < 3 || f[0] == "name") continue;
         if (!double.TryParse(f[2], NumberStyles.Float, CultureInfo.InvariantCulture, out double want)) continue;
+        if (f[1].Split(';').Any(x => x != "inf" && x != "-inf" && x != "nan" && !double.TryParse(x, NumberStyles.Float, CultureInfo.InvariantCulture, out _))) continue;
         double[] nums = f[1].Split(';').Select(Num).ToArray();
         var m = geotech.FirstOrDefault(x => x.Name == Pascal(f[0]) && x.ReturnType == typeof(double));
         if (m == null) continue;
         var ps = m.GetParameters();
-        object?[] args;
+        object?[] callArgs;
         if (ps.Length > 0 && ps[0].ParameterType == typeof(Slice[]) && f[0] == "fellenius_slices")
         {
             var slices = new Slice[nums.Length / 6];
             for (int i = 0; i < slices.Length; i++)
                 slices[i] = new Slice(nums[6 * i], nums[6 * i + 1], nums[6 * i + 2], nums[6 * i + 3], nums[6 * i + 4], nums[6 * i + 5]);
-            args = new object?[] { slices };
+            callArgs = new object?[] { slices };
         }
         else if (ps.Count(p => p.ParameterType == typeof(double)) == nums.Length && ps.All(p => p.ParameterType == typeof(double) || p.HasDefaultValue))
-            args = ps.Select((p, i) => p.ParameterType == typeof(double) ? (object?)nums[i] : null).ToArray();
+            callArgs = ps.Select((p, i) => p.ParameterType == typeof(double) ? (object?)nums[i] : null).ToArray();
         else continue;
         double got;
-        try { got = (double)m.Invoke(null, args)!; }
+        try { got = (double)m.Invoke(null, callArgs)!; }
         catch (Exception e) { Check(false, $"{Path.GetFileName(file)} {f[0]} {f[1]}: {e.InnerException?.Message ?? e.Message}"); continue; }
         Check(got == want || Math.Abs(got - want) <= 1e-9 * Math.Max(Math.Abs(want), 1e-300), $"{f[0]} {f[1]}: {got} vs {want}");
         compared++;
@@ -71,7 +78,7 @@ foreach (string module in new[] { "soil", "bearing", "wall", "settlement", "slop
 int errors = 0;
 foreach (var m in geotech)
 {
-    var args = m.GetParameters().Select(p =>
+    var callArgs = m.GetParameters().Select(p =>
         p.ParameterType == typeof(double) ? (object?)double.NaN :
         p.ParameterType == typeof(Measured) ? new Measured(double.NaN, 0.0) :
         p.ParameterType == typeof(double[]) ? Array.Empty<double>() :
@@ -83,7 +90,7 @@ foreach (var m in geotech)
         p.ParameterType == typeof(bool) ? false :
         p.ParameterType == typeof(Shape) ? Shape.Continuous :
         p.ParameterType == typeof(Settings) ? Settings.Current : null).ToArray();
-    try { m.Invoke(null, args); Check(false, m.Name + " accepted an invalid input"); }
+    try { m.Invoke(null, callArgs); Check(false, m.Name + " accepted an invalid input"); }
     catch (TargetInvocationException e) when (e.InnerException is GeotechException) { errors++; }
     catch (Exception e) { Check(false, m.Name + ": " + e.Message); }
 }
