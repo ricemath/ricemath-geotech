@@ -12,8 +12,8 @@ SETTINGS_DESCRIBE, LAST_ERROR); their lines are in the list with the C functions
 """
 import re
 import sys
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi" / "include" / "ricemath_geotech.h"
