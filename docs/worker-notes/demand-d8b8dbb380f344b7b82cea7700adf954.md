@@ -1,5 +1,0 @@
-- Checked: no merge in progress, no conflict markers in the 7 named files; HEAD 1285bcc already contains base a9922f4 (merge-base == base).
-- Gate output shows all steps pass up to the Perl step; it stops on "gate: missing Perl module: FFI::Platypus".
-- `perl -MFFI::Platypus` fails on this host: module not installed. Offline run, cannot install. Gate must not be weakened.
-- No code change made. Cause is the host environment, not the repository.
-- Wrote NEEDS_OWNER.json: FFI::Platypus missing on host. Stopping.
