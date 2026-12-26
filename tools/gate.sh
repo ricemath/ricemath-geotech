@@ -56,6 +56,7 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
 python3 tools/gen_go_settings.py --check
+python3 tools/gen_go_soil_forms.py --check
 test -z "$(gofmt -l go)"
 (cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race ./...)
 nice -n 10 cargo fmt --all --check

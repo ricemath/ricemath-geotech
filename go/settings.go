@@ -31,10 +31,10 @@ func (n *numKey) inRange(v float64) bool {
 
 // setKey is a key that selects a named set.
 type setKey struct {
-	key       string
-	sets      []string
+	key     string
+	sets    []string
 	choose  func(*Settings, string) bool
-	current   func(*Settings) string
+	current func(*Settings) string
 }
 
 // resolve finds what a key names: the index, whether it is a set, and whether it is the `_sd` of a number.
