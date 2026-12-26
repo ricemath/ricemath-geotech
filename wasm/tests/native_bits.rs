@@ -14,71 +14,227 @@ fn call(name: &str, a: &[f64], out: *mut f64) -> Option<i32> {
     // SAFETY: `out` points to a live `f64` of the caller, and the null detail pointer is allowed by every export.
     unsafe {
         Some(match (name, a) {
-        ("void_ratio_from_porosity", [a0]) => rm_geotech_void_ratio_from_porosity(*a0, out, null_mut()),
-        ("porosity_from_void_ratio", [a0]) => rm_geotech_porosity_from_void_ratio(*a0, out, null_mut()),
-        ("void_ratio_from_volumes", [a0, a1]) => rm_geotech_void_ratio_from_volumes(*a0, *a1, out, null_mut()),
-        ("porosity_from_volumes", [a0, a1]) => rm_geotech_porosity_from_volumes(*a0, *a1, out, null_mut()),
-        ("degree_of_saturation", [a0, a1]) => rm_geotech_degree_of_saturation(*a0, *a1, out, null_mut()),
-        ("water_content", [a0, a1]) => rm_geotech_water_content(*a0, *a1, out, null_mut()),
-        ("saturation_from_water_content", [a0, a1, a2]) => rm_geotech_saturation_from_water_content(*a0, *a1, *a2, out, null_mut()),
-        ("unit_weight_dry", [a0, a1]) => rm_geotech_unit_weight_dry(*a0, *a1, out, null_mut()),
-        ("unit_weight_moist", [a0, a1, a2]) => rm_geotech_unit_weight_moist(*a0, *a1, *a2, out, null_mut()),
-        ("unit_weight_saturated", [a0, a1]) => rm_geotech_unit_weight_saturated(*a0, *a1, out, null_mut()),
-        ("unit_weight_buoyant", [a0, a1]) => rm_geotech_unit_weight_buoyant(*a0, *a1, out, null_mut()),
-        ("relative_density_value", [a0, a1, a2]) => rm_geotech_relative_density_value(*a0, *a1, *a2, out, null_mut()),
-        ("effective_vertical_stress", [a0, a1]) => rm_geotech_effective_vertical_stress(*a0, *a1, out, null_mut()),
-        ("darcy_velocity", [a0, a1]) => rm_geotech_darcy_velocity(*a0, *a1, out, null_mut()),
-        ("darcy_flow", [a0, a1, a2]) => rm_geotech_darcy_flow(*a0, *a1, *a2, out, null_mut()),
-        ("seepage_velocity", [a0, a1, a2]) => rm_geotech_seepage_velocity(*a0, *a1, *a2, out, null_mut()),
-        ("critical_hydraulic_gradient", [a0, a1]) => rm_geotech_critical_hydraulic_gradient(*a0, *a1, out, null_mut()),
-        ("exit_gradient_safety", [a0, a1]) => rm_geotech_exit_gradient_safety(*a0, *a1, out, null_mut()),
-        ("mohr_coulomb_shear_strength", [a0, a1, a2]) => rm_geotech_mohr_coulomb_shear_strength(*a0, *a1, *a2, out, null_mut()),
-        ("mohr_coulomb_safety", [a0, a1, a2, a3]) => rm_geotech_mohr_coulomb_safety(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("rankine_ka", [a0, a1]) => rm_geotech_rankine_ka(*a0, *a1, out, null_mut()),
-        ("rankine_kp", [a0, a1]) => rm_geotech_rankine_kp(*a0, *a1, out, null_mut()),
-        ("rankine_tension_crack_depth", [a0, a1, a2]) => rm_geotech_rankine_tension_crack_depth(*a0, *a1, *a2, out, null_mut()),
-        ("coulomb_ka", [a0, a1, a2, a3]) => rm_geotech_coulomb_ka(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("coulomb_kp", [a0, a1, a2, a3]) => rm_geotech_coulomb_kp(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("at_rest_coefficient", [a0, a1]) => rm_geotech_at_rest_coefficient(*a0, *a1, out, null_mut()),
-        ("mononobe_okabe_ka", [a0, a1, a2, a3, a4, a5]) => rm_geotech_mononobe_okabe_ka(*a0, *a1, *a2, *a3, *a4, *a5, out, null_mut()),
-        ("mononobe_okabe_kp", [a0, a1, a2, a3, a4, a5]) => rm_geotech_mononobe_okabe_kp(*a0, *a1, *a2, *a3, *a4, *a5, out, null_mut()),
-        ("mononobe_okabe_force", [a0, a1, a2, a3, a4, a5, a6, a7]) => rm_geotech_mononobe_okabe_force(*a0, *a1, *a2, *a3, *a4, *a5, *a6, *a7, out, null_mut()),
-        ("overturning_safety_factor", [a0, a1]) => rm_geotech_overturning_safety_factor(*a0, *a1, out, null_mut()),
-        ("sliding_safety_factor", [a0, a1, a2, a3, a4, a5]) => rm_geotech_sliding_safety_factor(*a0, *a1, *a2, *a3, *a4, *a5, out, null_mut()),
-        ("eccentricity", [a0, a1, a2, a3]) => rm_geotech_eccentricity(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("base_pressure_max", [a0, a1, a2]) => rm_geotech_base_pressure_max(*a0, *a1, *a2, out, null_mut()),
-        ("base_pressure_min", [a0, a1, a2]) => rm_geotech_base_pressure_min(*a0, *a1, *a2, out, null_mut()),
-        ("gross_factor_of_safety", [a0, a1]) => rm_geotech_gross_factor_of_safety(*a0, *a1, out, null_mut()),
-        ("net_factor_of_safety", [a0, a1, a2]) => rm_geotech_net_factor_of_safety(*a0, *a1, *a2, out, null_mut()),
-        ("point_load_stress", [a0, a1, a2]) => rm_geotech_point_load_stress(*a0, *a1, *a2, out, null_mut()),
-        ("line_load_stress", [a0, a1, a2]) => rm_geotech_line_load_stress(*a0, *a1, *a2, out, null_mut()),
-        ("strip_load_stress", [a0, a1, a2, a3]) => rm_geotech_strip_load_stress(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("circular_load_stress", [a0, a1, a2]) => rm_geotech_circular_load_stress(*a0, *a1, *a2, out, null_mut()),
-        ("circular_load_stress_at", [a0, a1, a2, a3]) => rm_geotech_circular_load_stress_at(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("rectangular_corner_stress", [a0, a1, a2, a3]) => rm_geotech_rectangular_corner_stress(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("rectangular_load_stress", [a0, a1, a2, a3, a4, a5]) => rm_geotech_rectangular_load_stress(*a0, *a1, *a2, *a3, *a4, *a5, out, null_mut()),
-        ("primary_consolidation_settlement", [a0, a1, a2, a3, a4, a5, a6]) => rm_geotech_primary_consolidation_settlement(*a0, *a1, *a2, *a3, *a4, *a5, *a6, out, null_mut()),
-        ("consolidation_time_factor", [a0, a1, a2]) => rm_geotech_consolidation_time_factor(*a0, *a1, *a2, out, null_mut()),
-        ("degree_of_consolidation", [a0]) => rm_geotech_degree_of_consolidation(*a0, out, null_mut()),
-        ("time_factor_from_degree", [a0]) => rm_geotech_time_factor_from_degree(*a0, out, null_mut()),
-        ("degree_of_consolidation_at_depth", [a0, a1]) => rm_geotech_degree_of_consolidation_at_depth(*a0, *a1, out, null_mut()),
-        ("degree_of_consolidation_hand", [a0]) => rm_geotech_degree_of_consolidation_hand(*a0, out, null_mut()),
-        ("immediate_elastic_settlement", [a0, a1, a2, a3, a4]) => rm_geotech_immediate_elastic_settlement(*a0, *a1, *a2, *a3, *a4, out, null_mut()),
-        ("corner_influence_factor", [a0]) => rm_geotech_corner_influence_factor(*a0, out, null_mut()),
-        ("secondary_compression_settlement", [a0, a1, a2, a3, a4]) => rm_geotech_secondary_compression_settlement(*a0, *a1, *a2, *a3, *a4, out, null_mut()),
-        ("infinite_slope_safety", [a0, a1, a2, a3, a4]) => rm_geotech_infinite_slope_safety(*a0, *a1, *a2, *a3, *a4, out, null_mut()),
-        ("infinite_slope_safety_water", [a0, a1, a2, a3, a4, a5, a6, a7]) => rm_geotech_infinite_slope_safety_water(*a0, *a1, *a2, *a3, *a4, *a5, *a6, *a7, out, null_mut()),
-        ("pile_alpha_side", [a0, a1, a2, a3]) => rm_geotech_pile_alpha_side(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("pile_beta", [a0, a1]) => rm_geotech_pile_beta(*a0, *a1, out, null_mut()),
-        ("pile_beta_side", [a0, a1, a2, a3]) => rm_geotech_pile_beta_side(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("pile_tip", [a0, a1, a2, a3, a4]) => rm_geotech_pile_tip(*a0, *a1, *a2, *a3, *a4, out, null_mut()),
-        ("pile_allowable_load", [a0, a1]) => rm_geotech_pile_allowable_load(*a0, *a1, out, null_mut()),
-        ("pile_alpha_transition", [a0, a1, a2, a3]) => rm_geotech_pile_alpha_transition(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("pile_block_capacity", [a0, a1, a2, a3, a4]) => rm_geotech_pile_block_capacity(*a0, *a1, *a2, *a3, *a4, out, null_mut()),
-        ("pile_group_capacity", [a0, a1, a2, a3]) => rm_geotech_pile_group_capacity(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("cyclic_stress_ratio", [a0, a1, a2, a3]) => rm_geotech_cyclic_stress_ratio(*a0, *a1, *a2, *a3, out, null_mut()),
-        ("magnitude_scaling_factor", [a0, a1]) => rm_geotech_magnitude_scaling_factor(*a0, *a1, out, null_mut()),
-        ("liquefaction_safety", [a0, a1, a2]) => rm_geotech_liquefaction_safety(*a0, *a1, *a2, out, null_mut()),
+            ("void_ratio_from_porosity", [a0]) => {
+                rm_geotech_void_ratio_from_porosity(*a0, out, null_mut())
+            }
+            ("porosity_from_void_ratio", [a0]) => {
+                rm_geotech_porosity_from_void_ratio(*a0, out, null_mut())
+            }
+            ("void_ratio_from_volumes", [a0, a1]) => {
+                rm_geotech_void_ratio_from_volumes(*a0, *a1, out, null_mut())
+            }
+            ("porosity_from_volumes", [a0, a1]) => {
+                rm_geotech_porosity_from_volumes(*a0, *a1, out, null_mut())
+            }
+            ("degree_of_saturation", [a0, a1]) => {
+                rm_geotech_degree_of_saturation(*a0, *a1, out, null_mut())
+            }
+            ("water_content", [a0, a1]) => rm_geotech_water_content(*a0, *a1, out, null_mut()),
+            ("saturation_from_water_content", [a0, a1, a2]) => {
+                rm_geotech_saturation_from_water_content(*a0, *a1, *a2, out, null_mut())
+            }
+            ("unit_weight_dry", [a0, a1]) => rm_geotech_unit_weight_dry(*a0, *a1, out, null_mut()),
+            ("unit_weight_moist", [a0, a1, a2]) => {
+                rm_geotech_unit_weight_moist(*a0, *a1, *a2, out, null_mut())
+            }
+            ("unit_weight_saturated", [a0, a1]) => {
+                rm_geotech_unit_weight_saturated(*a0, *a1, out, null_mut())
+            }
+            ("unit_weight_buoyant", [a0, a1]) => {
+                rm_geotech_unit_weight_buoyant(*a0, *a1, out, null_mut())
+            }
+            ("relative_density_value", [a0, a1, a2]) => {
+                rm_geotech_relative_density_value(*a0, *a1, *a2, out, null_mut())
+            }
+            ("effective_vertical_stress", [a0, a1]) => {
+                rm_geotech_effective_vertical_stress(*a0, *a1, out, null_mut())
+            }
+            ("darcy_velocity", [a0, a1]) => rm_geotech_darcy_velocity(*a0, *a1, out, null_mut()),
+            ("darcy_flow", [a0, a1, a2]) => rm_geotech_darcy_flow(*a0, *a1, *a2, out, null_mut()),
+            ("seepage_velocity", [a0, a1, a2]) => {
+                rm_geotech_seepage_velocity(*a0, *a1, *a2, out, null_mut())
+            }
+            ("critical_hydraulic_gradient", [a0, a1]) => {
+                rm_geotech_critical_hydraulic_gradient(*a0, *a1, out, null_mut())
+            }
+            ("exit_gradient_safety", [a0, a1]) => {
+                rm_geotech_exit_gradient_safety(*a0, *a1, out, null_mut())
+            }
+            ("mohr_coulomb_shear_strength", [a0, a1, a2]) => {
+                rm_geotech_mohr_coulomb_shear_strength(*a0, *a1, *a2, out, null_mut())
+            }
+            ("mohr_coulomb_safety", [a0, a1, a2, a3]) => {
+                rm_geotech_mohr_coulomb_safety(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("rankine_ka", [a0, a1]) => rm_geotech_rankine_ka(*a0, *a1, out, null_mut()),
+            ("rankine_kp", [a0, a1]) => rm_geotech_rankine_kp(*a0, *a1, out, null_mut()),
+            ("rankine_tension_crack_depth", [a0, a1, a2]) => {
+                rm_geotech_rankine_tension_crack_depth(*a0, *a1, *a2, out, null_mut())
+            }
+            ("coulomb_ka", [a0, a1, a2, a3]) => {
+                rm_geotech_coulomb_ka(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("coulomb_kp", [a0, a1, a2, a3]) => {
+                rm_geotech_coulomb_kp(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("at_rest_coefficient", [a0, a1]) => {
+                rm_geotech_at_rest_coefficient(*a0, *a1, out, null_mut())
+            }
+            ("mononobe_okabe_ka", [a0, a1, a2, a3, a4, a5]) => {
+                rm_geotech_mononobe_okabe_ka(*a0, *a1, *a2, *a3, *a4, *a5, out, null_mut())
+            }
+            ("mononobe_okabe_kp", [a0, a1, a2, a3, a4, a5]) => {
+                rm_geotech_mononobe_okabe_kp(*a0, *a1, *a2, *a3, *a4, *a5, out, null_mut())
+            }
+            ("mononobe_okabe_force", [a0, a1, a2, a3, a4, a5, a6, a7]) => {
+                rm_geotech_mononobe_okabe_force(
+                    *a0,
+                    *a1,
+                    *a2,
+                    *a3,
+                    *a4,
+                    *a5,
+                    *a6,
+                    *a7,
+                    out,
+                    null_mut(),
+                )
+            }
+            ("overturning_safety_factor", [a0, a1]) => {
+                rm_geotech_overturning_safety_factor(*a0, *a1, out, null_mut())
+            }
+            ("sliding_safety_factor", [a0, a1, a2, a3, a4, a5]) => {
+                rm_geotech_sliding_safety_factor(*a0, *a1, *a2, *a3, *a4, *a5, out, null_mut())
+            }
+            ("eccentricity", [a0, a1, a2, a3]) => {
+                rm_geotech_eccentricity(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("base_pressure_max", [a0, a1, a2]) => {
+                rm_geotech_base_pressure_max(*a0, *a1, *a2, out, null_mut())
+            }
+            ("base_pressure_min", [a0, a1, a2]) => {
+                rm_geotech_base_pressure_min(*a0, *a1, *a2, out, null_mut())
+            }
+            ("gross_factor_of_safety", [a0, a1]) => {
+                rm_geotech_gross_factor_of_safety(*a0, *a1, out, null_mut())
+            }
+            ("net_factor_of_safety", [a0, a1, a2]) => {
+                rm_geotech_net_factor_of_safety(*a0, *a1, *a2, out, null_mut())
+            }
+            ("point_load_stress", [a0, a1, a2]) => {
+                rm_geotech_point_load_stress(*a0, *a1, *a2, out, null_mut())
+            }
+            ("line_load_stress", [a0, a1, a2]) => {
+                rm_geotech_line_load_stress(*a0, *a1, *a2, out, null_mut())
+            }
+            ("strip_load_stress", [a0, a1, a2, a3]) => {
+                rm_geotech_strip_load_stress(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("circular_load_stress", [a0, a1, a2]) => {
+                rm_geotech_circular_load_stress(*a0, *a1, *a2, out, null_mut())
+            }
+            ("circular_load_stress_at", [a0, a1, a2, a3]) => {
+                rm_geotech_circular_load_stress_at(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("rectangular_corner_stress", [a0, a1, a2, a3]) => {
+                rm_geotech_rectangular_corner_stress(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("rectangular_load_stress", [a0, a1, a2, a3, a4, a5]) => {
+                rm_geotech_rectangular_load_stress(*a0, *a1, *a2, *a3, *a4, *a5, out, null_mut())
+            }
+            ("primary_consolidation_settlement", [a0, a1, a2, a3, a4, a5, a6]) => {
+                rm_geotech_primary_consolidation_settlement(
+                    *a0,
+                    *a1,
+                    *a2,
+                    *a3,
+                    *a4,
+                    *a5,
+                    *a6,
+                    out,
+                    null_mut(),
+                )
+            }
+            ("consolidation_time_factor", [a0, a1, a2]) => {
+                rm_geotech_consolidation_time_factor(*a0, *a1, *a2, out, null_mut())
+            }
+            ("degree_of_consolidation", [a0]) => {
+                rm_geotech_degree_of_consolidation(*a0, out, null_mut())
+            }
+            ("time_factor_from_degree", [a0]) => {
+                rm_geotech_time_factor_from_degree(*a0, out, null_mut())
+            }
+            ("degree_of_consolidation_at_depth", [a0, a1]) => {
+                rm_geotech_degree_of_consolidation_at_depth(*a0, *a1, out, null_mut())
+            }
+            ("degree_of_consolidation_hand", [a0]) => {
+                rm_geotech_degree_of_consolidation_hand(*a0, out, null_mut())
+            }
+            ("immediate_elastic_settlement", [a0, a1, a2, a3, a4]) => {
+                rm_geotech_immediate_elastic_settlement(*a0, *a1, *a2, *a3, *a4, out, null_mut())
+            }
+            ("corner_influence_factor", [a0]) => {
+                rm_geotech_corner_influence_factor(*a0, out, null_mut())
+            }
+            ("secondary_compression_settlement", [a0, a1, a2, a3, a4]) => {
+                rm_geotech_secondary_compression_settlement(
+                    *a0,
+                    *a1,
+                    *a2,
+                    *a3,
+                    *a4,
+                    out,
+                    null_mut(),
+                )
+            }
+            ("infinite_slope_safety", [a0, a1, a2, a3, a4]) => {
+                rm_geotech_infinite_slope_safety(*a0, *a1, *a2, *a3, *a4, out, null_mut())
+            }
+            ("infinite_slope_safety_water", [a0, a1, a2, a3, a4, a5, a6, a7]) => {
+                rm_geotech_infinite_slope_safety_water(
+                    *a0,
+                    *a1,
+                    *a2,
+                    *a3,
+                    *a4,
+                    *a5,
+                    *a6,
+                    *a7,
+                    out,
+                    null_mut(),
+                )
+            }
+            ("pile_alpha_side", [a0, a1, a2, a3]) => {
+                rm_geotech_pile_alpha_side(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("pile_beta", [a0, a1]) => rm_geotech_pile_beta(*a0, *a1, out, null_mut()),
+            ("pile_beta_side", [a0, a1, a2, a3]) => {
+                rm_geotech_pile_beta_side(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("pile_tip", [a0, a1, a2, a3, a4]) => {
+                rm_geotech_pile_tip(*a0, *a1, *a2, *a3, *a4, out, null_mut())
+            }
+            ("pile_allowable_load", [a0, a1]) => {
+                rm_geotech_pile_allowable_load(*a0, *a1, out, null_mut())
+            }
+            ("pile_alpha_transition", [a0, a1, a2, a3]) => {
+                rm_geotech_pile_alpha_transition(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("pile_block_capacity", [a0, a1, a2, a3, a4]) => {
+                rm_geotech_pile_block_capacity(*a0, *a1, *a2, *a3, *a4, out, null_mut())
+            }
+            ("pile_group_capacity", [a0, a1, a2, a3]) => {
+                rm_geotech_pile_group_capacity(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("cyclic_stress_ratio", [a0, a1, a2, a3]) => {
+                rm_geotech_cyclic_stress_ratio(*a0, *a1, *a2, *a3, out, null_mut())
+            }
+            ("magnitude_scaling_factor", [a0, a1]) => {
+                rm_geotech_magnitude_scaling_factor(*a0, *a1, out, null_mut())
+            }
+            ("liquefaction_safety", [a0, a1, a2]) => {
+                rm_geotech_liquefaction_safety(*a0, *a1, *a2, out, null_mut())
+            }
             _ => return None,
         })
     }
@@ -97,7 +253,11 @@ fn native_bits_of_the_reference_rows() {
     let mut text = String::from("file\trow\tfunction\tstatus\tbits\n");
     let mut rows = 0_usize;
     for path in files {
-        let file = path.file_name().expect("name").to_string_lossy().into_owned();
+        let file = path
+            .file_name()
+            .expect("name")
+            .to_string_lossy()
+            .into_owned();
         let body = std::fs::read_to_string(&path).expect("read");
         for (i, line) in body.lines().enumerate() {
             let f: Vec<&str> = line.split('\t').collect();
