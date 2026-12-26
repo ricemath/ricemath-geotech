@@ -118,3 +118,11 @@ g.unit_weight_dry(2.65, 0.8, settings=s)
 Errors are `ConfigError` or `CalculationError` (both `ValueError`) with `kind`, `line`, `key`, `reason`.
 Python only opens files and reads the environment; the C library parses the text. Not done yet: wrappers
 for the other functions (only `unit_weight_dry` is wrapped). The test is `tests/python_package.rs`.
+
+## MATLAB and GNU Octave package
+
+`matlab/` holds the package `ricemath.geotech`: one MEX file over this library (`matlab/src/ricemath_geotech_mex.c`)
+and one `.m` file for each function with plain-number inputs. `tools/gen_matlab.py` writes the table of the MEX
+file (`matlab/generated/table.inc`) and the `.m` files from `capi/include/ricemath_geotech.h`; the gate fails when a
+committed file differs. Build with `sh matlab/build.sh`. The tests are `matlab/tests/run_tests.m` and
+`matlab/tests/readme_check.m`, run in GNU Octave.

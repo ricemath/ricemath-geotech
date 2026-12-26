@@ -124,6 +124,30 @@ def m_file(sym, e):
     return "\n".join(L)
 
 
+def yaml_units(name):
+    path = ROOT / "spec" / "functions" / f"{name}.yaml"
+    if path.is_file():
+        m = re.search(r'^units: "?(.*?)"?$', path.read_text(encoding="utf-8"), re.MULTILINE)
+        if m:
+            return m.group(1)
+    return "see the help text"
+
+
+def readme_text(fm):
+    """The page matlab/README.md with its function list between the two marks."""
+    path = ROOT / "matlab" / "README.md"
+    page = path.read_text(encoding="utf-8")
+    start, end = "<!-- functions -->", "<!-- /functions -->"
+    rows = ["| Function | Inputs | Unit of the result | Forms |", "| --- | --- | --- | --- |"]
+    for sym, e in sorted(fm.items()):
+        forms_ = ["settings"] if e["with"] else []
+        forms_ += ["u"] if e["u"] else []
+        forms_ += ["corr"] if e["prop"] else []
+        rows.append(f"| `{sym}` | {', '.join(e['args'])} | {yaml_units(sym).replace('|', '/')} | {', '.join(forms_) or '-'} |")
+    a, b = page.index(start) + len(start), page.index(end)
+    return page[:a] + "\n" + "\n".join(rows) + "\n" + page[b:]
+
+
 def build():
     text = HEADER.read_text(encoding="utf-8")
     funcs = parse_header(text)
@@ -131,6 +155,7 @@ def build():
     files = {TABLE: c_table(funcs, fm, error_kinds(text))}
     for sym, e in fm.items():
         files[PKG / f"{sym}.m"] = m_file(sym, e)
+    files[ROOT / "matlab" / "README.md"] = readme_text(fm)
     return files
 
 

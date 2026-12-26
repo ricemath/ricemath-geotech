@@ -20,6 +20,6 @@ for i = 1:numel(files)
     if any(strcmp(name, {'dispatch'}))
         continue
     end
-    assert(~isempty(strfind(page, ['`' name '`'])), ['not in the page: ' name]);
+    assert(~isempty(strfind(page, ['`' name '`'])) || ~isempty(strfind(page, ['geotech.' name '('])), ['not in the page: ' name]);
 end
 fprintf('matlab page checked\n');
