@@ -35,8 +35,8 @@ func (a dn) chain(v, dv float64) dn {
 	return dn{v: v, d: d}
 }
 
-func (a dn) sin() dn { return a.chain(math.Sin(a.v), math.Cos(a.v)) }
-func (a dn) cos() dn { return a.chain(math.Cos(a.v), -math.Sin(a.v)) }
+func (a dn) sin() dn  { return a.chain(math.Sin(a.v), math.Cos(a.v)) }
+func (a dn) cos() dn  { return a.chain(math.Cos(a.v), -math.Sin(a.v)) }
 func (a dn) atan() dn { return a.chain(math.Atan(a.v), 1/(1+a.v*a.v)) }
 
 func (a dn) sqrt() dn {
