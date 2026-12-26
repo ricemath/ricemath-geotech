@@ -96,6 +96,19 @@ def camel(key):
     return p[:1].lower() + p[1:]
 
 
+def render_checks(checks):
+    """Go lines of the input checks."""
+    ret = ["\t\treturn evalResult{}, err", "\t}"]
+    fmt = {"al": 'atLeast({1}, {2}, "{3}")', "ab": 'above({1}, {2}, "{3}")', "fin": 'finite({1}, "{2}")'}
+    o = []
+    for ck in checks:
+        if ck[0] in fmt:
+            o += [f"\tif err := {fmt[ck[0]].format(*ck)}; err != nil {{"] + ret
+        else:
+            o += [f"\tif {ck[1]} {{", f'\t\treturn evalResult{{}}, outOfRange("{ck[2]}")', "\t}"]
+    return o
+
+
 def render(funcs=None, script="gen_go_soil_forms.py", source="src/soil.rs", limits=True, docs=None):
     """Render the Go text of the functions. With `docs` (a dict name -> text) the plain call is written too."""
     funcs = FUNCS if funcs is None else funcs
@@ -113,15 +126,7 @@ def render(funcs=None, script="gen_go_soil_forms.py", source="src/soil.rs", limi
               f"var {c}Limits = []Limit{{" + ", ".join(l for _, l in args) + "}", ""]
         o += [f"func eval{p}({'s' if water else '_'} Settings, v []float64) (evalResult, error) {{",
               f"\t{names} := " + ", ".join(f"v[{i}]" for i in range(n))]
-        for ck in checks:
-            if ck[0] == "al":
-                o += [f'\tif err := atLeast({ck[1]}, {ck[2]}, "{ck[3]}"); err != nil {{', "\t\treturn evalResult{}, err", "\t}"]
-            elif ck[0] == "ab":
-                o += [f'\tif err := above({ck[1]}, {ck[2]}, "{ck[3]}"); err != nil {{', "\t\treturn evalResult{}, err", "\t}"]
-            elif ck[0] == "fin":
-                o += [f'\tif err := finite({ck[1]}, "{ck[2]}"); err != nil {{', "\t\treturn evalResult{}, err", "\t}"]
-            else:
-                o += [f'\tif {ck[1]} {{', f'\t\treturn evalResult{{}}, outOfRange("{ck[2]}")', "\t}"]
+        o += render_checks(checks)
         if water:
             o += ["\tgw, err := waterWeight(s)", "\tif err != nil {", "\t\treturn evalResult{}, err", "\t}"]
         for line in pre:
