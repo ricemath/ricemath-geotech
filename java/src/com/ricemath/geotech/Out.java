@@ -42,4 +42,19 @@ final class Out {
     static Out index() {
         return new Out(java.lang.foreign.ValueLayout.JAVA_LONG, 1, null, null, true);
     }
+
+    static Out size() {
+        return new Out(java.lang.foreign.ValueLayout.JAVA_LONG, 1,
+            s -> s.get(java.lang.foreign.ValueLayout.JAVA_LONG, 0), null, false);
+    }
+
+    static Out flag() {
+        return new Out(java.lang.foreign.ValueLayout.JAVA_INT, 1,
+            s -> s.get(java.lang.foreign.ValueLayout.JAVA_INT, 0), null, false);
+    }
+
+    static Out cstring(long n) {
+        return new Out(java.lang.foreign.ValueLayout.JAVA_BYTE, Math.max(n, 1), s -> Native.text(s, 0, s.byteSize()),
+            null, false);
+    }
 }

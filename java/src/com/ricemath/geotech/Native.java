@@ -101,6 +101,25 @@ final class Native {
      * @return the values of the outputs, in order
      */
     static Object[] call(String symbol, Object... args) {
+        return run(symbol, true, args);
+    }
+
+    /** Like {@link #call} but a status is not an error: the first value of the result is the status. */
+    static Object[] status(String symbol, Object... args) {
+        return run(symbol, false, args);
+    }
+
+    /** Call a function with no argument that gives a size. */
+    static long size(String symbol) {
+        try {
+            return (long) LINKER.downcallHandle(LOOKUP.find("rm_geotech_" + symbol).orElseThrow(),
+                FunctionDescriptor.of(ValueLayout.JAVA_LONG)).invokeExact();
+        } catch (Throwable e) {
+            throw new IllegalStateException("call of " + symbol + " failed", e);
+        }
+    }
+
+    private static Object[] run(String symbol, boolean throwing, Object[] args) {
         try (Arena arena = Arena.ofConfined()) {
             List<MemoryLayout> types = new ArrayList<>();
             List<Object> values = new ArrayList<>();
@@ -119,11 +138,11 @@ final class Native {
             } catch (Throwable e) {
                 throw new IllegalStateException("call of " + symbol + " failed", e);
             }
-            return finish(status, args, outs, detail);
+            return finish(status, throwing, args, outs, detail);
         }
     }
 
-    private static Object[] finish(int status, Object[] args, List<MemorySegment> outs, MemorySegment detail) {
+    private static Object[] finish(int status, boolean throwing, Object[] args, List<MemorySegment> outs, MemorySegment detail) {
         List<Object> result = new ArrayList<>();
         long bad = -1;
         int k = 0;
@@ -132,12 +151,14 @@ final class Native {
                 MemorySegment s = outs.get(k++);
                 if (o.badIndex) {
                     bad = status == 0 ? -1 : s.get(ValueLayout.JAVA_LONG, 0);
-                } else if (status == 0) {
+                } else if (status == 0 || !throwing) {
                     result.add(read(o, s));
                 }
             }
         }
-        if (status != 0) {
+        if (!throwing) {
+            result.add(0, status);
+        } else if (status != 0) {
             throw error(status, detail, bad);
         }
         return result.toArray();
