@@ -127,6 +127,14 @@ Errors are `ConfigError` or `CalculationError` (both `ValueError`) with `kind`, 
 Python only opens files and reads the environment; the C library parses the text. Not done yet: wrappers
 for the other functions (only `unit_weight_dry` is wrapped). The test is `tests/python_package.rs`.
 
+## C# package
+
+`csharp/` holds the assembly `Ricemath.Geotech`, a `LibraryImport` binding over this library. The loader reads
+the file named by `RICEMATH_GEOTECH_LIB`, then the folder of the program, then `target/release/` and
+`target/debug/`. `tools/gen_csharp.py` reads `capi/include/ricemath_geotech.h` and writes `csharp/generated/`;
+the gate fails when a committed file differs. C# only opens files and reads the environment; the C library parses
+the text. The test program is `csharp/tests/Program.cs` (see `csharp/README.md`).
+
 ## Java package
 
 `java/` holds the package `com.ricemath.geotech`. It calls this library with the Foreign Function and Memory API

@@ -70,13 +70,13 @@ def _make(base: str, names: tuple[str, ...], with_settings: bool):
         status = sym(*lead, *ptrs, size, (_D * size).from_buffer(out), ctypes.byref(bad), d)
         if status != 0:
             err = from_status(status, d)
-            err.index = bad.value
+            err.index = bad.value  # noqa: V101
             err.args = (f"{err} (element {bad.value})",)
             raise err
         return out
 
     fn.__name__ = f"{base}_batch"
-    fn.__doc__ = f"`{base}` for whole columns ({', '.join(names)}); gives `array.array('d')`.\n\n" "    A column is a list, an `array.array` or any buffer object. On an invalid element the\n" "    error has the attribute `index`."  # noqa: V101
+    fn.__doc__ = (f"`{base}` for whole columns ({', '.join(names)}); gives `array.array('d')`.\n\n" "    A column is a list, an `array.array` or any buffer object. On an invalid element the\n" "    error has the attribute `index`.")  # noqa: V101
     return fn
 
 

@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- C# assembly `Ricemath.Geotech` (`csharp/`): `LibraryImport` over the C library, `Geotech` methods for each header function (written by `tools/gen_csharp.py`), `Settings`, `_u`, `_propagate` and `_batch` forms, a test program (reference replay, header coverage, errors, four threads, config cases, page example) and the user page `csharp/README.md`; the gate runs them. No `docs/python.md` exists, so it is not changed.
 - Java package `com.ricemath.geotech` (`java/`, not in a registry): Java 22 or later, no dependency, the C library through the Foreign Function and Memory API; `Geotech` has one static method for each function, a record for each result, `GeotechException`, `Settings` and the uncertain and batch forms. `tools/gen_java.py` writes `java/generated/` from the C header; the gate runs it with `--check`, compiles with `-Xlint:all -Werror`, runs javadoc with doclint and the tests of `java/tests/`.
 - Fortran package `ricemath_geotech` (`fortran/`, `fpm`, iso_c_binding): every function of the C library with optional `stat` and `errmsg`, a generic name for `measured` arguments, `_propagate` forms, the settings calls, the generator `tools/gen_fortran.py`, replay and coverage tests, and the user page `fortran/README.md`.
 - Go library started in go/ (soil functions with plain forms so far; the other modules, settings from files and uncertain numbers are open).

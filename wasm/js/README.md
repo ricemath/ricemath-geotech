@@ -83,6 +83,8 @@ A failed call throws `GeotechError` with `kind` (for example `OutOfRange`, `NotF
 `reason` and, for config text, `line`, `start` and `end`. The memory of a call goes back after the call, also after an
 error. A `Settings` object holds memory until `free()` (or until it is garbage collected).
 
+The same library is also available for C# (csharp/README.md) and Python (python/README.md).
+
 ## TypeScript
 
 The package has `index.d.ts`; the types are checked with `tsc --strict`. The licence is MIT OR Apache-2.0.

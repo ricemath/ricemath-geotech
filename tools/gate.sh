@@ -10,6 +10,7 @@ python3 -I tools/check_exact_numbers.py
 python3 -I tools/check_spec_functions.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_csharp.py --check
 python3 -I tools/gen_matlab.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
@@ -82,6 +83,16 @@ fi
 tsc -p wasm/js/tsconfig.json
 node wasm/js/tests/api.test.mjs
 node wasm/js/tests/readme.test.mjs
+echo "== C#: format, build with warnings as errors, replay, header coverage, errors, threads, user page"
+if ! command -v dotnet >/dev/null 2>&1; then
+    echo "gate: missing tool: dotnet (.NET SDK)" >&2
+    exit 1
+fi
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+dotnet format --verify-no-changes csharp/Ricemath.Geotech.csproj
+dotnet format --verify-no-changes csharp/tests/Ricemath.Geotech.Tests.csproj
+dotnet build csharp/Ricemath.Geotech.csproj -c Release --nologo
+dotnet run --project csharp/tests --nologo
 echo "== R package ricemathgeotech: generated files, install into a temporary library, testthat"
 python3 tools/gen_r.py --check
 sh tools/r_gate.sh
