@@ -260,6 +260,7 @@ static int core_layered_vertical_stress(const xarg *a, int na, xret *r)
     for (i = 0; i < 4; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
     if (!rt_range(&L[0], &p0, &n0)) return XL_VALUE;
     if (!rt_range(&L[1], &p1, &n1)) return XL_VALUE;
+    if (n1 != n0) return XL_VALUE;
     if (!rt_num(&L[2], &v2)) return XL_VALUE;
     if (!rt_num(&L[3], &v3)) return XL_VALUE;
     if (!rt_settings_arg(&L[4], &sp, &owned)) return rt_map(RM_GEOTECH_ERR_CFG_BAD_SYNTAX, &rt_last_detail);
@@ -285,6 +286,7 @@ static int core_equivalent_permeability(const xarg *a, int na, xret *r)
     for (i = 0; i < 2; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
     if (!rt_range(&L[0], &p0, &n0)) return XL_VALUE;
     if (!rt_range(&L[1], &p1, &n1)) return XL_VALUE;
+    if (n1 != n0) return XL_VALUE;
     st = rm_geotech_equivalent_permeability(p0, p1, n1, &os, &d);
     if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
     if (!rt_ret_alloc(r, 1, 2)) { rc = XL_VALUE; goto done; }
@@ -486,7 +488,7 @@ done:
 }
 static int core_circle_slices(const xarg *a, int na, xret *r)
 {
-    xarg L[13]; int i, rc = XL_OK; int32_t st = 0; rm_geotech_detail d;
+    xarg L[12]; int i, rc = XL_OK; int32_t st = 0; rm_geotech_detail d;
     double v0;
     double v1;
     double v2;
@@ -499,11 +501,10 @@ static int core_circle_slices(const xarg *a, int na, xret *r)
     double v9;
     double v10;
     int32_t v11; rm_geotech_slice *oa = NULL;
-    int32_t v12;
     memset(&d, 0, sizeof d); (void)st; (void)rc;
-    if (na > 13) return XL_VALUE;
-    for (i = 0; i < 13; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
-    for (i = 0; i < 13; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (na > 12) return XL_VALUE;
+    for (i = 0; i < 12; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
+    for (i = 0; i < 12; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
     if (!rt_num(&L[0], &v0)) return XL_VALUE;
     if (!rt_num(&L[1], &v1)) return XL_VALUE;
     if (!rt_num(&L[2], &v2)) return XL_VALUE;
@@ -516,9 +517,8 @@ static int core_circle_slices(const xarg *a, int na, xret *r)
     if (!rt_num(&L[9], &v9)) return XL_VALUE;
     if (!rt_num(&L[10], &v10)) return XL_VALUE;
     if (!rt_int(&L[11], &v11) || v11 < 1 || v11 > 100000) return XL_VALUE;
-    if (!rt_int(&L[12], &v12) || v12 < 0) return XL_VALUE;
     oa = (rm_geotech_slice *)calloc((size_t)v11, sizeof(rm_geotech_slice)); if (oa == NULL) { rc = XL_VALUE; goto done; }
-    st = rm_geotech_circle_slices(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, oa, (size_t)v11, (size_t)v12, &d);
+    st = rm_geotech_circle_slices(v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, oa, (size_t)v11, &d);
     if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
     if (!rt_ret_alloc(r, v11, 6)) { rc = XL_VALUE; goto done; }
     for (i = 0; i < v11; i++) {
@@ -6041,7 +6041,7 @@ const xl_udf xl_udfs[] = {
     {"terzaghi_bearing_capacity_table", "TERZAGHI_BEARING_CAPACITY_TABLE", "snnnnniio", 8, 9, core_terzaghi_bearing_capacity_table, "", "set_key,c,q,gamma,b,phi,shape,local_shear,settings", "Terzaghi bearing capacity with the settings and a calibration set of Table 5-2 given by its key (a text)."},
     {"fellenius_slices", "FELLENIUS_SLICES", "t", 1, 1, core_fellenius_slices, "", "slices", "Safety factor of the ordinary method of slices (Fellenius) for n slices."},
     {"bishop_simplified_slices", "BISHOP_SIMPLIFIED_SLICES", "tin", 3, 3, core_bishop_simplified_slices, "", "slices,max_iterations,tolerance", "Safety factor of the simplified Bishop method for n slices (iteration limit and tolerance)."},
-    {"circle_slices", "CIRCLE_SLICES", "nnnnnnnnnnnii", 13, 13, core_circle_slices, "", "height,beta,xc,yc,radius,x_left,x_right,gamma,c,phi,ru,n,n", "Cut a circle under a straight slope into n slices in the buffer of the caller (angles in rad)."},
+    {"circle_slices", "CIRCLE_SLICES", "nnnnnnnnnnni", 12, 12, core_circle_slices, "", "height,beta,xc,yc,radius,x_left,x_right,gamma,c,phi,ru,n", "Cut a circle under a straight slope into n slices in the buffer of the caller (angles in rad)."},
     {"pile_total_capacity", "PILE_TOTAL_CAPACITY", "rn", 2, 2, core_pile_total_capacity, "", "side,tip", "Total capacity: the sum of n side resistances (N) and the tip resistance (N)."},
     {"magnitude_scaling_factor_set", "MAGNITUDE_SCALING_FACTOR_SET", "ns", 2, 2, core_magnitude_scaling_factor_set, "", "m,set_key", "Magnitude scaling factor with a named exponent set given by its key (a text)."},
     {"void_ratio_from_porosity", "VOID_RATIO_FROM_POROSITY", "n", 1, 1, core_void_ratio_from_porosity, "", "porosity", "Void ratio from the porosity."},
@@ -6291,7 +6291,7 @@ XLL_EXPORT LPXLOPER12 xl_TERZAGHI_BEARING_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1,
 XLL_EXPORT LPXLOPER12 xl_TERZAGHI_BEARING_CAPACITY_TABLE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8) { LPXLOPER12 ps[9] = {p0, p1, p2, p3, p4, p5, p6, p7, p8}; return xl_call(20, ps, 9); }
 XLL_EXPORT LPXLOPER12 xl_FELLENIUS_SLICES(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(21, ps, 1); }
 XLL_EXPORT LPXLOPER12 xl_BISHOP_SIMPLIFIED_SLICES(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(22, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_CIRCLE_SLICES(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12) { LPXLOPER12 ps[13] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12}; return xl_call(23, ps, 13); }
+XLL_EXPORT LPXLOPER12 xl_CIRCLE_SLICES(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(23, ps, 12); }
 XLL_EXPORT LPXLOPER12 xl_PILE_TOTAL_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(24, ps, 2); }
 XLL_EXPORT LPXLOPER12 xl_MAGNITUDE_SCALING_FACTOR_SET(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(25, ps, 2); }
 XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_POROSITY(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(26, ps, 1); }

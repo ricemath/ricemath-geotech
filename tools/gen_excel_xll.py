@@ -121,6 +121,8 @@ class Gen:
                 self.args.append(f"p{k}")
                 if nxt and nxt[0] == "size_t" and nxt[1] in ("n", "len"):
                     self.args.append(f"n{k}")
+                    if getattr(self, "same_as", None) is not None:
+                        self.dec.append(f"if (n{k} != n{self.same_as}) return XL_VALUE;")
                     i += 1
                 else:  # a following array has the same count
                     self.same_as = k
@@ -151,9 +153,8 @@ class Gen:
                 self.args.append(f"({typ})v{k}")
             else:
                 self.output(i)
-                i += 1 if (name == "buf") else 0
-                if name == "buf":
-                    i += 1  # cap, needed are the next two parameters: skip cap here, needed below
+                i += self.skip
+                self.skip = 0
             i += 1
         return self
 
@@ -323,7 +324,6 @@ def render(structs, funcs):
     for ws, core, name, use, c_names, uncertain in items:
         g = Gen(structs, funcs, name, use)
         g.skip = 0
-        g.build_fixed = None
         g.build()
         body, kinds, nmin, nmax, names = g.code(core)
         code.append(body)
