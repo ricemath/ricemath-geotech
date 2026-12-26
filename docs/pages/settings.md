@@ -144,6 +144,13 @@ The assembly `Ricemath.Geotech` (csharp/) has the same settings. `new Settings()
 the calls of the C library. A function that uses a setting takes an optional last argument `Settings? settings`.
 See csharp/README.md.
 
+## Java
+
+The package `com.ricemath.geotech` (java/) has the same settings. `Settings.defaults()` gives the defaults,
+`Settings.fromFile(path)` reads a `.yml` file, `Settings.fromEnvironment()` reads the variables `RICEMATH_GEOTECH_*`,
+`Settings.setDefault(settings)` sets the default, `settings.yaml()` writes the settings as text and `Settings.describe()`
+lists the keys with unit and source. A function takes a `Settings` as its first argument for one call. See java/README.md.
+
 ## Fortran
 
 The Fortran package `ricemath_geotech` (`fortran/`) has the same settings. `settings_default(s)` gives the

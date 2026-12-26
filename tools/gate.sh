@@ -93,6 +93,9 @@ dotnet format --verify-no-changes csharp/Ricemath.Geotech.csproj
 dotnet format --verify-no-changes csharp/tests/Ricemath.Geotech.Tests.csproj
 dotnet build csharp/Ricemath.Geotech.csproj -c Release --nologo
 dotnet run --project csharp/tests --nologo
+echo "== Java package com.ricemath.geotech: generated files, javac -Werror, javadoc, tests, user page"
+python3 -I tools/gen_java.py --check
+sh java/build.sh
 echo "== Fortran package: generated files, build (-std=f2018 -Wall -Wextra -Werror), tests, example"
 python3 -I tools/gen_fortran.py --check
 for tool in gfortran fpm; do
