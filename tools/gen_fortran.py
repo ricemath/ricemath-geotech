@@ -32,7 +32,7 @@ def parse(text):
     consts = re.findall(r"#define RM_GEOTECH_(\w+) (\d+)", text)
     structs = []
     for m in re.finditer(r"typedef struct \{(.*?)\} (rm_geotech_\w+);", text, re.DOTALL):
-        fields = re.findall(r"\s*(double|int32_t|uint32_t)\s+(\w+)(?:\[(\d+)\])?;", m.group(1))
+        fields = re.findall(r"\s*(double|int32_t|uint32_t|char)\s+(\w+)(?:\[(\d+)\])?;", m.group(1))
         structs.append((tname(m.group(2)), fields))
     funcs = []
     for m in re.finditer(r"(?:/\* (.*?) \*/\n)?(int32_t|size_t) (rm_geotech_\w+)\((.*?)\);", text):
@@ -106,7 +106,8 @@ def gen_capi(consts, structs, funcs):
     for name, ret, params, _doc in funcs:
         has_size = any(split_param(p)[0] == "size_t" and not split_param(p)[2] for p in params)
         decl = cdecl(name, params, has_size)
-        L += wrap(f"    function c_{name}(", [d[0] for d in decl], f") bind(C, name=\"{PREFIX}{name}\") result(res)", "    ")
+        L += wrap(f"    function c_{name}(", [d[0] for d in decl], ") &", "    ")
+        L.append(f"        bind(C, name=\"{PREFIX}{name}\") result(res)")
         L.append("      use, intrinsic :: iso_c_binding")
         types = used_types(params)
         if types:
