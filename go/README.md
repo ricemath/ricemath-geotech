@@ -61,6 +61,11 @@ All units are SI. A ratio has no unit.
 - `UnitWeightMoist(specificGravity, voidRatio, saturation)`: moist unit weight in N/m^3; saturation 0 to 1.
 - `UnitWeightSaturated(specificGravity, voidRatio)`: saturated unit weight in N/m^3.
 - `UnitWeightBuoyant(specificGravity, voidRatio)`: buoyant unit weight in N/m^3.
+- `UnitWeightsOf(specificGravity, voidRatio, saturation)` and `UnitWeightsWith(settings, ...)`: the four unit weights in one result (`Dry`, `Moist`, `Saturated`, `Buoyant`), N/m^3.
+- `RelativeDensity(voidRatio, eMax, eMin)`: relative density (`Value`) and `OutsideLimits`, which is true when the value is below 0 or above 1.
+- `LayeredVerticalStress(thickness, unitWeight, waterDepth, z)` and `LayeredVerticalStressWith(settings, ...)`: total stress, pore pressure and effective stress in Pa at depth z (m). Give `math.Inf(1)` as water depth for no water table.
+- `DarcySeepage(k, i, area, porosity)`: Darcy velocity, flow and seepage velocity.
+- `EquivalentPermeability(thickness, k)`: permeability along and across the layers, m/s.
 - Each unit weight function has a `...With(settings, ...)` form. Use `DefaultSettings()` to get the unit weight of water (9806.65 N/m^3).
 
 ## Settings and uncertain numbers
@@ -69,4 +74,4 @@ Not yet available in the Go library.
 
 ## Release notes
 
-- First version: twenty soil functions.
+- First version: twenty soil functions, and the soil functions that give a result with several values.
