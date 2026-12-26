@@ -293,3 +293,5 @@ The package `ricemath.geotech` (matlab/) has the plain, settings, `_u` and `_pro
 inputs are plain numbers, with the Rust names: `ricemath.geotech.<name>(...)`. Arrays work element by element; two
 outputs give the uncertain result. The functions with an array, text or record input or result are not in it yet. See
 matlab/README.md.
+
+Excel XLL: each function of this page is also a worksheet function `RICEMATH.GEOTECH.<NAME>` of the add-in in `excel-xll/`.

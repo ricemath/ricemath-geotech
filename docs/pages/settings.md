@@ -185,3 +185,5 @@ defaults, `settings_from_file(path)` reads a `.yml` file, `settings_from_env()` 
 `settings_set(s, key, value, std_dev)` changes a number and `settings(s)` makes `s` the default. A function takes the
 option `'settings', s` for one call. `settings_yaml(s)` writes the settings and `settings_describe(s)` describes
 them. The C library parses the text; the package opens the file. See matlab/README.md.
+
+Excel XLL: the add-in gives the default settings, `SETTINGS_FROM_FILE`, `SETTINGS_FROM_ENV`, `SETTINGS_SET_DEFAULT`, `SETTINGS_YAML` and `SETTINGS_DESCRIBE`; it uses the parser of the C library.

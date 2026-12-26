@@ -175,3 +175,5 @@ and one `.m` file for each function with plain-number inputs. `tools/gen_matlab.
 file (`matlab/generated/table.inc`) and the `.m` files from `capi/include/ricemath_geotech.h`; the gate fails when a
 committed file differs. Build with `sh matlab/build.sh`. The tests are `matlab/tests/run_tests.m` and
 `matlab/tests/readme_check.m`, run in GNU Octave.
+
+The Excel XLL add-in (`excel-xll/`) is built over this C library; each function of the header has a worksheet form.

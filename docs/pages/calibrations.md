@@ -48,3 +48,5 @@ In Perl, `Math::RiceMath::Geotech::Settings->set('<field>', '<set key>')` choose
 
 The MATLAB and GNU Octave package (matlab/) does not take a calibration set by name yet:
 `terzaghi_bearing_capacity_table` and `magnitude_scaling_factor_set` are not in it.
+
+Excel XLL: the function `TERZAGHI_BEARING_CAPACITY_TABLE` of the add-in takes a calibration set key.
