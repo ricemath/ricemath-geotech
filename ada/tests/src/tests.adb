@@ -5,6 +5,8 @@ with AUnit.Run;
 with AUnit.Test_Suites;
 with Bearing_Tests;
 with Coverage_Tests;
+with Scalar_Tests;
+with Slices_Tests;
 with Settlement_Tests;
 with Soil_Tests;
 with Wall_Tests;
@@ -17,6 +19,8 @@ procedure Tests is
       S : constant AUnit.Test_Suites.Access_Test_Suite := new AUnit.Test_Suites.Test_Suite;
    begin
       S.Add_Test (new Soil_Tests.Test);
+      S.Add_Test (new Scalar_Tests.Test);
+      S.Add_Test (new Slices_Tests.Test);
       S.Add_Test (new Bearing_Tests.Test);
       S.Add_Test (new Wall_Tests.Test);
       S.Add_Test (new Settlement_Tests.Test);

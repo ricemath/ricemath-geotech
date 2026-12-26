@@ -11,6 +11,15 @@ package body Ricemath_Geotech.Uncertainty is
       return (Status => Out_Of_Range, Argument => Names.To_Bounded_String (Argument), others => <>);
    end Fail;
 
+   function To_Gradient (G : Real_Array) return Gradient_Array is
+      Result : Gradient_Array := (others => 0.0);
+   begin
+      for I in G'Range loop
+         Result (I - G'First + 1) := G (I);
+      end loop;
+      return Result;
+   end To_Gradient;
+
    function Done (Value : Real; Grad : Gradient_Array; D_Gw : Real := 0.0) return Eval is
    begin
       if Is_Finite (Value) and then Is_Finite (D_Gw)
