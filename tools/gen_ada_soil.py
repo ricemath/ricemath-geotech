@@ -185,9 +185,42 @@ end Ricemath_Geotech.Soil;"""]
     return "\n".join(sp) + "\n", "\n".join(bd) + "\n"
 
 
+def dispatch():
+    """The test helper: call a function of the table by its name."""
+    sp = [FIRST, "with Ricemath_Geotech; use Ricemath_Geotech;", "",
+          "--  Calls the functions of the module soil by their Rust names (for the replay tests).",
+          "package Soil_Dispatch is",
+          "   function Plain (Name : String; X : Real_Array) return Result;",
+          "   function Propagated (Name : String; X, Std_Dev : Real_Array) return Uncertain_Result;",
+          "   function First_Argument (Name : String) return String;",
+          "end Soil_Dispatch;"]
+    bd = [FIRST, "with Ricemath_Geotech.Settings;", "with Ricemath_Geotech.Soil;", "",
+          "package body Soil_Dispatch is", "   use Ricemath_Geotech.Soil;", "",
+          "   function Plain (Name : String; X : Real_Array) return Result is", "   begin"]
+    pr = ["   function Propagated (Name : String; X, Std_Dev : Real_Array) return Uncertain_Result is",
+          "   begin"]
+    fa = ["   function First_Argument (Name : String) return String is", "   begin"]
+    for f in FUNCS:
+        name, with_, args = f[0], f[1], f[2]
+        n = ada(name)
+        call = ", ".join(f"X ({i + 1})" for i in range(len(args)))
+        sx = "Settings.Default, " if with_ else ""
+        sfx = "_With" if with_ else ""
+        bd += [f'      if Name = "{name}" then', f"         return {n}{sfx} ({sx}{call});", "      end if;"]
+        pr += [f'      if Name = "{name}" then', f"         return {n}_Propagate ({sx}X, Std_Dev);", "      end if;"]
+        fa += [f'      if Name = "{name}" then', f'         return "{args[0][0]}";', "      end if;"]
+    tail = ['      raise Program_Error with "unknown function " & Name;']
+    bd += tail + ["   end Plain;", ""] + pr + tail + ["   end Propagated;", ""] + fa + tail
+    bd += ["   end First_Argument;", "", "end Soil_Dispatch;"]
+    return "\n".join(sp) + "\n", "\n".join(bd) + "\n"
+
+
 def main():
     sp, bd = spec_and_body()
     out = {ROOT / "ada/src/ricemath_geotech-soil.ads": sp, ROOT / "ada/src/ricemath_geotech-soil.adb": bd}
+    dsp, dbd = dispatch()
+    out[ROOT / "ada/tests/src/soil_dispatch.ads"] = dsp
+    out[ROOT / "ada/tests/src/soil_dispatch.adb"] = dbd
     if "--check" in sys.argv:
         for path, text in out.items():
             if not path.exists() or path.read_text() != text:
@@ -195,6 +228,7 @@ def main():
                 return 1
         return 0
     for path, text in out.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
     return 0
 
