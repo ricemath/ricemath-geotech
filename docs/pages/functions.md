@@ -266,3 +266,10 @@ darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 Each function above is a method of the static class `Geotech` in csharp/ with the name in PascalCase
 (`void_ratio_from_porosity` is `VoidRatioFromPorosity`). The `_u`, `_propagate`, `_batch` and `_with` forms have
 the suffixes `U`, `Propagate`, `Batch` and `With`. See csharp/README.md.
+
+## MATLAB and GNU Octave
+
+The package `ricemath.geotech` (matlab/) has the plain, settings, `_u` and `_propagate` forms of the functions whose
+inputs are plain numbers, with the Rust names: `ricemath.geotech.<name>(...)`. Arrays work element by element; two
+outputs give the uncertain result. The functions with an array, text or record input or result are not in it yet. See
+matlab/README.md.

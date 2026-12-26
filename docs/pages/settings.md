@@ -143,3 +143,11 @@ The assembly `Ricemath.Geotech` (csharp/) has the same settings. `new Settings()
 `Settings.FromEnvironment`, `Settings.SetDefault`, `Yaml`, `Fingerprint`, `Validate` and `Settings.Describe` are
 the calls of the C library. A function that uses a setting takes an optional last argument `Settings? settings`.
 See csharp/README.md.
+
+## MATLAB and GNU Octave
+
+The package `ricemath.geotech` (matlab/) has the same settings. `ricemath.geotech.settings_defaults()` gives the
+defaults, `settings_from_file(path)` reads a `.yml` file, `settings_from_env()` the variables `RICEMATH_GEOTECH_*`,
+`settings_set(s, key, value, std_dev)` changes a number and `settings(s)` makes `s` the default. A function takes the
+option `'settings', s` for one call. `settings_yaml(s)` writes the settings and `settings_describe(s)` describes
+them. The C library parses the text; the package opens the file. See matlab/README.md.

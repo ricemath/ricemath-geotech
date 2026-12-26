@@ -34,3 +34,6 @@ that a function takes as an argument (`MsfSet`); it has no field in `Settings`.
 In C# a calibration set goes in by its key: `Geotech.TerzaghiBearingCapacityTable(setKey, ...)` and
 `Geotech.MagnitudeScalingFactorSet(m, setKey)`. An unknown key throws `GeotechException` with the kind
 `CfgUnknownSet`. See csharp/README.md.
+
+The MATLAB and GNU Octave package (matlab/) does not take a calibration set by name yet:
+`terzaghi_bearing_capacity_table` and `magnitude_scaling_factor_set` are not in it.
