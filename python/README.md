@@ -209,10 +209,6 @@ OutOfRange porosity 1
 Batch forms (columns in, `array.array` out): `critical_hydraulic_gradient_batch`, `darcy_velocity_batch`, `effective_vertical_stress_batch`, `mohr_coulomb_shear_strength_batch`, `unit_weight_dry_batch`, `unit_weight_saturated_batch`, `void_ratio_from_porosity_batch`.
 <!-- /functions -->
 
-## Java
+## Other languages
 
-The package `com.ricemath.geotech` (`java/`) has the same functions, settings and errors for Java 22 or later. See `java/README.md`.
-
-The Go library is in `go/` (see `go/README.md`).
-
-Other languages: the same library is also available for JavaScript (`wasm/js/`) and MATLAB / GNU Octave (`matlab/`).
+The same functions are in JavaScript and TypeScript (`wasm/js/README.md`), in Java (`java/README.md`), in Go (`go/README.md`), in Fortran (`fortran/README.md`) and in MATLAB / GNU Octave (`matlab/README.md`).

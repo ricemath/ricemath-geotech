@@ -1,6 +1,7 @@
 # Types and functions
 
-The functions of soil mechanics are listed here by module. The types:
+The functions of soil mechanics are listed here by module. Python, JavaScript and Fortran have the same functions
+(`python/README.md`, `wasm/js/README.md`, `fortran/README.md`). The types:
 
 - `Error`: `OutOfRange { argument }` and `NotFinite { argument }`.
 - `Measured<f64>`: a value and a standard deviation (`new`, `exact`, `value`, `std_dev`).

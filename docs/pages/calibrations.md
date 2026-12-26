@@ -36,5 +36,7 @@ The Java package (`java/`) takes a set by its key: `terzaghiBearingCapacityTable
 Go: calibration sets are not yet available in the Go library (`go/`).
 
 
+A calibration set that a function takes as a key (a text) has the same key in Python, JavaScript and Fortran, for example `magnitude_scaling_factor_set(m, set_key, ...)` and `terzaghi_bearing_capacity_table`. The Fortran package is in `fortran/README.md`.
+
 The MATLAB and GNU Octave package (matlab/) does not take a calibration set by name yet:
 `terzaghi_bearing_capacity_table` and `magnitude_scaling_factor_set` are not in it.
