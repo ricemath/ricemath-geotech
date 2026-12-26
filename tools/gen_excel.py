@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gen_wasm_js as w  # noqa: E402  (the reader of the header)
+import gen_wasm_js as w  # the reader of the header
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "excel" / "generated"
@@ -88,7 +88,7 @@ def build_defs(table, structs):
                                  "sdOf": a["name"], "doc": "Standard deviation of " + a["name"] + "."}
                                 for a in args if a.get("measured")])
             if has_settings:
-                args.append(dict(SETTINGS_ARG))
+                args.append(SETTINGS_ARG.copy())
             defs.append({"id": entry["stem"].upper() + SUFFIX[form_name], "wasm": js,
                          "form": "plain" if form_name == "with" else form_name,
                          "doc": entry["doc"], "args": args, "result": result_type(form),
@@ -100,9 +100,7 @@ def build_defs(table, structs):
 
 
 def meta(defs):
-    out = []
-    for d in defs:
-        out.append(meta_one(d["id"], d["doc"], d["args"], d["result"]))
+    out = [meta_one(d["id"], d["doc"], d["args"], d["result"]) for d in defs]
     for fid, args, doc in SETTINGS_FUNCTIONS:
         out.append(meta_one(fid, doc, args, "table" if fid == "SETTINGS_DESCRIBE" else "string"))
     return out
