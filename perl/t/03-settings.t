@@ -58,16 +58,17 @@ is(scalar $f->get('constants.speed_of_light'), 3e8, 'settings from a file');
 like($f->describe, qr/from: file \Q$path\E/, 'describe names the file');
 is($f->describe(1)->{unit_weight_water}{origin}, "file $path", 'origin of a described key is the file');
 
-my $e = Math::RiceMath::Geotech::Settings->from_env({RICEMATH_GEOTECH_CONSTANTS__SPEED_OF_LIGHT => '2e8', OTHER => 1});
-is(scalar $e->get('constants.speed_of_light'), 2e8, 'settings from variables');
-like($e->describe, qr/from: environment variable RICEMATH_GEOTECH_CONSTANTS__SPEED_OF_LIGHT/, 'describe names the variable');
+my $e = Math::RiceMath::Geotech::Settings->from_env({RICEMATH_GEOTECH_UNIT_WEIGHT_WATER => '9700', OTHER => 1});
+is(scalar $e->get('unit_weight_water'), 9700, 'settings from variables');
+like($e->describe, qr/from: environment variable RICEMATH_GEOTECH_UNIT_WEIGHT_WATER/, 'describe names the variable');
 
 like($f->yaml, qr/\Ageotech:/, 'YAML text starts with the section');
 my $copy = $f->copy;
 is($copy->fingerprint, $f->fingerprint, 'copy has the same fingerprint');
 $copy->set('constants.speed_of_light', 2.9e8);
+$copy->set('unit_weight_water',        9800);
 isnt($copy->fingerprint, $f->fingerprint, 'set changes the fingerprint');
-is($copy->describe(1)->{'constants.speed_of_light'}{origin}, 'program', 'origin is program');
+is($copy->describe(1)->{unit_weight_water}{origin}, 'program', 'origin is program');
 
 # A settings option changes a call; set_default changes the default.
 my $before = unit_weight_dry(2650, 0.4);
