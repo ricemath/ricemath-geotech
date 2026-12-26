@@ -13,6 +13,7 @@ package Ricemath_Geotech.Uncertainty is
       Grad     : Gradient_Array := (others => 0.0);
       D_Gw     : Real := 0.0;
       --  A seam: the formula changes where Seam_G is 0 (used by the module settlement).
+      Grad_Unavailable : Boolean := False;  --  a derivative is infinite
       Has_Seam      : Boolean := False;
       Seam_G        : Real := 0.0;
       Seam_G_Grad   : Gradient_Array := (others => 0.0);

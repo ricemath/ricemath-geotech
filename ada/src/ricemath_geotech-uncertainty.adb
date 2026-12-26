@@ -155,7 +155,7 @@ package body Ricemath_Geotech.Uncertainty is
          Res.Argument := E.Argument;
          return Res;
       end if;
-      if not (for all I in 1 .. N => Is_Finite (E.Grad (I))) then
+      if E.Grad_Unavailable or else not (for all I in 1 .. N => Is_Finite (E.Grad (I))) then
          Res.Status := Unavailable;
          Res.Argument := Names.To_Bounded_String ("derivative");
          return Res;
