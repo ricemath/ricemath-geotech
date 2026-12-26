@@ -8,7 +8,7 @@ description = "Geotechnical engineering calculations with uncertain numbers"
 auto-executables = false
 auto-tests = true
 auto-examples = true
-link = ["pthread", "dl", "m"]
+link = ["ricemath_geotech_capi", "pthread", "dl", "m"]
 
 [library]
 source-dir = "src"
