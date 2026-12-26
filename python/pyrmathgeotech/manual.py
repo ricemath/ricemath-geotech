@@ -63,8 +63,8 @@ class WallForce(NamedTuple):
 
     vertical: float
     horizontal: float
-    arm_x: float
-    arm_y: float
+    arm_x: float  # noqa: V107
+    arm_y: float  # noqa: V107
 
 
 class WallStability(NamedTuple):
@@ -72,18 +72,18 @@ class WallStability(NamedTuple):
     horizontal: float
     resisting_moment: float
     overturning_moment: float
-    overturning: float
-    sliding: float
+    overturning: float  # noqa: V107
+    sliding: float  # noqa: V107
     eccentricity: float
-    q_max: float
-    q_min: float
+    q_max: float  # noqa: V107
+    q_min: float  # noqa: V107
 
 
 class Bearing(NamedTuple):
     q_ult: float
-    term_c: float
-    term_q: float
-    term_g: float
+    term_c: float  # noqa: V107
+    term_q: float  # noqa: V107
+    term_g: float  # noqa: V107
     nc: float
     nq: float
     ng: float
@@ -95,8 +95,8 @@ class Bearing(NamedTuple):
 class Slice(NamedTuple):
     """One slice: weight N/m, width m, alpha and phi rad, u and c Pa."""
 
-    weight: float
-    width: float
+    weight: float  # noqa: V107
+    width: float  # noqa: V107
     alpha: float
     u: float
     c: float

@@ -105,55 +105,55 @@ _CALIBRATIONS: dict[str, str] = {
 
 class UnitWeightsResult(NamedTuple):
     """Result of the C struct `rm_geotech_unit_weights_result`."""
-    dry: float
-    moist: float
-    saturated: float
-    buoyant: float
+    dry: float  # noqa: V107
+    moist: float  # noqa: V107
+    saturated: float  # noqa: V107
+    buoyant: float  # noqa: V107
 
 
 class RelativeDensityResult(NamedTuple):
     """Result of the C struct `rm_geotech_relative_density_result`."""
-    value: float
-    outside_limits: int
+    value: float  # noqa: V107
+    outside_limits: int  # noqa: V107
 
 
 class Seepage(NamedTuple):
     """Result of the C struct `rm_geotech_seepage`."""
-    velocity: float
-    flow: float
-    seepage_velocity: float
+    velocity: float  # noqa: V107
+    flow: float  # noqa: V107
+    seepage_velocity: float  # noqa: V107
 
 
 class EarthPressureCoefficients(NamedTuple):
     """Result of the C struct `rm_geotech_earth_pressure_coefficients`."""
-    ka: float
-    kp: float
+    ka: float  # noqa: V107
+    kp: float  # noqa: V107
 
 
 class Bearing(NamedTuple):
     """Result of the C struct `rm_geotech_bearing`."""
-    q_ult: float
-    term_c: float
-    term_q: float
-    term_g: float
-    nc: float
-    nq: float
-    ng: float
-    pc: float
-    pq: float
-    pg: float
+    q_ult: float  # noqa: V107
+    term_c: float  # noqa: V107
+    term_q: float  # noqa: V107
+    term_g: float  # noqa: V107
+    nc: float  # noqa: V107
+    nq: float  # noqa: V107
+    ng: float  # noqa: V107
+    pc: float  # noqa: V107
+    pq: float  # noqa: V107
+    pg: float  # noqa: V107
 
 
 class GroundwaterCorrection(NamedTuple):
     """Result of the C struct `rm_geotech_groundwater_correction`."""
-    surcharge: float
-    weight: float
+    surcharge: float  # noqa: V107
+    weight: float  # noqa: V107
 
 
 class EffectiveFootingResult(NamedTuple):
     """Result of the C struct `rm_geotech_effective_footing_result`."""
-    b: float
-    l: float
+    b: float  # noqa: V107
+    l: float  # noqa: V107
 
 
 def calibrations() -> dict[str, str]:

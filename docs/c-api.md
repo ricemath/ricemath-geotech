@@ -134,6 +134,17 @@ for the other functions (only `unit_weight_dry` is wrapped). The test is `tests/
 settings files and variables itself and gives the text to the parser of the C library. Functions with plain number
 inputs have a Perl function; uncertain results use the `_propagate` calls. See perl/README.md.
 
+## Fortran package
+
+`fortran/` holds the Fortran module `ricemath_geotech` (iso_c_binding, built with `fpm`). It calls each
+function of the header above. `tools/gen_fortran.py` reads `capi/include/ricemath_geotech.h` and writes the
+interfaces and the wrappers in `fortran/src/` and the replay table of `fortran/test/`; run it after each change
+of an export. Each C function has a subroutine with `intent` on each argument and the optional `stat` and
+`errmsg`. A generic name gives the `measured` form, and `settings` is an optional argument. The tests replay
+`tests/data/*.tsv` and `spec/config_cases.tsv`, and a coverage test reads the header. See fortran/README.md.
+
+The Go library in `go/` is a port, not a binding of the C library; it does not use cgo.
+
 ## MATLAB and GNU Octave package
 
 `matlab/` holds the package `ricemath.geotech`: one MEX file over this library (`matlab/src/ricemath_geotech_mex.c`)

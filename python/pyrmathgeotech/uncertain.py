@@ -8,8 +8,8 @@ from dataclasses import dataclass
 class WarningKind(enum.Enum):
     """The warning of an uncertain result (`RM_GEOTECH_WARN_*`)."""
 
-    NEAR_LIMIT = 1
-    OUTSIDE_CALIBRATION = 2
+    NEAR_LIMIT = 1  # noqa: V107
+    OUTSIDE_CALIBRATION = 2  # noqa: V107
 
 
 @dataclass(frozen=True)
@@ -17,7 +17,7 @@ class Warning_:
     """A warning of a result: its kind and the name of the argument that caused it."""
 
     kind: WarningKind
-    input: str
+    input: str  # noqa: V107
 
 
 @dataclass(frozen=True)
@@ -27,7 +27,7 @@ class Uncertain:
 
     value: float
     std_dev: float = 0.0
-    warning: Warning_ | None = None
+    warning: Warning_ | None = None  # noqa: V107
     gradient: tuple[float, ...] | None = None
 
     def __float__(self) -> float:

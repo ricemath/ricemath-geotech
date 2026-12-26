@@ -1,0 +1,14 @@
+name = "ricemath_geotech"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Geotechnical engineering calculations with uncertain numbers"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = true
+link = ["ricemath_geotech_capi", "pthread", "dl", "m"]
+
+[library]
+source-dir = "src"

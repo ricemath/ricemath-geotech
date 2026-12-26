@@ -18,7 +18,7 @@ Reports and student projects write these formulas again, with the constants type
    exact. The simple call uses plain numbers. One more call gives the standard deviation of the result, and for an
    estimate from a fitted relation you get the parts apart: from your inputs, from the coefficients of the
    relation, and the intrinsic scatter.
-3. **It is small.** Rust, `no_std`, no memory allocation, one dependency (`libm`). Packages for Python, JavaScript, Perl, MATLAB / GNU Octave and other
+3. **It is small.** Rust, `no_std`, no memory allocation, one dependency (`libm`). Packages for Python, JavaScript, Fortran, Perl, MATLAB / GNU Octave and other
    languages use the same core, so each language gives the same numbers.
 
 The library also runs on small processors without an operating system (tested build: ARM Cortex-M4F and M7, Rust target `thumbv7em-none-eabihf`).
@@ -37,3 +37,5 @@ review of a licensed engineer. Do not use these results as the only basis for th
 
 MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
+
+Go: see `go/README.md` (the Go library has the soil functions so far).

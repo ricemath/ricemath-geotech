@@ -1,6 +1,7 @@
 # Types and functions
 
-The functions of soil mechanics are listed here by module. The types:
+The functions of soil mechanics are listed here by module. Python, JavaScript and Fortran have the same functions
+(`python/README.md`, `wasm/js/README.md`, `fortran/README.md`). The types:
 
 - `Error`: `OutOfRange { argument }` and `NotFinite { argument }`.
 - `Measured<f64>`: a value and a standard deviation (`new`, `exact`, `value`, `std_dev`).
@@ -265,6 +266,7 @@ darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 
 The same functions are in Python (`python/README.md`), JavaScript (`wasm/js/README.md`) and Perl (`perl/README.md`).
 The Perl package has the functions with plain number inputs; its page lists them with their units.
+Go: the soil functions with plain forms are in `go/` (see `go/README.md`).
 
 ## MATLAB and GNU Octave
 

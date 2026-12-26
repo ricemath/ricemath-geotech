@@ -66,3 +66,11 @@ The package reads no file and no environment. The user page `wasm/js/README.md` 
 `tools/gen_perl.py` writes `perl/lib/Math/RiceMath/Geotech/Functions.pm` and the function list of `perl/README.md`
 from the C header: run it after each change of an export; never edit these parts. The gate runs perltidy, perlcritic
 and `prove`; a missing tool or module is an error. The user page `perl/README.md` has its example checked by `perl/t/07-readme.t`.
+
+## The Fortran package (fortran/)
+
+`fortran/` is the package `ricemath_geotech` (fpm, not published). `tools/gen_fortran.py` writes
+`fortran/src/ricemath_geotech_capi.f90`, `fortran/src/ricemath_geotech_functions.f90`, `fortran/test/replay_table.f90`
+and the function table of `fortran/README.md` from the C header: run it after each change of an export; never edit
+these files. The settings calls are by hand in `fortran/src/ricemath_geotech_core.f90`; they call the parser of the C
+library. The gate builds with `-std=f2018 -Wall -Wextra -Werror` and runs the tests, and compares the example output.
