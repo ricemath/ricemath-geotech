@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- Fortran package `ricemath_geotech` (`fortran/`, `fpm`, iso_c_binding): every function of the C library with optional `stat` and `errmsg`, a generic name for `measured` arguments, `_propagate` forms, the settings calls, the generator `tools/gen_fortran.py`, replay and coverage tests, and the user page `fortran/README.md`.
 - Go library started in go/ (soil functions with plain forms so far; the other modules, settings from files and uncertain numbers are open).
 
 - MATLAB / GNU Octave package `ricemath.geotech` (`matlab/`): MEX gateway over the C library, a generated `.m` file for each function with plain-number inputs (arrays, uncertain numbers, settings), tests in Octave, user page `matlab/README.md`.

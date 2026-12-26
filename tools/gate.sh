@@ -82,6 +82,20 @@ fi
 tsc -p wasm/js/tsconfig.json
 node wasm/js/tests/api.test.mjs
 node wasm/js/tests/readme.test.mjs
+echo "== Fortran package: generated files, build (-std=f2018 -Wall -Wextra -Werror), tests, example"
+python3 -I tools/gen_fortran.py --check
+for tool in gfortran fpm; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool (Fortran)" >&2
+        exit 1
+    fi
+done
+fortran_lib="$(mktemp -d)"
+cp target/debug/libricemath_geotech_capi.a "$fortran_lib/"
+(cd fortran && nice -n 10 fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$fortran_lib")
+fortran_example="$(find fortran/build -type f -path '*/example/example' | head -n 1)"
+"$fortran_example" | diff - fortran/example/example.expected
+
 echo "== Go library: gofmt, vet, golangci-lint, tests with -race"
 for tool in go golangci-lint gofmt; do
     if ! command -v "$tool" >/dev/null 2>&1; then

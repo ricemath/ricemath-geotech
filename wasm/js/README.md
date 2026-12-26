@@ -87,6 +87,6 @@ error. A `Settings` object holds memory until `free()` (or until it is garbage c
 
 The package has `index.d.ts`; the types are checked with `tsc --strict`. The licence is MIT OR Apache-2.0.
 
-The Go library is in `go/` (see `go/README.md`).
+## Other languages
 
-Other languages: the same library is also available for Python (`python/`) and MATLAB / GNU Octave (`matlab/`).
+The same functions are in Python (`python/README.md`), in Go (`go/README.md`), in Fortran (`fortran/README.md`) and in MATLAB / GNU Octave (`matlab/README.md`).
