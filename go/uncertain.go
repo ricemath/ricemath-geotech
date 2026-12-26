@@ -85,12 +85,16 @@ const (
 	UncertainBadStdDev UncertainKind = iota + 1
 	// UncertainBadCorrelation means a correlation matrix is refused.
 	UncertainBadCorrelation
+	// UncertainUnavailable means the standard deviation cannot be given: a derivative is not finite, or the
+	// formula changes within two standard deviations by a step that is too large. Reason tells why.
+	UncertainUnavailable
 )
 
 // ErrBadStdDev and ErrBadCorrelation are the sentinel errors of the uncertain forms for errors.Is.
 var (
 	ErrBadStdDev      = errors.New("standard deviation is negative, infinite or NaN")
 	ErrBadCorrelation = errors.New("correlation matrix is refused")
+	ErrUnavailable    = errors.New("standard deviation is not available")
 )
 
 // UncertainError is the error of an uncertain form. Input names the input of a bad standard deviation;
@@ -105,6 +109,9 @@ func (e *UncertainError) Error() string {
 	if e.Kind == UncertainBadCorrelation {
 		return "correlation matrix " + e.Reason
 	}
+	if e.Kind == UncertainUnavailable {
+		return "unavailable: " + e.Reason
+	}
 	if e.Input == "" {
 		return "std_dev is negative, infinite or NaN"
 	}
@@ -114,7 +121,8 @@ func (e *UncertainError) Error() string {
 // Is makes errors.Is work with ErrBadStdDev and ErrBadCorrelation.
 func (e *UncertainError) Is(target error) bool {
 	return (target == ErrBadStdDev && e.Kind == UncertainBadStdDev) ||
-		(target == ErrBadCorrelation && e.Kind == UncertainBadCorrelation)
+		(target == ErrBadCorrelation && e.Kind == UncertainBadCorrelation) ||
+		(target == ErrUnavailable && e.Kind == UncertainUnavailable)
 }
 
 func badCorrelation(reason string) error {

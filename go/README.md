@@ -1,7 +1,7 @@
 <!-- user-page -->
 # ricemath-geotech for Go
 
-This library has the soil, bearing and wall functions, the settings and the uncertain numbers listed below. The modules settlement, slope, pile and liquefaction are not yet available.
+This library has the soil, bearing, wall and settlement functions, the settings and the uncertain numbers listed below. The modules slope, pile and liquefaction are not yet available.
 
 ## Install
 
@@ -86,7 +86,30 @@ Wall (earth pressure and gravity walls). Angles are in radians; `phi` is the fri
 
 - Each unit weight function has a `...With(settings, ...)` form. Use `DefaultSettings()` to get the unit weight of water (9806.65 N/m^3).
 
-### Bearing capacity
+## Settlement functions
+
+All units are SI: lengths in m, loads in N, pressures in Pa, times in s. Each function gives a value and an error. Each has a `U` form and a `Propagate` form (for example `PointLoadStressU`, `PointLoadStressPropagate`), and no `With` form, because no settlement function uses a setting.
+
+- `PointLoadStress(load, r, z)`: Boussinesq vertical stress in Pa under a point load (N) at the horizontal distance `r` and depth `z`.
+- `LineLoadStress(load, x, z)`: vertical stress in Pa under a line load (N/m) at the horizontal distance `x` and depth `z`.
+- `StripLoadStress(q, x, z, b)`: vertical stress in Pa at the distance `x` from the centre line of a strip of width `b` and pressure `q` (Pa), at depth `z`.
+- `CircularLoadStress(q, z, a)`: stress in Pa under the centre of a circle of radius `a` with pressure `q`, at depth `z`.
+- `CircularLoadStressAt(q, z, r, a)`: the same at the distance `r` from the centre.
+- `RectangularCornerStress(q, b, l, z)`: stress in Pa under the corner of a rectangle `b` by `l` with pressure `q`, at depth `z`.
+- `RectangularLoadStress(q, b, l, x, y, z)`: stress in Pa at any point `(x, y)` (the load covers 0 to `b` and 0 to `l`), at depth `z`.
+- `PrimaryConsolidationSettlement(h, e0, cc, cr, sigma0, dSigma, pc)`: settlement in m of a layer of thickness `h` (m), with initial void ratio `e0`, indices `cc` and `cr`, effective stress `sigma0`, increase `dSigma` and preconsolidation pressure `pc` (Pa; not below `sigma0`).
+- `ConsolidationTimeFactor(cv, t, hDr)`: time factor `T = cv t / hDr^2`; `cv` in m^2/s, `t` in s, drainage path `hDr` in m.
+- `DegreeOfConsolidation(tv)`: average degree of consolidation (0 to 1) from the time factor.
+- `TimeFactorFromDegree(u)`: the time factor for a degree `u` from 0 up to, not including, 1.
+- `DegreeOfConsolidationAtDepth(zOverH, tv)`: degree of consolidation at the relative depth `zOverH` (0 to 2).
+- `DegreeOfConsolidationHand(tv)`: the two short hand formulas for the average degree.
+- `ImmediateElasticSettlement(q, b, es, nu, influence)`: settlement in m, `q B (1 - nu^2) I / Es`; `q` and `es` in Pa, `b` in m, Poisson ratio `nu` 0 to 0.5.
+- `CornerInfluenceFactor(lOverB)` and `CentreInfluenceFactor(lOverB)`: the factor `I` of a flexible rectangle for the corner and for the centre.
+- `SecondaryCompressionSettlement(cAlpha, eP, h, t1, t2)`: settlement in m, `Ca H/(1 + ep) log10(t2/t1)`; `t2` not below `t1`, both in the same unit.
+
+`PrimaryConsolidationSettlementU` and `DegreeOfConsolidationHandU` give the note `near_limit` when the formula changes within two standard deviations. A result whose derivative is not finite, or whose formula changes by a large step there, gives `geotech.ErrUnavailable`.
+
+## Bearing capacity functions
 
 Pressures are in Pa, unit weights in N/m^3, lengths in m and angles in radians (0 up to, not including, pi/2).
 Each bearing capacity function gives a `Bearing`: `QUlt`, the three terms `TermC`, `TermQ` and `TermG`, the factors
@@ -145,13 +168,13 @@ The format of the text is in the page `docs/pages/settings.md`. The default sett
 
 ## Not in Go
 
-- The array calls (`_batch`): not in Go, use a loop.
-- The modules settlement, slope, pile and liquefaction.
-- The array calls (`_batch`) of the bearing functions: not in Go, use a loop.
+- The array calls (`_batch`): not in Go, use a loop. This is also so for the settlement and bearing functions.
+- The modules slope, pile and liquefaction.
 
 ## Release notes
 
 - First version: twenty soil functions, and the soil functions that give a result with several values.
 - The wall functions with the plain, `U` and `Propagate` forms.
 - The `With`, `U` and `Propagate` forms of the soil functions, the settings, config text and the uncertain numbers.
+- The settlement module: seventeen functions with the plain, `U` and `Propagate` forms.
 - The bearing capacity functions with their `With`, `U` and `Propagate` forms.
