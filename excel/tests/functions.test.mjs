@@ -10,6 +10,7 @@ import { ExcelError } from "../src/core.ts";
 import { loadWasm, setDefaultSettings, settingsFromEnvironment } from "../src/node.mjs";
 import { applyText, describeRows } from "../src/settings.ts";
 
+async function main() {
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
 await loadWasm(join(root, "wasm", "js", "ricemath_geotech.wasm"));
@@ -198,3 +199,8 @@ for (const line of readFileSync(join(root, "spec", "config_cases.tsv"), "utf8").
 }
 assert.ok(cases >= 41, `only ${cases} config cases`);
 console.log(`excel tests: ${names.length} header functions, ${compared} reference rows, ${FUNCTIONS.length} functions, ${cases} config cases`);
+}
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
