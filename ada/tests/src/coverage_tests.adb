@@ -17,7 +17,7 @@ package body Coverage_Tests is
    Open_Modules : constant array (Positive range <>) of access constant String :=
      [new String'("bearing"), new String'("config"),
       new String'("settings"), new String'("settlement"),
-      new String'("slope"), new String'("wall")];
+      new String'("wall")];
 
    function Is_Open (Module : String) return Boolean is
      (for some M of Open_Modules => M.all = Module);
