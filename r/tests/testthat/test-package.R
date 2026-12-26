@@ -133,3 +133,87 @@ test_that("the example of r/README.md prints the output of the page", {
   got <- paste(capture.output(eval(parse(text = code), envir = new.env())), collapse = "\n")
   expect_identical(got, want)
 })
+
+test_that("every function of the C header is in the package (the _batch calls are the named exception)", {
+  header <- readLines(file.path(root, "capi", "include", "ricemath_geotech.h"), encoding = "UTF-8")
+  syms <- sub("^int32_t rm_geotech_(\\w+)\\(.*$", "\\1", grep("^int32_t rm_geotech_\\w+\\(", header, value = TRUE))
+  expect_gt(length(syms), 100)
+  base <- syms[!grepl("^settings_", syms) & !grepl("_(batch|u|propagate|with|table)$", syms)]
+  ns <- asNamespace("ricemathgeotech")
+  exported <- getNamespaceExports("ricemathgeotech")
+  missing <- base[!(base %in% exported) | !vapply(base, exists, NA, envir = ns, inherits = FALSE)]
+  expect_identical(missing, character(0), info = paste("missing:", paste(missing, collapse = " ")))
+  # the forms of a function: settings, uncertain and calibration forms are used by the package
+  expect_true(all(c("terzaghi_bearing_capacity_with", "terzaghi_bearing_capacity_table",
+                    "terzaghi_bearing_capacity_propagate", "layered_vertical_stress_with") %in% syms))
+})
+
+test_that("array, text and record functions replay tests/data and reject invalid input", {
+  rows <- function(file) strsplit(readLines(file.path(root, "tests", "data", file), encoding = "UTF-8"), "\t", fixed = TRUE)
+  nums <- function(s) as.numeric(strsplit(s, ";", fixed = TRUE)[[1]])
+  seen <- c()
+  for (r in rows("slices.tsv")) {
+    if (length(r) < 3 || !(r[1] %in% c("fellenius_slices", "bishop_simplified_slices"))) next
+    v <- nums(r[2])
+    cols <- lapply(0:5, function(c) v[seq(c + 1, length(v), by = 6)])
+    got <- if (r[1] == "fellenius_slices") do.call(fellenius_slices, cols) else do.call(bishop_simplified_slices, cols)$factor
+    expect_equal(got, as.numeric(r[3]), tolerance = 1e-9, info = r[1])
+    seen <- c(seen, r[1])
+  }
+  shapes <- list(terzaghi_strip = list("continuous", FALSE), terzaghi_square_local = list("square", TRUE),
+                 terzaghi_circle = list("circular", FALSE))
+  for (r in rows("bearing.tsv")) {
+    if (length(r) < 3 || is.null(shapes[[r[1]]])) next
+    v <- nums(r[2])
+    res <- terzaghi_bearing_capacity(v[1], v[2], v[3], v[4], v[5], shape = shapes[[r[1]]][[1]], local_shear = shapes[[r[1]]][[2]])
+    expect_equal(res$q_ult, as.numeric(r[3]), tolerance = 1e-9, info = r[1])
+    expect_equal(res$nq, nums(r[4])[2], tolerance = 1e-9, info = r[1])
+    seen <- c(seen, r[1])
+  }
+  sets <- c("-2.56" = "nceer_msf_lower", "-3.3" = "nceer_msf_upper")
+  for (r in rows("liquefaction.tsv")) {
+    if (length(r) < 3 || r[1] != "magnitude_scaling_factor") next
+    v <- nums(r[2])
+    key <- sets[format(v[2])]
+    if (is.na(key) || (v[1] > 7.5 && v[2] == -3.3)) next
+    expect_equal(magnitude_scaling_factor_set(v[1], key), as.numeric(r[3]), tolerance = 1e-9)
+    seen <- c(seen, "msf")
+  }
+  expect_true(all(c("fellenius_slices", "bishop_simplified_slices", "terzaghi_strip", "terzaghi_square_local",
+                    "terzaghi_circle", "msf") %in% seen))
+
+  p <- layered_vertical_stress(2, 18000, 1, 1)
+  expect_equal(unlist(p), c(total = 18000, pore = 0, effective = 18000))
+  k <- equivalent_permeability(c(1, 1), c(1e-5, 1e-7))
+  expect_equal(k$along, 5.05e-6)
+  expect_equal(k$across, 2 / (1e5 + 1e7))
+  f <- rankine_lateral_force(0.33, 18000, 5, 0, 0, TRUE)
+  expect_equal(f$bottom_pressure, 0.33 * 18000 * 5)
+  w <- retaining_wall_stability(c(2e5, 0), c(0, 5e4), c(1.5, 0), c(0, 1.5), 3, 0.5, 0, 0)
+  expect_equal(w$overturning, 4)
+  expect_equal(pile_total_capacity(c(100, 200), 50), 350)
+  cs <- circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 6)
+  expect_equal(names(cs), c("weight", "width", "alpha", "u", "c", "phi"))
+  expect_length(cs$weight, 6)
+  expect_gt(do.call(fellenius_slices, cs), 0)
+  b <- bishop_simplified_slices(1e4, 1, 0.3, 0, 5e3, 0.5, max_iterations = 20L)
+  expect_true(b$converged)
+  u <- terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5235987755982988, std_dev = c(0, 0, 0, 0, 0.01))
+  expect_s3_class(u, "ricemath_uncertain")
+  expect_gt(u$std_dev, 0)
+  t <- terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5235987755982988, calibration = "ufc_table_5_2")
+  expect_gt(t$q_ult, 0)
+
+  kind <- function(expr) tryCatch({ expr; "none" }, ricemath_geotech_error = function(e) e$kind)
+  expect_identical(kind(equivalent_permeability(c(1, 1), 1e-5)), "Length")
+  expect_identical(kind(layered_vertical_stress(c(1, 1), 18000, 1, 1)), "Length")
+  expect_identical(kind(fellenius_slices(1, 1, 0.3, 0, 5e3, numeric(0))), "Length")
+  expect_identical(kind(pile_total_capacity(numeric(0), 1)), "OutOfRange")
+  expect_identical(kind(fellenius_slices(1, 1, 0.3, 0, 5e3, 9)), "OutOfRange")
+  expect_identical(kind(rankine_lateral_force(0.33, 18000, -5, 0, 0, TRUE)), "OutOfRange")
+  expect_identical(kind(terzaghi_bearing_capacity(0, 18000, 18000, 2, 9)), "OutOfRange")
+  expect_identical(kind(terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5, shape = "oval")), "BadIndex")
+  expect_identical(kind(magnitude_scaling_factor_set(7.5, "nope")), "UnknownSet")
+  expect_identical(kind(circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 0)), "OutOfRange")
+  expect_identical(kind(retaining_wall_stability(1, c(1, 2), 1, 1, 2, 0.5, 0, 0)), "Length")
+})

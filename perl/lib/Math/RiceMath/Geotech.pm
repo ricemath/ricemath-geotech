@@ -9,6 +9,7 @@ use Math::RiceMath::Geotech::Error;
 use Math::RiceMath::Geotech::Uncertain;
 use Math::RiceMath::Geotech::Settings;
 use Math::RiceMath::Geotech::Functions;
+use Math::RiceMath::Geotech::Arrays;
 
 our $VERSION = '0.001';
 
@@ -16,8 +17,10 @@ my %WARNING = (1 => 'near_limit', 2 => 'outside_calibration');
 my $default_settings;
 
 Math::RiceMath::Geotech::Functions::install(\&_run, __PACKAGE__);
+Math::RiceMath::Geotech::Arrays::install(__PACKAGE__, \&settings);
 
-our @EXPORT_OK   = (@Math::RiceMath::Geotech::Functions::NAMES, qw(settings set_default describe));
+our @EXPORT_OK =
+    (@Math::RiceMath::Geotech::Functions::NAMES, @Math::RiceMath::Geotech::Arrays::NAMES, qw(settings set_default describe));
 our %EXPORT_TAGS = (all => \@EXPORT_OK);
 
 # The settings object that a call uses when it has no `settings` option.

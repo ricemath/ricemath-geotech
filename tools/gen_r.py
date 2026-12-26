@@ -15,7 +15,12 @@ HEADER = ROOT / "capi" / "include" / "ricemath_geotech.h"
 SKIP_SUFFIX = ("_batch", "_u", "_propagate", "_with")
 HAND_EXPORTS = ["settings", "settings_from_file", "settings_from_env", "set_default_settings",
                 "settings_yaml", "describe_settings", "settings_get", "settings_set",
-                "ricemath_geotech_error"]
+                "ricemath_geotech_error",
+                # hand-written in r/R/arrays.R and r/src/arrays.c: arrays, texts, choices and records
+                "layered_vertical_stress", "equivalent_permeability", "rankine_lateral_force",
+                "retaining_wall_stability", "terzaghi_bearing_capacity", "fellenius_slices",
+                "bishop_simplified_slices", "circle_slices", "pile_total_capacity",
+                "magnitude_scaling_factor_set"]
 
 
 def parse_header(text):

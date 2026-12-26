@@ -176,7 +176,7 @@ and `settings_apply_file` read config text, `settings_apply_environment` reads t
 sets the settings for each call without the argument. The C library parses the text, so the cases of
 `spec/config_cases.tsv` give the same results as in the other languages. See fortran/README.md.
 
-Go: `geotech.DefaultSettings()` gives the defaults. `s.ApplyYAML(text)`, `s.ApplyEnvText(text)` and `s.ApplyEnvVar(name, value)` read config text (the program reads the file and the environment), `geotech.SettingsFromYAML(text)` makes settings from text, `s.Get`, `s.Set`, `s.SetFraction` and `s.SetNamed` change one key, `s.YAML()` writes the settings, `s.Fingerprint()` identifies them and `geotech.Info()` describes them. A function takes the settings in its `With` form (and the `U` and `Propagate` forms of a function that uses a setting). Go has no global default to set: pass the settings you want. `TerzaghiBearingCapacityWith` uses `local_shear_fraction` and `GroundwaterBearingCorrectionWith` uses `unit_weight_water`. See `go/README.md`.
+Go: `geotech.DefaultSettings()` gives the defaults. `s.ApplyYAML(text)`, `s.ApplyEnvText(text)` and `s.ApplyEnvVar(name, value)` read config text (the program reads the file and the environment), `geotech.SettingsFromYAML(text)` makes settings from text, `s.Get`, `s.Set`, `s.SetFraction` and `s.SetNamed` change one key, `s.YAML()` writes the settings, `s.Fingerprint()` identifies them and `geotech.Info()` describes them. No wall function uses a setting. A function takes the settings in its `With` form (and the `U` and `Propagate` forms of a function that uses a setting). Go has no global default to set: pass the settings you want. `TerzaghiBearingCapacityWith` uses `local_shear_fraction` and `GroundwaterBearingCorrectionWith` uses `unit_weight_water`. See `go/README.md`.
 
 ## MATLAB and GNU Octave
 
@@ -185,3 +185,10 @@ defaults, `settings_from_file(path)` reads a `.yml` file, `settings_from_env()` 
 `settings_set(s, key, value, std_dev)` changes a number and `settings(s)` makes `s` the default. A function takes the
 option `'settings', s` for one call. `settings_yaml(s)` writes the settings and `settings_describe(s)` describes
 them. The C library parses the text; the package opens the file. See matlab/README.md.
+
+## COBOL
+
+The COBOL package (`cobol/`) has the same settings. A program calls `rm_geotech_settings_default`,
+`_set`, `_get`, `_apply_yaml`, `_apply_env_text`, `_apply_env_var`, `_yaml` and `_info` of the C library
+with the settings block `GT-SETTINGS-BUF`; the parser is the one of the C library. The cases of
+`spec/config_cases.tsv` give the same results as in the other languages. See cobol/README.md.
