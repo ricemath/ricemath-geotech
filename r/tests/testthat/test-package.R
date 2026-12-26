@@ -128,8 +128,8 @@ test_that("RICEMATH_CONFIG and RICEMATH_GEOTECH_* are read when the package load
 test_that("the example of r/README.md prints the output of the page", {
   text <- paste(readLines(file.path(root, "r", "README.md"), encoding = "UTF-8"), collapse = "\n")
   expect_true(grepl("<!-- user-page -->", text, fixed = TRUE))
-  code <- sub("^.*<!-- example -->\n```r\n(.*?)\n```\n.*$", "\\1", text, perl = TRUE)
-  want <- sub("^.*<!-- output -->\n```text\n(.*?)\n```.*$", "\\1", text, perl = TRUE)
+  code <- sub("(?s)^.*<!-- example -->\n```r\n(.*?)\n```\n.*$", "\\1", text, perl = TRUE)
+  want <- sub("(?s)^.*<!-- output -->\n```text\n(.*?)\n```.*$", "\\1", text, perl = TRUE)
   got <- paste(capture.output(eval(parse(text = code), envir = new.env())), collapse = "\n")
   expect_identical(got, want)
 })
