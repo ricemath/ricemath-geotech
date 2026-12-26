@@ -12,7 +12,8 @@ package Ricemath_Geotech is
    package Names is new Ada.Strings.Bounded.Generic_Bounded_Length (Max => 64);
 
    --  Ok, or the kind of error. Out_Of_Range and Not_Finite are errors of the plain call.
-   type Status_Kind is (Ok, Out_Of_Range, Not_Finite, Bad_Std_Dev, Bad_Correlation, Bad_Setting);
+   type Status_Kind is (Ok, Out_Of_Range, Not_Finite, Bad_Std_Dev, Bad_Correlation, Bad_Setting,
+      Unavailable);
 
    --  The result of a plain call: the status, the name of the argument at fault and the value.
    type Result is record
@@ -49,7 +50,7 @@ package Ricemath_Geotech is
       Warning_Input : Names.Bounded_String := Names.Null_Bounded_String;
    end record;
 
-   Max_Inputs : constant := 4;
+   Max_Inputs : constant := 7;
    type Gradient_Array is array (1 .. Max_Inputs) of Real;
 
    --  The result of a _u or _propagate call. Gradient has one entry for each input.
