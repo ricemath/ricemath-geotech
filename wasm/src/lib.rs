@@ -7,7 +7,11 @@
 //! not match the block gives an error status and never a trap.
 //! `unsafe` is only at this boundary and each use has a `// SAFETY:` comment.
 // `rm_wasm_free` only frees a pointer that the registry holds, so a wrong pointer is a status.
-#![expect(clippy::missing_safety_doc, clippy::not_unsafe_ptr_arg_deref, reason = "kept from the earlier code: the lint fires and the result does not change")]
+#![expect(
+    clippy::missing_safety_doc,
+    clippy::not_unsafe_ptr_arg_deref,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)]
 
 // Link the C library: its exports are the exports of this module.
 pub use ricemath_geotech_capi::*;

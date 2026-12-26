@@ -36,7 +36,10 @@ unsafe fn report_u(
 }
 
 /// The shared body of each `_propagate` export: read the arrays, call, write the result and the gradient.
-#[expect(clippy::too_many_arguments, reason = "kept from the earlier code: the lint fires and the result does not change")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)]
 unsafe fn propagate_call<const N: usize>(
     values: *const f64,
     std_devs: *const f64,

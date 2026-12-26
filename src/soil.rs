@@ -7,7 +7,10 @@
 //! `_u` and `_propagate`. A function with a slice input has the plain and `_with` forms only, because the
 //! length of its input is not known at compile time. The derivatives are exact formulas.
 
-#![expect(clippy::indexing_slicing, reason = "numeric code: the indices are bounded by the loop limits and the checked lengths")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
+)]
 #![expect(
     clippy::many_single_char_names,
     clippy::trivially_copy_pass_by_ref,

@@ -4,14 +4,15 @@
 //! and `_propagate` give exact derivatives (forward-mode differentiation of the formula). No function of
 //! this module uses a setting, so there are no `_with` forms.
 
-#![expect(clippy::indexing_slicing, reason = "numeric code: the indices are bounded by the loop limits and the checked lengths")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
+)]
 #![expect(
     clippy::many_single_char_names,
-    clippy::similar_names,
     clippy::too_many_arguments,
     clippy::needless_range_loop,
     clippy::cast_precision_loss,
-    clippy::doc_markdown,
     clippy::suboptimal_flops,
     clippy::neg_cmp_op_on_partial_ord,
     dead_code,

@@ -3,7 +3,10 @@
 //! One scanner for each form gives lines of `key = value`; one function applies them using the table of keys in
 //! the module `settings`. Nothing here allocates memory.
 
-#![expect(clippy::indexing_slicing, reason = "numeric code: the indices are bounded by the loop limits and the checked lengths")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
+)]
 use crate::settings::{MAX_ENTRIES, NUMS, Resolved, SETS, Settings, resolve};
 use crate::uncertain::Measured;
 use core::fmt::{self, Write};
@@ -89,7 +92,7 @@ impl fmt::Display for ConfigError {
 }
 
 #[cfg(feature = "std")]
-impl std::error::Error for ConfigError {}
+impl core::error::Error for ConfigError {}
 
 /// One `key = value` pair of the text. `key` is the full key; the spans are byte ranges in the text.
 struct Item<'a> {
@@ -270,7 +273,10 @@ impl YamlState<'_> {
     }
 }
 
-#[expect(clippy::too_many_lines, reason = "kept from the earlier code: the lint fires and the result does not change")] // one pass over the lines; the state is in `YamlState`
+#[expect(
+    clippy::too_many_lines,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)] // one pass over the lines; the state is in `YamlState`
 fn scan_yaml(text: &str, sink: Sink<'_>) -> Result<(), ConfigError> {
     let mut st = YamlState {
         place: Where::Nowhere,

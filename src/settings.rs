@@ -1,6 +1,9 @@
 //! Settings: cited constants that the user can change (`spec/settings.md`).
 
-#![expect(clippy::indexing_slicing, reason = "numeric code: the indices are bounded by the loop limits and the checked lengths")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
+)]
 use crate::config::{ConfigError, ConfigErrorKind};
 use crate::uncertain::Measured;
 

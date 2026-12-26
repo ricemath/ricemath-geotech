@@ -1,6 +1,9 @@
 //! Exact numbers: a fraction of two integers is rounded to `f64` one time only (see `spec/exact.md`).
 
-#![expect(clippy::indexing_slicing, reason = "numeric code: the indices are bounded by the loop limits and the checked lengths")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
+)]
 /// The largest size of a numerator or a denominator: 2^53. An integer of this size is exact in `f64`.
 const LIMIT: i64 = 1 << 53;
 
@@ -15,7 +18,10 @@ const LIMIT: i64 = 1 << 53;
 /// assert_eq!(fraction(i64::MIN, 1), None);
 /// ```
 #[must_use]
-#[expect(clippy::cast_precision_loss, reason = "kept from the earlier code: the lint fires and the result does not change")] // both parts are at most 2^53 in size: the conversions are exact
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)] // both parts are at most 2^53 in size: the conversions are exact
 pub const fn fraction(num: i64, den: i64) -> Option<f64> {
     if den < 1 || den > LIMIT || num > LIMIT || num < -LIMIT {
         None
@@ -25,7 +31,11 @@ pub const fn fraction(num: i64, den: i64) -> Option<f64> {
 }
 
 /// The same value as [`fraction`] for a `const` item. A fraction that `fraction` refuses stops the build.
-#[expect(dead_code, reason = "kept from the earlier code: the lint fires and the result does not change")] // the first functions of the library use it in `const` items
+// the first functions of the library use it in `const` items
+#[expect(
+    clippy::panic,
+    reason = "a refused fraction in a `const` item stops the build: the call sites are fixed numbers"
+)]
 pub(crate) const fn ratio(num: i64, den: i64) -> f64 {
     match fraction(num, den) {
         Some(v) => v,

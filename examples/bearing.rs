@@ -1,5 +1,8 @@
 //! A strip footing on sand by the three methods, with the uncertainty of the Meyerhof result.
-#![expect(clippy::many_single_char_names, reason = "kept from the earlier code: the lint fires and the result does not change")]
+#![expect(
+    clippy::many_single_char_names,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
+)]
 use ricemath_geotech::bearing::{
     TerzaghiShape, hansen_bearing_capacity, meyerhof_bearing_capacity, meyerhof_bearing_capacity_u,
     terzaghi_bearing_capacity,
