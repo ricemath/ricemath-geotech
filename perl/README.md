@@ -85,8 +85,8 @@ The library parses the text. The package does not parse it a second time.
 ## Functions
 
 Each function takes plain numbers in SI units. A function with a result of more than one number gives a hash with
-one key for each number. The option hash goes last. A function that does not use a plain number for each input
-(a list of layers, a list of slices or a text) is not in this version.
+one key for each number. The option hash goes last. The functions with a list of layers, a list of slices, a
+text or a choice are in the second table below.
 
 <!-- functions -->
 | Function | Arguments | Units | Uncertain form | What it does |
@@ -168,6 +168,36 @@ one key for each number. The option hash goes last. A function that does not use
 | `magnitude_scaling_factor` | m, n | dimensionless | yes | Magnitude scaling factor (M/7.5)^n |
 | `liquefaction_safety` | crr75, msf, csr | dimensionless | yes | Factor of safety against liquefaction crr75 msf / csr |
 <!-- /functions -->
+
+### Functions with lists, slices, texts and records
+
+A list of layers or slices is one array reference for each column, in the order of the table. The arrays have
+the same length and at least one element; if not, the call throws a `Math::RiceMath::Geotech::Error` (kind
+`Length` or `OutOfRange`). A choice is a text. The result of more than one number is a hash with one key for each
+number. The option hash goes last.
+
+| Function | Inputs | Units | Result |
+| --- | --- | --- | --- |
+| `layered_vertical_stress` | `\@thickness`, `\@unit_weight`, water_depth, z; option `settings` | m, N/m3, m, m | hash: total, pore, effective (Pa) |
+| `equivalent_permeability` | `\@thickness`, `\@k` | m, m/s | hash: along, across (m/s) |
+| `rankine_lateral_force` | k, gamma, h, c, surcharge, active (1 active, 0 passive) | -, N/m3, m, Pa, Pa | hash: top_pressure, bottom_pressure (Pa), force_kept, force_cut (N/m), arm_kept, arm_cut (m; undef when not defined) |
+| `retaining_wall_stability` | `\@vertical`, `\@horizontal`, `\@arm_x`, `\@arm_y`, b, base_friction, adhesion, passive | N/m, m, rad, Pa, N/m | hash: vertical, horizontal, resisting_moment, overturning_moment, overturning, sliding, eccentricity, q_max, q_min |
+| `terzaghi_bearing_capacity` | c, q, gamma, b, phi; options `shape` (`continuous`, `square`, `circular`), `local_shear`, `settings`, `calibration` (key of a table, for example `ufc_table_5_2`), `std_dev`, `correlation` | Pa, Pa, N/m3, m, rad | hash: q_ult, term_c, term_q, term_g, nc, nq, ng, pc, pq, pg; with `std_dev` an uncertain object for q_ult |
+| `fellenius_slices` | `\@weight`, `\@width`, `\@alpha`, `\@u`, `\@c`, `\@phi` | N/m, m, rad, Pa, Pa, rad | safety factor |
+| `bishop_simplified_slices` | the six slice arrays; options `max_iterations` (50), `tolerance` (1e-9) | as above | hash: factor, iterations, converged, low_m_a |
+| `circle_slices` | height, beta, xc, yc, radius, x_left, x_right, gamma, c, phi, ru, n | m, rad, N/m3, Pa | hash of six arrays (the slice columns) |
+| `pile_total_capacity` | `\@side`, tip | N | total capacity (N) |
+| `magnitude_scaling_factor_set` | m, key (`nceer_msf_lower`, `nceer_msf_upper`) | - | factor |
+
+The `_batch` calls of the C library are not in the package: call the function in a loop.
+
+```perl
+use Math::RiceMath::Geotech qw(circle_slices fellenius_slices bishop_simplified_slices);
+my $s = circle_slices(5.0, 0.5, 2.0, 8.0, 8.0, -2.0, 6.0, 18000.0, 5000.0, 0.5, 0.0, 6);
+my @cols = @{$s}{qw(weight width alpha u c phi)};
+my $ordinary = fellenius_slices(@cols);
+my $bishop   = bishop_simplified_slices(@cols)->{factor};
+```
 
 ## Release notes
 

@@ -4,6 +4,7 @@ README.md
 .perlcriticrc
 .perltidyrc
 lib/Math/RiceMath/Geotech.pm
+lib/Math/RiceMath/Geotech/Arrays.pm
 lib/Math/RiceMath/Geotech/Error.pm
 lib/Math/RiceMath/Geotech/Functions.pm
 lib/Math/RiceMath/Geotech/Native.pm
@@ -18,3 +19,4 @@ t/05-coverage.t
 t/06-perlcritic.t
 t/lib_path.pl
 t/07-readme.t
+t/08-arrays.t
