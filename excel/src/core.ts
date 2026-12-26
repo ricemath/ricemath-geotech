@@ -2,7 +2,7 @@
 // shape the result and map each error to #VALUE! or #NUM!.
 import * as g from "./geotech.mjs";
 import type { WasmSource } from "./geotech.mjs";
-import type { Arg, ArgDef, FunctionDef, Out } from "./types.ts";
+import type { Arg, ArgDef, Cell, FunctionDef, Out } from "./types.ts";
 
 type Fn = (...args: unknown[]) => unknown;
 const lib = g as unknown as Record<string, Fn>;
@@ -51,7 +51,7 @@ const bad = (message: string): ExcelError => new ExcelError("invalidValue", mess
 
 // ---- arguments ----
 const omitted = (v: Arg): boolean => v === undefined || v === null || v === "";
-const isMatrix = (v: Arg): v is Arg[][] & unknown[][] => Array.isArray(v);
+const isMatrix = (v: Arg): v is Cell[][] => Array.isArray(v);
 
 function toNumber(name: string, v: Arg): number {
   if (typeof v !== "number") throw bad(`argument ${name} must be a number`);
