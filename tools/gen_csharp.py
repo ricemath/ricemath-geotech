@@ -126,7 +126,7 @@ def emit_native(funcs):
     return "\n".join(o) + "\n"
 
 
-def wrapper(name, params, doc):
+def wrapper(name, params, doc, sizes):
     """One method of `Geotech`, or None for a call written by hand."""
     if name.startswith("settings_"):
         return None
@@ -252,6 +252,10 @@ def wrapper(name, params, doc):
         else:
             raise SystemExit(f"gen_csharp: cannot wrap {name}: {t} {n}")
     if "values" in names and "std_devs" in names:
+        k = sizes[name[: -len("_propagate")]]
+        pre.insert(0, f'if (values.Length != {k}) throw new GeotechException(ErrorKind.Length, "values", "needs {k} numbers");')
+        if "correlation" in names:
+            pre.insert(1, f'if (correlation != null && correlation.Length != {k * k}) throw new GeotechException(ErrorKind.Length, "correlation", "needs {k * k} numbers or null");')
         pre.insert(0, 'if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");')
     if needs_settings:
         if settings_required:
@@ -298,8 +302,9 @@ def wrapper(name, params, doc):
 
 def emit_geotech(funcs):
     o = [FIRST, "namespace Ricemath.Geotech;", "", "public static unsafe partial class Geotech", "{"]
+    sizes = {n[:-2]: sum(1 for t, _ in p if t == "rm_geotech_measured") for n, _, p, _ in funcs if n.endswith("_u")}
     for name, ret, params, doc in funcs:
-        w = wrapper(name, params, doc)
+        w = wrapper(name, params, doc, sizes)
         if w:
             o.append(w)
     o.append("}")

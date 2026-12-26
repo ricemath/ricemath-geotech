@@ -399,6 +399,8 @@ public static unsafe partial class Geotech
     public static Uncertain TerzaghiBearingCapacityPropagate(double[] values, double[] stdDevs, Shape shape, bool localShear, double[]? correlation = null, double[]? gradient = null, Settings? settings = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 5) throw new GeotechException(ErrorKind.Length, "values", "needs 5 numbers");
+        if (correlation != null && correlation.Length != 25) throw new GeotechException(ErrorKind.Length, "correlation", "needs 25 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1372,6 +1374,8 @@ public static unsafe partial class Geotech
     public static Uncertain VoidRatioFromPorosityPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 1) throw new GeotechException(ErrorKind.Length, "values", "needs 1 numbers");
+        if (correlation != null && correlation.Length != 1) throw new GeotechException(ErrorKind.Length, "correlation", "needs 1 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1408,6 +1412,8 @@ public static unsafe partial class Geotech
     public static Uncertain PorosityFromVoidRatioPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 1) throw new GeotechException(ErrorKind.Length, "values", "needs 1 numbers");
+        if (correlation != null && correlation.Length != 1) throw new GeotechException(ErrorKind.Length, "correlation", "needs 1 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1444,6 +1450,8 @@ public static unsafe partial class Geotech
     public static Uncertain VoidRatioFromVolumesPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1480,6 +1488,8 @@ public static unsafe partial class Geotech
     public static Uncertain PorosityFromVolumesPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1516,6 +1526,8 @@ public static unsafe partial class Geotech
     public static Uncertain DegreeOfSaturationPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1552,6 +1564,8 @@ public static unsafe partial class Geotech
     public static Uncertain WaterContentPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1588,6 +1602,8 @@ public static unsafe partial class Geotech
     public static Uncertain SaturationFromWaterContentPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1624,6 +1640,8 @@ public static unsafe partial class Geotech
     public static Uncertain RelativeDensityPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1660,6 +1678,8 @@ public static unsafe partial class Geotech
     public static Uncertain EffectiveVerticalStressPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1696,6 +1716,8 @@ public static unsafe partial class Geotech
     public static Uncertain DarcyVelocityPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1732,6 +1754,8 @@ public static unsafe partial class Geotech
     public static Uncertain DarcyFlowPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1768,6 +1792,8 @@ public static unsafe partial class Geotech
     public static Uncertain SeepageVelocityPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1804,6 +1830,8 @@ public static unsafe partial class Geotech
     public static Uncertain CriticalHydraulicGradientPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1840,6 +1868,8 @@ public static unsafe partial class Geotech
     public static Uncertain ExitGradientSafetyPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1876,6 +1906,8 @@ public static unsafe partial class Geotech
     public static Uncertain MohrCoulombShearStrengthPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1912,6 +1944,8 @@ public static unsafe partial class Geotech
     public static Uncertain MohrCoulombSafetyPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1948,6 +1982,8 @@ public static unsafe partial class Geotech
     public static Uncertain RankineKaPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -1984,6 +2020,8 @@ public static unsafe partial class Geotech
     public static Uncertain RankineKpPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2020,6 +2058,8 @@ public static unsafe partial class Geotech
     public static Uncertain RankineTensionCrackDepthPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2056,6 +2096,8 @@ public static unsafe partial class Geotech
     public static Uncertain CoulombKaPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2092,6 +2134,8 @@ public static unsafe partial class Geotech
     public static Uncertain CoulombKpPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2128,6 +2172,8 @@ public static unsafe partial class Geotech
     public static Uncertain AtRestCoefficientPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2164,6 +2210,8 @@ public static unsafe partial class Geotech
     public static Uncertain MononobeOkabeKaPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 6) throw new GeotechException(ErrorKind.Length, "values", "needs 6 numbers");
+        if (correlation != null && correlation.Length != 36) throw new GeotechException(ErrorKind.Length, "correlation", "needs 36 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2200,6 +2248,8 @@ public static unsafe partial class Geotech
     public static Uncertain MononobeOkabeKpPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 6) throw new GeotechException(ErrorKind.Length, "values", "needs 6 numbers");
+        if (correlation != null && correlation.Length != 36) throw new GeotechException(ErrorKind.Length, "correlation", "needs 36 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2236,6 +2286,8 @@ public static unsafe partial class Geotech
     public static Uncertain MononobeOkabeForcePropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 8) throw new GeotechException(ErrorKind.Length, "values", "needs 8 numbers");
+        if (correlation != null && correlation.Length != 64) throw new GeotechException(ErrorKind.Length, "correlation", "needs 64 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2272,6 +2324,8 @@ public static unsafe partial class Geotech
     public static Uncertain OverturningSafetyFactorPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2308,6 +2362,8 @@ public static unsafe partial class Geotech
     public static Uncertain SlidingSafetyFactorPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 6) throw new GeotechException(ErrorKind.Length, "values", "needs 6 numbers");
+        if (correlation != null && correlation.Length != 36) throw new GeotechException(ErrorKind.Length, "correlation", "needs 36 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2344,6 +2400,8 @@ public static unsafe partial class Geotech
     public static Uncertain EccentricityPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2380,6 +2438,8 @@ public static unsafe partial class Geotech
     public static Uncertain BasePressureMaxPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2416,6 +2476,8 @@ public static unsafe partial class Geotech
     public static Uncertain BasePressureMinPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2452,6 +2514,8 @@ public static unsafe partial class Geotech
     public static Uncertain PointLoadStressPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2488,6 +2552,8 @@ public static unsafe partial class Geotech
     public static Uncertain LineLoadStressPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2524,6 +2590,8 @@ public static unsafe partial class Geotech
     public static Uncertain StripLoadStressPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2560,6 +2628,8 @@ public static unsafe partial class Geotech
     public static Uncertain CircularLoadStressPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2596,6 +2666,8 @@ public static unsafe partial class Geotech
     public static Uncertain CircularLoadStressAtPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2632,6 +2704,8 @@ public static unsafe partial class Geotech
     public static Uncertain RectangularCornerStressPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2668,6 +2742,8 @@ public static unsafe partial class Geotech
     public static Uncertain RectangularLoadStressPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 6) throw new GeotechException(ErrorKind.Length, "values", "needs 6 numbers");
+        if (correlation != null && correlation.Length != 36) throw new GeotechException(ErrorKind.Length, "correlation", "needs 36 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2704,6 +2780,8 @@ public static unsafe partial class Geotech
     public static Uncertain PrimaryConsolidationSettlementPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 7) throw new GeotechException(ErrorKind.Length, "values", "needs 7 numbers");
+        if (correlation != null && correlation.Length != 49) throw new GeotechException(ErrorKind.Length, "correlation", "needs 49 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2740,6 +2818,8 @@ public static unsafe partial class Geotech
     public static Uncertain ConsolidationTimeFactorPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2776,6 +2856,8 @@ public static unsafe partial class Geotech
     public static Uncertain DegreeOfConsolidationPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 1) throw new GeotechException(ErrorKind.Length, "values", "needs 1 numbers");
+        if (correlation != null && correlation.Length != 1) throw new GeotechException(ErrorKind.Length, "correlation", "needs 1 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2812,6 +2894,8 @@ public static unsafe partial class Geotech
     public static Uncertain TimeFactorFromDegreePropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 1) throw new GeotechException(ErrorKind.Length, "values", "needs 1 numbers");
+        if (correlation != null && correlation.Length != 1) throw new GeotechException(ErrorKind.Length, "correlation", "needs 1 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2848,6 +2932,8 @@ public static unsafe partial class Geotech
     public static Uncertain DegreeOfConsolidationAtDepthPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2884,6 +2970,8 @@ public static unsafe partial class Geotech
     public static Uncertain DegreeOfConsolidationHandPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 1) throw new GeotechException(ErrorKind.Length, "values", "needs 1 numbers");
+        if (correlation != null && correlation.Length != 1) throw new GeotechException(ErrorKind.Length, "correlation", "needs 1 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2920,6 +3008,8 @@ public static unsafe partial class Geotech
     public static Uncertain ImmediateElasticSettlementPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 5) throw new GeotechException(ErrorKind.Length, "values", "needs 5 numbers");
+        if (correlation != null && correlation.Length != 25) throw new GeotechException(ErrorKind.Length, "correlation", "needs 25 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2956,6 +3046,8 @@ public static unsafe partial class Geotech
     public static Uncertain CornerInfluenceFactorPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 1) throw new GeotechException(ErrorKind.Length, "values", "needs 1 numbers");
+        if (correlation != null && correlation.Length != 1) throw new GeotechException(ErrorKind.Length, "correlation", "needs 1 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -2992,6 +3084,8 @@ public static unsafe partial class Geotech
     public static Uncertain CentreInfluenceFactorPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 1) throw new GeotechException(ErrorKind.Length, "values", "needs 1 numbers");
+        if (correlation != null && correlation.Length != 1) throw new GeotechException(ErrorKind.Length, "correlation", "needs 1 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3028,6 +3122,8 @@ public static unsafe partial class Geotech
     public static Uncertain SecondaryCompressionSettlementPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 5) throw new GeotechException(ErrorKind.Length, "values", "needs 5 numbers");
+        if (correlation != null && correlation.Length != 25) throw new GeotechException(ErrorKind.Length, "correlation", "needs 25 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3064,6 +3160,8 @@ public static unsafe partial class Geotech
     public static Uncertain InfiniteSlopeSafetyPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 5) throw new GeotechException(ErrorKind.Length, "values", "needs 5 numbers");
+        if (correlation != null && correlation.Length != 25) throw new GeotechException(ErrorKind.Length, "correlation", "needs 25 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3100,6 +3198,8 @@ public static unsafe partial class Geotech
     public static Uncertain InfiniteSlopeSafetyWaterPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 8) throw new GeotechException(ErrorKind.Length, "values", "needs 8 numbers");
+        if (correlation != null && correlation.Length != 64) throw new GeotechException(ErrorKind.Length, "correlation", "needs 64 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3136,6 +3236,8 @@ public static unsafe partial class Geotech
     public static Uncertain PileAlphaSidePropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3172,6 +3274,8 @@ public static unsafe partial class Geotech
     public static Uncertain PileBetaPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3208,6 +3312,8 @@ public static unsafe partial class Geotech
     public static Uncertain PileBetaSidePropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3244,6 +3350,8 @@ public static unsafe partial class Geotech
     public static Uncertain PileTipPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 5) throw new GeotechException(ErrorKind.Length, "values", "needs 5 numbers");
+        if (correlation != null && correlation.Length != 25) throw new GeotechException(ErrorKind.Length, "correlation", "needs 25 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3280,6 +3388,8 @@ public static unsafe partial class Geotech
     public static Uncertain PileAllowableLoadPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3316,6 +3426,8 @@ public static unsafe partial class Geotech
     public static Uncertain PileAlphaTransitionPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3352,6 +3464,8 @@ public static unsafe partial class Geotech
     public static Uncertain PileBlockCapacityPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 5) throw new GeotechException(ErrorKind.Length, "values", "needs 5 numbers");
+        if (correlation != null && correlation.Length != 25) throw new GeotechException(ErrorKind.Length, "correlation", "needs 25 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3388,6 +3502,8 @@ public static unsafe partial class Geotech
     public static Uncertain PileGroupCapacityPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3424,6 +3540,8 @@ public static unsafe partial class Geotech
     public static Uncertain MagnitudeScalingFactorPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3460,6 +3578,8 @@ public static unsafe partial class Geotech
     public static Uncertain LiquefactionSafetyPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3496,6 +3616,8 @@ public static unsafe partial class Geotech
     public static Uncertain MeyerhofBearingCapacityPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 8) throw new GeotechException(ErrorKind.Length, "values", "needs 8 numbers");
+        if (correlation != null && correlation.Length != 64) throw new GeotechException(ErrorKind.Length, "correlation", "needs 64 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3532,6 +3654,8 @@ public static unsafe partial class Geotech
     public static Uncertain HansenBearingCapacityPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 12) throw new GeotechException(ErrorKind.Length, "values", "needs 12 numbers");
+        if (correlation != null && correlation.Length != 144) throw new GeotechException(ErrorKind.Length, "correlation", "needs 144 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3568,6 +3692,8 @@ public static unsafe partial class Geotech
     public static Uncertain GeneralBearingCapacityPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 10) throw new GeotechException(ErrorKind.Length, "values", "needs 10 numbers");
+        if (correlation != null && correlation.Length != 100) throw new GeotechException(ErrorKind.Length, "correlation", "needs 100 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3604,6 +3730,8 @@ public static unsafe partial class Geotech
     public static Uncertain GrossFactorOfSafetyPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3640,6 +3768,8 @@ public static unsafe partial class Geotech
     public static Uncertain NetFactorOfSafetyPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3679,6 +3809,8 @@ public static unsafe partial class Geotech
     public static Uncertain UnitWeightDryPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null, Settings? settings = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3721,6 +3853,8 @@ public static unsafe partial class Geotech
     public static Uncertain UnitWeightMoistPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null, Settings? settings = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 3) throw new GeotechException(ErrorKind.Length, "values", "needs 3 numbers");
+        if (correlation != null && correlation.Length != 9) throw new GeotechException(ErrorKind.Length, "correlation", "needs 9 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3763,6 +3897,8 @@ public static unsafe partial class Geotech
     public static Uncertain UnitWeightSaturatedPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null, Settings? settings = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3805,6 +3941,8 @@ public static unsafe partial class Geotech
     public static Uncertain UnitWeightBuoyantPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null, Settings? settings = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 2) throw new GeotechException(ErrorKind.Length, "values", "needs 2 numbers");
+        if (correlation != null && correlation.Length != 4) throw new GeotechException(ErrorKind.Length, "correlation", "needs 4 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;
@@ -3858,6 +3996,8 @@ public static unsafe partial class Geotech
     public static Uncertain CyclicStressRatioPropagate(double[] values, double[] stdDevs, double[]? correlation = null, double[]? gradient = null)
     {
         if (stdDevs.Length != values.Length) throw new GeotechException(ErrorKind.Length, "std_devs", "length differs from values");
+        if (values.Length != 4) throw new GeotechException(ErrorKind.Length, "values", "needs 4 numbers");
+        if (correlation != null && correlation.Length != 16) throw new GeotechException(ErrorKind.Length, "correlation", "needs 16 numbers or null");
         NativeUncertain result = default;
         if (gradient != null && gradient.Length != values.Length) throw new GeotechException(ErrorKind.Length, "gradient", "length differs from values");
         NativeDetail detail = default;

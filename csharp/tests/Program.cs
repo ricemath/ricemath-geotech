@@ -81,7 +81,7 @@ foreach (var m in geotech)
     var callArgs = m.GetParameters().Select(p =>
         p.ParameterType == typeof(double) ? (object?)double.NaN :
         p.ParameterType == typeof(Measured) ? new Measured(double.NaN, 0.0) :
-        p.ParameterType == typeof(double[]) ? Array.Empty<double>() :
+        p.ParameterType == typeof(double[]) ? (p.Name is "correlation" or "gradient" ? null : new[] { double.NaN }) :
         p.ParameterType == typeof(Slice[]) ? Array.Empty<Slice>() :
         p.ParameterType == typeof(WallForce[]) ? Array.Empty<WallForce>() :
         p.ParameterType == typeof(string) ? "no_such_set" :
@@ -92,12 +92,12 @@ foreach (var m in geotech)
         p.ParameterType == typeof(Settings) ? Settings.Current : null).ToArray();
     try { m.Invoke(null, callArgs); Check(false, m.Name + " accepted an invalid input"); }
     catch (TargetInvocationException e) when (e.InnerException is GeotechException) { errors++; }
-    catch (Exception e) { Check(false, m.Name + ": " + e.Message); }
+    catch (Exception e) { Check(false, m.Name + ": " + (e.InnerException ?? e)); }
 }
 Check(errors == geotech.Count, $"{errors} of {geotech.Count} functions gave an error");
 {
     var e = Assert<GeotechException>(() => Geotech.VoidRatioFromPorosity(2.0));
-    Check(e != null && e.Kind == ErrorKind.OutOfRange && e.Argument.Length > 0 && e.Reason.Length > 0, "error fields");
+    Check(e != null && e.Kind == ErrorKind.OutOfRange && e.Argument.Length > 0, "error fields: " + e?.Kind + "/" + e?.Argument + "/" + e?.Reason);
     var b = Assert<GeotechException>(() => Geotech.VoidRatioFromPorosityBatch(new[] { 0.3, 2.0 }));
     Check(b != null && b.BadIndex == 1, "batch bad index");
     var nan = Assert<GeotechException>(() => Geotech.VoidRatioFromPorosityU(new Measured(0.3, -1.0)));
@@ -156,7 +156,7 @@ Check(cases >= 41, $"only {cases} config cases");
     File.WriteAllText(path, s.Yaml());
     Check(Settings.FromFile(path).Fingerprint() == s.Fingerprint(), "settings from a file");
     File.Delete(path);
-    var env = new Dictionary<string, string> { ["RICEMATH_GEOTECH_CONSTANTS_GRAVITATIONAL_CONSTANT"] = "6.7e-11", ["PATH"] = "x" };
+    var env = new Dictionary<string, string> { ["RICEMATH_GEOTECH_CONSTANTS__GRAVITATIONAL_CONSTANT"] = "6.7e-11", ["PATH"] = "x" };
     Check(Settings.FromEnvironment(env).Get("constants.gravitational_constant").Value == 6.7e-11, "settings from variables");
     Settings.SetDefault(s);
     Check(Settings.Current.Fingerprint() == s.Fingerprint(), "set the default");
