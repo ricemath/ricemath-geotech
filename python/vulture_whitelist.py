@@ -1,32 +1,32 @@
+"""Public result fields and enum members that vulture cannot see used."""
 # ruff: noqa
-# Public result fields and enum members read by callers; vulture sees no use here.
-from types import SimpleNamespace
+from typing import Any
 
-_w = SimpleNamespace()
-_w.CIRCULAR
-_w.dry
-_w.moist
-_w.saturated
-_w.buoyant
-_w.outside_limits
-_w.velocity
-_w.flow
-_w.kp
-_w.term_c
-_w.term_q
-_w.term_g
-_w.weight
-_w.width
-_w.arm_x
-_w.arm_y
-_w.overturning
-_w.sliding
-_w.q_max
-_w.q_min
-_w.NEAR_LIMIT
-_w.OUTSIDE_CALIBRATION
-_w.input
-_w.warning
-_w.index
-_w.args
-_w.__doc__
+_: Any = type("_", (), {})()
+_.CIRCULAR
+_.dry
+_.moist
+_.saturated
+_.buoyant
+_.outside_limits
+_.velocity
+_.flow
+_.kp
+_.term_c
+_.term_q
+_.term_g
+_.weight
+_.width
+_.arm_x
+_.arm_y
+_.overturning
+_.sliding
+_.q_max
+_.q_min
+_.NEAR_LIMIT
+_.OUTSIDE_CALIBRATION
+_.input
+_.warning
+_.index
+_.args
+_.__doc__
