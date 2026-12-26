@@ -78,6 +78,16 @@ fi
 tsc -p wasm/js/tsconfig.json
 node wasm/js/tests/api.test.mjs
 node wasm/js/tests/readme.test.mjs
+echo "== Excel (Office.js) package: generated files, types (tsc strict), eslint, Node tests, user page"
+python3 tools/gen_excel.py --check
+if ! command -v eslint >/dev/null 2>&1; then
+    echo "gate: missing tool: eslint" >&2
+    exit 1
+fi
+tsc -p excel/tsconfig.json
+eslint --no-eslintrc -c excel/.eslintrc.json excel/src/node.mjs excel/src/geotech.mjs excel/tests/functions.test.mjs excel/tests/readme.test.mjs
+node --no-warnings excel/tests/functions.test.mjs
+node --no-warnings excel/tests/readme.test.mjs
 echo "== microcontroller: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
