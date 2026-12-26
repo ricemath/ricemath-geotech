@@ -94,6 +94,27 @@ eslint --no-eslintrc -c excel/.eslintrc.json excel/src/node.mjs excel/src/geotec
 node --no-warnings excel/tests/functions.test.mjs
 node --no-warnings excel/tests/readme.test.mjs
 
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH="$HOME/perl5/bin:$PATH"
+echo "== Perl package Math::RiceMath::Geotech: generated file, perltidy, perlcritic, prove"
+python3 -I tools/gen_perl.py --check
+for tool in perl prove perlcritic perltidy; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool (Perl)" >&2
+        exit 1
+    fi
+done
+if ! perl -MFFI::Platypus -e 'exit 0' >/dev/null 2>&1; then
+    echo "gate: missing Perl module: FFI::Platypus" >&2
+    exit 1
+fi
+perl_hand="perl/Makefile.PL perl/lib/Math/RiceMath/Geotech.pm perl/lib/Math/RiceMath/Geotech/Error.pm perl/lib/Math/RiceMath/Geotech/Native.pm perl/lib/Math/RiceMath/Geotech/Settings.pm perl/lib/Math/RiceMath/Geotech/Uncertain.pm perl/t/*.t perl/t/lib_path.pl"
+for file in $perl_hand; do
+    perltidy --profile=perl/.perltidyrc -st "$file" | cmp -s - "$file" || { echo "gate: perltidy would change $file" >&2; exit 1; }
+done
+perlcritic --profile perl/.perlcriticrc --quiet perl/lib perl/Makefile.PL
+perlcritic --profile perl/.perlcriticrc --quiet --severity 5 perl/t
+prove -I perl/lib perl/t
 echo "== C#: format, build with warnings as errors, replay, header coverage, errors, threads, user page"
 if ! command -v dotnet >/dev/null 2>&1; then
     echo "gate: missing tool: dotnet (.NET SDK)" >&2

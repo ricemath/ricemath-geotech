@@ -145,6 +145,12 @@ settings file, or rows of key, value and standard deviation. `SETTINGS_DEFAULT()
 `SETTINGS_YAML(settings)` writes the settings as text and `SETTINGS_DESCRIBE(settings)` gives one row for each key.
 The parser is the one of the C library. See excel/README.md.
 
+## Perl
+
+The package `Math::RiceMath::Geotech` (perl/) has the same settings in the class
+`Math::RiceMath::Geotech::Settings`: `new`, `from_file`, `from_env`, `get`, `set`, `apply_yaml`, `apply_env_text`,
+`yaml`, `describe` and `set_default`. The C library parses the text. See perl/README.md.
+
 ## C#
 
 The assembly `Ricemath.Geotech` (csharp/) has the same settings. `new Settings()` gives the defaults;

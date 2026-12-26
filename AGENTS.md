@@ -67,6 +67,13 @@ The package reads no file and no environment. The user page `wasm/js/README.md` 
 after each change of an export; never edit these files. The gate checks them with `--check`, runs `tsc` (strict),
 eslint and the Node tests, and runs the formulas of the user page. A missing tool is an error.
 
+## The Perl package (perl/)
+
+`perl/` is the distribution `Math::RiceMath::Geotech` (not published) over the C library with FFI::Platypus.
+`tools/gen_perl.py` writes `perl/lib/Math/RiceMath/Geotech/Functions.pm` and the function list of `perl/README.md`
+from the C header: run it after each change of an export; never edit these parts. The gate runs perltidy, perlcritic
+and `prove`; a missing tool or module is an error. The user page `perl/README.md` has its example checked by `perl/t/07-readme.t`.
+
 ## The R package (r/)
 
 `r/` is the package `ricemathgeotech` (not published). `tools/gen_r.py` writes `r/src/generated.c`, `r/R/generated.R`,

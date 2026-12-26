@@ -134,6 +134,13 @@ package of `wasm/js/` (the WebAssembly build of this C library). `tools/gen_exce
 writes `excel/generated/` (the function table, `functions.json` and the manifest). The test
 `excel/tests/functions.test.mjs` reads this header and fails when a function has no Excel function.
 
+## Perl package
+
+`perl/` holds `Math::RiceMath::Geotech`, a package over this library with FFI::Platypus. The loader looks in
+`perl/native/` first, then in `target/release/` and `target/debug/` (a build from source). The package reads
+settings files and variables itself and gives the text to the parser of the C library. Functions with plain number
+inputs have a Perl function; uncertain results use the `_propagate` calls. See perl/README.md.
+
 ## C# package
 
 `csharp/` holds the assembly `Ricemath.Geotech`, a `LibraryImport` binding over this library. The loader reads

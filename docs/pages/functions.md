@@ -268,6 +268,11 @@ Each function above is an Excel function `RICEMATH.GEOTECH.<NAME IN CAPITALS>` (
 takes a standard deviation for each input and gives value, std_dev and note in one row; `_PROPAGATE` and `_BATCH`
 take ranges. The list with inputs, units and results is in `excel/README.md`.
 
+## Other languages
+
+The same functions are in Python (`python/README.md`), JavaScript (`wasm/js/README.md`), Excel (`excel/README.md`), Java (`java/README.md`) and Perl (`perl/README.md`).
+The Perl package has the functions with plain number inputs; its page lists them with their units.
+
 ## C#
 
 Each function above is a method of the static class `Geotech` in csharp/ with the name in PascalCase
