@@ -1,4 +1,8 @@
 //! Batch calls: bit-identical to the plain functions, lengths, bad elements, length errors.
+#![expect(
+    clippy::cognitive_complexity,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
 use ricemath_geotech::batch::*;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::{Error, soil};

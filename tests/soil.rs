@@ -13,7 +13,6 @@
     clippy::many_single_char_names,
     clippy::float_cmp,
     clippy::cast_precision_loss,
-    clippy::similar_names,
     clippy::too_many_lines,
     clippy::manual_midpoint,
     reason = "kept from the earlier code: the lint fires and the result does not change"

@@ -1,5 +1,10 @@
 //! Soil phase relations and shear strength with uncertainty: `cargo run --example soil`.
 
+#![expect(
+    clippy::print_stdout,
+    clippy::unwrap_used,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::soil::{
     mohr_coulomb_shear_strength, mohr_coulomb_shear_strength_u, unit_weight_saturated,
