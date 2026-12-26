@@ -14,7 +14,7 @@ package body Ricemath_Geotech.Soil_Core is
    end To_Result;
 
    function Grad (A : Real := 0.0; B : Real := 0.0; C : Real := 0.0; D : Real := 0.0)
-     return Gradient_Array is (1 => A, 2 => B, 3 => C, 4 => D);
+     return Gradient_Array is (1 => A, 2 => B, 3 => C, 4 => D, others => 0.0);
 
    function Water_Ok (S : Settings_Type) return Boolean is (Above (S.Unit_Weight_Water.Value, 0.0));
 
