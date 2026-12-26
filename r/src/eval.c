@@ -6,12 +6,12 @@
 #include <stdint.h>
 #include "adapters.h"
 
-static void *block_ptr(SEXP raw) {
+void *block_ptr(SEXP raw) {
     uintptr_t a = (uintptr_t)RAW(raw), al = (uintptr_t)rm_geotech_settings_align();
     return (void *)((a + al - 1) / al * al);
 }
 
-static SEXP detail_list(int st, const rm_geotech_detail *d) {
+SEXP detail_list(int st, const rm_geotech_detail *d) {
     const char *nm[] = {"status", "kind", "argument", "reason", "line", ""};
     SEXP r = PROTECT(Rf_mkNamed(VECSXP, nm));
     SET_VECTOR_ELT(r, 0, Rf_ScalarInteger(st));
