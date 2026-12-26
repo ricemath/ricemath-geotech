@@ -13,6 +13,7 @@ for tool in gprbuild gnatmake; do
 done
 echo "== ada: generated files are current"
 python3 -I ../tools/gen_ada_soil.py --check
+python3 -I ../tools/gen_ada_bearing.py --check
 python3 -I ../tools/gen_ada_wall.py --check
 python3 -I ../tools/gen_ada_settlement.py --check
 echo "== ada: build (warnings are errors)"
