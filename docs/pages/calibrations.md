@@ -30,3 +30,6 @@ uses it for each magnitude). The upper set has n = -3.3 (the upper bound of that
 below 7.5). Each has one coefficient, `n`, with standard deviation 0. The source gives no scatter. Each set is data
 that a function takes as an argument (`MsfSet`); it has no field in `Settings`.
 
+
+The MATLAB and GNU Octave package (matlab/) does not take a calibration set by name yet:
+`terzaghi_bearing_capacity_table` and `magnitude_scaling_factor_set` are not in it.
