@@ -213,4 +213,6 @@ Batch forms (columns in, `array.array` out): `critical_hydraulic_gradient_batch`
 
 The package `com.ricemath.geotech` (`java/`) has the same functions, settings and errors for Java 22 or later. See `java/README.md`.
 
+The Go library is in `go/` (see `go/README.md`).
+
 Other languages: the same library is also available for JavaScript (`wasm/js/`) and MATLAB / GNU Octave (`matlab/`).

@@ -4,6 +4,7 @@
 
 ## Unreleased
 - Java package `com.ricemath.geotech` (`java/`, not in a registry): Java 22 or later, no dependency, the C library through the Foreign Function and Memory API; `Geotech` has one static method for each function, a record for each result, `GeotechException`, `Settings` and the uncertain and batch forms. `tools/gen_java.py` writes `java/generated/` from the C header; the gate runs it with `--check`, compiles with `-Xlint:all -Werror`, runs javadoc with doclint and the tests of `java/tests/`.
+- Go library started in go/ (soil functions with plain forms so far; the other modules, settings from files and uncertain numbers are open).
 
 - MATLAB / GNU Octave package `ricemath.geotech` (`matlab/`): MEX gateway over the C library, a generated `.m` file for each function with plain-number inputs (arrays, uncertain numbers, settings), tests in Octave, user page `matlab/README.md`.
 - C library `capi/` (crate `ricemath-geotech-capi`): status codes, the settings record and the config text through `rm_geotech_*` calls, with the generated header `capi/include/ricemath_geotech.h`.

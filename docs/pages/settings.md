@@ -143,6 +143,8 @@ The package `com.ricemath.geotech` (java/) has the same settings. `Settings.defa
 `Settings.setDefault(settings)` sets the default, `settings.yaml()` writes the settings as text and `Settings.describe()`
 lists the keys with unit and source. A function takes a `Settings` as its first argument for one call. See java/README.md.
 
+Go: settings are not yet available in the Go library (`go/`).
+
 ## MATLAB and GNU Octave
 
 The package `ricemath.geotech` (matlab/) has the same settings. `ricemath.geotech.settings_defaults()` gives the

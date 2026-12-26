@@ -91,4 +91,6 @@ The package has `index.d.ts`; the types are checked with `tsc --strict`. The lic
 
 The package `com.ricemath.geotech` (`java/`) has the same functions, settings and errors for Java 22 or later. See `java/README.md`.
 
+The Go library is in `go/` (see `go/README.md`).
+
 Other languages: the same library is also available for Python (`python/`) and MATLAB / GNU Octave (`matlab/`).

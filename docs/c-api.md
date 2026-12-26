@@ -135,6 +135,8 @@ when a committed file differs. The loader looks in `target/release/` and `target
 folder above it, or in the file of the property `ricemath.geotech.lib`. Java only reads files and the environment; the C
 library parses the text. See `java/README.md`.
 
+The Go library in `go/` is a port, not a binding of the C library; it does not use cgo.
+
 ## MATLAB and GNU Octave package
 
 `matlab/` holds the package `ricemath.geotech`: one MEX file over this library (`matlab/src/ricemath_geotech_mex.c`)

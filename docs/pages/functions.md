@@ -267,6 +267,8 @@ The package `com.ricemath.geotech` (`java/`) has each function above as a static
 in camel case (`void_ratio_from_porosity` is `voidRatioFromPorosity`). The `_with` form is the method with a `Settings`
 argument, `_u` is `...U`, `_propagate` is `...Propagate` and `_batch` is `...Batch`. See `java/README.md`.
 
+Go: the soil functions with plain forms are in `go/` (see `go/README.md`).
+
 ## MATLAB and GNU Octave
 
 The package `ricemath.geotech` (matlab/) has the plain, settings, `_u` and `_propagate` forms of the functions whose
