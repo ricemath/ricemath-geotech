@@ -7,3 +7,5 @@ tests/obj/
 tests/bin/
 *.ali
 *.o
+example/obj/
+example/bin/
