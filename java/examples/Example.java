@@ -26,7 +26,7 @@ public final class Example {
             new Measured(18000.0), new Measured(2.0, 0.1), new Measured(phi), Geotech.SHAPE_CONTINUOUS, false);
         System.out.printf("q_ult = %.0f Pa, standard deviation %.0f Pa%n", u.value(), u.stdDev());
 
-        // A settings object: the factor of the local shear case is a setting.
+        // A settings object holds the constants of the papers. Read the gravitational constant, in N m2/kg2.
         Settings s = Settings.defaults();
         System.out.println(s.get("constants.gravitational_constant").value());
 

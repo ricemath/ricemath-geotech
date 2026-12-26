@@ -66,9 +66,8 @@ public final class SettingsTest {
         } finally {
             Files.delete(file);
         }
-        Settings env = Settings.fromEnvironment(Map.of("RICEMATH_GEOTECH_CONSTANTS__GRAVITATIONAL_CONSTANT", "6.7e-11",
-            "OTHER", "1"));
-        Check.ok(env.get("constants.gravitational_constant").value() == 6.7e-11, "environment");
+        Settings env = Settings.fromEnvironment(Map.of("RICEMATH_GEOTECH_UNIT_WEIGHT_WATER", "9810", "OTHER", "1"));
+        Check.ok(env.get("unit_weight_water").value() == 9810.0, "environment");
         Check.ok(env.fingerprint() != s.fingerprint(), "fingerprint changes");
         Settings.setDefault(env);
         double changed = Geotech.unitWeightDry(2.65, 0.6);
