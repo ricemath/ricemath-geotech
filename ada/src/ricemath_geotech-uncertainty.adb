@@ -112,7 +112,24 @@ package body Ricemath_Geotech.Uncertainty is
       N   : constant Natural := Values'Length;
       Res : Uncertain_Result;
       E   : Eval;
-      Var, R, From_Water : Real;
+      Var, From_Water, Std : Real;
+      Seam_Warning : Boolean := False;
+
+      function Variance (G : Gradient_Array) return Real is
+         Sum : Real := 0.0;
+      begin
+         for I in 1 .. N loop
+            for J in 1 .. N loop
+               if Has_Corr then
+                  Sum := Sum + G (I) * G (J) * Std_Dev (Std_Dev'First + I - 1) * Std_Dev (Std_Dev'First + J - 1)
+                    * Correlation (Correlation'First (1) + I - 1, Correlation'First (2) + J - 1);
+               elsif I = J then
+                  Sum := Sum + G (I) * G (J) * Std_Dev (Std_Dev'First + I - 1) * Std_Dev (Std_Dev'First + J - 1);
+               end if;
+            end loop;
+         end loop;
+         return Sum;
+      end Variance;
       SD_Water : constant Real := S.Unit_Weight_Water.Std_Dev;
    begin
       if N = 0 or else N > Max_Inputs or else Std_Dev'Length /= N or else Limits'Length /= N then
@@ -147,24 +164,40 @@ package body Ricemath_Geotech.Uncertainty is
          Res.Argument := E.Argument;
          return Res;
       end if;
-      Var := 0.0;
-      for I in 1 .. N loop
-         for J in 1 .. N loop
-            if Has_Corr then
-               R := Correlation (Correlation'First (1) + I - 1, Correlation'First (2) + J - 1);
-            elsif I = J then
-               R := 1.0;
-            else
-               R := 0.0;
-            end if;
-            Var := Var + E.Grad (I) * E.Grad (J) * Std_Dev (Std_Dev'First + I - 1)
-              * Std_Dev (Std_Dev'First + J - 1) * R;
-         end loop;
-      end loop;
+      if E.Grad_Unavailable or else not (for all I in 1 .. N => Is_Finite (E.Grad (I))) then
+         Res.Status := Unavailable;
+         Res.Argument := Names.To_Bounded_String ("derivative");
+         return Res;
+      end if;
+      Var := Variance (E.Grad);
       From_Water := E.D_Gw * SD_Water;
       Var := Var + From_Water * From_Water;
+      Std := Sqrt (Real'Max (Var, 0.0));
+      if E.Has_Seam then
+         declare
+            SD_G : constant Real := Sqrt (Real'Max (Variance (E.Seam_G_Grad), 0.0));
+         begin
+            if SD_G > 0.0 and then abs E.Seam_G <= 2.0 * SD_G then
+               declare
+                  Alt    : constant Real := Sqrt (Real'Max (Variance (E.Seam_Alt_Grad), 0.0));
+                  Larger : constant Real := Real'Max (Std, Alt);
+               begin
+                  if E.Seam_Step <= Larger * (1.0 / 100.0) then
+                     Std := Larger;
+                     Seam_Warning := True;
+                     Res.Output.Warning := Near_Limit;
+                     Res.Output.Warning_Input := E.Seam_Input;
+                  else
+                     Res.Status := Unavailable;
+                     Res.Argument := Names.To_Bounded_String ("seam");
+                     return Res;
+                  end if;
+               end;
+            end if;
+         end;
+      end if;
       Res.Output.Value := E.Value;
-      Res.Output.Std_Dev := Sqrt (Real'Max (Var, 0.0));
+      Res.Output.Std_Dev := Std;
       Res.Gradient := E.Grad;
       if not Is_Finite (Res.Output.Std_Dev) then
          Res.Status := Not_Finite;
@@ -172,6 +205,7 @@ package body Ricemath_Geotech.Uncertainty is
          return Res;
       end if;
       for I in 1 .. N loop
+         exit when Seam_Warning;
          declare
             V  : constant Real := Values (Values'First + I - 1);
             SD : constant Real := Std_Dev (Std_Dev'First + I - 1);

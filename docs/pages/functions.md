@@ -1,7 +1,7 @@
 # Types and functions
 
-The functions of soil mechanics are listed here by module. Python, JavaScript and Fortran have the same functions
-(`python/README.md`, `wasm/js/README.md`, `fortran/README.md`). The types:
+The functions of soil mechanics are listed here by module. Python, JavaScript, Fortran and COBOL have the same functions
+(`python/README.md`, `wasm/js/README.md`, `fortran/README.md`, `cobol/README.md`). The types:
 
 - `Error`: `OutOfRange { argument }` and `NotFinite { argument }`.
 - `Measured<f64>`: a value and a standard deviation (`new`, `exact`, `value`, `std_dev`).
@@ -271,7 +271,7 @@ take ranges. The list with inputs, units and results is in `excel/README.md`.
 ## Other languages
 
 The same functions are in Python (`python/README.md`), JavaScript (`wasm/js/README.md`), Excel (`excel/README.md`), Java (`java/README.md`) Perl (`perl/README.md`) and Ada (`ada/README.md`).
-The Ada library has the modules `soil`, `slope`, `pile` and `liquefaction` with the plain, `_with`, `_u` and `_propagate` forms; the modules bearing, settlement and wall are open. The array calls are not in Ada: use a loop.
+The Ada library has the modules `soil`, `slope`, `pile` and `liquefaction` with the plain, `_with`, `_u` and `_propagate` forms, and `settlement` with the plain, `_u` and `_propagate` forms; the modules bearing and wall are open. The array calls are not in Ada: use a loop.
 The Perl package has the functions with plain number inputs; its page lists them with their units.
 
 ## C#

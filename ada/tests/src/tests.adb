@@ -6,6 +6,7 @@ with AUnit.Test_Suites;
 with Coverage_Tests;
 with Scalar_Tests;
 with Slices_Tests;
+with Settlement_Tests;
 with Soil_Tests;
 
 --  The test program: it ends with a failed exit status when one test fails.
@@ -18,6 +19,7 @@ procedure Tests is
       S.Add_Test (new Soil_Tests.Test);
       S.Add_Test (new Scalar_Tests.Test);
       S.Add_Test (new Slices_Tests.Test);
+      S.Add_Test (new Settlement_Tests.Test);
       S.Add_Test (new Coverage_Tests.Test);
       return S;
    end Suite;

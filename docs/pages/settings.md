@@ -116,6 +116,7 @@ The functions of the module `wall` use no setting. The numbers in them (such as 
 
 The functions of the module `settlement` use no setting. The numbers in them (the limits of the series, the two
 constants of the hand form of the degree of consolidation) are parts of a formula, written as exact fractions.
+The Ada library has the module `settlement` with no setting (see `ada/README.md`).
 
 ## Module `liquefaction`
 
@@ -185,3 +186,10 @@ defaults, `settings_from_file(path)` reads a `.yml` file, `settings_from_env()` 
 `settings_set(s, key, value, std_dev)` changes a number and `settings(s)` makes `s` the default. A function takes the
 option `'settings', s` for one call. `settings_yaml(s)` writes the settings and `settings_describe(s)` describes
 them. The C library parses the text; the package opens the file. See matlab/README.md.
+
+## COBOL
+
+The COBOL package (`cobol/`) has the same settings. A program calls `rm_geotech_settings_default`,
+`_set`, `_get`, `_apply_yaml`, `_apply_env_text`, `_apply_env_var`, `_yaml` and `_info` of the C library
+with the settings block `GT-SETTINGS-BUF`; the parser is the one of the C library. The cases of
+`spec/config_cases.tsv` give the same results as in the other languages. See cobol/README.md.
