@@ -120,7 +120,7 @@ def forms(funcs):
         args = [pname(p) for p in params[:-2]]
         n = len(args)
         e = {"doc": doc, "args": args, "with": sym + "_with" if sym + "_with" in funcs else None,
-             "u": None, "u_settings": False, "prop": None, "prop_settings": False}
+             "u": None, "u_settings": False, "prop": None, "prop_settings": False, "prop_key": ""}
         for u in (sym + "_with_u", sym + "_u"):
             if u in funcs:
                 p = funcs[u][1]
@@ -135,9 +135,13 @@ def forms(funcs):
             p = funcs[pr][1]
             s = p[0] == "const void* settings"
             mm = re.search(r"(\d+) inputs", funcs[pr][0])
-            if mm and int(mm.group(1)) == n and p[-2] == "double* gradient" \
+            # One input more than the function has: the first is a setting (named in the comment of the header).
+            key = re.search(r"the first is `(\w+)`", funcs[pr][0])
+            extra = mm and int(mm.group(1)) == n + 1 and key
+            if mm and (int(mm.group(1)) == n or extra) and p[-2] == "double* gradient" \
                     and p[-3] == "rm_geotech_uncertain* out":
                 e["prop"], e["prop_settings"] = pr, s
+                e["prop_key"] = key.group(1) if extra else ""
         out[sym] = e
     return out
 
@@ -169,7 +173,7 @@ def c_table(funcs, fm, kinds):
         u = f"u_{sym}" if e["u"] else "0"
         g = f"g_{sym}" if e["prop"] else "0"
         L.append(f'    {{"{sym}", "{";".join(e["args"])}", {n}, {1 if e["with"] else 0}, p_{sym}, '
-                 f'{u}, {1 if e["u_settings"] else 0}, {g}, {1 if e["prop_settings"] else 0}}},')
+                 f'{u}, {1 if e["u_settings"] else 0}, {g}, {1 if e["prop_settings"] else 0}, "{e["prop_key"]}"}},')
     L += ["};", f"#define TABLE_LEN {len(fm)}", "", "static const rm_kind KINDS[] = {"]
     L += [f'    {{{c}, "{n}"}},' for c, n in kinds]
     L += ["};", f"#define KINDS_LEN {len(kinds)}", ""]

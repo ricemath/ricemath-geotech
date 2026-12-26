@@ -26,7 +26,7 @@ assert(~isempty(tok), 'no function found in the C header');
 names = cellfun(@(t) t{1}, tok, 'UniformOutput', false);
 % The forms with _with, _u and _propagate count; only the _batch forms and the settings functions are an exception
 % (the page names the _batch forms: an array argument already works on each element).
-suffix = '(_batch|_with_u|_u|_propagate|_with)$';
+suffix = '(_batch|_with_u|_u|_propagate|_with|_table)$';
 gateway = ricemath_geotech_mex('names');
 records = ricemath_geotech_mex('record_names');
 open = {};
@@ -62,6 +62,8 @@ for i = 1:numel(names)
             ok = info(3) == 1;
         case '_propagate'
             ok = info(4) == 1;
+        case '_table'
+            ok = in_records;
     end
     if ~ok
         open{end + 1} = nm; %#ok<SAGROW>

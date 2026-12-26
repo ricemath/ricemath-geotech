@@ -18,6 +18,7 @@ typedef struct {
     int u_settings;
     int32_t (*propagate)(const void*, const double*, const double*, const double*, rm_geotech_uncertain*, double*, rm_geotech_detail*);
     int prop_settings;
+    const char* prop_key; /* not empty: the propagate form has one more input, the setting of this name, first */
 } rm_entry;
 
 typedef struct {
@@ -114,17 +115,19 @@ typedef struct {
     int u_settings;
     int32_t (*propagate)(const void*, const double*, const double*, const double*, rm_geotech_uncertain*, double*, rm_geotech_detail*);
     int prop_settings;
+    int prop_n; /* number of inputs of the propagate form */
 } rm_view;
 
 static rm_view view_of(const char* name) {
     for (int i = 0; i < TABLE_LEN; i++) {
         if (strcmp(TABLE[i].name, name) == 0) {
-            rm_view v = {TABLE[i].n, 0, TABLE[i].uncertain, TABLE[i].u_settings, TABLE[i].propagate, TABLE[i].prop_settings};
+            rm_view v = {TABLE[i].n, 0, TABLE[i].uncertain, TABLE[i].u_settings, TABLE[i].propagate, TABLE[i].prop_settings,
+                         TABLE[i].n + (TABLE[i].prop_key[0] ? 1 : 0)};
             return v;
         }
     }
     const rm_rentry* r = find_rec(name);
-    rm_view v = {r->n, r->nextra, r->uncertain, r->u_settings, r->propagate, r->prop_settings};
+    rm_view v = {r->n, r->nextra, r->uncertain, r->u_settings, r->propagate, r->prop_settings, r->n};
     return v;
 }
 
@@ -337,24 +340,24 @@ static void op_propagate(int nlhs, mxArray** plhs, int nrhs, const mxArray** prh
         rm_extra[i] = scal(prhs[6 + i], "choice");
     }
     void* s = e->prop_settings ? settings_copy(prhs[2]) : 0;
-    check_len(prhs[3], (size_t)e->n, "values");
-    check_len(prhs[4], (size_t)e->n, "std_devs");
+    check_len(prhs[3], (size_t)e->prop_n, "values");
+    check_len(prhs[4], (size_t)e->prop_n, "std_devs");
     double* rowwise = 0;
     if (!mxIsEmpty(prhs[5])) {
-        check_len(prhs[5], (size_t)e->n * (size_t)e->n, "correlation");
+        check_len(prhs[5], (size_t)e->prop_n * (size_t)e->prop_n, "correlation");
         const double* corr = mxGetPr(prhs[5]);
         /* MATLAB stores by column; the library reads row by row. */
-        rowwise = mxCalloc((size_t)e->n * (size_t)e->n, sizeof(double));
-        for (int i = 0; i < e->n; i++) {
-            for (int j = 0; j < e->n; j++) {
-                rowwise[i * e->n + j] = corr[j * e->n + i];
+        rowwise = mxCalloc((size_t)e->prop_n * (size_t)e->prop_n, sizeof(double));
+        for (int i = 0; i < e->prop_n; i++) {
+            for (int j = 0; j < e->prop_n; j++) {
+                rowwise[i * e->prop_n + j] = corr[j * e->prop_n + i];
             }
         }
     }
     rm_geotech_uncertain r;
     rm_geotech_detail d;
     memset(&d, 0, sizeof d);
-    mxArray* grad = mxCreateDoubleMatrix((mwSize)e->n, 1, mxREAL);
+    mxArray* grad = mxCreateDoubleMatrix((mwSize)e->prop_n, 1, mxREAL);
     int32_t st = e->propagate(s, mxGetPr(prhs[3]), mxGetPr(prhs[4]), rowwise, &r, mxGetPr(grad), &d);
     if (st) {
         fail(st, &d, "");
@@ -482,6 +485,9 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {
         memcpy(mxGetPr(plhs[0]), v, sizeof v);
         if (nlhs > 1) {
             plhs[1] = mxCreateString(e->args);
+        }
+        if (nlhs > 2) {
+            plhs[2] = mxCreateString(e->prop_key); /* the setting that is the first input of the propagate form, or empty */
         }
     } else if (strcmp(op, "record_names") == 0) {
         mxArray* c = mxCreateCellMatrix(RECS_LEN, 1);

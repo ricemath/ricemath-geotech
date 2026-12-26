@@ -6,6 +6,7 @@
 %   v = ricemath.geotech.cyclic_stress_ratio(..., 'settings', s)  uses the settings s.
 %   [v, u] = ricemath.geotech.cyclic_stress_ratio(...)  gives the uncertain result u when the
 %   inputs are made with ricemath.geotech.measured(value, std_dev).
+%   [v, u] = ricemath.geotech.cyclic_stress_ratio(..., 'correlation', R)  adds the correlation R.
 function varargout = cyclic_stress_ratio(varargin)
     [varargout{1:max(nargout, 1)}] = ricemath.geotech.dispatch('cyclic_stress_ratio', varargin{:});
 end

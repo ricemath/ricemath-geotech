@@ -123,7 +123,7 @@ The words for each module are in `docs/pages/functions.md`.
 | `coulomb_ka` | phi, delta, beta, theta | dimensionless | u, corr |
 | `coulomb_kp` | phi, delta, beta, theta | dimensionless | u, corr |
 | `critical_hydraulic_gradient` | specific_gravity, void_ratio | - | u, corr |
-| `cyclic_stress_ratio` | a_max_over_g, sigma_v, sigma_v_eff, r_d | dimensionless; stresses in Pa | settings, u |
+| `cyclic_stress_ratio` | a_max_over_g, sigma_v, sigma_v_eff, r_d | dimensionless; stresses in Pa | settings, u, corr |
 | `darcy_flow` | permeability, gradient, area | m^3/s | u, corr |
 | `darcy_velocity` | permeability, gradient | m/s | u, corr |
 | `degree_of_consolidation` | tv | tv (no unit) | u, corr |
