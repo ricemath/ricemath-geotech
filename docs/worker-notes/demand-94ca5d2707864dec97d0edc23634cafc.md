@@ -1,6 +1,0 @@
-- Start: excel/ does not exist yet. Plan: read wasm/js, gen_pyfuncs.py, gate.sh; build excel/ package with generator, tests, README, docs lines.
-- 2026-12-26T00:00:30Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-94ca5d2707864dec97d0edc23634cafc.md.
-- Done: excel/ pkg, generator, tests pass (functions, readme). Next: gate.sh step, docs lines in 8 files, CHANGELOG, AGENTS.md.
-- Docs, gate step committed. Running gate.
-- 2026-12-26T00:08:04Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, README.md, docs/c-api.md, docs/pages/calibrations.md, docs/pages/functions.md, docs/pages/settings.md, docs/worker-notes/demand-94ca5d2707864dec97d0edc23634cafc.md, excel/.eslintrc.json, excel/README.md, excel/generated/functions.json, excel/generated/manifest.xml.
-- Gate green. Final: all work items done except docs/python.md (absent on this base).
