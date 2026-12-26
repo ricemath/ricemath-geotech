@@ -208,3 +208,5 @@ OutOfRange porosity 1
 
 Batch forms (columns in, `array.array` out): `critical_hydraulic_gradient_batch`, `darcy_velocity_batch`, `effective_vertical_stress_batch`, `mohr_coulomb_shear_strength_batch`, `unit_weight_dry_batch`, `unit_weight_saturated_batch`, `void_ratio_from_porosity_batch`.
 <!-- /functions -->
+
+The Go library is in `go/` (see `go/README.md`).

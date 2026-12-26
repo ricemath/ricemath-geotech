@@ -46,6 +46,11 @@ func TestInvalidInput(t *testing.T) {
 		"saturation_from_water_content": {1, 3, 1},
 		"darcy_velocity":                {0, 1},
 		"effective_vertical_stress":     {-1, 0},
+		"darcy_flow":                    {1, 1, 0},
+		"seepage_velocity":              {1, 1, 2},
+		"critical_hydraulic_gradient":   {0.5, 1},
+		"exit_gradient_safety":          {1, 0},
+		"relative_density_value":        {1, 0.5, 0.6},
 	}
 	for name, args := range bad {
 		_, err, ok := geotech.Call(name, args...)
@@ -84,4 +89,33 @@ func TestCoverage(t *testing.T) {
 		}
 	}
 	t.Logf("header names: %d, ported plain functions: %d", len(header), len(geotech.Names()))
+}
+
+// TestCoverageAgainstHeader reads the C header and checks that every ported name is in it.
+// The header is the list of functions; the names still open are reported, not hidden.
+func TestCoverageAgainstHeader(t *testing.T) {
+	data, err := os.ReadFile("../capi/include/ricemath_geotech.h")
+	if err != nil {
+		t.Fatal(err)
+	}
+	re := regexp.MustCompile(`rm_geotech_([a-z0-9_]+)\(`)
+	header := map[string]bool{}
+	for _, m := range re.FindAllStringSubmatch(string(data), -1) {
+		header[m[1]] = true
+	}
+	if len(header) == 0 {
+		t.Fatal("no function name found in the C header")
+	}
+	for _, name := range geotech.Names() {
+		if !header[name] {
+			t.Errorf("%s is ported but not in the header", name)
+		}
+	}
+	open := 0
+	for name := range header {
+		if _, _, ok := geotech.Call(name, make([]float64, 8)...); !ok {
+			open++
+		}
+	}
+	t.Logf("header names: %d, not yet ported as plain functions: %d", len(header), open)
 }

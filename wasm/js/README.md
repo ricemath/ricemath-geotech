@@ -86,3 +86,5 @@ error. A `Settings` object holds memory until `free()` (or until it is garbage c
 ## TypeScript
 
 The package has `index.d.ts`; the types are checked with `tsc --strict`. The licence is MIT OR Apache-2.0.
+
+The Go library is in `go/` (see `go/README.md`).

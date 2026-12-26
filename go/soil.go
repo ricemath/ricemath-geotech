@@ -105,3 +105,73 @@ func EffectiveVerticalStress(totalStress, porePressure float64) (float64, error)
 	}
 	return result(totalStress - porePressure)
 }
+
+// DarcyFlow gives Q = k i A (m^3/s).
+func DarcyFlow(permeability, gradient, area float64) (float64, error) {
+	if err := above(permeability, 0, "permeability"); err != nil {
+		return 0, err
+	}
+	if err := finite(gradient, "gradient"); err != nil {
+		return 0, err
+	}
+	if err := above(area, 0, "area"); err != nil {
+		return 0, err
+	}
+	return result(permeability * gradient * area)
+}
+
+// SeepageVelocity gives vs = k i / n (m/s).
+func SeepageVelocity(permeability, gradient, porosity float64) (float64, error) {
+	if err := above(permeability, 0, "permeability"); err != nil {
+		return 0, err
+	}
+	if err := finite(gradient, "gradient"); err != nil {
+		return 0, err
+	}
+	if err := above(porosity, 0, "porosity"); err != nil {
+		return 0, err
+	}
+	if porosity > 1 {
+		return 0, outOfRange("porosity")
+	}
+	return result(permeability * gradient / porosity)
+}
+
+// CriticalHydraulicGradient gives ic = (Gs - 1)/(1 + e).
+func CriticalHydraulicGradient(specificGravity, voidRatio float64) (float64, error) {
+	if err := atLeast(specificGravity, 1, "specific_gravity"); err != nil {
+		return 0, err
+	}
+	if err := atLeast(voidRatio, 0, "void_ratio"); err != nil {
+		return 0, err
+	}
+	return result((specificGravity - 1) / (1 + voidRatio))
+}
+
+// ExitGradientSafety gives the factor ic / ie.
+func ExitGradientSafety(criticalGradient, exitGradient float64) (float64, error) {
+	if err := atLeast(criticalGradient, 0, "critical_gradient"); err != nil {
+		return 0, err
+	}
+	if err := above(exitGradient, 0, "exit_gradient"); err != nil {
+		return 0, err
+	}
+	return result(criticalGradient / exitGradient)
+}
+
+// RelativeDensityValue gives (e_max - e)/(e_max - e_min), not cut to 0 and 1.
+func RelativeDensityValue(voidRatio, eMax, eMin float64) (float64, error) {
+	if err := atLeast(voidRatio, 0, "void_ratio"); err != nil {
+		return 0, err
+	}
+	if err := atLeast(eMin, 0, "e_min"); err != nil {
+		return 0, err
+	}
+	if err := finite(eMax, "e_max"); err != nil {
+		return 0, err
+	}
+	if eMax <= eMin {
+		return 0, outOfRange("e_max")
+	}
+	return result((eMax - voidRatio) / (eMax - eMin))
+}

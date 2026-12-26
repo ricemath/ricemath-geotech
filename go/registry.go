@@ -11,6 +11,11 @@ var plain = map[string]func(...float64) (float64, error){
 	"saturation_from_water_content": wrap3(SaturationFromWaterContent),
 	"darcy_velocity":                wrap2(DarcyVelocity),
 	"effective_vertical_stress":     wrap2(EffectiveVerticalStress),
+	"darcy_flow":                    wrap3(DarcyFlow),
+	"seepage_velocity":              wrap3(SeepageVelocity),
+	"critical_hydraulic_gradient":   wrap2(CriticalHydraulicGradient),
+	"exit_gradient_safety":          wrap2(ExitGradientSafety),
+	"relative_density_value":        wrap3(RelativeDensityValue),
 }
 
 func wrap1(f func(float64) (float64, error)) func(...float64) (float64, error) {

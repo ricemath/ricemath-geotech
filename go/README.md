@@ -50,6 +50,11 @@ All units are SI. A ratio has no unit.
 - `SaturationFromWaterContent(waterContent, specificGravity, voidRatio)`: degree of saturation.
 - `DarcyVelocity(permeability, gradient)`: velocity in m/s, permeability in m/s.
 - `EffectiveVerticalStress(totalStress, porePressure)`: stress in Pa.
+- `DarcyFlow(permeability, gradient, area)`: flow in m^3/s.
+- `SeepageVelocity(permeability, gradient, porosity)`: velocity in m/s.
+- `CriticalHydraulicGradient(specificGravity, voidRatio)`: critical gradient.
+- `ExitGradientSafety(criticalGradient, exitGradient)`: safety factor.
+- `RelativeDensityValue(voidRatio, eMax, eMin)`: relative density as a number.
 
 ## Settings and uncertain numbers
 
@@ -57,4 +62,4 @@ Not yet available in the Go library.
 
 ## Release notes
 
-- First version: nine soil functions.
+- First version: fourteen soil functions.

@@ -135,3 +135,5 @@ A function takes `settings=` for one call.
 citation and the origin (`default`, `file <path>, line <n>`, `environment variable <NAME>` or `program`).
 `s.describe(as_dict=True)` gives `{key: {"value", "std_dev", "unit", "citation", "origin"}}`. The origin of a key
 that a source set to its default value stays `default`. See python/README.md.
+
+Go: settings are not yet available in the Go library (`go/`).

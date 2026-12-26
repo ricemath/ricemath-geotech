@@ -30,3 +30,4 @@ uses it for each magnitude). The upper set has n = -3.3 (the upper bound of that
 below 7.5). Each has one coefficient, `n`, with standard deviation 0. The source gives no scatter. Each set is data
 that a function takes as an argument (`MsfSet`); it has no field in `Settings`.
 
+Go: calibration sets are not yet available in the Go library (`go/`).

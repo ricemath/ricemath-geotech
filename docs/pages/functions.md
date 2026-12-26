@@ -260,3 +260,5 @@ use ricemath_geotech::batch::darcy_velocity_batch;
 let mut out = [0.0; 2];
 darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 ```
+
+Go: the soil functions with plain forms are in `go/` (see `go/README.md`).
