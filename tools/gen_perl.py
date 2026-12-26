@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import python_readme  # noqa: E402
+import python_readme
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi" / "include" / "ricemath_geotech.h"
@@ -100,19 +100,13 @@ PAGE = ROOT / "perl" / "README.md"
 START, END = "<!-- functions -->", "<!-- /functions -->"
 
 
-def units_of(name):
-    # Reuse the python page helper; its fallback text is not a unit.
-    text = python_readme.units_of(name)
-    return "SI" if text == "see the docstring" else text
-
-
 def function_table():
     structs, funcs = parse_header(HEADER.read_text(encoding="utf-8"))
     fm, _ = forms(structs, funcs)
     rows = ["| Function | Arguments | Units | Uncertain form | What it does |", "| --- | --- | --- | --- | --- |"]
     for name, f in fm.items():
         doc = funcs[name][0].rstrip(".") or name
-        rows.append(f"| `{name}` | {', '.join(f['args'])} | {units_of(name)} | "
+        rows.append(f"| `{name}` | {', '.join(f['args'])} | {python_readme.units_of(name)} | "
                     f"{'yes' if f['propagate'] else 'no'} | {doc} |")
     return "\n".join(rows)
 

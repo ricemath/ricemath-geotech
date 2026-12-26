@@ -103,7 +103,7 @@ one key for each number. The option hash goes last. A function that does not use
 | `unit_weight_saturated` | specific_gravity, void_ratio | N/m^3 | yes | Saturated unit weight, N/m3 |
 | `unit_weight_buoyant` | specific_gravity, void_ratio | N/m^3 | yes | Buoyant unit weight, N/m3 |
 | `unit_weights` | gs, e, s | N/m^3 | no | The four unit weights from Gs, e and S |
-| `relative_density_value` | void_ratio, e_max, e_min | SI | no | Relative density as a number |
+| `relative_density_value` | void_ratio, e_max, e_min | see the docstring | no | Relative density as a number |
 | `relative_density` | e, e_max, e_min | e (-) | yes | Relative density with the flag for a value outside 0 to 1 |
 | `effective_vertical_stress` | total_stress, pore_pressure | Pa | yes | Effective vertical stress, Pa |
 | `darcy_velocity` | permeability, gradient | m/s | yes | Darcy velocity, m/s |
