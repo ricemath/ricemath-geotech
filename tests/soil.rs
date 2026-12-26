@@ -9,7 +9,7 @@
     clippy::std_instead_of_core,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
-#![e(
+#![expect(
     clippy::many_single_char_names,
     clippy::float_cmp,
     clippy::cast_precision_loss,
