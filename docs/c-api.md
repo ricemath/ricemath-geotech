@@ -176,6 +176,8 @@ file (`matlab/generated/table.inc`) and the `.m` files from `capi/include/ricema
 committed file differs. Build with `sh matlab/build.sh`. The tests are `matlab/tests/run_tests.m` and
 `matlab/tests/readme_check.m`, run in GNU Octave.
 
+The Excel XLL add-in (`excel-xll/`) is built over this C library; each function of the header has a worksheet form.
+
 ## COBOL package
 
 `cobol/` holds the COBOL package (GnuCOBOL, `cobc -x -fstatic-call`). A program calls the functions of the
