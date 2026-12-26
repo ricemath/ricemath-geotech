@@ -144,6 +144,8 @@ The assembly `Ricemath.Geotech` (csharp/) has the same settings. `new Settings()
 the calls of the C library. A function that uses a setting takes an optional last argument `Settings? settings`.
 See csharp/README.md.
 
+Go: settings are not yet available in the Go library (`go/`).
+
 ## MATLAB and GNU Octave
 
 The package `ricemath.geotech` (matlab/) has the same settings. `ricemath.geotech.settings_defaults()` gives the

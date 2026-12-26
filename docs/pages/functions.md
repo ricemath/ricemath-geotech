@@ -267,6 +267,8 @@ Each function above is a method of the static class `Geotech` in csharp/ with th
 (`void_ratio_from_porosity` is `VoidRatioFromPorosity`). The `_u`, `_propagate`, `_batch` and `_with` forms have
 the suffixes `U`, `Propagate`, `Batch` and `With`. See csharp/README.md.
 
+Go: the soil functions with plain forms are in `go/` (see `go/README.md`).
+
 ## MATLAB and GNU Octave
 
 The package `ricemath.geotech` (matlab/) has the plain, settings, `_u` and `_propagate` forms of the functions whose

@@ -89,4 +89,6 @@ The same library is also available for C# (csharp/README.md) and Python (python/
 
 The package has `index.d.ts`; the types are checked with `tsc --strict`. The licence is MIT OR Apache-2.0.
 
+The Go library is in `go/` (see `go/README.md`).
+
 Other languages: the same library is also available for Python (`python/`) and MATLAB / GNU Octave (`matlab/`).

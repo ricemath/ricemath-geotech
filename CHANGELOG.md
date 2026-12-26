@@ -4,6 +4,7 @@
 
 ## Unreleased
 - C# assembly `Ricemath.Geotech` (`csharp/`): `LibraryImport` over the C library, `Geotech` methods for each header function (written by `tools/gen_csharp.py`), `Settings`, `_u`, `_propagate` and `_batch` forms, a test program (reference replay, header coverage, errors, four threads, config cases, page example) and the user page `csharp/README.md`; the gate runs them. No `docs/python.md` exists, so it is not changed.
+- Go library started in go/ (soil functions with plain forms so far; the other modules, settings from files and uncertain numbers are open).
 
 - MATLAB / GNU Octave package `ricemath.geotech` (`matlab/`): MEX gateway over the C library, a generated `.m` file for each function with plain-number inputs (arrays, uncertain numbers, settings), tests in Octave, user page `matlab/README.md`.
 - C library `capi/` (crate `ricemath-geotech-capi`): status codes, the settings record and the config text through `rm_geotech_*` calls, with the generated header `capi/include/ricemath_geotech.h`.

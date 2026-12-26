@@ -135,6 +135,8 @@ the file named by `RICEMATH_GEOTECH_LIB`, then the folder of the program, then `
 the gate fails when a committed file differs. C# only opens files and reads the environment; the C library parses
 the text. The test program is `csharp/tests/Program.cs` (see `csharp/README.md`).
 
+The Go library in `go/` is a port, not a binding of the C library; it does not use cgo.
+
 ## MATLAB and GNU Octave package
 
 `matlab/` holds the package `ricemath.geotech`: one MEX file over this library (`matlab/src/ricemath_geotech_mex.c`)
