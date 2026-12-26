@@ -67,6 +67,13 @@ The package reads no file and no environment. The user page `wasm/js/README.md` 
 from the C header: run it after each change of an export; never edit these parts. The gate runs perltidy, perlcritic
 and `prove`; a missing tool or module is an error. The user page `perl/README.md` has its example checked by `perl/t/07-readme.t`.
 
+## The R package (r/)
+
+`r/` is the package `ricemathgeotech` (not published). `tools/gen_r.py` writes `r/src/generated.c`, `r/R/generated.R`,
+`r/NAMESPACE` and `r/man/functions.Rd` from the C header: run it after each change of an export; never edit these files.
+`tools/r_gate.sh` installs the package into a temporary library and runs testthat; a missing Rscript is an error.
+The package reads files and the environment only in `R/settings.R` and `R/zzz.R`; the parser is the one of the C library.
+
 ## The Java package (java/)
 
 `java/` is the package `com.ricemath.geotech` (not published). `tools/gen_java.py` writes `java/generated/` and the function

@@ -104,6 +104,10 @@ perlcritic --profile perl/.perlcriticrc --quiet perl/lib perl/Makefile.PL
 perlcritic --profile perl/.perlcriticrc --quiet --severity 5 perl/t
 prove -I perl/lib perl/t
 
+
+echo "== R package ricemathgeotech: generated files, install into a temporary library, testthat"
+python3 tools/gen_r.py --check
+sh tools/r_gate.sh
 echo "== Java package com.ricemath.geotech: generated files, javac -Werror, javadoc, tests, user page"
 python3 -I tools/gen_java.py --check
 sh java/build.sh
@@ -120,7 +124,6 @@ cp target/debug/libricemath_geotech_capi.a "$fortran_lib/"
 (cd fortran && nice -n 10 fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$fortran_lib")
 fortran_example="$(find fortran/build -type f -path '*/example/example' | head -n 1)"
 "$fortran_example" | diff - fortran/example/example.expected
-
 echo "== Go library: gofmt, vet, golangci-lint, tests with -race"
 for tool in go golangci-lint gofmt; do
     if ! command -v "$tool" >/dev/null 2>&1; then
