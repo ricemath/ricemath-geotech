@@ -12,3 +12,5 @@ __pycache__/
 /wasm/js/*.wasm
 r/src/*.o
 r/src/*.so
+r/src/*.o
+r/src/*.so
