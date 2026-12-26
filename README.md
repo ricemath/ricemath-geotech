@@ -39,6 +39,6 @@ review of a licensed engineer. Do not use these results as the only basis for th
 MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
 
-Go: see `go/README.md` (the Go library has the soil, wall, slope, pile and liquefaction functions, the settings and the uncertain forms; the bearing and settlement modules are not in it yet).
+Go: see `go/README.md` (the Go library has the soil, bearing, wall, slope, pile and liquefaction functions, the settings and the uncertain forms; the settlement module is not in it yet).
 
-Ada: see `ada/README.md` (an Ada 2022 port; it has the soil and settlement functions so far).
+Ada: see `ada/README.md` (an Ada 2022 port; it has the soil, settlement and wall functions).

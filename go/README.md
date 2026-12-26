@@ -1,7 +1,7 @@
 <!-- user-page -->
 # ricemath-geotech for Go
 
-This library is not complete. The Go port has the soil, wall, slope, pile and liquefaction functions, the settings and the uncertain numbers listed below. The modules bearing and settlement are not yet available.
+This library has the soil, bearing, wall, slope, pile and liquefaction functions, the settings and the uncertain numbers listed below. The module settlement is not yet available.
 
 ## Install
 
@@ -86,6 +86,22 @@ Wall (earth pressure and gravity walls). Angles are in radians; `phi` is the fri
 
 - Each unit weight function has a `...With(settings, ...)` form. Use `DefaultSettings()` to get the unit weight of water (9806.65 N/m^3).
 
+### Bearing capacity
+
+Pressures are in Pa, unit weights in N/m^3, lengths in m and angles in radians (0 up to, not including, pi/2).
+Each bearing capacity function gives a `Bearing`: `QUlt`, the three terms `TermC`, `TermQ` and `TermG`, the factors
+`Nc`, `Nq` and `Ng`, and the products `Pc`, `Pq` and `Pg` of the shape, depth, inclination, base and ground factors.
+
+- `TerzaghiBearingCapacity(c, q, gamma, b, phi, shape, localShear)`: Terzaghi (1943). `shape` is `TerzaghiContinuous`, `TerzaghiSquare` or `TerzaghiCircular`; `localShear` uses the setting `local_shear_fraction`. `TerzaghiBearingCapacityWith(settings, ...)` takes the settings and `TerzaghiBearingCapacityTable(settings, table, ...)` a set of Table 5-2 (`UfcTable52Default()` or `UfcTable52ByKey(key)`).
+- `MeyerhofBearingCapacity(c, q, gamma, b, l, df, phi, theta)`: Meyerhof (1963); `0 < b <= l`; `theta` is the load inclination and is at most `phi`.
+- `HansenBearingCapacity(c, q, gamma, b, l, df, phi, v, h, ca, eta, beta)`: Brinch Hansen (1970); `v` and `h` are loads in N, `ca` is the base adhesion in Pa, `eta` is the base tilt and `beta` the ground slope. Give `math.Inf(1)` as `l` for a strip.
+- `GeneralBearingCapacity(c, q, gamma, b, nc, nq, ng, pc, pq, pg)`: q_ult = c Nc Pc + q Nq Pq + 0.5 gamma B Ng Pg for a method that is not in the library.
+- `GroundwaterBearingCorrection(gamma, gammaSat, df, b, dw)` and `GroundwaterBearingCorrectionWith(settings, ...)`: the surcharge (`Surcharge`, Pa) and the unit weight for the width term (`Weight`, N/m^3) for a water table at depth `dw`.
+- `EffectiveFootingOf(b, l, eB, eL)`: effective width `B - 2 eB` and length `L - 2 eL` in m.
+- `GrossFactorOfSafety(qUlt, qApplied)`: `qUlt / qApplied`.
+- `NetFactorOfSafety(qUlt, qApplied, q0)`: `(qUlt - q0) / (qApplied - q0)`.
+- Uncertain forms: `TerzaghiBearingCapacityU(settings, c, q, gamma, b, phi, shape, localShear)`, `MeyerhofBearingCapacityU`, `HansenBearingCapacityU`, `GeneralBearingCapacityU`, `GroundwaterBearingCorrectionU(settings, ...)`, `EffectiveFootingU`, `GrossFactorOfSafetyU` and `NetFactorOfSafetyU` take a `Measured` for each input. The `Propagate` forms (`TerzaghiBearingCapacityPropagate(settings, values, stdDevs, corr, shape, localShear)`, `MeyerhofBearingCapacityPropagate`, `HansenBearingCapacityPropagate`, `GeneralBearingCapacityPropagate`, `GroundwaterBearingCorrectionPropagate(settings, ...)`, `EffectiveFootingPropagate`, `GrossFactorOfSafetyPropagate` and `NetFactorOfSafetyPropagate`) take slices and give the gradient. `TerzaghiBearingCapacityU` gives the note `outside_calibration` for a friction angle outside Table 5-2.
+
 ### Slope
 
 - `InfiniteSlopeSafety(beta, h, gamma, c, phi)`: safety factor of an infinite slope without water. Angles in rad (`0 < beta < pi/2`, `0 <= phi <= pi/2`), `h` in m, `gamma` in N/m^3, `c` in Pa.
@@ -161,11 +177,12 @@ The format of the text is in the page `docs/pages/settings.md`. The default sett
 
 ## Not in Go
 
-- The array calls (`_batch`): Not in Go: use a loop.
-- The modules bearing and settlement.
+- The array calls (`_batch`): not in Go, use a loop.
+- The module settlement.
 
 ## Release notes
 
 - First version: twenty soil functions, and the soil functions that give a result with several values.
 - The wall functions with the plain, `U` and `Propagate` forms.
 - The `With`, `U` and `Propagate` forms of the soil functions, the settings, config text and the uncertain numbers.
+- The bearing capacity functions with their `With`, `U` and `Propagate` forms.

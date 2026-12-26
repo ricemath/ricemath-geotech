@@ -18,7 +18,7 @@ type dn struct {
 
 func dconst(v float64, n int) dn { return dn{v: v, d: make([]float64, n)} }
 
-func dvar(v float64, i, n int) dn {
+func wdvar(v float64, i, n int) dn {
 	x := dconst(v, n)
 	x.d[i] = 1
 	return x
@@ -113,7 +113,7 @@ var limKv = Limit{-1, 1}
 func wallValue(eval wallEval, values []float64) (float64, error) {
 	x := make([]dn, len(values))
 	for i, v := range values {
-		x[i] = dvar(v, i, len(values))
+		x[i] = wdvar(v, i, len(values))
 	}
 	r, err := eval(x)
 	if err != nil {
@@ -130,7 +130,7 @@ func wallPropagate(eval wallEval, names []string, limits []Limit, values, stdDev
 	return propagate(Settings{}, values, stdDevs, corr, names, limits, func(_ Settings, v []float64) (evalResult, error) {
 		x := make([]dn, len(v))
 		for i := range v {
-			x[i] = dvar(v[i], i, len(v))
+			x[i] = wdvar(v[i], i, len(v))
 		}
 		r, err := eval(x)
 		if err != nil {

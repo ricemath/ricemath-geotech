@@ -15,7 +15,7 @@ import (
 
 // openModules is the one list of the modules that the Go port does not have yet. The test fails when a function
 // of a module that is not on this list is missing, and when a module on this list is complete: then remove it.
-var openModules = []string{"bearing", "settlement"}
+var openModules = []string{"settlement"}
 
 // srcModules are the modules of src/ that hold the functions of the C header.
 var srcModules = []string{"soil", "bearing", "wall", "settlement", "slope", "pile", "liquefaction"}
@@ -23,6 +23,7 @@ var srcModules = []string{"soil", "bearing", "wall", "settlement", "slope", "pil
 // goAlias maps a C name to the Go name when the PascalCase of the C name is not the Go name.
 var goAlias = map[string]string{
 	"unit_weights":            "UnitWeightsOf",
+	"effective_footing":       "EffectiveFootingOf",
 	"settings_default":        "DefaultSettings",
 	"settings_apply_yaml":     "ApplyYAML",
 	"settings_apply_env_text": "ApplyEnvText",
