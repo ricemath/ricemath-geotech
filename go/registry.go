@@ -18,6 +18,10 @@ var plain = map[string]func(...float64) (float64, error){
 	"relative_density_value":        wrap3(RelativeDensityValue),
 	"mohr_coulomb_shear_strength":   wrap3(MohrCoulombShearStrength),
 	"mohr_coulomb_safety":           wrap4(MohrCoulombSafety),
+	"unit_weight_dry":               wrap2(UnitWeightDry),
+	"unit_weight_moist":             wrap3(UnitWeightMoist),
+	"unit_weight_saturated":         wrap2(UnitWeightSaturated),
+	"unit_weight_buoyant":           wrap2(UnitWeightBuoyant),
 }
 
 func wrap1(f func(float64) (float64, error)) func(...float64) (float64, error) {

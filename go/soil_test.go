@@ -53,6 +53,10 @@ func TestInvalidInput(t *testing.T) {
 		"relative_density_value":        {1, 0.5, 0.6},
 		"mohr_coulomb_shear_strength":   {-1, 1, 0.3},
 		"mohr_coulomb_safety":           {1, 2, 0, 0.3},
+		"unit_weight_dry":               {0, 0.5},
+		"unit_weight_moist":             {2.7, 0.6, 2},
+		"unit_weight_saturated":         {2.7, -1},
+		"unit_weight_buoyant":           {-1, 0.6},
 	}
 	for name, args := range bad {
 		_, err, ok := geotech.Call(name, args...)

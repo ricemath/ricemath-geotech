@@ -15,8 +15,8 @@ type Settings struct {
 // DefaultSettings gives the default constants.
 func DefaultSettings() Settings {
 	return Settings{
-		UnitWeightWater: 9806.65,
-		LocalShearFraction: 2.0 / 3.0,
+		UnitWeightWater:          9806.65,
+		LocalShearFraction:       2.0 / 3.0,
 		EquivalentStressFraction: 0.65,
 	}
 }

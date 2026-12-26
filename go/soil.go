@@ -221,3 +221,88 @@ func MohrCoulombSafety(majorStress, minorStress, cohesion, frictionAngleRad floa
 	q := (majorStress - minorStress) / 2
 	return result((cohesion*math.Cos(frictionAngleRad) + p*math.Sin(frictionAngleRad)) / q)
 }
+
+func phaseInputs(gs, e float64) error {
+	if err := above(gs, 0, "specific_gravity"); err != nil {
+		return err
+	}
+	return atLeast(e, 0, "void_ratio")
+}
+
+func waterWeight(s Settings) (float64, error) {
+	if err := above(s.UnitWeightWater, 0, "unit_weight_water"); err != nil {
+		return 0, err
+	}
+	return s.UnitWeightWater, nil
+}
+
+// UnitWeightDryWith gives Gs gw/(1 + e) (N/m^3) with the given settings.
+func UnitWeightDryWith(s Settings, specificGravity, voidRatio float64) (float64, error) {
+	if err := phaseInputs(specificGravity, voidRatio); err != nil {
+		return 0, err
+	}
+	gw, err := waterWeight(s)
+	if err != nil {
+		return 0, err
+	}
+	return result(specificGravity * gw / (1 + voidRatio))
+}
+
+// UnitWeightDry gives Gs gw/(1 + e) (N/m^3) with the default settings.
+func UnitWeightDry(specificGravity, voidRatio float64) (float64, error) {
+	return UnitWeightDryWith(DefaultSettings(), specificGravity, voidRatio)
+}
+
+// UnitWeightMoistWith gives (Gs + S e) gw/(1 + e) (N/m^3) with the given settings.
+func UnitWeightMoistWith(s Settings, specificGravity, voidRatio, saturation float64) (float64, error) {
+	if err := phaseInputs(specificGravity, voidRatio); err != nil {
+		return 0, err
+	}
+	if err := atLeast(saturation, 0, "saturation"); err != nil {
+		return 0, err
+	}
+	if saturation > 1 {
+		return 0, outOfRange("saturation")
+	}
+	gw, err := waterWeight(s)
+	if err != nil {
+		return 0, err
+	}
+	return result((specificGravity + saturation*voidRatio) * gw / (1 + voidRatio))
+}
+
+// UnitWeightMoist gives (Gs + S e) gw/(1 + e) (N/m^3) with the default settings.
+func UnitWeightMoist(specificGravity, voidRatio, saturation float64) (float64, error) {
+	return UnitWeightMoistWith(DefaultSettings(), specificGravity, voidRatio, saturation)
+}
+
+// UnitWeightSaturatedWith gives (Gs + e) gw/(1 + e) (N/m^3) with the given settings.
+func UnitWeightSaturatedWith(s Settings, specificGravity, voidRatio float64) (float64, error) {
+	if err := phaseInputs(specificGravity, voidRatio); err != nil {
+		return 0, err
+	}
+	gw, err := waterWeight(s)
+	if err != nil {
+		return 0, err
+	}
+	return result((specificGravity + voidRatio) * gw / (1 + voidRatio))
+}
+
+// UnitWeightSaturated gives (Gs + e) gw/(1 + e) (N/m^3) with the default settings.
+func UnitWeightSaturated(specificGravity, voidRatio float64) (float64, error) {
+	return UnitWeightSaturatedWith(DefaultSettings(), specificGravity, voidRatio)
+}
+
+// UnitWeightBuoyantWith gives the saturated unit weight minus gw (N/m^3) with the given settings.
+func UnitWeightBuoyantWith(s Settings, specificGravity, voidRatio float64) (float64, error) {
+	sat, err := UnitWeightSaturatedWith(s, specificGravity, voidRatio)
+	if err != nil {
+		return 0, err
+	}
+	return result(sat - s.UnitWeightWater)
+}
+
+// UnitWeightBuoyant gives the saturated unit weight minus gw (N/m^3) with the default settings.
+func UnitWeightBuoyant(specificGravity, voidRatio float64) (float64, error) {
+	return UnitWeightBuoyantWith(DefaultSettings(), specificGravity, voidRatio)
+}

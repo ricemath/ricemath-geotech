@@ -2,6 +2,7 @@
 
 Usage: gen_go_settings.py [--check]   (--check fails when the committed file differs)
 """
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,7 +35,8 @@ def render():
     for r in nums:
         out.append(f"\t\t{pascal(r[0])}: {literal(r[2])},")
     out += ["\t}", "}", ""]
-    return "\n".join(out)
+    text = "\n".join(out)
+    return subprocess.run(["gofmt"], input=text, capture_output=True, text=True, check=True).stdout
 
 
 if __name__ == "__main__":
