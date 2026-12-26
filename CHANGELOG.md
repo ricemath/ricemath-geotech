@@ -4,6 +4,7 @@
 
 ## Unreleased
 - Ada library `ricemath_geotech` started in ada/ (Ada 2022 port, built from the source folder): the module soil with the plain, `_with`, `_u` and `_propagate` forms, the settings record and the types for uncertain numbers; the other modules are open.
+- Perl and R: the ten functions with layers, slices, texts and records (`layered_vertical_stress`, `equivalent_permeability`, `rankine_lateral_force`, `retaining_wall_stability`, `terzaghi_bearing_capacity` with its settings, table and uncertain forms, `fellenius_slices`, `bishop_simplified_slices`, `circle_slices`, `pile_total_capacity`, `magnitude_scaling_factor_set`); the coverage tests of both packages now fail when a function of the C header is missing (the `_batch` calls stay out).
 - The compiled MEX file `matlab/build/ricemath_geotech_mex.mex` is no longer tracked by git; `matlab/build.sh` builds it, and the gate fails when git tracks a compiled file (`tools/check_no_compiled_files.py`).
 - GitHub gate (`ci.yml`) runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on the developer's machine before merge.
 - Perl package `Math::RiceMath::Geotech` (`perl/`): FFI::Platypus over the C library; the functions with plain number inputs, `std_dev` and `correlation` options, settings, error objects, replay tests, user page; `tools/gen_perl.py` writes the function file.
