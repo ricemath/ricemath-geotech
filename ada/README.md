@@ -1,11 +1,7 @@
 <!-- user-page -->
 # ricemath_geotech for Ada
 
-<<<<<<< HEAD
-Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. The Ada library has the modules `soil` (phase relations, effective stress, seepage and shear strength) and `wall` (earth pressure and retaining walls), the settings record and the types for uncertain numbers. The other modules are not in Ada yet.
-=======
-Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. At present the Ada library has the modules `soil` (phase relations, effective stress, seepage and shear strength) and `settlement` (stress under loads, consolidation and settlement), the settings record and the types for uncertain numbers. The other modules are open and are added in later releases.
->>>>>>> origin/dev-001
+Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. The Ada library has the modules `soil` (phase relations, effective stress, seepage and shear strength), `settlement` (stress under loads, consolidation and settlement) and `wall` (earth pressure and retaining walls), the settings record and the types for uncertain numbers. The other modules are open and are added in later releases.
 
 ## Install
 
