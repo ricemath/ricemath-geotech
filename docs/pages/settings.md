@@ -116,6 +116,7 @@ The functions of the module `wall` use no setting. The numbers in them (such as 
 
 The functions of the module `settlement` use no setting. The numbers in them (the limits of the series, the two
 constants of the hand form of the degree of consolidation) are parts of a formula, written as exact fractions.
+The Ada library has the module `settlement` with no setting (see `ada/README.md`).
 
 ## Module `liquefaction`
 

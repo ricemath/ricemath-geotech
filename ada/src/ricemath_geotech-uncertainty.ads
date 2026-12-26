@@ -13,6 +13,14 @@ package Ricemath_Geotech.Uncertainty is
       Grad     : Gradient_Array := (others => 0.0);
       D_Gw     : Real := 0.0;
       D_Local  : Real := 0.0;  --  derivative with respect to the local shear fraction
+      --  A seam: the formula changes where Seam_G is 0 (used by the module settlement).
+      Grad_Unavailable : Boolean := False;  --  a derivative is infinite
+      Has_Seam      : Boolean := False;
+      Seam_G        : Real := 0.0;
+      Seam_G_Grad   : Gradient_Array := (others => 0.0);
+      Seam_Alt_Grad : Gradient_Array := (others => 0.0);
+      Seam_Step     : Real := 0.0;
+      Seam_Input    : Names.Bounded_String := Names.Null_Bounded_String;
    end record;
 
    type Eval_Function is access function

@@ -20,7 +20,7 @@ The module `wall` ships no calibration set: its formulas hold no fitted number.
 
 The module `settlement` ships no calibration set: its formulas hold no fitted number. The constants 1.781 and 0.933 of
 `degree_of_consolidation_hand` are the short form of the task text, as exact fractions; the function documentation
-gives the measured difference from the series.
+gives the measured difference from the series. The Ada functions of this module give the same values.
 
 ## `nceer_msf_lower` and `nceer_msf_upper`
 
