@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- Go library in go/: the settlement module (17 functions with the plain, `U` and `Propagate` forms, written by `tools/gen_go_settlement_forms.py`), the `ErrUnavailable` error of the uncertain forms, and replay tests of `tests/data/settlement.tsv`.
 - The compiled MEX file `matlab/build/ricemath_geotech_mex.mex` is no longer tracked by git; `matlab/build.sh` builds it, and the gate fails when git tracks a compiled file (`tools/check_no_compiled_files.py`).
 - GitHub gate (`ci.yml`) runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on the developer's machine before merge.
 - Perl package `Math::RiceMath::Geotech` (`perl/`): FFI::Platypus over the C library; the functions with plain number inputs, `std_dev` and `correlation` options, settings, error objects, replay tests, user page; `tools/gen_perl.py` writes the function file.
