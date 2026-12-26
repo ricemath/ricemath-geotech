@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -72,12 +73,33 @@ func headerNames(t *testing.T) []string {
 	return names
 }
 
+var (
+	srcOnce  sync.Once
+	srcCache = map[string]string{}
+	modCache = map[string]string{}
+	modMu    sync.Mutex
+)
+
 // moduleOf finds the module of a C name from `pub fn` lines of src/: the full name first, then without a suffix.
 func moduleOf(t *testing.T, name string) string {
 	t.Helper()
 	if strings.HasPrefix(name, "settings_") {
 		return "settings"
 	}
+	modMu.Lock()
+	defer modMu.Unlock()
+	if m, ok := modCache[name]; ok {
+		return m
+	}
+	srcOnce.Do(func() {
+		for _, m := range srcModules {
+			text, err := os.ReadFile("../src/" + m + ".rs")
+			if err != nil {
+				t.Fatal(err)
+			}
+			srcCache[m] = string(text)
+		}
+	})
 	candidates := []string{name}
 	for _, suffix := range []string{"_propagate", "_u", "_with", "_batch"} {
 		if base, ok := strings.CutSuffix(name, suffix); ok {
@@ -87,11 +109,8 @@ func moduleOf(t *testing.T, name string) string {
 	for _, c := range candidates {
 		re := regexp.MustCompile(`(?m)^\s*pub fn ` + c + `\b`)
 		for _, m := range srcModules {
-			text, err := os.ReadFile("../src/" + m + ".rs")
-			if err != nil {
-				t.Fatal(err)
-			}
-			if re.Match(text) {
+			if re.MatchString(srcCache[m]) {
+				modCache[name] = m
 				return m
 			}
 		}
