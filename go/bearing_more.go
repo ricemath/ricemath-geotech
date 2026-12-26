@@ -130,30 +130,30 @@ func EffectiveFootingOf(b, l, eB, eL float64) (EffectiveFooting, error) {
 	return EffectiveFooting{}, outOfRange("e_b")
 }
 
-// EffectiveFootingU holds the effective width and length with standard deviations.
-type EffectiveFootingU struct {
+// EffectiveFootingUResult holds the effective width and length with standard deviations.
+type EffectiveFootingUResult struct {
 	B, L Uncertain
 }
 
-// EffectiveFootingUncertain is the U form of EffectiveFootingOf: the standard deviation of each result is
+// EffectiveFootingU is the U form of EffectiveFootingOf: the standard deviation of each result is
 // sqrt(sd_b^2 + 4 sd_e^2) for the inputs that are not correlated.
-func EffectiveFootingUncertain(b, l, eB, eL Measured) (EffectiveFootingU, error) {
+func EffectiveFootingU(b, l, eB, eL Measured) (EffectiveFootingUResult, error) {
 	f, err := EffectiveFootingOf(b.value, l.value, eB.value, eL.value)
 	if err != nil {
-		return EffectiveFootingU{}, err
+		return EffectiveFootingUResult{}, err
 	}
 	for _, m := range []struct {
 		m Measured
 		n string
 	}{{b, "b"}, {l, "l"}, {eB, "e_b"}, {eL, "e_l"}} {
 		if !(isFinite(m.m.stdDev) && m.m.stdDev >= 0) {
-			return EffectiveFootingU{}, &UncertainError{Kind: UncertainBadStdDev, Input: m.n}
+			return EffectiveFootingUResult{}, &UncertainError{Kind: UncertainBadStdDev, Input: m.n}
 		}
 	}
 	w := func(a, e Measured, v float64) Uncertain {
 		return Uncertain{Value: v, StdDev: math.Sqrt(a.stdDev*a.stdDev + 4*e.stdDev*e.stdDev)}
 	}
-	return EffectiveFootingU{B: w(b, eB, f.B), L: w(l, eL, f.L)}, nil
+	return EffectiveFootingUResult{B: w(b, eB, f.B), L: w(l, eL, f.L)}, nil
 }
 
 // EffectiveFootingPropagated holds the Propagate results of EffectiveFootingOf.
