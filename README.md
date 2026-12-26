@@ -43,3 +43,4 @@ Go: see `go/README.md` (the Go library has the soil and wall functions, the sett
 
 The Excel XLL add-in in `excel-xll/` is a native add-in with the same functions; see `excel-xll/README.md`.
 
+Ada: see `ada/README.md` (an Ada 2022 port; it has the soil functions so far).

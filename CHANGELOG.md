@@ -4,6 +4,7 @@
 
 ## Unreleased
 - Excel XLL add-in (`excel-xll/`, not in a registry): native add-in over the C library with every function, the settings forms and the uncertain forms; built with mingw in the gate.
+- Ada library `ricemath_geotech` started in ada/ (Ada 2022 port, built from the source folder): the module soil with the plain, `_with`, `_u` and `_propagate` forms, the settings record and the types for uncertain numbers; the other modules are open.
 - COBOL package (`cobol/`, GnuCOBOL, not in a registry): copybooks, a small C wrapper for the `_u` calls, replay, invalid-input, coverage and settings tests, written from the C header by `tools/gen_cobol.py`; the gate builds and runs them.
 - MATLAB / Octave package: the functions with arrays (layers, slices), texts, choices and records (`unit_weights`, `layered_vertical_stress`, `terzaghi_bearing_capacity`, `fellenius_slices`, `circle_slices` and the others), with uncertain forms; `matlab/tests/run_tests.m` stops when a function of the C header is missing.
 - Perl and R: the ten functions with layers, slices, texts and records (`layered_vertical_stress`, `equivalent_permeability`, `rankine_lateral_force`, `retaining_wall_stability`, `terzaghi_bearing_capacity` with its settings, table and uncertain forms, `fellenius_slices`, `bishop_simplified_slices`, `circle_slices`, `pile_total_capacity`, `magnitude_scaling_factor_set`); the coverage tests of both packages now fail when a function of the C header is missing (the `_batch` calls stay out).
