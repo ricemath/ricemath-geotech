@@ -7,7 +7,15 @@ use std::process::Command;
 fn r_package_installs_and_passes_testthat() {
     let root = env!("CARGO_MANIFEST_DIR");
     let built = Command::new("cargo")
-        .args(["build", "--offline", "--locked", "-j", "2", "-p", "ricemath-geotech-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "-p",
+            "ricemath-geotech-capi",
+        ])
         .current_dir(root)
         .status()
         .expect("cargo build");
