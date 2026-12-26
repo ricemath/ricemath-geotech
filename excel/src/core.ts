@@ -118,6 +118,10 @@ export function resolveSettings(arg: Arg): g.Settings | undefined {
     return s;
   } catch (e) {
     s.free();
+    if (e instanceof g.GeotechError) {
+      const t = toExcelError(e);
+      throw new ExcelError(t.code, `argument settings: ${t.message}`);
+    }
     throw e;
   }
 }
