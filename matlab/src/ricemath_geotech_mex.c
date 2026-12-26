@@ -291,8 +291,8 @@ static void op_settings(const char* op, int nlhs, mxArray** plhs, int nrhs, cons
         plhs[0] = c;
         return;
     }
-    need_args(nrhs, 3, op);
-    void* p = settings_copy(prhs[2]);
+    need_args(nrhs, 1, op);
+    void* p = settings_copy(prhs[1]);
     if (strcmp(op, "settings_yaml") == 0) {
         size_t need = 0;
         rm_geotech_settings_yaml(p, 0, 0, &need, &d);
@@ -312,30 +312,30 @@ static void op_settings(const char* op, int nlhs, mxArray** plhs, int nrhs, cons
         if (st) fail(st, &d, "");
         plhs[0] = mxCreateDoubleScalar(1);
     } else if (strcmp(op, "settings_get") == 0) {
-        need_args(nrhs, 4, op);
-        char* key = text_of(prhs[3], "key");
+        need_args(nrhs, 3, op);
+        char* key = text_of(prhs[2], "key");
         rm_geotech_measured m;
         st = rm_geotech_settings_get(p, key, strlen(key), &m, &d);
         if (st) fail(st, &d, "");
         plhs[0] = mxCreateDoubleScalar(m.value);
         if (nlhs > 1) plhs[1] = mxCreateDoubleScalar(m.std_dev);
     } else if (strcmp(op, "settings_set") == 0) {
-        need_args(nrhs, 5, op);
-        char* key = text_of(prhs[3], "key");
-        double sd = nrhs > 5 ? mxGetScalar(prhs[5]) : 0.0;
-        st = rm_geotech_settings_set(p, key, strlen(key), mxGetScalar(prhs[4]), sd, &d);
+        need_args(nrhs, 4, op);
+        char* key = text_of(prhs[2], "key");
+        double sd = nrhs > 4 ? mxGetScalar(prhs[4]) : 0.0;
+        st = rm_geotech_settings_set(p, key, strlen(key), mxGetScalar(prhs[3]), sd, &d);
         if (st) fail(st, &d, "");
         plhs[0] = settings_out(p);
     } else if (strcmp(op, "settings_set_named") == 0) {
-        need_args(nrhs, 5, op);
-        char* key = text_of(prhs[3], "key");
-        char* set = text_of(prhs[4], "set");
+        need_args(nrhs, 4, op);
+        char* key = text_of(prhs[2], "key");
+        char* set = text_of(prhs[3], "set");
         st = rm_geotech_settings_set_named(p, key, strlen(key), set, strlen(set), &d);
         if (st) fail(st, &d, "");
         plhs[0] = settings_out(p);
     } else if (strcmp(op, "settings_apply_yaml") == 0 || strcmp(op, "settings_apply_env_text") == 0) {
-        need_args(nrhs, 4, op);
-        char* text = text_of(prhs[3], "text");
+        need_args(nrhs, 3, op);
+        char* text = text_of(prhs[2], "text");
         size_t applied = 0;
         st = strcmp(op, "settings_apply_yaml") == 0
                  ? rm_geotech_settings_apply_yaml(p, text, strlen(text), &applied, &d)
@@ -344,9 +344,9 @@ static void op_settings(const char* op, int nlhs, mxArray** plhs, int nrhs, cons
         plhs[0] = settings_out(p);
         if (nlhs > 1) plhs[1] = mxCreateDoubleScalar((double)applied);
     } else if (strcmp(op, "settings_apply_env_var") == 0) {
-        need_args(nrhs, 5, op);
-        char* name = text_of(prhs[3], "name");
-        char* value = text_of(prhs[4], "value");
+        need_args(nrhs, 4, op);
+        char* name = text_of(prhs[2], "name");
+        char* value = text_of(prhs[3], "value");
         int32_t used = 0;
         st = rm_geotech_settings_apply_env_var(p, name, strlen(name), value, strlen(value), &used, &d);
         if (st) fail(st, &d, "");
