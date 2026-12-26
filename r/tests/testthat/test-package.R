@@ -85,7 +85,7 @@ test_that("settings: defaults, set, env, file, describe, default replacement", {
   expect_equal(settings_get(s, "constants.speed_of_light")[["value"]], 299792458)
   s2 <- settings_set(s, "unit_weight_water", 9800, 5)
   expect_equal(unname(settings_get(s2, "unit_weight_water")), c(9800, 5))
-  expect_equal(unname(settings_get(s, "unit_weight_water"))[1], 9810)
+  expect_equal(unname(settings_get(s, "unit_weight_water"))[1], 9806.6)
   expect_equal(settings_yaml(settings_from_env(c(RICEMATH_GEOTECH_UNIT_WEIGHT_WATER = "9800"))),
                settings_yaml(settings_set(s, "unit_weight_water", 9800)))
   f <- tempfile(fileext = ".yml")

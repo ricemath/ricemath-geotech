@@ -29,7 +29,14 @@
   for (k in names(after)) {
     if (!identical(before[[k]][1], after[[k]][1])) {
       base <- if (grepl("_sd$", k) && !is.null(after[[sub("_sd$", "", k)]])) sub("_sd$", "", k) else k
-      new$origin[[base]] <- origin
+      where <- origin
+      if (kind != 2L) {
+        leaf <- sub("^.*\\.", "", k)
+        lines <- strsplit(a, "\n", fixed = TRUE)[[1]]
+        hit <- which(grepl(paste0("^\\s*(", k, "|", leaf, ")\\s*:"), lines))
+        if (length(hit)) where <- paste0(origin, ", line ", hit[1])
+      }
+      new$origin[[base]] <- where
     }
   }
   new
