@@ -106,7 +106,7 @@ class Gen:
             self.args.append("&d")
         elif name == "settings":
             self.p_settings()
-        elif ptr and const and (typ == "char" or typ == "double" or typ.startswith(PREFIX)):
+        elif ptr and const and (typ in ("char", "double") or typ.startswith(PREFIX)):
             return self.const_ptr(typ, name, nxt)
         elif not ptr:
             self.scalar(typ, name)
