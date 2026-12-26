@@ -95,3 +95,7 @@ table of `java/README.md` from the C header: run it after each change of an expo
 and the function table of `fortran/README.md` from the C header: run it after each change of an export; never edit
 these files. The settings calls are by hand in `fortran/src/ricemath_geotech_core.f90`; they call the parser of the C
 library. The gate builds with `-std=f2018 -Wall -Wextra -Werror` and runs the tests, and compares the example output.
+
+## The Excel XLL add-in (excel-xll/)
+
+`excel-xll/` is a native Excel add-in over the C library. `tools/gen_excel_xll.py` writes `excel-xll/src/udf_list.h`, `udf_u_list.h` and `generated.c` from the C header: run it after each change of an export; never edit these files. The gate builds the add-in with mingw, checks the exports and runs `excel-xll/tests/host_test.c`; a missing tool is an error.

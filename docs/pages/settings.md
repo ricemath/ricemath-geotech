@@ -187,6 +187,8 @@ defaults, `settings_from_file(path)` reads a `.yml` file, `settings_from_env()` 
 option `'settings', s` for one call. `settings_yaml(s)` writes the settings and `settings_describe(s)` describes
 them. The C library parses the text; the package opens the file. See matlab/README.md.
 
+Excel XLL: the add-in gives the default settings, `SETTINGS_FROM_FILE`, `SETTINGS_FROM_ENV`, `SETTINGS_SET_DEFAULT`, `SETTINGS_YAML` and `SETTINGS_DESCRIBE`; it uses the parser of the C library.
+
 ## COBOL
 
 The COBOL package (`cobol/`) has the same settings. A program calls `rm_geotech_settings_default`,
