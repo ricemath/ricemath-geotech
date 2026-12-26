@@ -175,6 +175,17 @@ done
 sh matlab/build.sh "$smoke_dir/matlab"
 octave-cli --no-gui matlab/tests/run_tests.m "$smoke_dir/matlab"
 octave-cli --no-gui matlab/tests/readme_check.m "$smoke_dir/matlab"
+echo "== Excel XLL add-in: generated files, mingw build, exports, registration text, host test, user page"
+python3 -I tools/gen_excel_xll.py --check
+xll_dir="$(mktemp -d)"
+sh excel-xll/build.sh "$xll_dir"
+x86_64-w64-mingw32-objdump -p "$xll_dir/ricemath_geotech.xll" > "$xll_dir/exports.txt"
+for name in xlAutoOpen xlAutoClose xlAutoFree12 $(grep -h '^XLL_UDF(' excel-xll/src/udf_list.h excel-xll/src/udf_u_list.h | cut -d'"' -f2 | sed 's/^/xl_/'); do
+    grep -q " $name\$" "$xll_dir/exports.txt" || { echo "gate: the add-in does not export $name" >&2; exit 1; }
+done
+"$xll_dir/host_test" .
+"$xll_dir/host_test" --example | diff - excel-xll/tests/example.expected
+grep -q "$(cat excel-xll/tests/example.expected)" excel-xll/README.md
 echo "== microcontroller: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
