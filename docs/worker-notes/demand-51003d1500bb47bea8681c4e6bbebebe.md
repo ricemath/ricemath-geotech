@@ -1,2 +1,0 @@
-- Task: resolve the CHANGELOG.md merge conflict (head slope-pile entries vs base entries). Keep both sides.
-- Done: removed the 3 markers in CHANGELOG.md; both bullets (Ada slope/pile/liquefaction, Go settlement) kept. No markers remain in the repo. Gate not run (only a changelog line merge).
