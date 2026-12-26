@@ -1,7 +1,7 @@
 """Write excel/generated/ from capi/include/ricemath_geotech.h.
 
 The header is read with the reader of tools/gen_wasm_js.py (one parser of the header, no second one).
-Output: excel/generated/table.ts (the function table), excel/generated/functions.json (the Office.js
+Output: the function list of excel/README.md, excel/generated/table.ts (the function table), excel/generated/functions.json (the Office.js
 custom function metadata) and excel/generated/manifest.xml (the add-in manifest).
 
 Usage: gen_excel.py [--check]   (--check fails when a committed file differs)
@@ -180,6 +180,42 @@ MANIFEST = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
+README = ROOT / "excel" / "README.md"
+START, END = "<!-- functions -->", "<!-- /functions -->"
+RESULT = {"number": "one number", "column": "a column of numbers", "record": "two rows: names, values",
+          "table": "a header row and one row for each record",
+          "uncertain": "one row: value, std_dev, note (a propagate row adds the gradient)"}
+
+
+def units_of(stem):
+    path = ROOT / "spec" / "functions" / f"{stem}.yaml"
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("units:"):
+                return line[len("units:"):].strip().strip('"')
+    return "-"
+
+
+def readme_block(defs, table):
+    stems = {d["wasm"]: table[d["wasm"]]["stem"] for d in defs}
+    rows = ["| Excel function | Inputs | Units of the result | Result |", "| --- | --- | --- | --- |"]
+    for d in defs:
+        args = ", ".join(a["name"] + ("?" if a["optional"] else "") for a in d["args"])
+        doc = d["doc"].replace("|", "/")
+        units = units_of(stems[d["wasm"]])
+        rows.append(f"| `{NAMESPACE}.{d['id']}` | {args or '-'} | {units if units != '-' else doc} | {RESULT[d['result']]} |")
+    rows.append("")
+    for fid, args, doc in SETTINGS_FUNCTIONS:
+        rows.append(f"- `{NAMESPACE}.{fid}({', '.join(a['name'] for a in args)})`: {doc}")
+    return "\n".join(rows)
+
+
+def render_readme(defs, table):
+    text = README.read_text(encoding="utf-8")
+    a, b = text.index(START) + len(START), text.index(END)
+    return text[:a] + "\n" + readme_block(defs, table) + "\n" + text[b:]
+
+
 def main():
     text = w.HEADER.read_text()
     structs = w.parse_structs(text)
@@ -190,6 +226,8 @@ def main():
                                 indent=1, sort_keys=True) + "\n"
     outputs = {OUT / "table.ts": table_ts(defs), OUT / "functions.json": functions_json,
                OUT / "manifest.xml": MANIFEST}
+    if README.exists():
+        outputs[README] = render_readme(defs, table)
     if "--check" in sys.argv:
         bad = [p.name for p, t in outputs.items() if not p.exists() or p.read_text() != t]
         if bad:
