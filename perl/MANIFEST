@@ -17,3 +17,4 @@ t/04-uncertain.t
 t/05-coverage.t
 t/06-perlcritic.t
 t/lib_path.pl
+t/07-readme.t

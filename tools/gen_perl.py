@@ -93,15 +93,50 @@ def render():
     return "\n".join(out) + "\n"
 
 
+PAGE = ROOT / "perl" / "README.md"
+START, END = "<!-- functions -->", "<!-- /functions -->"
+
+
+def units_of(name):
+    path = ROOT / "spec" / "functions" / f"{name}.yaml"
+    if path.is_file():
+        m = re.search(r'^units: "?(.*?)"?$', path.read_text(encoding="utf-8"), re.MULTILINE)
+        if m:
+            return m.group(1)
+    return "SI"
+
+
+def function_table():
+    structs, funcs = parse_header(HEADER.read_text(encoding="utf-8"))
+    fm, _ = forms(structs, funcs)
+    rows = ["| Function | Arguments | Units | Uncertain form | What it does |", "| --- | --- | --- | --- | --- |"]
+    for name, f in fm.items():
+        doc = funcs[name][0].rstrip(".") or name
+        rows.append(f"| `{name}` | {', '.join(f['args'])} | {units_of(name)} | "
+                    f"{'yes' if f['propagate'] else 'no'} | {doc} |")
+    return "\n".join(rows)
+
+
+def page_text():
+    text = PAGE.read_text(encoding="utf-8")
+    a, b = text.index(START) + len(START), text.index(END)
+    return text[:a] + "\n" + function_table() + "\n" + text[b:]
+
+
 def main():
     text = render()
+    page = page_text() if PAGE.is_file() else None
     if "--check" in sys.argv:
         if not OUT.is_file() or OUT.read_text(encoding="utf-8") != text:
             sys.exit("gen_perl: perl/lib/Math/RiceMath/Geotech/Functions.pm differs; run tools/gen_perl.py")
-        print("gen_perl: Functions.pm is current")
+        if page is None or page != PAGE.read_text(encoding="utf-8"):
+            sys.exit("gen_perl: the function list of perl/README.md differs; run tools/gen_perl.py")
+        print("gen_perl: Functions.pm and the function list are current")
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text, encoding="utf-8")
+    if page is not None:
+        PAGE.write_text(page, encoding="utf-8")
     print("written", OUT)
 
 

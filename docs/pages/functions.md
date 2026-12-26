@@ -260,3 +260,8 @@ use ricemath_geotech::batch::darcy_velocity_batch;
 let mut out = [0.0; 2];
 darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 ```
+
+## Other languages
+
+The same functions are in Python (`python/README.md`), JavaScript (`wasm/js/README.md`) and Perl (`perl/README.md`).
+The Perl package has the functions with plain number inputs; its page lists them with their units.
