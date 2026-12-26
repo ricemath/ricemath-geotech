@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+from gen_wasm_js import camel
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi" / "include" / "ricemath_geotech.h"
 OUT = ROOT / "java" / "generated" / "com" / "ricemath" / "geotech"
@@ -15,11 +17,6 @@ SKIP = ("settings_",)
 BOOLEAN_FIELDS = ("converged", "low_m_a", "outside_limits")
 BOOLEAN_ARGS = ("active", "local_shear")
 JAVA_WORDS = {"class", "int", "long", "double", "new", "case", "default", "short", "char", "this", "final"}
-
-
-def camel(name):
-    head, *rest = name.split("_")
-    return head + "".join(p[:1].upper() + p[1:] for p in rest)
 
 
 def pascal(name):
@@ -36,6 +33,13 @@ def doc_text(text):
     return text
 
 
+def _match(pattern, line):
+    m = re.fullmatch(pattern, line)
+    if m is None:
+        raise SystemExit(f"gen_java: cannot parse {line!r}")
+    return m
+
+
 def parse_structs(text):
     out = {}
     for m in re.finditer(r"typedef struct \{(.*?)\} rm_geotech_(\w+);", text, re.DOTALL):
@@ -44,7 +48,7 @@ def parse_structs(text):
             line = line.strip()
             if not line:
                 continue
-            ctype, name, count = re.fullmatch(r"(\w+) (\w+)(?:\[(\d+)\])?", line).groups()
+            ctype, name, count = _match(r"(\w+) (\w+)(?:\[(\d+)\])?", line).groups()
             size, al = (int(count), 1) if count else ({"double": 8}.get(ctype, 4),) * 2
             pad = (-off) % al
             fields.append((ctype, name, int(count) if count else 0, off + pad, pad))
@@ -62,7 +66,7 @@ def read_funcs(text):
             continue
         params = []
         for p in args.split(","):
-            mm = re.fullmatch(r"(.+?)\s*(\w+)", p.strip())
+            mm = _match(r"(.+?)\s*(\w+)", p.strip())
             params.append((mm.group(1).strip(), mm.group(2)))
         funcs.append((name, doc or "", params))
     return funcs
@@ -120,9 +124,8 @@ def results_file(structs):
 
 
 def kinds_file(text):
-    rows = []
-    for n, v in re.findall(r"#define RM_GEOTECH_ERR_(\w+) (\d+)", text):
-        rows.append(f'            case {v} -> "{pascal(n.lower().removeprefix("cfg_"))}";')
+    rows = [f'            case {v} -> "{pascal(n.lower().removeprefix("cfg_"))}";'
+            for n, v in re.findall(r"#define RM_GEOTECH_ERR_(\w+) (\d+)", text)]
     return (FIRST + "package com.ricemath.geotech;\n\n/** The names of the error kinds. */\nfinal class Kinds {\n"
             "    private Kinds() { }\n\n    static String name(int status) {\n        return switch (status) {\n"
             + "\n".join(rows) + '\n            default -> "Status" + status;\n        };\n    }\n}\n')
@@ -138,7 +141,7 @@ class Fn:
         self.settings = False
         self.arrays = []
         self.form = next((f for f in ("batch", "u", "propagate") if cname.endswith("_" + f)), "plain")
-        self.stem = cname[:-5] if cname.endswith("_with") else cname
+        self.stem = cname.removesuffix("_with")
         self.jname = camel(self.stem) if self.form == "plain" else camel(self.stem[: -len(self.form) - 1]) + pascal(self.form)
         self.build(params)
         self.outs = [a for a in self.cargs if a.startswith("Out.")]
@@ -147,69 +150,89 @@ class Fn:
         i = 0
         while i < len(params):
             ctype, name = params[i]
-            base, const = ctype.replace("const ", "").strip(), "const" in ctype
-            j = jname(camel(name))
             nxt = params[i + 1] if i + 1 < len(params) else ("", "")
-            if name == "detail":
-                pass
-            elif name == "settings":
-                self.settings = True
-                self.params.append(("Settings", "settings"))
-                self.cargs.append("settings")
-            elif base == "char*" and const:
-                self.params.append(("String", j))
-                self.cargs.append(j)
-                i += 1
-            elif base == "double*" and not const and name == "gradient":
-                self.cargs.append("Out.doubles(values.length)")
-            elif base == "double*" and not const and name == "out":
-                self.cargs.append("Out.doubles(rmLen)" if self.form == "batch" else "Out.dbl()")
-                self.kind = "doubles" if self.form == "batch" else "double"
-            elif base == "size_t*" and name == "bad_index":
-                self.cargs.append("Out.index()")
-            elif base == "rm_geotech_uncertain*":
-                self.cargs.append("Out.struct(Uncertain.LAYOUT, Uncertain::read)")
-            elif base.startswith("rm_geotech_") and base.endswith("*") and not const:
-                st = pascal(base[len("rm_geotech_"):-1])
-                if nxt[1] == "n":
-                    self.cargs.append(f"Out.structs(Results.{st}.LAYOUT, Results.{st}::read, n, Results.{st}[]::new)")
-                    self.kind = f"Results.{st}[]"
-                    self.params.append(("int", "n"))
-                    self.cargs.append("(long) n")
-                    i += 1
-                else:
-                    self.cargs.append(f"Out.struct(Results.{st}.LAYOUT, Results.{st}::read)")
-                    self.kind = "Results." + st
-            elif base == "double*" and const or ctype == "const double*":
-                if name == "correlation":
-                    self.params.append(("double[][]", "correlation"))
-                    self.cargs.append("Native.flatten(correlation, values.length)")
-                else:
-                    self.params.append(("double[]", j))
-                    self.cargs.append(j)
-                    self.arrays.append(j)
-            elif base.startswith("rm_geotech_") and base.endswith("*") and const:
-                st = pascal(base[len("rm_geotech_"):-1])
-                self.params.append((f"Results.{st}[]", j))
-                self.cargs.append(j)
-                self.arrays.append(j)
-            elif name in ("len", "n") and base == "size_t":
-                self.cargs.append("(long) rmLen")
-            elif base == "rm_geotech_measured":
-                self.params.append(("Measured", j))
-                self.cargs.append(j)
-            elif base == "double":
-                self.params.append(("double", j))
-                self.cargs.append(j)
-            elif base == "int32_t":
-                self.params.append(("boolean" if name in BOOLEAN_ARGS else "int", j))
-                self.cargs.append(j)
-            elif base in ("uint32_t", "size_t"):
-                self.params.append(("int", j))
-                self.cargs.append(j if base == "uint32_t" else f"(long) {j}")
-            else:
-                raise SystemExit(f"gen_java: cannot map {ctype} {name} of {self.cname}")
-            i += 1
+            i += 1 + self.param(ctype, name, nxt)
+
+    def param(self, ctype, name, nxt):
+        """Map one C parameter; return how many following parameters it consumed."""
+        base, const = ctype.replace("const ", "").strip(), "const" in ctype
+        j = jname(camel(name))
+        for handler in (self.p_special, self.p_out, self.p_array, self.p_scalar):
+            used = handler(ctype, base, const, name, j, nxt)
+            if used is not None:
+                return used
+        raise SystemExit(f"gen_java: cannot map {ctype} {name} of {self.cname}")
+
+    def add(self, jtype, j, carg=None):
+        self.params.append((jtype, j))
+        self.cargs.append(carg or j)
+        return 0
+
+    def p_special(self, ctype, base, const, name, j, nxt):
+        if name == "detail":
+            return 0
+        if name == "settings":
+            self.settings = True
+            return self.add("Settings", "settings")
+        if base == "char*" and const:
+            self.add("String", j)
+            return 1
+        return None
+
+    def p_out(self, ctype, base, const, name, j, nxt):
+        if const:
+            return None
+        if base == "double*" and name == "gradient":
+            self.cargs.append("Out.doubles(values.length)")
+        elif base == "double*" and name == "out":
+            self.cargs.append("Out.doubles(rmLen)" if self.form == "batch" else "Out.dbl()")
+            self.kind = "doubles" if self.form == "batch" else "double"
+        elif base == "size_t*" and name == "bad_index":
+            self.cargs.append("Out.index()")
+        elif base == "rm_geotech_uncertain*":
+            self.cargs.append("Out.struct(Uncertain.LAYOUT, Uncertain::read)")
+        elif base.startswith("rm_geotech_") and base.endswith("*"):
+            return self.p_struct_out(pascal(base[len("rm_geotech_"):-1]), nxt)
+        else:
+            return None
+        return 0
+
+    def p_struct_out(self, st, nxt):
+        if nxt[1] != "n":
+            self.cargs.append(f"Out.struct(Results.{st}.LAYOUT, Results.{st}::read)")
+            self.kind = "Results." + st
+            return 0
+        self.cargs.append(f"Out.structs(Results.{st}.LAYOUT, Results.{st}::read, n, Results.{st}[]::new)")
+        self.kind = f"Results.{st}[]"
+        self.params.append(("int", "n"))
+        self.cargs.append("(long) n")
+        return 1
+
+    def p_array(self, ctype, base, const, name, j, nxt):
+        if base == "double*" and const:
+            if name == "correlation":
+                return self.add("double[][]", "correlation", "Native.flatten(correlation, values.length)")
+            self.add("double[]", j)
+        elif base.startswith("rm_geotech_") and base.endswith("*") and const:
+            self.add(f"Results.{pascal(base[len('rm_geotech_'):-1])}[]", j)
+        else:
+            return None
+        self.arrays.append(j)
+        return 0
+
+    def p_scalar(self, ctype, base, const, name, j, nxt):
+        if name in ("len", "n") and base == "size_t":
+            self.cargs.append("(long) rmLen")
+            return 0
+        if base == "rm_geotech_measured":
+            return self.add("Measured", j)
+        if base == "double":
+            return self.add("double", j)
+        if base == "int32_t":
+            return self.add("boolean" if name in BOOLEAN_ARGS else "int", j)
+        if base in ("uint32_t", "size_t"):
+            return self.add("int", j, j if base == "uint32_t" else f"(long) {j}")
+        return None
 
     def stem_c(self):
         return self.cname
@@ -230,7 +253,7 @@ class Fn:
         lines = ["    /**", f"     * {sentence if sentence.endswith('.') else sentence + '.'}"]
         lines.append("     *")
         lines += [f"     * @param {n} an input; the unit is in docs/pages/functions.md" for _, n in self.params]
-        lines += [f"     * @return the result", "     * @throws GeotechException when an input is invalid", "     */"]
+        lines += ["     * @return the result", "     * @throws GeotechException when an input is invalid", "     */"]
         body = []
         if self.arrays and self.form != "propagate":
             body.append(f"        int rmLen = {self.arrays[0]}.length;")
