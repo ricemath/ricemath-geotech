@@ -19,38 +19,66 @@ function id = error_id(f)
     end
 end
 
-% --- 1. coverage: every function of the C header has a file here, or is named as open
+% --- 1. coverage: every function of the C header is in the package, or the test stops and names it
 header = fileread(fullfile(root, 'capi', 'include', 'ricemath_geotech.h'));
 tok = regexp(header, 'int32_t rm_geotech_(\w+)\(([^;]*)\);', 'tokens');
 assert(~isempty(tok), 'no function found in the C header');
 names = cellfun(@(t) t{1}, tok, 'UniformOutput', false);
-params = cellfun(@(t) t{2}, tok, 'UniformOutput', false);
-suffix = '(_batch|_u|_propagate|_with|_with_u)$';
-isbase = cellfun(@isempty, regexp(names, suffix, 'once')) & cellfun(@isempty, regexp(names, '^settings_', 'once'));
-bases = names(isbase);
-assert(~isempty(bases), 'no base function found in the C header');
+% The forms with _with, _u and _propagate count; only the _batch forms and the settings functions are an exception
+% (the page names the _batch forms: an array argument already works on each element).
+suffix = '(_batch|_with_u|_u|_propagate|_with)$';
 gateway = ricemath_geotech_mex('names');
+records = ricemath_geotech_mex('record_names');
 open = {};
-for i = 1:numel(bases)
-    b = bases{i};
-    has_file = exist(fullfile(root, 'matlab', '+ricemath', '+geotech', [b '.m']), 'file') == 2;
-    in_gateway = any(strcmp(gateway, b));
-    assert(has_file == in_gateway, ['file and gateway differ for ' b]);
-    if ~has_file
-        open{end + 1} = b; %#ok<SAGROW>
+bases = {};
+for i = 1:numel(names)
+    nm = names{i};
+    if ~isempty(regexp(nm, '^settings_', 'once')) || ~isempty(regexp(nm, '_batch$', 'once'))
         continue
     end
-    info = ricemath_geotech_mex('arity', b);
-    has_u = any(strcmp(names, [b '_u'])) || any(strcmp(names, [b '_with_u']));
-    has_p = any(strcmp(names, [b '_propagate']));
-    assert(~has_u || info(3) == 1 || true);
+    form = regexp(nm, suffix, 'match', 'once');
+    b = nm(1:end - numel(form));
+    if ~any(strcmp(bases, b)) && isempty(form)
+        bases{end + 1} = b; %#ok<SAGROW>
+    end
+    in_gateway = any(strcmp(gateway, b));
+    in_records = any(strcmp(records, b));
+    has_file = exist(fullfile(root, 'matlab', '+ricemath', '+geotech', [b '.m']), 'file') == 2;
+    if ~(in_gateway || in_records) || ~has_file
+        open{end + 1} = nm; %#ok<SAGROW>
+        continue
+    end
+    assert(in_gateway ~= in_records, ['in both tables: ' b]);
+    if in_gateway
+        info = ricemath_geotech_mex('arity', b);
+    else
+        info = ricemath_geotech_mex('record_arity', b);
+    end
+    ok = true;
+    switch form
+        case '_with'
+            ok = info(2) == 1;
+        case {'_u', '_with_u'}
+            ok = info(3) == 1;
+        case '_propagate'
+            ok = info(4) == 1;
+    end
+    if ~ok
+        open{end + 1} = nm; %#ok<SAGROW>
+        continue
+    end
     checks = checks + 1;
 end
-% Open: functions with an array, text, enum or struct input or output; they need a hand-written form.
-fprintf('coverage: %d header functions, %d in the package, %d open\n', numel(bases), numel(bases) - numel(open), numel(open));
-assert(numel(gateway) > 0);
+fprintf('coverage: %d header functions, %d in the package, %d open\n', numel(bases), numel(gateway) + numel(records), numel(open));
+if ~isempty(open)
+    error('missing functions in the package: %s', strjoin(unique(open), ', '));
+end
+assert(numel(gateway) > 0 && numel(records) > 0);
 for i = 1:numel(gateway)
     assert(any(strcmp(bases, gateway{i})), ['gateway function not in the header: ' gateway{i}]);
+end
+for i = 1:numel(records)
+    assert(any(strcmp(bases, records{i})), ['record function not in the header: ' records{i}]);
 end
 % settings functions of the header
 for k = {'settings_default', 'settings_get', 'settings_set', 'settings_set_named', 'settings_apply_yaml', ...
@@ -83,6 +111,160 @@ for i = 1:numel(files)
 end
 assert(compared >= 50, sprintf('only %d reference rows compared', compared));
 fprintf('replay: %d reference rows\n', compared);
+
+% --- 2b. replay of the reference data for the functions with arrays, choices and records
+% Each row of tests/data/ names a number of one function; here is the function and the field that gives it.
+G = @ricemath.geotech;
+fld = @(s, k) s.(k);
+col = @(a) reshape(a, 6, [])';
+slices = @(a) {a(1:6:end)', a(2:6:end)', a(3:6:end)', a(4:6:end)', a(5:6:end)', a(6:6:end)'};
+cs = @(a) G.circle_slices(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9), a(10), a(11), a(12));
+rowmap = {
+    'terzaghi_strip', 5, @(a) G.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'continuous', 0).q_ult
+    'terzaghi_square_local', 5, @(a) G.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'square', 1).q_ult
+    'terzaghi_circle', 5, @(a) G.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'circular', 0).q_ult
+    'meyerhof', 8, @(a) fld(G.meyerhof_bearing_capacity(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8)), 'q_ult')
+    'general', 10, @(a) fld(G.general_bearing_capacity(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9), a(10)), 'q_ult')
+    'groundwater_surcharge', 5, @(a) fld(G.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5)), 'surcharge')
+    'groundwater_weight', 5, @(a) fld(G.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5)), 'weight')
+    'effective_footing_b', 4, @(a) fld(G.effective_footing(a(1), a(2), a(3), a(4)), 'b')
+    'effective_footing_l', 4, @(a) fld(G.effective_footing(a(1), a(2), a(3), a(4)), 'l')
+    'unit_weight_dry', 2, @(a) fld(G.unit_weights(a(1), a(2), 0), 'dry')
+    'unit_weight_moist', 3, @(a) fld(G.unit_weights(a(1), a(2), a(3)), 'moist')
+    'unit_weight_saturated', 2, @(a) fld(G.unit_weights(a(1), a(2), 0), 'saturated')
+    'unit_weight_buoyant', 2, @(a) fld(G.unit_weights(a(1), a(2), 0), 'buoyant')
+    'relative_density_value', 3, @(a) fld(G.relative_density(a(1), a(2), a(3)), 'value')
+    'darcy_velocity', 2, @(a) fld(G.darcy_seepage(a(1), a(2), 1, 0.5), 'velocity')
+    'darcy_flow', 3, @(a) fld(G.darcy_seepage(a(1), a(2), a(3), 0.5), 'flow')
+    'seepage_velocity', 3, @(a) fld(G.darcy_seepage(a(1), a(2), 1, a(3)), 'seepage_velocity')
+    'rankine_ka', 2, @(a) fld(G.rankine_coefficients(a(1), a(2)), 'ka')
+    'rankine_kp', 2, @(a) fld(G.rankine_coefficients(a(1), a(2)), 'kp')
+    'coulomb_ka', 4, @(a) fld(G.coulomb_coefficients(a(1), a(2), a(3), a(4)), 'ka')
+    'coulomb_kp', 4, @(a) fld(G.coulomb_coefficients(a(1), a(2), a(3), a(4)), 'kp')
+    'circle_fellenius', 12, @(a) fld_call(@G.fellenius_slices, cs(a))
+    'circle_bishop', 12, @(a) fld(fld_call(@G.bishop_simplified_slices, cs(a)), 'factor')
+};
+function r = fld_call(f, s)
+    r = f(s.weight, s.width, s.alpha, s.u, s.c, s.phi);
+end
+for state = {'active', 'passive'}
+    for part = {{'top', 'top_pressure'}, {'bottom', 'bottom_pressure'}, {'kept', 'force_kept'}, {'cut', 'force_cut'}, ...
+            {'arm_kept', 'arm_kept'}, {'arm_cut', 'arm_cut'}}
+        field = part{1}{2};
+        rowmap(end + 1, :) = {['lateral_' part{1}{1} '_' state{1}], 5, ...
+            @(a) fld(G.rankine_lateral_force(a(1), a(2), a(3), a(4), a(5), state{1}), field)}; %#ok<SAGROW>
+    end
+end
+% The functions of the slices read the flat list of the data as six numbers for each slice.
+rowmap(end + 1, :) = {'fellenius_slices', 0, @(a) G.fellenius_slices(a(1:6:end)', a(2:6:end)', a(3:6:end)', a(4:6:end)', a(5:6:end)', a(6:6:end)')};
+rowmap(end + 1, :) = {'bishop_simplified_slices', 0, @(a) fld(G.bishop_simplified_slices(a(1:6:end)', a(2:6:end)', a(3:6:end)', a(4:6:end)', a(5:6:end)', a(6:6:end)'), 'factor')};
+replayed = zeros(size(rowmap, 1), 1);
+for i = 1:numel(files)
+    lines = strsplit(fileread(fullfile(files(i).folder, files(i).name)), "\n");
+    for j = 1:numel(lines)
+        f = strsplit(lines{j}, "\t");
+        if numel(f) < 3
+            continue
+        end
+        k = find(strcmp(rowmap(:, 1), f{1}), 1);
+        if isempty(k)
+            continue
+        end
+        a = str2double(strsplit(f{2}, ';'));
+        want = str2double(f{3});
+        if isnan(want) || (rowmap{k, 2} > 0 && numel(a) ~= rowmap{k, 2})
+            continue
+        end
+        got = rowmap{k, 3}(a);
+        tol = 1e-9;
+        if any(strcmp(f{1}, {'bishop_simplified_slices', 'circle_bishop'}))
+            tol = 1e-7;
+        end
+        assert(abs(got - want) <= tol * max(abs(want), 1e-300), sprintf('%s %s: %.17g vs %.17g', files(i).name, f{1}, got, want));
+        replayed(k) = replayed(k) + 1;
+    end
+end
+for k = 1:size(rowmap, 1)
+    assert(replayed(k) > 0, ['no reference row replayed for ' rowmap{k, 1}]);
+end
+fprintf('replay of functions with records: %d reference rows\n', sum(replayed));
+
+% --- 3b. each function with an array, a choice or a record: invalid inputs, results and the options
+for i = 1:numel(records)
+    n = ricemath_geotech_mex('record_arity', records{i})(1);
+    c = num2cell(NaN(1, n));
+    id = error_id(@() ricemath.geotech.(records{i})(c{:}));
+    assert(strncmp(id, 'ricemath:geotech:', 17), ['no error for NaN: ' records{i}]);
+end
+% arrays of different length, an empty array, and a value out of range
+assert(strcmp(error_id(@() G.layered_vertical_stress([1; 2], 18000, 1, 1)), 'ricemath:geotech:length'));
+assert(strcmp(error_id(@() G.layered_vertical_stress([], [], 1, 1)), 'ricemath:geotech:length') || ...
+    strncmp(error_id(@() G.layered_vertical_stress([], [], 1, 1)), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() G.layered_vertical_stress([1; -2], [18000; 18000], 1, 1)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() G.equivalent_permeability([1 2], 1e-5)), 'ricemath:geotech:length'));
+assert(strncmp(error_id(@() G.equivalent_permeability([], [])), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() G.equivalent_permeability([1 2], [1e-5 -1])), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() G.fellenius_slices([1e4 1e4], 1, 0.3, 0, 5e3, 0.5)), 'ricemath:geotech:length') || ...
+    strcmp(error_id(@() G.fellenius_slices([1e4 1e4], [1 1 1], 0.3, 0, 5e3, 0.5)), 'ricemath:geotech:length'));
+assert(strcmp(error_id(@() G.fellenius_slices([1e4 1e4], [1 1 1], [0.3 0.3], [0 0], [5e3 5e3], [0.5 0.5])), 'ricemath:geotech:length'));
+assert(strncmp(error_id(@() G.fellenius_slices([], [], [], [], [], [])), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() G.fellenius_slices(1e4, -1, 0.3, 0, 5e3, 0.5)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() G.bishop_simplified_slices([1e4 1e4], [1 1 1], [0.3 0.3], [0 0], [5e3 5e3], [0.5 0.5])), 'ricemath:geotech:length'));
+assert(strncmp(error_id(@() G.bishop_simplified_slices([], [], [], [], [], [])), 'ricemath:geotech:', 17));
+assert(strncmp(error_id(@() G.bishop_simplified_slices(1e4, 1, 0.3, 0, 5e3, 0.5, 50, -1)), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() G.retaining_wall_stability([100 50], [0 0 0], [1 1], [0 0], 2, 0.5, 0, 0)), 'ricemath:geotech:length'));
+assert(strncmp(error_id(@() G.retaining_wall_stability([], [], [], [], 2, 0.5, 0, 0)), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() G.retaining_wall_stability(100, 10, 1, 1, -2, 0.5, 0, 0)), 'ricemath:geotech:out_of_range'));
+assert(strncmp(error_id(@() G.pile_total_capacity([], 50)), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() G.pile_total_capacity([100 -5], 50)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() G.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 0)), 'ricemath:geotech:out_of_range') || ...
+    strncmp(error_id(@() G.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 0)), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() G.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 2.5)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() G.circle_slices(-5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 4)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() G.unit_weights(2.7, 0.6, 2)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() G.relative_density(0.6, 0.4, 0.9)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() G.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5, 'round')), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() G.terzaghi_bearing_capacity(0, 18000, 18000, -2, 0.5)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() G.rankine_lateral_force(0.4, 17000, 6, 0, 0, 'sideways')), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() G.magnitude_scaling_factor_set(7.5, 'no-such-set')), 'ricemath:geotech:unknown_set'));
+assert(strcmp(error_id(@() G.unit_weights(2.7, 0.6)), 'ricemath:geotech:length'));
+% results by the definition of the function
+p = G.pile_total_capacity([100 200], 50);
+assert(p == 350);
+sp = G.layered_vertical_stress([2; 3], [18000; 19000], 1.5, 4);
+assert(abs(sp.total - (2 * 18000 + 2 * 19000)) < 1e-6 && abs(sp.effective - (sp.total - sp.pore)) < 1e-6);
+ep = G.equivalent_permeability([1 1], [1e-5 1e-7]);
+assert(ep.along > ep.across && ep.across > 0);
+ws = G.retaining_wall_stability([100; 50], [0; 20], [1; 1], [0; 1], 2, 0.5, 0, 0);
+assert(abs(ws.vertical - 150) < 1e-9 && abs(ws.horizontal - 20) < 1e-9);
+cc = G.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 4);
+assert(isequal(size(cc.weight), [4 1]) && all(cc.width > 0));
+assert(abs(G.fellenius_slices(cc.weight, cc.width, cc.alpha, cc.u, cc.c, cc.phi) - ...
+    G.fellenius_slices(cc.weight', cc.width', cc.alpha', cc.u', cc.c', cc.phi')) < 1e-12);
+br = G.bishop_simplified_slices(cc.weight, cc.width, cc.alpha, cc.u, cc.c, cc.phi);
+assert(br.converged == 1 && br.iterations > 0 && br.factor > 0);
+% the settings option, the calibration option and the uncertain forms
+s0 = G.settings();
+t0 = G.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5);
+t1 = G.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5, 'continuous', 0, 'settings', s0);
+assert(t0.q_ult == t1.q_ult);
+assert(strcmp(error_id(@() G.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5, 'continuous', 0, 'calibration', 'no-such-set')), 'ricemath:geotech:unknown_set'));
+assert(strcmp(error_id(@() G.relative_density(0.6, 0.9, 0.4, 'settings', s0)), 'ricemath:geotech:unavailable'));
+[v, u] = G.relative_density(G.measured(0.6, 0.01), 0.9, 0.4);
+assert(abs(v - 0.6) < 1e-12 && u.std_dev > 0);
+[v, u] = G.terzaghi_bearing_capacity(G.measured(1e4, 500), 18000, 18000, 2, 0.5, 'square', 0);
+assert(abs(v - G.terzaghi_bearing_capacity(1e4, 18000, 18000, 2, 0.5, 'square', 0).q_ult) < 1e-6 && u.std_dev > 0);
+[v, u] = G.terzaghi_bearing_capacity(1e4, 18000, 18000, 2, 0.5, 'circular', 1, 'correlation', eye(5));
+assert(numel(u.gradient) == 5 && u.std_dev == 0);
+[v, u] = G.meyerhof_bearing_capacity(G.measured(1e4, 500), 18000, 18000, 2, 2, 0, 0.5, 0);
+assert(u.std_dev > 0);
+[v, u] = G.general_bearing_capacity(G.measured(1e4, 500), 18000, 18000, 2, 30, 18, 15, 1.1, 1.2, 0.9);
+assert(u.std_dev > 0);
+[v, u] = G.hansen_bearing_capacity(G.measured(1e4, 500), 18000, 18000, 2, 3, 0, 0.5, 1, 0, 0, 0, 0);
+assert(u.std_dev > 0);
+[v, u] = G.relative_density(0.6, 0.9, 0.4, 'correlation', eye(3));
+assert(numel(u.gradient) == 3);
+fprintf('records: functions with arrays, choices and records checked\n');
 
 % --- 3. one invalid input for each function, with the argument named
 for i = 1:numel(gateway)
