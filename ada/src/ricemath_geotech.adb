@@ -9,6 +9,7 @@ package body Ricemath_Geotech is
          when Bad_Std_Dev     => return "std_dev is negative, infinite or NaN";
          when Bad_Correlation => return "the correlation matrix is not valid";
          when Bad_Setting     => return "the setting is not valid";
+         when Unavailable     => return "the standard deviation is not available here";
       end case;
    end Reason;
 
