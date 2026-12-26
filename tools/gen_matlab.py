@@ -34,7 +34,7 @@ def error_kinds(text):
     kinds = []
     for m in re.finditer(r"#define RM_GEOTECH_ERR_(\w+) (\d+)", text):
         name = m.group(1).lower()
-        kinds.append((int(m.group(2)), name[4:] if name.startswith("cfg_") else name))
+        kinds.append((int(m.group(2)), name.removeprefix("cfg_")))
     return kinds
 
 
