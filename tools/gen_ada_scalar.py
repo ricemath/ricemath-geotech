@@ -53,7 +53,9 @@ MODULES = {
    function Cyclic_Stress_Ratio (A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Real) return Result;
    function Cyclic_Stress_Ratio_With (S : Settings_Type; A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Real)
      return Result;
-   function Cyclic_Stress_Ratio_U (S : Settings_Type; A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Measured)
+   function Cyclic_Stress_Ratio_U (A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Measured)
+     return Uncertain_Result;
+   function Cyclic_Stress_Ratio_With_U (S : Settings_Type; A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Measured)
      return Uncertain_Result;
    --  Values and Std_Dev: equivalent_stress_fraction, a_max_over_g, sigma_v, sigma_v_eff, r_d.
    function Cyclic_Stress_Ratio_Propagate (Values, Std_Dev : Real_Array) return Uncertain_Result;
@@ -80,12 +82,15 @@ MODULES = {
      (Propagate (Settings.Default, Values, Std_Dev, Correlation,
                  "equivalent_stress_fraction,a_max_over_g,sigma_v,sigma_v_eff,r_d",
                  [Unit, Pos, Pos, Pos, Unit], Liquefaction_Core.Eval_Csr'Access));
-   function Cyclic_Stress_Ratio_U (S : Settings_Type; A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Measured)
+   function Cyclic_Stress_Ratio_With_U (S : Settings_Type; A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Measured)
      return Uncertain_Result is
      (Cyclic_Stress_Ratio_Propagate
         ([S.Equivalent_Stress_Fraction.Value, A_Max_Over_G.Value, Sigma_V.Value, Sigma_V_Eff.Value, R_D.Value],
          [S.Equivalent_Stress_Fraction.Std_Dev, A_Max_Over_G.Std_Dev, Sigma_V.Std_Dev, Sigma_V_Eff.Std_Dev,
           R_D.Std_Dev]));
+   function Cyclic_Stress_Ratio_U (A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Measured)
+     return Uncertain_Result is
+     (Cyclic_Stress_Ratio_With_U (Settings.Default, A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D));
 
    function Magnitude_Scaling_Factor_Set (M : Real; Set : Msf_Set) return Result is
    begin

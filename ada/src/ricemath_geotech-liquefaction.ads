@@ -27,7 +27,9 @@ package Ricemath_Geotech.Liquefaction is
    function Cyclic_Stress_Ratio (A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Real) return Result;
    function Cyclic_Stress_Ratio_With (S : Settings_Type; A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Real)
      return Result;
-   function Cyclic_Stress_Ratio_U (S : Settings_Type; A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Measured)
+   function Cyclic_Stress_Ratio_U (A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Measured)
+     return Uncertain_Result;
+   function Cyclic_Stress_Ratio_With_U (S : Settings_Type; A_Max_Over_G, Sigma_V, Sigma_V_Eff, R_D : Measured)
      return Uncertain_Result;
    --  Values and Std_Dev: equivalent_stress_fraction, a_max_over_g, sigma_v, sigma_v_eff, r_d.
    function Cyclic_Stress_Ratio_Propagate (Values, Std_Dev : Real_Array) return Uncertain_Result;

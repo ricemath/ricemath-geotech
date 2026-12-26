@@ -128,7 +128,7 @@ package body Scalar_Tests is
               = "equivalent_stress_fraction", "cyclic_stress_ratio_with invalid setting");
       Assert (Neg.Status = Bad_Std_Dev and then Names.To_String (Neg.Argument) = "q_ult",
               "negative standard deviation");
-      Assert (Liquefaction.Cyclic_Stress_Ratio_U (Settings.Default, (0.2, 0.01), (1.0E5, 0.0), (6.0E4, 0.0),
+      Assert (Liquefaction.Cyclic_Stress_Ratio_With_U (Settings.Default, (0.2, 0.01), (1.0E5, 0.0), (6.0E4, 0.0),
                                                   (0.95, 0.0)).Output.Std_Dev > 0.0, "cyclic_stress_ratio_u");
    end Sets_And_Sums;
 
