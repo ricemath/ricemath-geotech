@@ -231,7 +231,9 @@ printf('%.1f %.1f %.1f\n', s.total, s.pore, s.effective);
 Output:
 
 ```output
-PLACEHOLDER
+1.2538
+1.3217 1
+74000.0 24516.6 49483.4
 ```
 
 The `_batch` forms of the C library are not in this package: an array argument of any function already works on each
