@@ -135,3 +135,11 @@ A function takes `settings=` for one call.
 citation and the origin (`default`, `file <path>, line <n>`, `environment variable <NAME>` or `program`).
 `s.describe(as_dict=True)` gives `{key: {"value", "std_dev", "unit", "citation", "origin"}}`. The origin of a key
 that a source set to its default value stays `default`. See python/README.md.
+
+## C#
+
+The assembly `Ricemath.Geotech` (csharp/) has the same settings. `new Settings()` gives the defaults;
+`Get`, `Set`, `SetFraction`, `SetNamed`, `ApplyYaml`, `ApplyEnvText`, `Settings.FromFile`,
+`Settings.FromEnvironment`, `Settings.SetDefault`, `Yaml`, `Fingerprint`, `Validate` and `Settings.Describe` are
+the calls of the C library. A function that uses a setting takes an optional last argument `Settings? settings`.
+See csharp/README.md.
