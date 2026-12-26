@@ -35,7 +35,7 @@ static void same_len(size_t a, size_t b, const char* arg) {
 }
 
 static mxArray* record(int n, const char* const* names, const double* v) {
-    mxArray* r = mxCreateStructMatrix(1, 1, n, names);
+    mxArray* r = mxCreateStructMatrix(1, 1, n, (const char**)names);
     for (int i = 0; i < n; i++) {
         mxSetFieldByNumber(r, 0, i, mxCreateDoubleScalar(v[i]));
     }
@@ -303,7 +303,7 @@ static int32_t r_circle_slices(const void* s, const mxArray** in, mxArray** out,
         *out = 0;
         return st;
     }
-    mxArray* r = mxCreateStructMatrix(1, 1, 6, f);
+    mxArray* r = mxCreateStructMatrix(1, 1, 6, (const char**)f);
     for (int i = 0; i < 6; i++) {
         mxArray* col = mxCreateDoubleMatrix((mwSize)n, 1, mxREAL);
         for (size_t k = 0; k < n; k++) {
