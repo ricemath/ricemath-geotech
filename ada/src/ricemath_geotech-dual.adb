@@ -4,11 +4,8 @@ package body Ricemath_Geotech.Dual is
 
    use Ada.Numerics.Long_Elementary_Functions;
 
-   --  A variable, so that the compiler does not fold the division: 0/0 is the IEEE not-a-number.
-   Zero : Real := 0.0;
-   pragma Volatile (Zero);
-
-   function Not_A_Number return Real is (Zero / Zero);
+   --  The IEEE not-a-number, from a value that is not known at compile time: 0/0.
+   function Not_A_Number (X : Real) return Real is ((X - X) / (X - X));
 
    function Const (X : Real) return Dual is (V => X, D => (others => 0.0));
 
@@ -77,7 +74,7 @@ package body Ricemath_Geotech.Dual is
    function Sqrt (A : Dual) return Dual is
    begin
       if not (A.V >= 0.0) then
-         return Const (Not_A_Number);
+         return Const (Not_A_Number (A.V));
       end if;
       declare
          S : constant Real := Sqrt (A.V);

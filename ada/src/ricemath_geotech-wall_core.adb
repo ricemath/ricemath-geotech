@@ -194,11 +194,11 @@ package body Ricemath_Geotech.Wall_Core is
 
    --  Coulomb and Mononobe-Okabe -------------------------------------------------------------------
 
-   function Trig_Check (Phi, Delta, Beta, Theta : Real) return String is
+   function Trig_Check (Phi, Delta_Angle, Beta, Theta : Real) return String is
    begin
       if not Within (Phi, 0.0, Half_Pi) then
          return "phi";
-      elsif not Within (Delta, 0.0, Phi) then
+      elsif not Within (Delta_Angle, 0.0, Phi) then
          return "delta";
       elsif not Within (Beta, -Half_Pi, Half_Pi) then
          return "beta";
@@ -211,11 +211,11 @@ package body Ricemath_Geotech.Wall_Core is
    --  Active coefficient with the seismic angle Psi (0 gives Coulomb). X is phi, delta, beta, theta, psi.
    function Active_K (X : Dual_Array) return Step is
       Phi : constant Dual.Dual := X (1);
-      Delta : constant Dual.Dual := X (2);
+      Delta_Angle : constant Dual.Dual := X (2);
       Beta : constant Dual.Dual := X (3);
       Theta : constant Dual.Dual := X (4);
       Psi : constant Dual.Dual := X (5);
-      Check : constant String := Trig_Check (Phi.V, Delta.V, Beta.V, Theta.V);
+      Check : constant String := Trig_Check (Phi.V, Delta_Angle.V, Beta.V, Theta.V);
    begin
       if Check /= "" then
          return Failed (Check);
@@ -232,8 +232,8 @@ package body Ricemath_Geotech.Wall_Core is
             Num  : constant Dual.Dual := Cos (Phi - Theta - Psi);
             N2   : constant Dual.Dual := Num * Num;
             Ct   : constant Dual.Dual := Cos (Theta);
-            A    : constant Dual.Dual := Cos (Delta + Theta + Psi);
-            Root : constant Dual.Dual := Sqrt ((Sin (Phi + Delta) * Sin (R)) / (A * Cos (Beta - Theta)));
+            A    : constant Dual.Dual := Cos (Delta_Angle + Theta + Psi);
+            Root : constant Dual.Dual := Sqrt ((Sin (Phi + Delta_Angle) * Sin (R)) / (A * Cos (Beta - Theta)));
             One  : constant Dual.Dual := Root + 1.0;
          begin
             return (Bad => False, Name => Names.Null_Bounded_String,
@@ -244,11 +244,11 @@ package body Ricemath_Geotech.Wall_Core is
 
    function Passive_K (X : Dual_Array) return Step is
       Phi : constant Dual.Dual := X (1);
-      Delta : constant Dual.Dual := X (2);
+      Delta_Angle : constant Dual.Dual := X (2);
       Beta : constant Dual.Dual := X (3);
       Theta : constant Dual.Dual := X (4);
       Psi : constant Dual.Dual := X (5);
-      Check : constant String := Trig_Check (Phi.V, Delta.V, Beta.V, Theta.V);
+      Check : constant String := Trig_Check (Phi.V, Delta_Angle.V, Beta.V, Theta.V);
    begin
       if Check /= "" then
          return Failed (Check);
@@ -259,9 +259,9 @@ package body Ricemath_Geotech.Wall_Core is
          Num  : constant Dual.Dual := Cos (Phi + Theta - Psi);
          N2   : constant Dual.Dual := Num * Num;
          Ct   : constant Dual.Dual := Cos (Theta);
-         A    : constant Dual.Dual := Cos (Delta - Theta + Psi);
+         A    : constant Dual.Dual := Cos (Delta_Angle - Theta + Psi);
          Root : constant Dual.Dual :=
-           Sqrt ((Sin (Phi + Delta) * Sin (Phi + Beta - Psi)) / (A * Cos (Beta - Theta)));
+           Sqrt ((Sin (Phi + Delta_Angle) * Sin (Phi + Beta - Psi)) / (A * Cos (Beta - Theta)));
          One  : constant Dual.Dual := 1.0 - Root;
       begin
          if One.V <= 0.0 then

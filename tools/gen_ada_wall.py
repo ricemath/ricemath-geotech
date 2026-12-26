@@ -39,6 +39,8 @@ LATERAL_OUT = [("top", "Top_Pressure", "Top"), ("bottom", "Bottom_Pressure", "Bo
 
 
 def ada(name):
+    if name == "delta":
+        return "Delta_Angle"  # Delta is a reserved word of Ada
     return "_".join(w.capitalize() for w in name.split("_"))
 
 
@@ -47,7 +49,7 @@ def lim(x):
 
 
 def spec_and_body():
-    sp = [FIRST, "with Ricemath_Geotech.Settings;", "with Ricemath_Geotech.Wall_Core;", "",
+    sp = [FIRST, "with Ricemath_Geotech.Wall_Core;", "",
           "--  Earth pressure coefficients, wall forces and the stability of a gravity retaining wall",
           "--  (src/wall.rs). SI units: m, N/m^3, Pa, N per m of wall, N m per m of wall, rad. Each function has",
           "--  the plain call, _U (a standard deviation for each input) and _Propagate (correlation and",
@@ -98,7 +100,7 @@ def spec_and_body():
           "      Q_Max              : Real := 0.0;",
           "      Q_Min              : Real := 0.0;",
           "   end record;", ""]
-    bd = [FIRST, "with Ricemath_Geotech.Uncertainty;", "", "package body Ricemath_Geotech.Wall is", "",
+    bd = [FIRST, "with Ricemath_Geotech.Settings;", "with Ricemath_Geotech.Uncertainty;", "", "package body Ricemath_Geotech.Wall is", "",
           "   use Ricemath_Geotech.Uncertainty;", ""]
     for name, args in FUNCS:
         n, ev = ada(name), "Wall_Core.Eval_" + ada(name)
@@ -133,7 +135,7 @@ def spec_and_body():
    function Rankine_Coefficients (Phi, Beta : Real) return Coefficients_Result;
 
    --  coulomb_coefficients: Ka and Kp; the first bad input gives the status.
-   function Coulomb_Coefficients (Phi, Delta, Beta, Theta : Real) return Coefficients_Result;
+   function Coulomb_Coefficients (Phi, Delta_Angle, Beta, Theta : Real) return Coefficients_Result;
 
    --  rankine_lateral_force: inputs k, gamma, h, c, surcharge and Active (True for the active state).
    function Rankine_Lateral_Force (K, Gamma, H, C, Surcharge : Real; Active : Boolean)
@@ -188,8 +190,8 @@ end Ricemath_Geotech.Wall;"""]
    function Rankine_Coefficients (Phi, Beta : Real) return Coefficients_Result is
      (Coefficients (Rankine_Ka (Phi, Beta), Rankine_Kp (Phi, Beta)));
 
-   function Coulomb_Coefficients (Phi, Delta, Beta, Theta : Real) return Coefficients_Result is
-     (Coefficients (Coulomb_Ka (Phi, Delta, Beta, Theta), Coulomb_Kp (Phi, Delta, Beta, Theta)));
+   function Coulomb_Coefficients (Phi, Delta_Angle, Beta, Theta : Real) return Coefficients_Result is
+     (Coefficients (Coulomb_Ka (Phi, Delta_Angle, Beta, Theta), Coulomb_Kp (Phi, Delta_Angle, Beta, Theta)));
 
    function Rankine_Lateral_Force (K, Gamma, H, C, Surcharge : Real; Active : Boolean)
      return Lateral_Force_Result
