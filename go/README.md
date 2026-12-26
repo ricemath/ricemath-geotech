@@ -1,7 +1,7 @@
 <!-- user-page -->
 # ricemath-geotech for Go
 
-This library is not complete. The Go port has the soil functions listed below. Other modules are not yet available.
+This library is not complete. The Go port has the soil functions, the settings and the uncertain numbers listed below. The modules bearing, wall, settlement, slope, pile and liquefaction are not yet available.
 
 ## Install
 
@@ -68,10 +68,53 @@ All units are SI. A ratio has no unit.
 - `EquivalentPermeability(thickness, k)`: permeability along and across the layers, m/s.
 - Each unit weight function has a `...With(settings, ...)` form. Use `DefaultSettings()` to get the unit weight of water (9806.65 N/m^3).
 
-## Settings and uncertain numbers
+## Uncertain forms
 
-Not yet available in the Go library.
+Each soil function with plain number inputs has a `U` form and a `Propagate` form, with the same names in PascalCase:
+`VoidRatioFromPorosityU`, `UnitWeightDryPropagate`, and so on (twenty functions: the phase relations, the unit
+weights, relative density as `RelativeDensityU`, effective stress, Darcy flow, the gradients and the two Mohr-Coulomb
+functions).
+
+- `XxxU(a, b)` takes a `Measured` for each input (`geotech.NewMeasured(value, stdDev)` or `geotech.Exact(value)`) and
+  gives an `Uncertain` with `Value`, `StdDev` and `Warning` (nil, or the note `near_limit` with the name of the input).
+- `XxxPropagate(values, stdDevs, correlation)` takes slices (one entry for each input, in the order of the arguments)
+  and an optional correlation matrix (`nil` for inputs that are not correlated). It gives the `Output` and the
+  `Gradient`, the partial derivative for each input.
+- A function that uses the unit weight of water (the unit weights) takes the settings as first argument:
+  `UnitWeightDryU(settings, gs, e)`. The standard deviation of that setting is part of the result.
+- `UnitWeightsU(settings, gs, e, saturation)` and `DarcySeepageU(k, i, area, porosity)` give all results of the call.
+- A bad standard deviation gives an error with `errors.Is(err, geotech.ErrBadStdDev)`; a correlation matrix that is not
+  symmetric, has a diagonal other than 1 or is not positive semidefinite gives `geotech.ErrBadCorrelation`.
+- `LinearFromLog10(valueDex)` and `Log10FromLinear(value, stdDev)` change between a linear value and log10 with dex.
+
+## Settings
+
+`geotech.DefaultSettings()` gives the defaults (a `Settings` value with a `Measured` for each number and the set of
+constants `codata2022`). A `...With(settings, ...)` function uses a value of your own.
+
+- `settings.ApplyYAML(text)`: apply the section `geotech` of the text of a `.yml` file; gives the number of lines
+  applied. `settings.ApplyEnvText(text)` does the same for the text of a `.env` file and `settings.ApplyEnvVar(name,
+  value)` for one variable `RICEMATH_GEOTECH_*` (it gives false when the name is not for this library). Nothing
+  changes when there is an error; the error is a `*geotech.ConfigError` with `Kind`, `Line` and the byte range.
+  The program reads the file and the environment (for example with `os.ReadFile` and `os.Environ`).
+- `geotech.SettingsFromYAML(text)`: the defaults with the text applied.
+- `settings.Get(key)`, `settings.Set(key, measured)`, `settings.SetFraction(key, num, den)` and
+  `settings.SetNamed(key, setName)` read and change one setting. A key `name_sd` is the standard deviation of `name`.
+- `settings.Validate()`: each value is finite and in its range.
+- `settings.YAML()` writes the settings as config text; `SettingsFromYAML` of it gives equal settings.
+  `settings.Fingerprint()` is a 64-bit number that identifies the settings (it is not a security hash).
+- `geotech.Info()` describes each setting: key, unit, citation, locator, exact and text.
+- `geotech.ConstantsKeys()`, `geotech.ConstantsByKey(key)` and `geotech.NamedSetValue(setName, coefficient)` read the
+  named sets of constants.
+
+The format of the text is in the page `docs/pages/settings.md`. The default settings are not global: pass the settings you want.
+
+## Not in Go
+
+- The array calls (`_batch`): not in Go, use a loop.
+- The modules bearing, wall, settlement, slope, pile and liquefaction.
 
 ## Release notes
 
 - First version: twenty soil functions, and the soil functions that give a result with several values.
+- The `With`, `U` and `Propagate` forms of the soil functions, the settings, config text and the uncertain numbers.
