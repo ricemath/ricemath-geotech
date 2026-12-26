@@ -86,3 +86,7 @@ error. A `Settings` object holds memory until `free()` (or until it is garbage c
 ## TypeScript
 
 The package has `index.d.ts`; the types are checked with `tsc --strict`. The licence is MIT OR Apache-2.0.
+
+## Java
+
+The package `com.ricemath.geotech` (`java/`) has the same functions, settings and errors for Java 22 or later. See `java/README.md`.

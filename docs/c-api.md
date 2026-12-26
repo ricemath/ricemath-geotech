@@ -118,3 +118,11 @@ g.unit_weight_dry(2.65, 0.8, settings=s)
 Errors are `ConfigError` or `CalculationError` (both `ValueError`) with `kind`, `line`, `key`, `reason`.
 Python only opens files and reads the environment; the C library parses the text. Not done yet: wrappers
 for the other functions (only `unit_weight_dry` is wrapped). The test is `tests/python_package.rs`.
+
+## Java package
+
+`java/` holds the package `com.ricemath.geotech`. It calls this library with the Foreign Function and Memory API
+(Java 22 or later). `tools/gen_java.py` reads `capi/include/ricemath_geotech.h` and writes `java/generated/`; the gate fails
+when a committed file differs. The loader looks in `target/release/` and `target/debug/` of the current folder and of each
+folder above it, or in the file of the property `ricemath.geotech.lib`. Java only reads files and the environment; the C
+library parses the text. See `java/README.md`.
