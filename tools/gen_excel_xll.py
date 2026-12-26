@@ -12,6 +12,7 @@ SETTINGS_DESCRIBE, LAST_ERROR); their lines are in the list with the C functions
 """
 import re
 import sys
+from typing import Any
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,10 +68,13 @@ class Gen:
         self.ret, self.params, self.doc = funcs[use]
         self.settings_fn = name.startswith("settings_")
         self.kinds, self.names, self.dec, self.args = "", [], [], []
-        self.decl, self.alloc, self.out = [], [], []
+        self.decl, self.alloc = [], []
         self.opt = set()  # indexes of optional worksheet arguments
         self.opt_settings = False
-        self.ncell_expr = None
+        self.out: list[tuple[str, Any]] = []
+        self.same_as = None
+        self.skip = 0
+        self.m_inputs = 0
 
     def ws(self, kind, name, optional=False):
         if optional:
@@ -81,82 +85,102 @@ class Gen:
 
     def build(self):
         P = self.params
+        self.m_inputs = inputs_of(self.doc) if self.name.endswith("_propagate") else 0
         i = 0
-        prop = self.name.endswith("_propagate")
-        m_inputs = 0
-        if prop:
-            sib = self.use[: -len("_propagate")] + "_u"
-            m_inputs = inputs_of(self.doc)
         while i < len(P):
-            typ, name, ptr, const = P[i]
             nxt = P[i + 1] if i + 1 < len(P) else None
-            if name == "detail":
-                self.args.append("&d")
-            elif name == "settings":
-                if self.settings_fn:
-                    self.args.append("rt_settings_global()")
-                else:
-                    self.opt_settings = True
-                    self.args.append("sp")
-            elif typ == "char" and ptr and const:
-                k = self.ws("s", name)
-                self.dec.append(f"if (!rt_str(&L[{k}], &s{k}, &sl{k})) return XL_VALUE;")
-                self.decl.append(f"const char *s{k}; size_t sl{k};")
-                self.args += [f"s{k}", f"sl{k}"]
-                i += 1
-            elif typ == "double" and ptr and const and prop:
-                k = self.ws("r", name, optional=(name == "correlation"))
-                opt = name == "correlation"
-                want = m_inputs * m_inputs if opt else m_inputs
-                self.decl.append(f"const double *p{k}; size_t n{k};")
-                if opt:
-                    self.dec.append(f"if (L[{k}].kind == XA_MISSING) {{ p{k} = NULL; n{k} = 0; }} else if (!rt_range(&L[{k}], &p{k}, &n{k}) || n{k} != {want}) return XL_VALUE;")
-                else:
-                    self.dec.append(f"if (!rt_range(&L[{k}], &p{k}, &n{k}) || n{k} != {want}) return XL_VALUE;")
-                self.args.append(f"p{k}")
-            elif typ == "double" and ptr and const:  # arrays that share the count of the next parameter
-                k = self.ws("r", name)
-                self.decl.append(f"const double *p{k}; size_t n{k};")
-                self.dec.append(f"if (!rt_range(&L[{k}], &p{k}, &n{k})) return XL_VALUE;")
-                self.args.append(f"p{k}")
-                if nxt and nxt[0] == "size_t" and nxt[1] in ("n", "len"):
-                    self.args.append(f"n{k}")
-                    if getattr(self, "same_as", None) is not None:
-                        self.dec.append(f"if (n{k} != n{self.same_as}) return XL_VALUE;")
-                    i += 1
-                else:  # a following array has the same count
-                    self.same_as = k
-            elif typ.startswith(PREFIX) and ptr and const:
-                k = self.ws("t", name)
-                fields = len(self.structs[typ])
-                self.decl.append(f"const double *p{k}; size_t n{k};")
-                self.dec.append(f"if (!rt_table(&L[{k}], {fields}, &p{k}, &n{k})) return XL_VALUE;")
-                self.args += [f"(const {typ} *)p{k}", f"n{k}"]
-                i += 1
-            elif typ == "rm_geotech_measured" and not ptr:
-                k = self.ws("n", name)
-                self.ws("n", name + "_sd")
-                self.decl.append(f"{typ} m{k};")
-                self.dec.append(f"if (!rt_num(&L[{k}], &m{k}.value) || !rt_num(&L[{k + 1}], &m{k}.std_dev)) return XL_VALUE;")
-                self.args.append(f"m{k}")
-            elif not ptr and typ == "double":
-                k = self.ws("n", name)
-                self.decl.append(f"double v{k};")
-                self.dec.append(f"if (!rt_num(&L[{k}], &v{k})) return XL_VALUE;")
-                self.args.append(f"v{k}")
-            elif not ptr:
-                k = self.ws("i", name)
-                ctype = {"int32_t": "int32_t", "uint32_t": "int32_t", "int64_t": "int32_t", "size_t": "int32_t"}[typ]
-                self.decl.append(f"{ctype} v{k};")
-                chk = f" || v{k} < 0" if typ in ("uint32_t", "size_t") else ""
-                self.dec.append(f"if (!rt_int(&L[{k}], &v{k}){chk}) return XL_VALUE;")
-                self.args.append(f"({typ})v{k}")
-            else:
-                self.output(i)
-                i += self.skip
-                self.skip = 0
-            i += 1
+            i += self.param(i, nxt) + 1
         return self
+
+    def param(self, i, nxt):
+        """Handle parameter i; return the number of extra parameters used."""
+        typ, name, ptr, const = self.params[i]
+        prop = self.name.endswith("_propagate")
+        if name == "detail":
+            self.args.append("&d")
+        elif name == "settings":
+            self.p_settings()
+        elif typ == "char" and ptr and const:
+            self.p_str(name)
+        elif typ == "double" and ptr and const and prop:
+            self.p_prop_array(name)
+        elif typ == "double" and ptr and const:
+            return self.p_array(name, nxt)
+        elif typ.startswith(PREFIX) and ptr and const:
+            self.p_table(typ, name)
+            return 1
+        elif typ == "rm_geotech_measured" and not ptr:
+            self.p_measured(typ, name)
+        elif not ptr and typ == "double":
+            k = self.ws("n", name)
+            self.decl.append(f"double v{k};")
+            self.dec.append(f"if (!rt_num(&L[{k}], &v{k})) return XL_VALUE;")
+            self.args.append(f"v{k}")
+        elif not ptr:
+            self.p_int(typ, name)
+        else:
+            self.output(i)
+            extra, self.skip = self.skip, 0
+            return extra
+        return 0
+
+    def p_settings(self):
+        if self.settings_fn:
+            self.args.append("rt_settings_global()")
+        else:
+            self.opt_settings = True
+            self.args.append("sp")
+
+    def p_str(self, name):
+        k = self.ws("s", name)
+        self.dec.append(f"if (!rt_str(&L[{k}], &s{k}, &sl{k})) return XL_VALUE;")
+        self.decl.append(f"const char *s{k}; size_t sl{k};")
+        self.args += [f"s{k}", f"sl{k}"]
+
+    def p_prop_array(self, name):
+        k = self.ws("r", name, optional=(name == "correlation"))
+        opt = name == "correlation"
+        want = self.m_inputs * self.m_inputs if opt else self.m_inputs
+        self.decl.append(f"const double *p{k}; size_t n{k};")
+        if opt:
+            self.dec.append(f"if (L[{k}].kind == XA_MISSING) {{ p{k} = NULL; n{k} = 0; }} else if (!rt_range(&L[{k}], &p{k}, &n{k}) || n{k} != {want}) return XL_VALUE;")
+        else:
+            self.dec.append(f"if (!rt_range(&L[{k}], &p{k}, &n{k}) || n{k} != {want}) return XL_VALUE;")
+        self.args.append(f"p{k}")
+
+    def p_array(self, name, nxt):
+        k = self.ws("r", name)
+        self.decl.append(f"const double *p{k}; size_t n{k};")
+        self.dec.append(f"if (!rt_range(&L[{k}], &p{k}, &n{k})) return XL_VALUE;")
+        self.args.append(f"p{k}")
+        if nxt and nxt[0] == "size_t" and nxt[1] in ("n", "len"):
+            self.args.append(f"n{k}")
+            if self.same_as is not None:
+                self.dec.append(f"if (n{k} != n{self.same_as}) return XL_VALUE;")
+            return 1
+        self.same_as = k  # a following array has the same count
+        return 0
+
+    def p_table(self, typ, name):
+        k = self.ws("t", name)
+        fields = len(self.structs[typ])
+        self.decl.append(f"const double *p{k}; size_t n{k};")
+        self.dec.append(f"if (!rt_table(&L[{k}], {fields}, &p{k}, &n{k})) return XL_VALUE;")
+        self.args += [f"(const {typ} *)p{k}", f"n{k}"]
+
+    def p_measured(self, typ, name):
+        k = self.ws("n", name)
+        self.ws("n", name + "_sd")
+        self.decl.append(f"{typ} m{k};")
+        self.dec.append(f"if (!rt_num(&L[{k}], &m{k}.value) || !rt_num(&L[{k + 1}], &m{k}.std_dev)) return XL_VALUE;")
+        self.args.append(f"m{k}")
+
+    def p_int(self, typ, name):
+        k = self.ws("i", name)
+        self.decl.append(f"int32_t v{k};")
+        chk = f" || v{k} < 0" if typ in ("uint32_t", "size_t") else ""
+        self.dec.append(f"if (!rt_int(&L[{k}], &v{k}){chk}) return XL_VALUE;")
+        self.args.append(f"({typ})v{k}")
 
     def output(self, i):
         typ, name, _ptr, _const = self.params[i]
@@ -256,50 +280,42 @@ class Gen:
             text_ = text_.replace("int32_t st = 0;", "int32_t st = 0; double x_ret = 0;")
         return text_, k, nmin, nmax, names
 
-    def fields_of(self, typ):
-        return self.structs[typ]
-
     def cells_for(self, var, typ):
-        cells = []
-        for ft, fname, dim in self.structs[typ]:
-            cells.append(("str" if ft == "char" else "num", f"{var}.{fname}"))
-        return cells
+        return [("str" if f[0] == "char" else "num", f"{var}.{f[1]}") for f in self.structs[typ]]
 
     def result(self):
         out = self.out
         if not out or all(o[0] == "skip" for o in out):
             return ["rc = rt_ret_text(r, \"ok\");"]
-        L = []
         row1, grad = [], None
         for kind, v in out:
             if kind == "num" and len(out) == 1:
                 return [f"rc = rt_ret_num(r, (double){v});"]
+            if kind == "hex":
+                return ["{ char hex[24]; snprintf(hex, sizeof hex, \"%016llx\", (unsigned long long)o64); rc = rt_ret_text(r, hex); }"]
+            if kind == "array":
+                return self.array_result(v)
             if kind == "num":
                 row1.append(("num", f"(double){v}"))
-            elif kind == "hex":
-                L.append("{ char hex[24]; snprintf(hex, sizeof hex, \"%016llx\", (unsigned long long)o64); rc = rt_ret_text(r, hex); }")
-                return L
             elif kind == "struct":
                 row1 += self.cells_for("os", v)
-            elif kind == "array":
-                typ, _k = v
-                fields = self.structs[typ]
-                L.append(f"if (!rt_ret_alloc(r, v{_k}, {len(fields)})) {{ rc = XL_VALUE; goto done; }}")
-                L.append(f"for (i = 0; i < v{_k}; i++) {{")
-                for j, (ft, fname, dim) in enumerate(fields):
-                    L.append(f"    rt_set_num(r, i * {len(fields)} + {j}, (double)oa[i].{fname});")
-                L.append("}")
-                return L
             elif kind == "grad":
                 grad = v
         cols = max(len(row1), grad or 0)
-        rows = 2 if grad else 1
-        L.append(f"if (!rt_ret_alloc(r, {rows}, {cols})) {{ rc = XL_VALUE; goto done; }}")
+        L = [f"if (!rt_ret_alloc(r, {2 if grad else 1}, {cols})) {{ rc = XL_VALUE; goto done; }}"]
         for j, (kd, ex) in enumerate(row1):
             L.append(f"{'rt_set_num' if kd == 'num' else 'rt_set_str'}(r, {j}, {ex});")
         if grad:
             L.append(f"for (i = 0; i < {grad}; i++) rt_set_num(r, {cols} + i, grad[i]);")
         return L
+
+    def array_result(self, v):
+        typ, k = v
+        fields = self.structs[typ]
+        L = [f"if (!rt_ret_alloc(r, v{k}, {len(fields)})) {{ rc = XL_VALUE; goto done; }}",
+             f"for (i = 0; i < v{k}; i++) {{"]
+        L += [f"    rt_set_num(r, i * {len(fields)} + {j}, (double)oa[i].{f[1]});" for j, f in enumerate(fields)]
+        return L + ["}"]
 
 
 def collect(structs, funcs):
@@ -318,14 +334,13 @@ def collect(structs, funcs):
     return items
 
 
-def render(structs, funcs):
-    items = collect(structs, funcs)
-    code, table, exports = [], [], []
-    plain, unc = [], []
-    for ws, core, name, use, c_names, uncertain in items:
-        g = Gen(structs, funcs, name, use)
-        g.skip = 0
-        g.build()
+ROW = re.compile(r'XLL_UDF\((\w+), (".*?"), (".*?"), (\d+), (\d+), (".*?"), (".*?"), (".*?"), (".*")\)$')
+
+
+def udf_lines(structs, funcs):
+    code, plain, unc = [], [], []
+    for ws, core, name, use, c_names, uncertain in collect(structs, funcs):
+        g = Gen(structs, funcs, name, use).build()
         body, kinds, nmin, nmax, names = g.code(core)
         code.append(body)
         help_ = help_of(funcs[use][2]).replace("\n", " ")
@@ -334,38 +349,40 @@ def render(structs, funcs):
                 f'"{",".join(names)}", "{help_}")')
         (unc if uncertain else plain).append(line)
     for ws, core, kinds, nmin, nmax, c, help_ in HAND:
-        plain.append(f'XLL_UDF({core}, "{ws}", "{kinds}", {nmin}, {nmax}, "{c}", "", "{",".join("path" if kinds == "s" else "" for _ in [0] if kinds)}", "{help_}")')
+        arg = "path" if kinds == "s" else ""
+        plain.append(f'XLL_UDF({core}, "{ws}", "{kinds}", {nmin}, {nmax}, "{c}", "", "{arg}", "{help_}")')
+    return code, plain, unc
+
+
+def export_line(idx, line):
+    m = re.match(r'XLL_UDF\((\w+), "(\w+)", "(\w*)", (\d+), (\d+),', line)
+    ws, nmax = m.group(2), int(m.group(5))
+    params = ", ".join(f"LPXLOPER12 p{j}" for j in range(nmax)) or "void"
+    arr = ", ".join(f"p{j}" for j in range(nmax)) or "NULL"
+    return f"XLL_EXPORT LPXLOPER12 xl_{ws}({params}) {{ LPXLOPER12 ps[{max(nmax, 1)}] = {{{arr if nmax else 'NULL'}}}; return xl_call({idx}, ps, {nmax}); }}"
+
+
+def render(structs, funcs):
+    code, plain, unc = udf_lines(structs, funcs)
     allines = plain + unc
-    hand_cores = {h[1] for h in HAND}
     gen = [FIRST, '#include <math.h>', '#include <stdio.h>', '#include <stdlib.h>', '#include <string.h>', '#include "rt.h"',
            '#include "xll.h"', ""]
-    gen += [f"static int {h}(const xarg *a, int na, xret *r);" for h in []]
     gen += code
     gen += ["", "const xl_udf xl_udfs[] = {"]
-    gen += [re.sub(r"^XLL_UDF\((\w+), (.*)\)$", r"    {\1_c_name, \2},", l) for l in []]
-    # the table rows
-    rows = []
-    for l in allines:
-        m = re.match(r'XLL_UDF\((\w+), (".*?"), (".*?"), (\d+), (\d+), (".*?"), (".*?"), (".*?"), (".*")\)$', l)
-        core, ws, kinds, nmin, nmax, cn, bad, an, hp = m.groups()
-        rows.append(f"    {{{cn}, {ws}, {kinds}, {nmin}, {nmax}, {core}, {bad}, {an}, {hp}}},")
-    gen += rows + ["};", f"const int xl_udf_count = {len(allines)};", ""]
-    # the exports
-    for idx, l in enumerate(allines):
-        m = re.match(r'XLL_UDF\((\w+), "(\w+)", "(\w*)", (\d+), (\d+),', l)
-        ws, nmax = m.group(2), int(m.group(5))
-        params = ", ".join(f"LPXLOPER12 p{j}" for j in range(nmax)) or "void"
-        arr = ", ".join(f"p{j}" for j in range(nmax)) or "NULL"
-        gen.append(f"XLL_EXPORT LPXLOPER12 xl_{ws}({params}) {{ LPXLOPER12 ps[{max(nmax, 1)}] = {{{arr if nmax else 'NULL'}}}; return xl_call({idx}, ps, {nmax}); }}")
+    for line in allines:
+        core, ws, kinds, nmin, nmax, cn, bad, an, hp = ROW.match(line).groups()
+        gen.append(f"    {{{cn}, {ws}, {kinds}, {nmin}, {nmax}, {core}, {bad}, {an}, {hp}}},")
+    gen += ["};", f"const int xl_udf_count = {len(allines)};", ""]
+    gen += [export_line(idx, line) for idx, line in enumerate(allines)]
     gen += ["", "const xl_export xl_exports[] = {"]
-    for l in allines:
-        ws = re.match(r'XLL_UDF\(\w+, "(\w+)"', l).group(1)
+    for line in allines:
+        ws = re.match(r'XLL_UDF\(\w+, "(\w+)"', line).group(1)
         gen.append(f'    {{"xl_{ws}", (void *)xl_{ws}}},')
     gen += ["};", ""]
     hdr = [FIRST, "/* XLL_UDF(core, worksheet name, kinds, min args, max args, C functions, bad text, argument names, help) */"]
     return {
-        "udf_list.h": "\n".join([hdr[0], hdr[1]] + plain) + "\n",
-        "udf_u_list.h": "\n".join([hdr[0], hdr[1]] + unc) + "\n",
+        "udf_list.h": "\n".join(hdr + plain) + "\n",
+        "udf_u_list.h": "\n".join(hdr + unc) + "\n",
         "generated.c": "\n".join(gen),
     }
 
