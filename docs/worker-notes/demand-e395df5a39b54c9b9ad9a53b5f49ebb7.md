@@ -1,0 +1,1 @@
+- Minute 1: fixing ruff PLW1510 in tools/check_no_compiled_files.py (add explicit check=). Then run gate.
