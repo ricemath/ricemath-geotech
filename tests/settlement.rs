@@ -3,6 +3,10 @@
 //! fixed seed.
 
 #![expect(
+    clippy::std_instead_of_core,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
     clippy::unreadable_literal,
     clippy::cast_precision_loss,
     reason = "kept from the earlier code: the lint fires and the result does not change"

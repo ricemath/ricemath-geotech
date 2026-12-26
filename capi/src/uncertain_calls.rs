@@ -4,9 +4,12 @@
 //! has the status `RM_GEOTECH_ERR_UNAVAILABLE` and the reason in the detail struct. After an error the outputs
 //! are unchanged. `tools/gen_capi.py` reads the table `forms_table!` of this file for the header.
 
-#![expect(
-    clippy::wildcard_imports,
-    reason = "kept to keep the result bits and the C boundary as they are"
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "kept to keep the result bits and the C boundary as they are"
+    )
 )]
 #![expect(
     clippy::indexing_slicing,

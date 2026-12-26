@@ -5,9 +5,12 @@
 //! element has NaN in the result buffer and the status is the error of the plain call. After a length
 //! or pointer error the result buffer is unchanged.
 
-#![expect(
-    clippy::wildcard_imports,
-    reason = "kept to keep the result bits and the C boundary as they are"
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "kept to keep the result bits and the C boundary as they are"
+    )
 )]
 #![expect(
     clippy::multiple_unsafe_ops_per_block,

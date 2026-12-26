@@ -1,9 +1,12 @@
 //! The plain calls and the calls with settings of the modules `settlement`, `slope`, `pile` and
 //! `liquefaction`. The rules of `calls.rs` hold here too. `tools/gen_capi.py` reads the macro lines.
 
-#![expect(
-    clippy::wildcard_imports,
-    reason = "kept to keep the result bits and the C boundary as they are"
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "kept to keep the result bits and the C boundary as they are"
+    )
 )]
 #![expect(
     clippy::cast_possible_truncation,

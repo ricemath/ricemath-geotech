@@ -1,5 +1,10 @@
 //! A 2 m square footing on clay: the stress increase under its centre, the primary consolidation settlement
 //! with its uncertainty, and the time to 90 % consolidation.
+#![expect(
+    clippy::print_stdout,
+    clippy::unwrap_used,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
 use ricemath_geotech::settlement::{
     consolidation_time_factor, primary_consolidation_settlement_u, rectangular_load_stress,
     time_factor_from_degree,

@@ -2,13 +2,15 @@
 //! the numbers of the task, errors, warnings and a Monte Carlo check with a fixed seed.
 
 #![expect(
+    clippy::cognitive_complexity,
+    clippy::std_instead_of_core,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
     clippy::unreadable_literal,
     clippy::many_single_char_names,
-    clippy::float_cmp,
     clippy::cast_precision_loss,
-    clippy::similar_names,
     clippy::too_many_lines,
-    clippy::type_complexity,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
