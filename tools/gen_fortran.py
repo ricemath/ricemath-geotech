@@ -296,9 +296,6 @@ def readme_table(funcs):
         args = [a for a in args if a not in ("stat", "errmsg")]
         doc = byname[e["with"] or e["plain"]][3].split(". ")[0].rstrip(".").replace("|", "/")
         unit = units_of(base.removesuffix("_u").removesuffix("_propagate"))
-        forms = base
-        if base + "_u" in entries:
-            forms += ", " + base + "_u" if False else ""
         rows.append(f"| `{base}` | {', '.join(args)} | {doc} | {unit} |")
     return "\n".join(rows)
 
