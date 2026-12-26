@@ -121,8 +121,12 @@ contains
   end subroutine settings_view
 
   subroutine ensure(settings)
-    type(geotech_settings), intent(inout) :: settings
+    type(geotech_settings), intent(inout), target :: settings
     if (.not. allocated(settings%block)) allocate (settings%block(int(c_settings_size())))
+    ! the block of the caller must have the alignment that the C library asks for
+    if (mod(transfer(c_loc(settings%block(1)), 0_c_intptr_t), int(c_settings_align(), c_intptr_t)) /= 0) then
+      error stop 'ensure: the settings block has a wrong alignment'
+    end if
   end subroutine ensure
 
   !> Write the default settings (a new block).
