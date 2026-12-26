@@ -269,8 +269,8 @@ func TestBearingNumbersAndForms(t *testing.T) {
 		t.Error("table by key")
 	}
 	// Near limit: c minus 2 standard deviations is below 0.
-	one, sd8 := geotech.Exact(1), geotech.Measured{}
-	sd8, _ = geotech.NewMeasured(1, 0.8)
+	one := geotech.Exact(1)
+	sd8, _ := geotech.NewMeasured(1, 0.8)
 	g, err := geotech.GeneralBearingCapacityU(sd8, one, one, one, one, one, one, one, one, one)
 	if err != nil || g.Warning == nil || g.Warning.Kind != geotech.NearLimit || g.Warning.Input != "c" {
 		t.Errorf("near limit: %v %v", g, err)
