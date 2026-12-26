@@ -10,6 +10,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import python_readme  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi" / "include" / "ricemath_geotech.h"
 OUT = ROOT / "perl" / "lib" / "Math" / "RiceMath" / "Geotech" / "Functions.pm"
@@ -98,12 +101,9 @@ START, END = "<!-- functions -->", "<!-- /functions -->"
 
 
 def units_of(name):
-    path = ROOT / "spec" / "functions" / f"{name}.yaml"
-    if path.is_file():
-        m = re.search(r'^units: "?(.*?)"?$', path.read_text(encoding="utf-8"), re.MULTILINE)
-        if m:
-            return m.group(1)
-    return "SI"
+    # Reuse the python page helper; its fallback text is not a unit.
+    text = python_readme.units_of(name)
+    return "SI" if text == "see the docstring" else text
 
 
 def function_table():
