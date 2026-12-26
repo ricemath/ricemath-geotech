@@ -27,3 +27,5 @@ _.NEAR_LIMIT
 _.OUTSIDE_CALIBRATION
 _.input
 _.warning
+_.index
+_.args
