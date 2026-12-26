@@ -41,7 +41,7 @@ def ada(name):
 
 
 def spec_and_body():
-    sp = [FIRST, "with Ricemath_Geotech.Settlement_Core;", "",
+    sp = [FIRST, "",
           "--  Stress under loads, consolidation and settlement (src/settlement.rs).",
           "--  SI units: m, s, Pa, N. Each function has the plain call, _U (a standard deviation for each",
           "--  input) and _Propagate (correlation and gradient). The module uses no setting.",
@@ -73,10 +73,7 @@ def spec_and_body():
                "     return Uncertain_Result is",
                f"     (Propagate (Settings.Default, Values, Std_Dev, Correlation, \"{names}\", [{lims}],"
                f" {ev}'Access));", ""]
-    sp += ["   subtype Core_Result is Settlement_Core.Settings_Type;", "",
-           "end Ricemath_Geotech.Settlement;"]
-    sp = [l for l in sp if "Core_Result" not in l]
-    sp[-2:] = ["end Ricemath_Geotech.Settlement;"]
+    sp += ["end Ricemath_Geotech.Settlement;"]
     bd += ["end Ricemath_Geotech.Settlement;"]
     return "\n".join(sp) + "\n", "\n".join(bd) + "\n"
 
