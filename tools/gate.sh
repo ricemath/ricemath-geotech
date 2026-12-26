@@ -82,6 +82,9 @@ fi
 tsc -p wasm/js/tsconfig.json
 node wasm/js/tests/api.test.mjs
 node wasm/js/tests/readme.test.mjs
+echo "== Java package com.ricemath.geotech: generated files, javac -Werror, javadoc, tests, user page"
+python3 -I tools/gen_java.py --check
+sh java/build.sh
 echo "== Fortran package: generated files, build (-std=f2018 -Wall -Wextra -Werror), tests, example"
 python3 -I tools/gen_fortran.py --check
 for tool in gfortran fpm; do

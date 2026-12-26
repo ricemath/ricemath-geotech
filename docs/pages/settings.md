@@ -136,6 +136,13 @@ citation and the origin (`default`, `file <path>, line <n>`, `environment variab
 `s.describe(as_dict=True)` gives `{key: {"value", "std_dev", "unit", "citation", "origin"}}`. The origin of a key
 that a source set to its default value stays `default`. See python/README.md.
 
+## Java
+
+The package `com.ricemath.geotech` (java/) has the same settings. `Settings.defaults()` gives the defaults,
+`Settings.fromFile(path)` reads a `.yml` file, `Settings.fromEnvironment()` reads the variables `RICEMATH_GEOTECH_*`,
+`Settings.setDefault(settings)` sets the default, `settings.yaml()` writes the settings as text and `Settings.describe()`
+lists the keys with unit and source. A function takes a `Settings` as its first argument for one call. See java/README.md.
+
 ## Fortran
 
 The Fortran package `ricemath_geotech` (`fortran/`) has the same settings. `settings_default(s)` gives the
