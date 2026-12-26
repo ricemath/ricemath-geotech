@@ -83,7 +83,7 @@ def render():
     out.append("sub install {")
     out.append("    my ($runner, $target) = @_;")
     out.append("    for my $name (@NAMES) {")
-    out.append("        no strict 'refs';")
+    out.append("        no strict 'refs';  ## no critic (TestingAndDebugging::ProhibitNoStrict)")
     out.append("        *{\"${target}::$name\"} = sub { return $runner->( $name, @_ ) };")
     out.append("    }")
     out.append("    return;")

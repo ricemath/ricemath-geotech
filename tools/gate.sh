@@ -78,6 +78,25 @@ fi
 tsc -p wasm/js/tsconfig.json
 node wasm/js/tests/api.test.mjs
 node wasm/js/tests/readme.test.mjs
+echo "== Perl package Math::RiceMath::Geotech: generated file, perltidy, perlcritic, prove"
+python3 -I tools/gen_perl.py --check
+for tool in perl prove perlcritic perltidy; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool (Perl)" >&2
+        exit 1
+    fi
+done
+if ! perl -MFFI::Platypus -e 'exit 0' >/dev/null 2>&1; then
+    echo "gate: missing Perl module: FFI::Platypus" >&2
+    exit 1
+fi
+perl_hand="perl/Makefile.PL perl/lib/Math/RiceMath/Geotech.pm perl/lib/Math/RiceMath/Geotech/Error.pm perl/lib/Math/RiceMath/Geotech/Native.pm perl/lib/Math/RiceMath/Geotech/Settings.pm perl/lib/Math/RiceMath/Geotech/Uncertain.pm perl/t/*.t perl/t/lib_path.pl"
+for file in $perl_hand; do
+    perltidy --profile=perl/.perltidyrc -st "$file" | cmp -s - "$file" || { echo "gate: perltidy would change $file" >&2; exit 1; }
+done
+perlcritic --profile perl/.perlcriticrc --quiet perl/lib perl/Makefile.PL
+perlcritic --profile perl/.perlcriticrc --quiet --severity 5 perl/t
+prove -I perl/lib perl/t
 echo "== microcontroller: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2

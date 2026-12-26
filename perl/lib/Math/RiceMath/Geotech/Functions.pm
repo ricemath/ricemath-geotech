@@ -99,7 +99,7 @@ our @NAMES = ('void_ratio_from_porosity', 'porosity_from_void_ratio', 'void_rati
 sub install {
     my ($runner, $target) = @_;
     for my $name (@NAMES) {
-        no strict 'refs';
+        no strict 'refs';  ## no critic (TestingAndDebugging::ProhibitNoStrict)
         *{"${target}::$name"} = sub { return $runner->( $name, @_ ) };
     }
     return;
