@@ -85,7 +85,7 @@ func moduleOf(t *testing.T, name string) string {
 		}
 	}
 	for _, c := range candidates {
-		re := regexp.MustCompile(`(?m)^pub fn ` + c + `\b`)
+		re := regexp.MustCompile(`(?m)^\s*pub fn ` + c + `\b`)
 		for _, m := range srcModules {
 			text, err := os.ReadFile("../src/" + m + ".rs")
 			if err != nil {
