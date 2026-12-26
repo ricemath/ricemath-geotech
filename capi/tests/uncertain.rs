@@ -2,8 +2,19 @@
 //! replayed with the bits of the Rust call, each warning and each case that is not available once, and an
 //! exact input that gives the value of the plain call.
 #![expect(
+    clippy::assert_is_empty,
+    clippy::cast_sign_loss,
+    clippy::doc_markdown,
+    clippy::indexing_slicing,
+    clippy::manual_assert_eq,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::std_instead_of_core,
+    clippy::unwrap_used,
+    unused_qualifications,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
     clippy::float_cmp,
-    clippy::too_many_lines,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 use ricemath_geotech::settings::Settings;
