@@ -15,7 +15,7 @@ import (
 
 // openModules is the one list of the modules that the Go port does not have yet. The test fails when a function
 // of a module that is not on this list is missing, and when a module on this list is complete: then remove it.
-var openModules = []string{"bearing", "liquefaction", "pile", "settlement", "slope", "wall"}
+var openModules = []string{"bearing", "liquefaction", "pile", "settlement", "slope"}
 
 // srcModules are the modules of src/ that hold the functions of the C header.
 var srcModules = []string{"soil", "bearing", "wall", "settlement", "slope", "pile", "liquefaction"}
@@ -201,7 +201,7 @@ func TestCoverage(t *testing.T) {
 func TestCoverageFailsForAMissingFunction(t *testing.T) {
 	names := headerNames(t)
 	module := func(n string) string { return moduleOf(t, n) }
-	for _, gone := range []string{"DarcyFlowPropagate", "UnitWeightDryWith", "EquivalentPermeability", "ApplyYAML", "LayeredVerticalStress"} {
+	for _, gone := range []string{"DarcyFlowPropagate", "UnitWeightDryWith", "EquivalentPermeability", "ApplyYAML", "LayeredVerticalStress", "RankineLateralForce", "SlidingSafetyFactorU", "RetainingWallStability", "CoulombCoefficients"} {
 		have := goFunctions(t)
 		if !have[gone] {
 			t.Fatalf("%s is not in Go", gone)
