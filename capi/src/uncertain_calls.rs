@@ -5,9 +5,12 @@
 //! are unchanged. `tools/gen_capi.py` reads the table `forms_table!` of this file for the header.
 
 #![expect(
+    clippy::wildcard_imports,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
     clippy::indexing_slicing,
     clippy::multiple_unsafe_ops_per_block,
-    clippy::wildcard_imports,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
 use super::*;

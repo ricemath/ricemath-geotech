@@ -2,9 +2,7 @@
 //! (tests/data/*.tsv) through the exports give the bits of the Rust calls; each call has an invalid input;
 //! a changed setting changes a `_with` result as in Rust.
 #![expect(
-    clippy::float_cmp,
     clippy::too_many_lines,
-    clippy::type_complexity,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 use ricemath_geotech::settings::Settings;

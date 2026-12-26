@@ -5,10 +5,13 @@
 //! outputs are unchanged. `tools/gen_capi.py` reads the macro lines of this file for the header.
 
 #![expect(
+    clippy::wildcard_imports,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
     clippy::cast_possible_truncation,
     clippy::doc_markdown,
     clippy::multiple_unsafe_ops_per_block,
-    clippy::wildcard_imports,
     missing_docs,
     unused_qualifications,
     reason = "kept to keep the result bits and the C boundary as they are"

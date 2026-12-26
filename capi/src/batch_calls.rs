@@ -6,8 +6,11 @@
 //! or pointer error the result buffer is unchanged.
 
 #![expect(
-    clippy::multiple_unsafe_ops_per_block,
     clippy::wildcard_imports,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
 use super::*;
