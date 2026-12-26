@@ -16,7 +16,11 @@ fn check_passes_on_the_repository() {
         .current_dir(root())
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(String::from_utf8_lossy(&out.stdout).contains("user pages: ok"));
 }
 
@@ -25,7 +29,11 @@ fn check_passes_on_the_repository() {
 fn check_fails_on_a_page_without_the_footer() {
     let dir = std::env::temp_dir().join(format!("user_pages_{}", std::process::id()));
     fs::create_dir_all(dir.join("tools")).unwrap();
-    fs::copy(root().join("tools/check_pages.py"), dir.join("tools/check_pages.py")).unwrap();
+    fs::copy(
+        root().join("tools/check_pages.py"),
+        dir.join("tools/check_pages.py"),
+    )
+    .unwrap();
     fs::write(
         dir.join("README.md"),
         "# ricemath-geotech\n\n**Languages:** none\n\n## Release notes\n\nNone.\n",
@@ -47,7 +55,12 @@ fn check_fails_on_a_page_without_the_footer() {
 fn readme_has_the_user_parts() {
     let text = fs::read_to_string(root().join("README.md")).unwrap();
     assert!(text.starts_with("# ricemath-geotech\n"));
-    for part in ["\n## Install", "\n## Quick start", "\n## Functions", "\n## Release notes"] {
+    for part in [
+        "\n## Install",
+        "\n## Quick start",
+        "\n## Functions",
+        "\n## Release notes",
+    ] {
         assert!(text.contains(part), "missing {part}");
     }
     for bad in ["in development", "PLAN.md", "factory-progress"] {

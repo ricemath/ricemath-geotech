@@ -1,0 +1,1 @@
+- rustfmt applied to tests/user_pages.rs to fix gate; cargo fmt --check clean. Running gate.
