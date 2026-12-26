@@ -3,3 +3,5 @@ t+6m: read python pkg; design: gen_perl.py -> perl/lib/Math/RiceMath/Geotech/Fun
 t+14m: wrote gen_perl.py, Error/Uncertain/Native/Settings.pm; next Geotech.pm runner, tests, gate, docs
 t+22m: Geotech.pm + tests written; stub-syntax-checking; then gate step, README, docs
 t+27m: gate steps added; remaining: README page, doc mentions, CHANGELOG, Cargo include, AGENTS
+t+36m: page+docs+changelog done; docs/python.md absent (skipped); final check then finish
+t+38m: AGENTS.md done. Final: perl tests NOT run (FFI::Platypus missing here).

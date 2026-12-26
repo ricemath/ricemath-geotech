@@ -59,3 +59,10 @@ committed header differs. Run it after each change of an export.
 `wasm/js/` is the package `@ricemath/geotech` (not published). `tools/gen_wasm_js.py` writes `generated.mjs`,
 `functions.mjs` and `index.d.ts` from the C header: run it after each change of an export; never edit these files.
 The package reads no file and no environment. The user page `wasm/js/README.md` has its example checked by the gate.
+
+## The Perl package (perl/)
+
+`perl/` is the distribution `Math::RiceMath::Geotech` (not published) over the C library with FFI::Platypus.
+`tools/gen_perl.py` writes `perl/lib/Math/RiceMath/Geotech/Functions.pm` and the function list of `perl/README.md`
+from the C header: run it after each change of an export; never edit these parts. The gate runs perltidy, perlcritic
+and `prove`; a missing tool or module is an error. The user page `perl/README.md` has its example checked by `perl/t/07-readme.t`.

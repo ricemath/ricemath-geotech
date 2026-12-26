@@ -89,7 +89,7 @@ one key for each number. The option hash goes last. A function that does not use
 (a list of layers, a list of slices or a text) is not in this version.
 
 <!-- functions -->
-| Function | Arguments | Result unit | Uncertain form | What it does |
+| Function | Arguments | Units | Uncertain form | What it does |
 | --- | --- | --- | --- | --- |
 | `void_ratio_from_porosity` | porosity | e (-), n (-) | yes | Void ratio from the porosity |
 | `porosity_from_void_ratio` | void_ratio | n (-), e (-) | yes | Porosity from the void ratio |
