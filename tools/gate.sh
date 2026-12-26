@@ -85,6 +85,8 @@ node wasm/js/tests/api.test.mjs
 node wasm/js/tests/readme.test.mjs
 echo "== Excel (Office.js) package: generated files, types (tsc strict), eslint, Node tests, user page"
 python3 tools/gen_excel.py --check
+PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
+export ESLINT_USE_FLAT_CONFIG=false
 if ! command -v eslint >/dev/null 2>&1; then
     echo "gate: missing tool: eslint" >&2
     exit 1
