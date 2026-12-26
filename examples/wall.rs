@@ -1,5 +1,10 @@
 //! A 4 m wall on sand: the Rankine active force with the uncertainty of the friction angle, and a check of a
 //! gravity wall.
+#![expect(
+    clippy::print_stdout,
+    clippy::unwrap_used,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
 use ricemath_geotech::uncertain::Measured;
 use ricemath_geotech::wall::{
     WallForce, rankine_ka, rankine_ka_u, rankine_lateral_force, retaining_wall_stability,

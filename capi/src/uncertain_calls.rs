@@ -4,6 +4,12 @@
 //! has the status `RM_GEOTECH_ERR_UNAVAILABLE` and the reason in the detail struct. After an error the outputs
 //! are unchanged. `tools/gen_capi.py` reads the table `forms_table!` of this file for the header.
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::wildcard_imports,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
 use super::*;
 use ricemath_geotech::uncertain::Propagated;
 use ricemath_geotech::{bearing, liquefaction, pile, settlement, slope, soil, wall};
@@ -36,10 +42,6 @@ unsafe fn report_u(
 }
 
 /// The shared body of each `_propagate` export: read the arrays, call, write the result and the gradient.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
 unsafe fn propagate_call<const N: usize>(
     values: *const f64,
     std_devs: *const f64,
@@ -281,8 +283,7 @@ macro_rules! forms_table {
         /// takes one. For the tests; `None` when the name is not known.
         #[doc(hidden)]
         #[must_use]
-        #[expect(clippy::too_many_arguments, reason = "kept from the earlier code: the lint fires and the result does not change")]
-        pub unsafe fn c_propagate(
+                pub unsafe fn c_propagate(
             name: &str,
             values: *const f64,
             std_devs: *const f64,

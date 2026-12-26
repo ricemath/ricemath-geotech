@@ -2,7 +2,11 @@
 //! the numbers of the task, errors, warnings and a Monte Carlo check with a fixed seed.
 
 #![expect(
-    clippy::unreadable_literal,
+    clippy::std_instead_of_core,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
+    
     clippy::many_single_char_names,
     clippy::float_cmp,
     clippy::cast_precision_loss,

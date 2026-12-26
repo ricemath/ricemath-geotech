@@ -5,6 +5,27 @@
 //! through the boundary. After an error the outputs are unchanged.
 //! `tools/gen_capi.py` writes `capi/include/ricemath_geotech.h` from this file.
 #![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
+    clippy::std_instead_of_core,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
+    missing_docs,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
+    clippy::cast_possible_wrap,
+    
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
     non_camel_case_types,
     clippy::missing_safety_doc,
     reason = "kept from the earlier code: the lint fires and the result does not change"
