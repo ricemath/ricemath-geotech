@@ -1,0 +1,2 @@
+- start: resolve merge conflicts in CHANGELOG.md docs/c-api.md docs/pages/functions.md docs/pages/settings.md python/README.md tools/gate.sh wasm/js/README.md; keep both sides.
+- tree has no markers; origin/dev-001 (074677a) newer than base a9922f4. Doing 3-way git merge-file per changed file. Gate failure FFI::Platypus is env (not installable offline).
