@@ -24,7 +24,7 @@ SCALAR = {"double": "real(c_double)", "int32_t": "integer(c_int32_t)", "uint32_t
 
 
 def tname(c):
-    short = c[len(PREFIX):] if c.startswith(PREFIX) else c
+    short = c.removeprefix(PREFIX)
     return RENAME.get(short, short)
 
 
@@ -90,7 +90,7 @@ def cdecl(fname, params, has_size):
 
 
 def used_types(params):
-    return sorted({tname(split_param(p)[0]) for p in params if split_param(p)[0].startswith(PREFIX)})
+    return sorted({tname(t) for t in (split_param(p)[0] for p in params) if t.startswith(PREFIX)})
 
 
 def gen_capi(consts, structs, funcs):
@@ -120,73 +120,65 @@ def gen_capi(consts, structs, funcs):
     return "\n".join(L) + "\n"
 
 
-def wrapper(spec, base, e, byname):
-    plain, withn = e["plain"], e["with"]
-    params = [split_param(p) for p in byname[withn or plain][2]]
-    has_size = any(_n in ("n", "len") and t == "size_t" for t, _n, pt, _c in params)
-    is_prop = base.endswith("_propagate")
-    args, decls, pre, call_args = [], [], [], []
-    arrays_in, out_arrays, bad = [], [], False
-    for typ, name, ptr, const in params:
-        if name == "settings":
-            call_args.append("x_local%block")
-        elif name == "detail":
-            call_args.append("x_det")
-        elif typ == "size_t" and not ptr:
-            call_args.append(f"int(len({name[:-4]}), c_size_t)" if name.endswith("_len") else "x_n")
-        elif typ == "size_t" and ptr:
-            bad = True
-            call_args.append("x_bad")
-        elif not ptr:
-            args.append(name)
-            decls.append(f"{ftype(typ)}, intent(in) :: {name}")
-            call_args.append(name)
-        elif typ == "char":
-            args.append(name)
-            decls.append(f"character(len=*), intent(in) :: {name}")
-            call_args.append(name)
-        elif is_prop and name == "correlation":
-            args.append(name)
-            decls.append(f"real(c_double), intent(in), optional, target, contiguous :: {name}(:,:)")
-            pre += ["x_cc = c_null_ptr", "if (present(correlation)) x_cc = c_loc(correlation)"]
-            call_args.append("x_cc")
-        elif is_prop and name == "gradient":
-            args.append(name)
-            decls.append(f"real(c_double), intent(out), optional, target, contiguous :: {name}(:)")
-            pre += ["x_cg = c_null_ptr", "if (present(gradient)) x_cg = c_loc(gradient)"]
-            call_args.append("x_cg")
-        elif name == "out" and not const and not has_size:
-            args.append(name)
-            decls.append(f"{ftype(typ)}, intent(out) :: {name}")
-            call_args.append(name)
-        elif name == "out":
-            args.append(name)
-            decls.append(f"{ftype(typ)}, intent(out) :: {name}(:)")
-            out_arrays.append(name)
-            call_args.append(name)
-        else:
-            args.append(name)
-            decls.append(f"{ftype(typ)}, intent(in) :: {name}(:)")
-            arrays_in.append(name)
-            call_args.append(name)
+def special_param(typ, name, ptr):
+    """The call argument for `settings`, `detail` and size parameters, else None. Gives (call, bad)."""
+    if name == "settings":
+        return "x_local%block", False
+    if name == "detail":
+        return "x_det", False
+    if typ == "size_t" and not ptr:
+        return (f"int(len({name[:-4]}), c_size_t)" if name.endswith("_len") else "x_n"), False
+    if typ == "size_t":
+        return "x_bad", True
+    return None
+
+
+PROP_OPT = {"correlation": ("real(c_double), intent(in), optional, target, contiguous :: correlation(:,:)", "x_cc"),
+            "gradient": ("real(c_double), intent(out), optional, target, contiguous :: gradient(:)", "x_cg")}
+
+
+def array_param(typ, name, const, has_size):
+    """Declaration and role (`out_arr`, `in_arr` or None) of a pointer parameter."""
+    if name == "out" and not const and not has_size:
+        return f"{ftype(typ)}, intent(out) :: {name}", None
+    if name == "out":
+        return f"{ftype(typ)}, intent(out) :: {name}(:)", "out_arr"
+    return f"{ftype(typ)}, intent(in) :: {name}(:)", "in_arr"
+
+
+def wrap_param(p, is_prop, has_size):
+    """One C parameter -> (arg, decl, call, pre, role); role is bad, in_arr, out_arr or None."""
+    typ, name, ptr, const = p
+    sp = special_param(typ, name, ptr)
+    if sp:
+        return None, None, sp[0], [], ("bad" if sp[1] else None)
+    if not ptr:
+        return name, f"{ftype(typ)}, intent(in) :: {name}", name, [], None
+    if typ == "char":
+        return name, f"character(len=*), intent(in) :: {name}", name, [], None
+    if is_prop and name in PROP_OPT:
+        decl, var = PROP_OPT[name]
+        pre = [f"{var} = c_null_ptr", f"if (present({name})) {var} = c_loc({name})"]
+        return name, decl, var, pre, None
+    decl, role = array_param(typ, name, const, has_size)
+    return name, decl, name, [], role
+
+
+def length_checks(args, arrays_in, out_arrays, is_prop):
     ref = (arrays_in or out_arrays or [None])[0]
-    checks = []
-    if ref:
-        pre.insert(0, f"x_n = int(size({ref}), c_size_t)")
-        checks += [f"size({a}) /= size({ref})" for a in arrays_in + out_arrays if a != ref]
-        if is_prop:
-            if is_prop and "correlation" in args:
-                checks.append(f"present(correlation) .and. (size(correlation, 1) /= size({ref}) .or. "
-                              f"size(correlation, 2) /= size({ref}))")
-            if is_prop and "gradient" in args:
-                checks.append(f"present(gradient) .and. size(gradient) /= size({ref})")
-    if is_prop:  # the optional arguments go after `out`
-        args = [a for a in args if a not in ("correlation", "gradient")] + [a for a in args if a in ("correlation", "gradient")]
-    arglist = args + (["settings"] if withn else []) + (["bad_index"] if bad else []) + ["stat", "errmsg"]
-    L = wrap(f"  subroutine {spec}(", arglist, ")")
-    L += ["    use, intrinsic :: iso_c_binding", "    use ricemath_geotech_capi",
-          "    use ricemath_geotech_core", "    implicit none"]
-    L += ["    " + d for d in decls]
+    if not ref:
+        return [], []
+    checks = [f"size({a}) /= size({ref})" for a in arrays_in + out_arrays if a != ref]
+    if is_prop and "correlation" in args:
+        checks.append(f"present(correlation) .and. (size(correlation, 1) /= size({ref}) .or. "
+                      f"size(correlation, 2) /= size({ref}))")
+    if is_prop and "gradient" in args:
+        checks.append(f"present(gradient) .and. size(gradient) /= size({ref})")
+    return [f"x_n = int(size({ref}), c_size_t)"], checks
+
+
+def local_decls(withn, bad, args, is_prop):
+    L = []
     if withn:
         L += ["    type(geotech_settings), intent(in), optional :: settings",
               "    type(geotech_settings) :: x_local"]
@@ -200,32 +192,63 @@ def wrapper(spec, base, e, byname):
         L.append("    type(c_ptr) :: x_cc")
     if is_prop and "gradient" in args:
         L.append("    type(c_ptr) :: x_cg")
+    return L
+
+
+def call_lines(cname, a):
+    return wrap(f"      x_status = c_{cname}(", a, ")", "    ")
+
+
+def call_section(plain, withn, call_args, params):
+    if withn and plain:
+        no_settings = [a for a, p in zip(call_args, params) if p[1] != "settings"]
+        return (["    if (present(settings) .or. default_is_set()) then",
+                 "      call settings_view(settings, x_local)"] + call_lines(withn, call_args)
+                + ["    else"] + call_lines(plain, no_settings) + ["    end if"])
+    if withn:
+        return ["    call settings_view(settings, x_local)"] + [s[2:] for s in call_lines(withn, call_args)]
+    return [s[2:] for s in call_lines(plain, call_args)]
+
+
+def wrapper(spec, base, e, byname):
+    plain, withn = e["plain"], e["with"]
+    params = [split_param(p) for p in byname[withn or plain][2]]
+    has_size = any(_n in ("n", "len") and t == "size_t" for t, _n, pt, _c in params)
+    is_prop = base.endswith("_propagate")
+    args, decls, pre, call_args = [], [], [], []
+    roles = {"bad": [], "in_arr": [], "out_arr": []}
+    for p in params:
+        arg, decl, call, pr, role = wrap_param(p, is_prop, has_size)
+        if arg:
+            args.append(arg)
+            decls.append(decl)
+        call_args.append(call)
+        pre += pr
+        if role:
+            roles[role].append(p[1])
+    bad = bool(roles["bad"])
+    pre0, checks = length_checks(args, roles["in_arr"], roles["out_arr"], is_prop)
+    pre = pre0 + pre
+    if is_prop:  # the optional arguments go after `out`
+        args = [a for a in args if a not in PROP_OPT] + [a for a in args if a in PROP_OPT]
+    arglist = args + (["settings"] if withn else []) + (["bad_index"] if bad else []) + ["stat", "errmsg"]
+    L = wrap(f"  subroutine {spec}(", arglist, ")")
+    L += ["    use, intrinsic :: iso_c_binding", "    use ricemath_geotech_capi",
+          "    use ricemath_geotech_core", "    implicit none"]
+    L += ["    " + d for d in decls]
+    L += local_decls(withn, bad, args, is_prop)
     L.append("    x_n = 0_c_size_t")
     if bad:
         L.append("    x_bad = 0_c_size_t")
     L += ["    " + s for s in pre]
     for c in checks:
         L += [f"    if ({c}) then", f"      call raise_length('{spec}', stat, errmsg)", "      return", "    end if"]
-
-    def call(cname, a):
-        return wrap(f"      x_status = c_{cname}(", a, ")", "    ")
-    if withn and plain:
-        no_settings = [a for a, p in zip(call_args, params) if p[1] != "settings"]
-        L.append("    if (present(settings) .or. default_is_set()) then")
-        L.append("      call settings_view(settings, x_local)")
-        L += call(withn, call_args)
-        L.append("    else")
-        L += call(plain, no_settings)
-        L.append("    end if")
-    elif withn:
-        L.append("    call settings_view(settings, x_local)")
-        L += [s[2:] for s in call(withn, call_args)]
-    else:
-        L += [s[2:] for s in call(plain, call_args)]
+    L += call_section(plain, withn, call_args, params)
     if bad:
         L.append("    if (present(bad_index)) bad_index = x_bad + 1_c_size_t")
     L += [f"    call raise(x_status, x_det, '{spec}', stat, errmsg)", f"  end subroutine {spec}"]
     return L, arglist
+
 
 
 def build_entries(funcs):
@@ -324,67 +347,74 @@ def spec_of(base, entries):
     return base
 
 
+def replay_entry(base, e, vis):
+    """(base, n_in, call) for a plain call with only double inputs and one double result, else None."""
+    if not e["plain"] or base.endswith(("_u", "_propagate")):
+        return None
+    if not all((t == "double" and not pt) or (name == "out" and t == "double" and pt) for t, name, pt, _c in vis):
+        return None
+    n_in = sum(1 for q in vis if q[1] != "out")
+    return base, n_in, ", ".join(f"args({i + 1})" for i in range(n_in))
+
+
+def invalid_ptr_arg(base, t, name, has_size, nm, sdef):
+    """(declaration or None, argument) of an invalid pointer parameter."""
+    prop = base.endswith("_propagate")
+    if t == "char":
+        return None, "'no_such_key'"
+    if name == "out":
+        return f"{ftype(t)} :: out" + ("(1)" if has_size else ""), "out"
+    if t == "double":
+        if prop:
+            return None, f"spread(nan(), 1, {nm})" if name == "values" else f"spread(0.0_c_double, 1, {nm})"
+        return None, "[nan()]"
+    fields = sdef[tname(t)]
+    vals = ", ".join("nan()" if ft == "double" else "0_c_int32_t" for ft, _fn, _d in fields)
+    return None, f"[{tname(t)}({vals})]"
+
+
+SCALAR_INVALID = {"double": "nan()", "int32_t": "0_c_int32_t", "uint32_t": "0_c_int32_t",
+                  "rm_geotech_measured": "measured(nan(), 0.0_c_double)"}
+
+
+def invalid_call(base, params, byname, sdef):
+    """(keyed arguments, declarations) of the invalid-input call: NaN in each double, no such key."""
+    has_size = any(q[1] in ("n", "len") and q[0] == "size_t" for q in params)
+    prop = base.endswith("_propagate")
+    nm = 1
+    if prop:
+        sib = base[:-10] + "_u"
+        sib = sib if sib in byname else base[:-10] + "_with_u"
+        nm = sum(1 for p in byname[sib][2] if split_param(p)[0] == "rm_geotech_measured")
+    decl, keyed = [], []
+    for t, name, pt, _const in params:
+        if name in ("settings", "detail") or t == "size_t" or (prop and name in PROP_OPT):
+            continue
+        if pt:
+            d, a = invalid_ptr_arg(base, t, name, has_size, nm, sdef)
+            if d:
+                decl.append(d)
+        else:
+            a = SCALAR_INVALID.get(t)
+        keyed.append(f"{name}={a}")
+    return keyed, decl
+
+
 def gen_test_table(structs, funcs):
     byname, entries = build_entries(funcs)
     sdef = dict(structs)
     rows, inval = [], []
     for base, e in entries.items():
-        main = e["with"] or e["plain"]
-        params = [split_param(p) for p in byname[main][2]]
+        params = [split_param(p) for p in byname[e["with"] or e["plain"]][2]]
         vis = [q for q in params if q[1] not in ("settings", "detail")]
-        # replay: plain call with only double inputs and one double result
-        if e["plain"] and not base.endswith(("_u", "_propagate")) and all(
-                (t == "double" and not pt) or (name == "out" and t == "double" and pt) for t, name, pt, _c in vis):
-            n_in = sum(1 for q in vis if q[1] != "out")
-            call = ", ".join(f"args({i + 1})" for i in range(n_in))
-            rows.append((base, n_in, call))
-        # invalid: NaN in each double, no such key, one element arrays
-        decl, args = [], []
-        has_size = any(q[1] in ("n", "len") and q[0] == "size_t" for q in params)
-        nm = 1
-        if base.endswith("_propagate"):
-            sib = base[:-10] + "_u"
-            sib = sib if sib in byname else base[:-10] + "_with_u"
-            nm = sum(1 for p in byname[sib][2] if split_param(p)[0] == "rm_geotech_measured")
-        for t, name, pt, const in params:
-            if name in ("settings", "detail") or (t == "size_t" and not pt):
-                continue
-            if pt and t == "size_t":
-                continue
-            if base.endswith("_propagate") and name in ("correlation", "gradient"):
-                continue
-            if t == "char":
-                args.append("'no_such_key'")
-            elif not pt and t == "double":
-                args.append("nan()")
-            elif not pt and t in ("int32_t", "uint32_t"):
-                args.append("0_c_int32_t")
-            elif not pt and t == "rm_geotech_measured":
-                args.append("measured(nan(), 0.0_c_double)")
-            elif pt and name == "out":
-                decl.append(f"{ftype(t)} :: out" + ("(1)" if has_size else ""))
-                args.append("out")
-            elif pt and t == "double":
-                if base.endswith("_propagate") and name == "values":
-                    args.append(f"spread(nan(), 1, {nm})")
-                elif base.endswith("_propagate"):
-                    args.append(f"spread(0.0_c_double, 1, {nm})")
-                else:
-                    args.append("[nan()]")
-            elif pt:
-                fields = sdef[tname(t)]
-                vals = ", ".join("nan()" if ft == "double" else "0_c_int32_t" for ft, _fn, _d in fields)
-                args.append(f"[{tname(t)}({vals})]")
-        keyed = []
-        names = [q[1] for q in params if q[1] not in ("settings", "detail") and not (q[0] == "size_t")]
-        for nme, a in zip([q[1] for q in params if q[1] not in ("settings", "detail") and not
-                           (q[0] == "size_t") and not (base.endswith("_propagate") and q[1] in ("correlation", "gradient"))], args):
-            keyed.append(f"{nme}={a}")
+        row = replay_entry(base, e, vis)
+        if row:
+            rows.append(row)
+        keyed, decl = invalid_call(base, params, byname, sdef)
         spec = spec_of(base, entries)
-        blk = ["    block", "      integer(c_int32_t) :: st"] + ["      " + d for d in decl]
-        blk += wrap(f"      call {spec}(", keyed + ["stat=st"], ")", "    ")
-        blk += [f"      call expect_error('{spec}', st, nfail)", "    end block"]
-        inval += blk
+        inval += ["    block", "      integer(c_int32_t) :: st"] + ["      " + d for d in decl]
+        inval += wrap(f"      call {spec}(", keyed + ["stat=st"], ")", "    ")
+        inval += [f"      call expect_error('{spec}', st, nfail)", "    end block"]
     L = [FIRST, "module replay_table", "  use, intrinsic :: iso_c_binding", "  use ricemath_geotech",
          "  use test_util", "  implicit none", "contains",
          "  subroutine replay_row(name, args, n, got, st, handled)",
@@ -401,7 +431,31 @@ def gen_test_table(structs, funcs):
     return "\n".join(L) + "\n"
 
 
+def compare_or_write(files, check):
+    bad = []
+    for name, body in files.items():
+        path = OUT_DIR / name
+        if not check:
+            OUT_DIR.mkdir(parents=True, exist_ok=True)
+            path.write_text(body, encoding="utf-8")
+        elif not path.is_file() or path.read_text(encoding="utf-8") != body:
+            bad.append(str(path.relative_to(ROOT)))
+    return bad
+
+
+def readme_step(funcs, check):
+    if not README.is_file():
+        return ["fortran/README.md is missing"] if check else []
+    old = README.read_text(encoding="utf-8")
+    new = render_readme(old, funcs)
+    if not check:
+        README.write_text(new, encoding="utf-8")
+        return []
+    return (["fortran/README.md"] if new != old else []) + [f"fortran/README.md: {m}" for m in check_readme(old)]
+
+
 def main():
+    check = "--check" in sys.argv[1:]
     consts, structs, funcs = parse(HEADER.read_text(encoding="utf-8"))
     if not funcs:
         sys.exit("gen_fortran: no function found in the C header")
@@ -412,26 +466,7 @@ def main():
     files = {"ricemath_geotech_capi.f90": gen_capi(consts, structs, funcs),
              "ricemath_geotech_functions.f90": gen_functions(funcs),
              "../test/replay_table.f90": gen_test_table(structs, funcs)}
-    bad = []
-    for name, body in files.items():
-        path = OUT_DIR / name
-        if "--check" in sys.argv[1:]:
-            if not path.is_file() or path.read_text(encoding="utf-8") != body:
-                bad.append(str(path.relative_to(ROOT)))
-        else:
-            OUT_DIR.mkdir(parents=True, exist_ok=True)
-            path.write_text(body, encoding="utf-8")
-    if README.is_file():
-        old = README.read_text(encoding="utf-8")
-        new = render_readme(old, funcs)
-        if "--check" in sys.argv[1:]:
-            if new != old:
-                bad.append("fortran/README.md")
-            bad += [f"fortran/README.md: {m}" for m in check_readme(old)]
-        else:
-            README.write_text(new, encoding="utf-8")
-    elif "--check" in sys.argv[1:]:
-        bad.append("fortran/README.md is missing")
+    bad = compare_or_write(files, check) + readme_step(funcs, check)
     if bad:
         sys.exit("gen_fortran: differs from the committed file: " + ", ".join(bad) + " (run tools/gen_fortran.py)")
 
