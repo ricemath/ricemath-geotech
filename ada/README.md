@@ -1,6 +1,8 @@
 <!-- user-page -->
 # ricemath_geotech for Ada
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-geotech/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-geotech/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-geotech/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-geotech/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-geotech/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-geotech/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-geotech/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-geotech/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-geotech/blob/main/ada/README.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-geotech/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-geotech/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-geotech/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-geotech/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-geotech/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-geotech/blob/main/excel/README.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-geotech/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-geotech/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-geotech/blob/main/docs/pages/under-construction.md#vb)
+
 Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. At present the Ada library has the modules `soil` (phase relations, effective stress, seepage and shear strength), `slope` (infinite slope and the method of slices), `bearing` (bearing capacity of shallow foundations), `settlement` (stress under loads, consolidation and settlement), `wall` (earth pressure and retaining walls), `pile` (axial pile capacity) and `liquefaction` (cyclic stress ratio and factor of safety), the settings record and the types for uncertain numbers. The other modules are open and are added in later releases.
 
 ## Install
@@ -207,3 +209,10 @@ Not in Ada: use a loop (the array calls `_batch` of these functions).
 - Module `wall`: the earth pressure coefficients, the lateral force and the stability of a gravity wall.
 - Next: module `bearing`.
 - Module `settlement`: the plain, `_U` and `_Propagate` forms of all its functions.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-geotech/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-geotech/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
