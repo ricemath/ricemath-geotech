@@ -57,6 +57,11 @@ All units are SI. A ratio has no unit.
 - `RelativeDensityValue(voidRatio, eMax, eMin)`: relative density as a number.
 - `MohrCoulombShearStrength(cohesion, effectiveStress, frictionAngle)`: shear strength in Pa; angle in radians, 0 up to, not including, pi/2.
 - `MohrCoulombSafety(majorStress, minorStress, cohesion, frictionAngle)`: safety factor; the major stress must be above the minor stress.
+- `UnitWeightDry(specificGravity, voidRatio)`: dry unit weight in N/m^3.
+- `UnitWeightMoist(specificGravity, voidRatio, saturation)`: moist unit weight in N/m^3; saturation 0 to 1.
+- `UnitWeightSaturated(specificGravity, voidRatio)`: saturated unit weight in N/m^3.
+- `UnitWeightBuoyant(specificGravity, voidRatio)`: buoyant unit weight in N/m^3.
+- Each unit weight function has a `...With(settings, ...)` form. Use `DefaultSettings()` to get the unit weight of water (9806.65 N/m^3).
 
 ## Settings and uncertain numbers
 
@@ -64,4 +69,4 @@ Not yet available in the Go library.
 
 ## Release notes
 
-- First version: sixteen soil functions.
+- First version: twenty soil functions.

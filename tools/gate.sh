@@ -53,6 +53,9 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
+python3 tools/gen_go_settings.py --check
+test -z "$(gofmt -l go)"
+(cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race ./...)
 nice -n 10 cargo fmt --all --check
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
 nice -n 10 cargo test --offline --locked -j 2 --workspace
