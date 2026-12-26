@@ -44,3 +44,4 @@ Go: see `go/README.md` (the Go library has the soil, bearing, wall, settlement, 
 Ada: see `ada/README.md` (an Ada 2022 port; it has the soil, bearing, settlement and wall functions).
 The Excel XLL add-in in `excel-xll/` is a native add-in with the same functions; see `excel-xll/README.md`.
 
+Ada: see `ada/README.md` (an Ada 2022 port; it has the soil, bearing, settlement, slope, pile, liquefaction and wall functions so far).
