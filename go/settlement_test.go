@@ -93,6 +93,16 @@ func TestSettlementEqualsTheOracle(t *testing.T) {
 			}
 		}
 		counts[r.Name]++
+		if r.Name == "corner_influence_factor" {
+			// The centre factor is twice the corner factor, also in its gradient.
+			c2 := settleCases["centre_influence_factor"]
+			g2, err := c2.plain(r.Inputs)
+			q2, err2 := c2.prop(r.Inputs, []float64{0}, nil)
+			if err != nil || err2 != nil || !relOK(g2, 2*r.Value, c.vtol) || !relOK(q2.Gradient[0], 2*grad[0], c.gtol) {
+				t.Errorf("centre %v: %v vs %v (%v %v)", r.Inputs, g2, 2*r.Value, err, err2)
+			}
+			counts["centre_influence_factor"]++
+		}
 	}
 	for name := range settleCases {
 		if counts[name] < 2 {
@@ -147,7 +157,7 @@ func TestSettlementForms(t *testing.T) {
 		t.Errorf("a small step must pass: %v", err)
 	}
 	// The hand formula joins at its seam with a small step: a note and the larger standard deviation.
-	h, err := geotech.DegreeOfConsolidationHandU(mustMeasured(t, 9.0/25*math.Pi/4, 0.01))
+	h, err := geotech.DegreeOfConsolidationHandU(mustMeasured(t, 9.0/25*math.Pi/4, 1))
 	if err != nil || h.Warning == nil || h.Warning.Input != "tv" {
 		t.Errorf("hand seam: %v %v", h, err)
 	}
