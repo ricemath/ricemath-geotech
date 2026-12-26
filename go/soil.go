@@ -230,10 +230,10 @@ func phaseInputs(gs, e float64) error {
 }
 
 func waterWeight(s Settings) (float64, error) {
-	if err := above(s.UnitWeightWater, 0, "unit_weight_water"); err != nil {
+	if err := above(s.UnitWeightWater.value, 0, "unit_weight_water"); err != nil {
 		return 0, err
 	}
-	return s.UnitWeightWater, nil
+	return s.UnitWeightWater.value, nil
 }
 
 // UnitWeightDryWith gives Gs gw/(1 + e) (N/m^3) with the given settings.
@@ -299,7 +299,7 @@ func UnitWeightBuoyantWith(s Settings, specificGravity, voidRatio float64) (floa
 	if err != nil {
 		return 0, err
 	}
-	return result(sat - s.UnitWeightWater)
+	return result(sat - s.UnitWeightWater.value)
 }
 
 // UnitWeightBuoyant gives the saturated unit weight minus gw (N/m^3) with the default settings.
