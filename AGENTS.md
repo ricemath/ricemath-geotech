@@ -60,6 +60,13 @@ committed header differs. Run it after each change of an export.
 `functions.mjs` and `index.d.ts` from the C header: run it after each change of an export; never edit these files.
 The package reads no file and no environment. The user page `wasm/js/README.md` has its example checked by the gate.
 
+## The Excel package (excel/)
+
+`excel/` holds the custom functions of the namespace `RICEMATH.GEOTECH` (Office.js, TypeScript over `wasm/js/`).
+`tools/gen_excel.py` writes `excel/generated/` and the function list of `excel/README.md` from the C header: run it
+after each change of an export; never edit these files. The gate checks them with `--check`, runs `tsc` (strict),
+eslint and the Node tests, and runs the formulas of the user page. A missing tool is an error.
+
 ## The Perl package (perl/)
 
 `perl/` is the distribution `Math::RiceMath::Geotech` (not published) over the C library with FFI::Platypus.

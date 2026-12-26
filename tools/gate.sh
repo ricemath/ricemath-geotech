@@ -83,6 +83,19 @@ fi
 tsc -p wasm/js/tsconfig.json
 node wasm/js/tests/api.test.mjs
 node wasm/js/tests/readme.test.mjs
+echo "== Excel (Office.js) package: generated files, types (tsc strict), eslint, Node tests, user page"
+python3 tools/gen_excel.py --check
+PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
+export ESLINT_USE_FLAT_CONFIG=false
+if ! command -v eslint >/dev/null 2>&1; then
+    echo "gate: missing tool: eslint" >&2
+    exit 1
+fi
+tsc -p excel/tsconfig.json
+eslint --no-eslintrc -c excel/.eslintrc.json excel/src/node.mjs excel/src/geotech.mjs excel/tests/functions.test.mjs excel/tests/readme.test.mjs
+node --no-warnings excel/tests/functions.test.mjs
+node --no-warnings excel/tests/readme.test.mjs
+
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export PATH="$HOME/perl5/bin:$PATH"
 echo "== Perl package Math::RiceMath::Geotech: generated file, perltidy, perlcritic, prove"

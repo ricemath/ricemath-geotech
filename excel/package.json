@@ -1,0 +1,13 @@
+{
+  "name": "@ricemath/geotech-excel",
+  "version": "0.1.0",
+  "description": "Formulas for soil mechanics as Excel (Office.js) custom functions in the namespace RICEMATH.GEOTECH.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "files": ["src", "generated", "README.md"],
+  "scripts": {
+    "check": "tsc -p tsconfig.json && node --no-warnings tests/functions.test.mjs && node --no-warnings tests/readme.test.mjs"
+  },
+  "private": true
+}

@@ -1,0 +1,7 @@
+{
+  "root": true,
+  "parserOptions": { "ecmaVersion": 2020, "sourceType": "module" },
+  "env": { "es6": true, "node": true },
+  "extends": "eslint:recommended",
+  "rules": { "no-unused-vars": "error", "eqeqeq": "error", "no-var": "error", "prefer-const": "error" }
+}

@@ -136,6 +136,15 @@ citation and the origin (`default`, `file <path>, line <n>`, `environment variab
 `s.describe(as_dict=True)` gives `{key: {"value", "std_dev", "unit", "citation", "origin"}}`. The origin of a key
 that a source set to its default value stays `default`. See python/README.md.
 
+## Excel (Office.js)
+
+The package in `excel/` has the same settings. A function takes the optional argument `settings`: the text of a
+settings file, or rows of key, value and standard deviation. `SETTINGS_DEFAULT()` gives the defaults,
+`SETTINGS_FROM_FILE(text)` the settings after a file, `SETTINGS_FROM_ENV(text)` the settings after lines
+`RICEMATH_GEOTECH_NAME=value`, `SETTINGS_SET_DEFAULT(settings)` sets the default of the workbook,
+`SETTINGS_YAML(settings)` writes the settings as text and `SETTINGS_DESCRIBE(settings)` gives one row for each key.
+The parser is the one of the C library. See excel/README.md.
+
 ## Perl
 
 The package `Math::RiceMath::Geotech` (perl/) has the same settings in the class

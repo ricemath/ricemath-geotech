@@ -127,6 +127,13 @@ Errors are `ConfigError` or `CalculationError` (both `ValueError`) with `kind`, 
 Python only opens files and reads the environment; the C library parses the text. Not done yet: wrappers
 for the other functions (only `unit_weight_dry` is wrapped). The test is `tests/python_package.rs`.
 
+## Excel (Office.js) package
+
+`excel/` holds the custom functions of the namespace `RICEMATH.GEOTECH`, written in TypeScript over the
+package of `wasm/js/` (the WebAssembly build of this C library). `tools/gen_excel.py` reads this header and
+writes `excel/generated/` (the function table, `functions.json` and the manifest). The test
+`excel/tests/functions.test.mjs` reads this header and fails when a function has no Excel function.
+
 ## Perl package
 
 `perl/` holds `Math::RiceMath::Geotech`, a package over this library with FFI::Platypus. The loader looks in

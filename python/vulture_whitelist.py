@@ -29,3 +29,4 @@ _.input
 _.warning
 _.index
 _.args
+_.__doc__

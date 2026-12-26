@@ -262,9 +262,15 @@ let mut out = [0.0; 2];
 darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 ```
 
+## Excel (Office.js)
+
+Each function above is an Excel function `RICEMATH.GEOTECH.<NAME IN CAPITALS>` (package `excel/`). The ending `_U`
+takes a standard deviation for each input and gives value, std_dev and note in one row; `_PROPAGATE` and `_BATCH`
+take ranges. The list with inputs, units and results is in `excel/README.md`.
+
 ## Other languages
 
-The same functions are in Python (`python/README.md`), JavaScript (`wasm/js/README.md`), Java (`java/README.md`) and Perl (`perl/README.md`).
+The same functions are in Python (`python/README.md`), JavaScript (`wasm/js/README.md`), Excel (`excel/README.md`), Java (`java/README.md`) and Perl (`perl/README.md`).
 The Perl package has the functions with plain number inputs; its page lists them with their units.
 
 ## C#
