@@ -6,13 +6,14 @@
 //! Eq. 6-8 (alpha method), Eq. 6-9 (transition zone), Eq. 6-37 (group). The forms `_u` and `_propagate` give
 //! exact derivatives. No function of this module uses a setting, so there are no `_with` forms.
 
-#![allow(
+#![expect(
     clippy::many_single_char_names,
     clippy::similar_names,
     clippy::too_many_arguments,
     clippy::doc_markdown,
     clippy::suboptimal_flops,
-    dead_code
+    dead_code,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
 use crate::error::Error;

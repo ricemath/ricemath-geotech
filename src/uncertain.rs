@@ -297,13 +297,13 @@ pub fn log10_from_linear(value: f64, std_dev: f64) -> Result<Measured<f64>, Unce
 // Helpers for the tasks that build budgets and combine the parts of an uncertainty.
 
 /// Square root of the sum of the squares of two parts.
-#[allow(dead_code)]
+#[expect(dead_code, reason = "kept from the earlier code: the lint fires and the result does not change")]
 pub(crate) fn quadrature(a: f64, b: f64) -> f64 {
     libm::sqrt(a * a + b * b)
 }
 
 /// The scatter part of a budget: `scatter` itself for a log10 result, else ln(10) times the result times `scatter`.
-#[allow(dead_code)]
+#[expect(dead_code, reason = "kept from the earlier code: the lint fires and the result does not change")]
 pub(crate) fn scatter_part(value: f64, scatter_dex: f64, result_is_log10: bool) -> f64 {
     if result_is_log10 {
         scatter_dex
@@ -314,7 +314,7 @@ pub(crate) fn scatter_part(value: f64, scatter_dex: f64, result_is_log10: bool) 
 
 impl Budget<f64> {
     /// Build a budget from its three parts; `total` is computed.
-    #[allow(dead_code)]
+    #[expect(dead_code, reason = "kept from the earlier code: the lint fires and the result does not change")]
     pub(crate) fn from_parts(
         value: f64,
         from_inputs: f64,

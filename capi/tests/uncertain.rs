@@ -1,7 +1,7 @@
 //! The C calls with uncertainty: the table against the public functions of the crate, the reference files
 //! replayed with the bits of the Rust call, each warning and each case that is not available once, and an
 //! exact input that gives the value of the plain call.
-#![allow(clippy::float_cmp, clippy::too_many_lines)]
+#![expect(clippy::float_cmp, clippy::too_many_lines, reason = "kept from the earlier code: the lint fires and the result does not change")]
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::uncertain::UncertainError;
 use ricemath_geotech::{liquefaction, pile, settlement, soil};

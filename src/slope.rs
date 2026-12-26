@@ -4,7 +4,8 @@
 //! and `_propagate` give exact derivatives (forward-mode differentiation of the formula). No function of
 //! this module uses a setting, so there are no `_with` forms.
 
-#![allow(
+#![expect(clippy::indexing_slicing, reason = "numeric code: the indices are bounded by the loop limits and the checked lengths")]
+#![expect(
     clippy::many_single_char_names,
     clippy::similar_names,
     clippy::too_many_arguments,
@@ -13,7 +14,8 @@
     clippy::doc_markdown,
     clippy::suboptimal_flops,
     clippy::neg_cmp_op_on_partial_ord,
-    dead_code
+    dead_code,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
 use crate::error::Error;

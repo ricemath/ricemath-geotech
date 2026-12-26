@@ -3,6 +3,7 @@
 //! One scanner for each form gives lines of `key = value`; one function applies them using the table of keys in
 //! the module `settings`. Nothing here allocates memory.
 
+#![expect(clippy::indexing_slicing, reason = "numeric code: the indices are bounded by the loop limits and the checked lengths")]
 use crate::settings::{MAX_ENTRIES, NUMS, Resolved, SETS, Settings, resolve};
 use crate::uncertain::Measured;
 use core::fmt::{self, Write};
@@ -269,7 +270,7 @@ impl YamlState<'_> {
     }
 }
 
-#[allow(clippy::too_many_lines)] // one pass over the lines; the state is in `YamlState`
+#[expect(clippy::too_many_lines, reason = "kept from the earlier code: the lint fires and the result does not change")] // one pass over the lines; the state is in `YamlState`
 fn scan_yaml(text: &str, sink: Sink<'_>) -> Result<(), ConfigError> {
     let mut st = YamlState {
         place: Where::Nowhere,

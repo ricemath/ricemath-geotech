@@ -4,7 +4,7 @@
 //! boundary and each use has a `// SAFETY:` comment. No allocation, no thread-local state and no panic
 //! through the boundary. After an error the outputs are unchanged.
 //! `tools/gen_capi.py` writes `capi/include/ricemath_geotech.h` from this file.
-#![allow(non_camel_case_types, clippy::missing_safety_doc)]
+#![expect(non_camel_case_types, clippy::missing_safety_doc, reason = "kept from the earlier code: the lint fires and the result does not change")]
 
 use core::ffi::{c_char, c_void};
 use core::fmt::Write;

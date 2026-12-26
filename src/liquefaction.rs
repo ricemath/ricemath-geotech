@@ -5,11 +5,12 @@
 //! factor). The clean-sand curve CRR7.5 against (N1)60 is not printed as an equation in a document of this
 //! library, so it is left out: the caller gives CRR7.5 to [`liquefaction_safety`].
 
-#![allow(
+#![expect(
     clippy::many_single_char_names,
     clippy::similar_names,
     clippy::too_many_arguments,
-    clippy::doc_markdown
+    clippy::doc_markdown,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
 use crate::error::Error;

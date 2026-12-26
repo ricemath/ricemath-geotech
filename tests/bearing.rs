@@ -1,14 +1,15 @@
 //! Tests of the module `bearing`: reference values from `tools/oracle/bearing.py` (tests/data/bearing.tsv),
 //! the numbers of the task, errors, warnings and a Monte Carlo check with a fixed seed.
 
-#![allow(
+#![expect(
     clippy::unreadable_literal,
     clippy::many_single_char_names,
     clippy::float_cmp,
     clippy::cast_precision_loss,
     clippy::similar_names,
     clippy::too_many_lines,
-    clippy::type_complexity
+    clippy::type_complexity,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
 use ricemath_geotech::Error;

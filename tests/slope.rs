@@ -1,11 +1,12 @@
 //! Tests of the module `slope`: reference values from `tools/oracle/slope.py` (tests/data/slope.tsv),
 //! the number of the task, errors and a Monte Carlo check with a fixed seed.
 
-#![allow(
+#![expect(
     clippy::unreadable_literal,
     clippy::float_cmp,
     clippy::cast_precision_loss,
-    clippy::many_single_char_names
+    clippy::many_single_char_names,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
 use ricemath_geotech::Error;

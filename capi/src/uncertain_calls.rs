@@ -36,7 +36,7 @@ unsafe fn report_u(
 }
 
 /// The shared body of each `_propagate` export: read the arrays, call, write the result and the gradient.
-#[allow(clippy::too_many_arguments)]
+#[expect(clippy::too_many_arguments, reason = "kept from the earlier code: the lint fires and the result does not change")]
 unsafe fn propagate_call<const N: usize>(
     values: *const f64,
     std_devs: *const f64,
@@ -278,7 +278,7 @@ macro_rules! forms_table {
         /// takes one. For the tests; `None` when the name is not known.
         #[doc(hidden)]
         #[must_use]
-        #[allow(clippy::too_many_arguments)]
+        #[expect(clippy::too_many_arguments, reason = "kept from the earlier code: the lint fires and the result does not change")]
         pub unsafe fn c_propagate(
             name: &str,
             values: *const f64,

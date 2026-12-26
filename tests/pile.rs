@@ -1,11 +1,12 @@
 //! Tests of the module `pile`: reference values from `tools/oracle/pile.py` (tests/data/pile.tsv), errors
 //! and a Monte Carlo check with a fixed seed.
 
-#![allow(
+#![expect(
     clippy::unreadable_literal,
     clippy::float_cmp,
     clippy::cast_precision_loss,
-    clippy::many_single_char_names
+    clippy::many_single_char_names,
+    reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
 use ricemath_geotech::Error;
