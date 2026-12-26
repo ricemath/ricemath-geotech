@@ -187,17 +187,18 @@ end Ricemath_Geotech.Soil;"""]
 
 def dispatch():
     """The test helper: call a function of the table by its name."""
-    sp = [FIRST, "with Ricemath_Geotech; use Ricemath_Geotech;", "",
+    sp = [FIRST, "with Ricemath_Geotech; use Ricemath_Geotech;", "with Ricemath_Geotech.Settings;", "",
           "--  Calls the functions of the module soil by their Rust names (for the replay tests).",
           "package Soil_Dispatch is",
           "   function Plain (Name : String; X : Real_Array) return Result;",
-          "   function Propagated (Name : String; X, Std_Dev : Real_Array) return Uncertain_Result;",
+          "   function Propagated\n     (S : Settings.Settings_Type; Name : String; X, Std_Dev : Real_Array) return Uncertain_Result;",
           "   function First_Argument (Name : String) return String;",
           "end Soil_Dispatch;"]
     bd = [FIRST, "with Ricemath_Geotech.Settings;", "with Ricemath_Geotech.Soil;", "",
           "package body Soil_Dispatch is", "   use Ricemath_Geotech.Soil;", "",
           "   function Plain (Name : String; X : Real_Array) return Result is", "   begin"]
-    pr = ["   function Propagated (Name : String; X, Std_Dev : Real_Array) return Uncertain_Result is",
+    pr = ["   function Propagated",
+          "     (S : Settings.Settings_Type; Name : String; X, Std_Dev : Real_Array) return Uncertain_Result is",
           "   begin"]
     fa = ["   function First_Argument (Name : String) return String is", "   begin"]
     for f in FUNCS:
@@ -207,7 +208,7 @@ def dispatch():
         sx = "Settings.Default, " if with_ else ""
         sfx = "_With" if with_ else ""
         bd += [f'      if Name = "{name}" then', f"         return {n}{sfx} ({sx}{call});", "      end if;"]
-        pr += [f'      if Name = "{name}" then', f"         return {n}_Propagate ({sx}X, Std_Dev);", "      end if;"]
+        pr += [f'      if Name = "{name}" then', f"         return {n}_Propagate ({"S, " if with_ else ""}X, Std_Dev);", "      end if;"]
         fa += [f'      if Name = "{name}" then', f'         return "{args[0][0]}";', "      end if;"]
     tail = ['      raise Program_Error with "unknown function " & Name;']
     bd += tail + ["   end Plain;", ""] + pr + tail + ["   end Propagated;", ""] + fa + tail

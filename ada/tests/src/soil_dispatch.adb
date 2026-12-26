@@ -70,7 +70,8 @@ package body Soil_Dispatch is
       raise Program_Error with "unknown function " & Name;
    end Plain;
 
-   function Propagated (Name : String; X, Std_Dev : Real_Array) return Uncertain_Result is
+   function Propagated
+     (S : Settings.Settings_Type; Name : String; X, Std_Dev : Real_Array) return Uncertain_Result is
    begin
       if Name = "void_ratio_from_porosity" then
          return Void_Ratio_From_Porosity_Propagate (X, Std_Dev);
@@ -94,16 +95,16 @@ package body Soil_Dispatch is
          return Saturation_From_Water_Content_Propagate (X, Std_Dev);
       end if;
       if Name = "unit_weight_dry" then
-         return Unit_Weight_Dry_Propagate (Settings.Default, X, Std_Dev);
+         return Unit_Weight_Dry_Propagate (S, X, Std_Dev);
       end if;
       if Name = "unit_weight_moist" then
-         return Unit_Weight_Moist_Propagate (Settings.Default, X, Std_Dev);
+         return Unit_Weight_Moist_Propagate (S, X, Std_Dev);
       end if;
       if Name = "unit_weight_saturated" then
-         return Unit_Weight_Saturated_Propagate (Settings.Default, X, Std_Dev);
+         return Unit_Weight_Saturated_Propagate (S, X, Std_Dev);
       end if;
       if Name = "unit_weight_buoyant" then
-         return Unit_Weight_Buoyant_Propagate (Settings.Default, X, Std_Dev);
+         return Unit_Weight_Buoyant_Propagate (S, X, Std_Dev);
       end if;
       if Name = "relative_density_value" then
          return Relative_Density_Value_Propagate (X, Std_Dev);
