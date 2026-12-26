@@ -1,6 +1,7 @@
 # Types and functions
 
-The functions of soil mechanics are listed here by module. The types:
+The functions of soil mechanics are listed here by module. Python, JavaScript and Fortran have the same functions
+(`python/README.md`, `wasm/js/README.md`, `fortran/README.md`). The types:
 
 - `Error`: `OutOfRange { argument }` and `NotFinite { argument }`.
 - `Measured<f64>`: a value and a standard deviation (`new`, `exact`, `value`, `std_dev`).
@@ -266,6 +267,18 @@ darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 Each function above is an Excel function `RICEMATH.GEOTECH.<NAME IN CAPITALS>` (package `excel/`). The ending `_U`
 takes a standard deviation for each input and gives value, std_dev and note in one row; `_PROPAGATE` and `_BATCH`
 take ranges. The list with inputs, units and results is in `excel/README.md`.
+
+## C#
+
+Each function above is a method of the static class `Geotech` in csharp/ with the name in PascalCase
+(`void_ratio_from_porosity` is `VoidRatioFromPorosity`). The `_u`, `_propagate`, `_batch` and `_with` forms have
+the suffixes `U`, `Propagate`, `Batch` and `With`. See csharp/README.md.
+
+## Java
+
+The package `com.ricemath.geotech` (`java/`) has each function above as a static method of `Geotech`, with the Rust name
+in camel case (`void_ratio_from_porosity` is `voidRatioFromPorosity`). The `_with` form is the method with a `Settings`
+argument, `_u` is `...U`, `_propagate` is `...Propagate` and `_batch` is `...Batch`. See `java/README.md`.
 
 Go: the soil functions with plain forms are in `go/` (see `go/README.md`).
 

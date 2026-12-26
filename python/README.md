@@ -115,6 +115,8 @@ OutOfRange porosity
 OutOfRange porosity 1
 ```
 
+The same library is also available for C# (csharp/README.md) and JavaScript (wasm/js/README.md).
+
 ## Functions and units
 
 <!-- functions -->
@@ -211,8 +213,4 @@ Batch forms (columns in, `array.array` out): `critical_hydraulic_gradient_batch`
 
 ## Other languages
 
-The Go library is in `go/` (see `go/README.md`).
-
-The same functions, settings and errors are in the package `@ricemath/geotech` for JavaScript
-(`wasm/js/`), in the Excel (Office.js) package `RICEMATH.GEOTECH` (`excel/`) and in the MATLAB / GNU Octave
-package `ricemath.geotech` (`matlab/`).
+The same functions are in JavaScript and TypeScript (`wasm/js/README.md`), in Excel (Office.js) (`excel/README.md`), in Java (`java/README.md`), in Go (`go/README.md`), in Fortran (`fortran/README.md`) and in MATLAB / GNU Octave (`matlab/README.md`).

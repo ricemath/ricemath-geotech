@@ -84,10 +84,12 @@ A failed call throws `GeotechError` with `kind` (for example `OutOfRange`, `NotF
 `reason` and, for config text, `line`, `start` and `end`. The memory of a call goes back after the call, also after an
 error. A `Settings` object holds memory until `free()` (or until it is garbage collected).
 
+The same library is also available for C# (csharp/README.md) and Python (python/README.md).
+
 ## TypeScript
 
 The package has `index.d.ts`; the types are checked with `tsc --strict`. The licence is MIT OR Apache-2.0.
 
-The Go library is in `go/` (see `go/README.md`).
+## Other languages
 
-Other languages: the same library is also available for Python (`python/`) and MATLAB / GNU Octave (`matlab/`).
+The same functions are in Python (`python/README.md`), in Java (`java/README.md`), in Go (`go/README.md`), in Fortran (`fortran/README.md`) and in MATLAB / GNU Octave (`matlab/README.md`).

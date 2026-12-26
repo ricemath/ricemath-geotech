@@ -10,6 +10,7 @@ python3 -I tools/check_exact_numbers.py
 python3 -I tools/check_spec_functions.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_csharp.py --check
 python3 -I tools/gen_matlab.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
@@ -93,6 +94,35 @@ eslint --no-eslintrc -c excel/.eslintrc.json excel/src/node.mjs excel/src/geotec
 node --no-warnings excel/tests/functions.test.mjs
 node --no-warnings excel/tests/readme.test.mjs
 
+echo "== C#: format, build with warnings as errors, replay, header coverage, errors, threads, user page"
+if ! command -v dotnet >/dev/null 2>&1; then
+    echo "gate: missing tool: dotnet (.NET SDK)" >&2
+    exit 1
+fi
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+dotnet format --verify-no-changes csharp/Ricemath.Geotech.csproj
+dotnet format --verify-no-changes csharp/tests/Ricemath.Geotech.Tests.csproj
+dotnet build csharp/Ricemath.Geotech.csproj -c Release --nologo
+dotnet run --project csharp/tests --nologo
+echo "== R package ricemathgeotech: generated files, install into a temporary library, testthat"
+python3 tools/gen_r.py --check
+sh tools/r_gate.sh
+echo "== Java package com.ricemath.geotech: generated files, javac -Werror, javadoc, tests, user page"
+python3 -I tools/gen_java.py --check
+sh java/build.sh
+echo "== Fortran package: generated files, build (-std=f2018 -Wall -Wextra -Werror), tests, example"
+python3 -I tools/gen_fortran.py --check
+for tool in gfortran fpm; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool (Fortran)" >&2
+        exit 1
+    fi
+done
+fortran_lib="$(mktemp -d)"
+cp target/debug/libricemath_geotech_capi.a "$fortran_lib/"
+(cd fortran && nice -n 10 fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$fortran_lib")
+fortran_example="$(find fortran/build -type f -path '*/example/example' | head -n 1)"
+"$fortran_example" | diff - fortran/example/example.expected
 echo "== Go library: gofmt, vet, golangci-lint, tests with -race"
 for tool in go golangci-lint gofmt; do
     if ! command -v "$tool" >/dev/null 2>&1; then

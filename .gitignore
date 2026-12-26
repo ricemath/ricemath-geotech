@@ -10,3 +10,6 @@ __pycache__/
 .ruff_cache/
 /wasm/*.wasm
 /wasm/js/*.wasm
+r/src/*.o
+r/src/*.so
+/fortran/build/

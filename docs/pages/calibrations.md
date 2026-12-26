@@ -32,9 +32,17 @@ that a function takes as an argument (`MsfSet`); it has no field in `Settings`.
 
 The calibration sets of the library are named by key in each language. In Excel (Office.js), give a row with the
 key and the name of the set in the `settings` argument, for example `constants` and `codata2022`; see `excel/README.md`.
+The Java package (`java/`) takes a set by its key: `terzaghiBearingCapacityTable(settings, setKey, ...)` and
+`magnitudeScalingFactorSet(m, setKey)`. An unknown key throws `GeotechException` with the kind `UnknownSet`.
 
 Go: calibration sets are not yet available in the Go library (`go/`).
 
+
+In C# a calibration set goes in by its key: `Geotech.TerzaghiBearingCapacityTable(setKey, ...)` and
+`Geotech.MagnitudeScalingFactorSet(m, setKey)`. An unknown key throws `GeotechException` with the kind
+`CfgUnknownSet`. See csharp/README.md.
+
+A calibration set that a function takes as a key (a text) has the same key in Python, JavaScript and Fortran, for example `magnitude_scaling_factor_set(m, set_key, ...)` and `terzaghi_bearing_capacity_table`. The Fortran package is in `fortran/README.md`.
 
 The MATLAB and GNU Octave package (matlab/) does not take a calibration set by name yet:
 `terzaghi_bearing_capacity_table` and `magnitude_scaling_factor_set` are not in it.

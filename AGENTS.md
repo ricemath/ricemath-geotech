@@ -66,3 +66,25 @@ The package reads no file and no environment. The user page `wasm/js/README.md` 
 `tools/gen_excel.py` writes `excel/generated/` and the function list of `excel/README.md` from the C header: run it
 after each change of an export; never edit these files. The gate checks them with `--check`, runs `tsc` (strict),
 eslint and the Node tests, and runs the formulas of the user page. A missing tool is an error.
+
+## The R package (r/)
+
+`r/` is the package `ricemathgeotech` (not published). `tools/gen_r.py` writes `r/src/generated.c`, `r/R/generated.R`,
+`r/NAMESPACE` and `r/man/functions.Rd` from the C header: run it after each change of an export; never edit these files.
+`tools/r_gate.sh` installs the package into a temporary library and runs testthat; a missing Rscript is an error.
+The package reads files and the environment only in `R/settings.R` and `R/zzz.R`; the parser is the one of the C library.
+
+## The Java package (java/)
+
+`java/` is the package `com.ricemath.geotech` (not published). `tools/gen_java.py` writes `java/generated/` and the function
+table of `java/README.md` from the C header: run it after each change of an export; never edit these files.
+`java/build.sh` compiles with `-Xlint:all -Werror`, runs javadoc with doclint and the tests of `java/tests/` (programs with a
+`main`). The package reads files and the environment only in `Settings`; the C library parses the text.
+
+## The Fortran package (fortran/)
+
+`fortran/` is the package `ricemath_geotech` (fpm, not published). `tools/gen_fortran.py` writes
+`fortran/src/ricemath_geotech_capi.f90`, `fortran/src/ricemath_geotech_functions.f90`, `fortran/test/replay_table.f90`
+and the function table of `fortran/README.md` from the C header: run it after each change of an export; never edit
+these files. The settings calls are by hand in `fortran/src/ricemath_geotech_core.f90`; they call the parser of the C
+library. The gate builds with `-std=f2018 -Wall -Wextra -Werror` and runs the tests, and compares the example output.
