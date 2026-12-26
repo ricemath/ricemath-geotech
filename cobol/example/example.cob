@@ -13,6 +13,7 @@ COPY "geotech-args.cpy".
 01 KEY-TEXT PIC X(17) VALUE "unit_weight_water".
 01 KEY-LEN PIC 9(18) COMP-5 VALUE 17.
 01 SHOWN PIC Z(5)9.999999.
+01 SHOWN-CODE PIC Z9.
 01 SHOWN-SD PIC Z(5)9.999999.
 PROCEDURE DIVISION.
 MAIN.
@@ -21,7 +22,7 @@ MAIN.
         BY VALUE POROSITY BY REFERENCE GT-OUT BY REFERENCE GT-DETAIL
         RETURNING GT-STATUS
     END-CALL
-    MOVE GT-OUT TO SHOWN
+    COMPUTE SHOWN ROUNDED = GT-OUT
     DISPLAY "void ratio: " FUNCTION TRIM(SHOWN)
 *> The same call with an uncertainty: a measured number has a value and a standard deviation.
     MOVE POROSITY TO GT-MEASURED-VALUE
@@ -30,8 +31,8 @@ MAIN.
         BY REFERENCE GT-MEASURED BY REFERENCE GT-UNCERTAIN BY REFERENCE GT-DETAIL
         RETURNING GT-STATUS
     END-CALL
-    MOVE GT-UNCERTAIN-VALUE TO SHOWN
-    MOVE GT-UNCERTAIN-STD-DEV TO SHOWN-SD
+    COMPUTE SHOWN ROUNDED = GT-UNCERTAIN-VALUE
+    COMPUTE SHOWN-SD ROUNDED = GT-UNCERTAIN-STD-DEV
     DISPLAY "void ratio: " FUNCTION TRIM(SHOWN) " +- " FUNCTION TRIM(SHOWN-SD)
 *> A setting: change the unit weight of water, then give the settings to the call.
     CALL "rm_geotech_settings_default" USING
@@ -48,13 +49,16 @@ MAIN.
         BY REFERENCE GT-OUT BY REFERENCE GT-DETAIL
         RETURNING GT-STATUS
     END-CALL
-    MOVE GT-OUT TO SHOWN
+    COMPUTE SHOWN ROUNDED = GT-OUT
     DISPLAY "dry unit weight with another setting, N/m3: " FUNCTION TRIM(SHOWN)
-*> An error: a porosity of 2 is not possible. The status is not zero and the detail has a text.
+*> An error: a porosity of 2 is not possible. The status is 3 and the detail names the argument.
     CALL "rm_geotech_void_ratio_from_porosity" USING
         BY VALUE BAD-POROSITY BY REFERENCE GT-OUT BY REFERENCE GT-DETAIL
         RETURNING GT-STATUS
     END-CALL
-    DISPLAY "status: " GT-STATUS
-    DISPLAY FUNCTION TRIM(GT-DETAIL-ARGUMENT) ": " FUNCTION TRIM(GT-DETAIL-REASON)
+    INSPECT GT-DETAIL-ARGUMENT CONVERTING X"00" TO SPACE
+    INSPECT GT-DETAIL-REASON CONVERTING X"00" TO SPACE
+    MOVE GT-STATUS TO SHOWN-CODE
+    DISPLAY "status: " FUNCTION TRIM(SHOWN-CODE)
+    DISPLAY "argument: " FUNCTION TRIM(GT-DETAIL-ARGUMENT)
     STOP RUN.
