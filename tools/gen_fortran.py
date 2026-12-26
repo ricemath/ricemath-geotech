@@ -104,7 +104,7 @@ def gen_capi(consts, structs, funcs):
         L.append(f"  end type {n}")
     L.append("  interface")
     for name, ret, params, _doc in funcs:
-        has_size = any(split_param(p)[0] == "size_t" and not split_param(p)[2] for p in params)
+        has_size = any(split_param(p)[1] in ("n", "len") and not split_param(p)[2] for p in params)
         decl = cdecl(name, params, has_size)
         L += wrap(f"    function c_{name}(", [d[0] for d in decl], ") &", "    ")
         L.append(f"        bind(C, name=\"{PREFIX}{name}\") result(res)")
@@ -123,7 +123,7 @@ def gen_capi(consts, structs, funcs):
 def wrapper(spec, base, e, byname):
     plain, withn = e["plain"], e["with"]
     params = [split_param(p) for p in byname[withn or plain][2]]
-    has_size = any(t == "size_t" and not pt for t, _n, pt, _c in params)
+    has_size = any(_n in ("n", "len") and not pt for t, _n, pt, _c in params)
     is_prop = base.endswith("_propagate")
     args, decls, pre, call_args = [], [], [], []
     arrays_in, out_arrays, bad = [], [], False
@@ -175,10 +175,10 @@ def wrapper(spec, base, e, byname):
         pre.insert(0, f"x_n = int(size({ref}), c_size_t)")
         checks += [f"size({a}) /= size({ref})" for a in arrays_in + out_arrays if a != ref]
         if is_prop:
-            if "correlation" in args:
+            if is_prop and "correlation" in args:
                 checks.append(f"present(correlation) .and. (size(correlation, 1) /= size({ref}) .or. "
                               f"size(correlation, 2) /= size({ref}))")
-            if "gradient" in args:
+            if is_prop and "gradient" in args:
                 checks.append(f"present(gradient) .and. size(gradient) /= size({ref})")
     arglist = args + (["settings"] if withn else []) + (["bad_index"] if bad else []) + ["stat", "errmsg"]
     L = wrap(f"  subroutine {spec}(", arglist, ")")
@@ -194,9 +194,9 @@ def wrapper(spec, base, e, byname):
           "    character(len=*), intent(out), optional :: errmsg",
           "    integer(c_int32_t) :: x_status", "    type(error_detail) :: x_det",
           "    integer(c_size_t) :: x_n"]
-    if "correlation" in args:
+    if is_prop and "correlation" in args:
         L.append("    type(c_ptr) :: x_cc")
-    if "gradient" in args:
+    if is_prop and "gradient" in args:
         L.append("    type(c_ptr) :: x_cg")
     L.append("    x_n = 0_c_size_t")
     if bad:

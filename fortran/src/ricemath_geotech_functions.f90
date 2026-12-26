@@ -432,7 +432,6 @@ contains
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
-    type(c_ptr) :: x_cg
     x_n = 0_c_size_t
     x_bad = 0_c_size_t
     x_n = int(size(permeability), c_size_t)
@@ -753,7 +752,7 @@ contains
     real(c_double), intent(in) :: phi
     integer(c_int32_t), intent(in) :: shape
     integer(c_int32_t), intent(in) :: local_shear
-    type(bearing), intent(out) :: out(:)
+    type(bearing), intent(out) :: out
     type(geotech_settings), intent(in), optional :: settings
     type(geotech_settings) :: x_local
     integer(c_int32_t), intent(out), optional :: stat
@@ -762,7 +761,6 @@ contains
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    x_n = int(size(out), c_size_t)
     call settings_view(settings, x_local)
     x_status = c_terzaghi_bearing_capacity_table(x_local%block, set_key, &
       int(len(set_key), c_size_t), c, q, gamma, b, phi, shape, local_shear, out, x_det)
@@ -875,14 +873,13 @@ contains
     implicit none
     real(c_double), intent(in) :: m
     character(len=*), intent(in) :: set_key
-    real(c_double), intent(out) :: out(:)
+    real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out), optional :: stat
     character(len=*), intent(out), optional :: errmsg
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    x_n = int(size(out), c_size_t)
     x_status = c_magnitude_scaling_factor_set(m, set_key, int(len(set_key), c_size_t), out, x_det)
     call raise(x_status, x_det, 'magnitude_scaling_factor_set', stat, errmsg)
   end subroutine magnitude_scaling_factor_set
@@ -1287,7 +1284,6 @@ contains
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
-    type(c_ptr) :: x_cg
     x_n = 0_c_size_t
     x_status = c_darcy_velocity(permeability, gradient, out, x_det)
     call raise(x_status, x_det, 'darcy_velocity_real', stat, errmsg)
@@ -1307,7 +1303,6 @@ contains
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
-    type(c_ptr) :: x_cg
     x_n = 0_c_size_t
     x_status = c_darcy_flow(permeability, gradient, area, out, x_det)
     call raise(x_status, x_det, 'darcy_flow_real', stat, errmsg)
@@ -1327,7 +1322,6 @@ contains
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
-    type(c_ptr) :: x_cg
     x_n = 0_c_size_t
     x_status = c_seepage_velocity(permeability, gradient, porosity, out, x_det)
     call raise(x_status, x_det, 'seepage_velocity_real', stat, errmsg)
@@ -2440,13 +2434,14 @@ contains
     real(c_double), intent(in) :: single
     real(c_double), intent(in) :: efficiency
     real(c_double), intent(in) :: block
-    real(c_double), intent(out) :: out
+    real(c_double), intent(out) :: out(:)
     integer(c_int32_t), intent(out), optional :: stat
     character(len=*), intent(out), optional :: errmsg
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
+    x_n = int(size(out), c_size_t)
     x_status = c_pile_group_capacity(n, single, efficiency, block, out, x_det)
     call raise(x_status, x_det, 'pile_group_capacity_real', stat, errmsg)
   end subroutine pile_group_capacity_real
@@ -2487,13 +2482,14 @@ contains
     implicit none
     real(c_double), intent(in) :: m
     real(c_double), intent(in) :: n
-    real(c_double), intent(out) :: out
+    real(c_double), intent(out) :: out(:)
     integer(c_int32_t), intent(out), optional :: stat
     character(len=*), intent(out), optional :: errmsg
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
+    x_n = int(size(out), c_size_t)
     x_status = c_magnitude_scaling_factor(m, n, out, x_det)
     call raise(x_status, x_det, 'magnitude_scaling_factor_real', stat, errmsg)
   end subroutine magnitude_scaling_factor_real
@@ -3052,7 +3048,6 @@ contains
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
-    type(c_ptr) :: x_cg
     x_n = 0_c_size_t
     x_status = c_darcy_velocity_u(permeability, gradient, out, x_det)
     call raise(x_status, x_det, 'darcy_velocity_measured', stat, errmsg)
@@ -3111,7 +3106,6 @@ contains
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
-    type(c_ptr) :: x_cg
     x_n = 0_c_size_t
     x_status = c_darcy_flow_u(permeability, gradient, area, out, x_det)
     call raise(x_status, x_det, 'darcy_flow_measured', stat, errmsg)
@@ -3170,7 +3164,6 @@ contains
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
-    type(c_ptr) :: x_cg
     x_n = 0_c_size_t
     x_status = c_seepage_velocity_u(permeability, gradient, porosity, out, x_det)
     call raise(x_status, x_det, 'seepage_velocity_measured', stat, errmsg)
@@ -5847,13 +5840,14 @@ contains
     type(measured), intent(in) :: single
     type(measured), intent(in) :: efficiency
     type(measured), intent(in) :: block
-    type(uncertain), intent(out) :: out
+    type(uncertain), intent(out) :: out(:)
     integer(c_int32_t), intent(out), optional :: stat
     character(len=*), intent(out), optional :: errmsg
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
+    x_n = int(size(out), c_size_t)
     x_status = c_pile_group_capacity_u(n, single, efficiency, block, out, x_det)
     call raise(x_status, x_det, 'pile_group_capacity_measured', stat, errmsg)
   end subroutine pile_group_capacity_measured
@@ -5905,13 +5899,14 @@ contains
     implicit none
     type(measured), intent(in) :: m
     type(measured), intent(in) :: n
-    type(uncertain), intent(out) :: out
+    type(uncertain), intent(out) :: out(:)
     integer(c_int32_t), intent(out), optional :: stat
     character(len=*), intent(out), optional :: errmsg
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
+    x_n = int(size(out), c_size_t)
     x_status = c_magnitude_scaling_factor_u(m, n, out, x_det)
     call raise(x_status, x_det, 'magnitude_scaling_factor_measured', stat, errmsg)
   end subroutine magnitude_scaling_factor_measured

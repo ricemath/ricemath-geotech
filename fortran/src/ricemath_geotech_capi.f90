@@ -179,7 +179,7 @@ module ricemath_geotech_capi
       integer(c_int8_t), intent(in) :: settings(*)
       character(kind=c_char), intent(in) :: key(*)
       integer(c_size_t), value :: key_len
-      type(measured), intent(out) :: out(*)
+      type(measured), intent(out) :: out
       type(error_detail), intent(out) :: detail
       integer(c_int32_t) :: res
     end function c_settings_get
@@ -505,7 +505,7 @@ module ricemath_geotech_capi
       real(c_double), value :: phi
       integer(c_int32_t), value :: shape
       integer(c_int32_t), value :: local_shear
-      type(bearing), intent(out) :: out(*)
+      type(bearing), intent(out) :: out
       type(error_detail), intent(out) :: detail
       integer(c_int32_t) :: res
     end function c_terzaghi_bearing_capacity_table
@@ -570,7 +570,7 @@ module ricemath_geotech_capi
       real(c_double), value :: m
       character(kind=c_char), intent(in) :: set_key(*)
       integer(c_size_t), value :: set_key_len
-      real(c_double), intent(out) :: out(*)
+      real(c_double), intent(out) :: out
       type(error_detail), intent(out) :: detail
       integer(c_int32_t) :: res
     end function c_magnitude_scaling_factor_set
@@ -1522,7 +1522,7 @@ module ricemath_geotech_capi
       real(c_double), value :: single
       real(c_double), value :: efficiency
       real(c_double), value :: block
-      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: out(*)
       type(error_detail), intent(out) :: detail
       integer(c_int32_t) :: res
     end function c_pile_group_capacity
@@ -1558,7 +1558,7 @@ module ricemath_geotech_capi
       import :: error_detail
       real(c_double), value :: m
       real(c_double), value :: n
-      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: out(*)
       type(error_detail), intent(out) :: detail
       integer(c_int32_t) :: res
     end function c_magnitude_scaling_factor
@@ -2914,7 +2914,7 @@ module ricemath_geotech_capi
       type(measured), value :: single
       type(measured), value :: efficiency
       type(measured), value :: block
-      type(uncertain), intent(out) :: out
+      type(uncertain), intent(out) :: out(*)
       type(error_detail), intent(out) :: detail
       integer(c_int32_t) :: res
     end function c_pile_group_capacity_u
@@ -2936,7 +2936,7 @@ module ricemath_geotech_capi
       import :: error_detail, measured, uncertain
       type(measured), value :: m
       type(measured), value :: n
-      type(uncertain), intent(out) :: out
+      type(uncertain), intent(out) :: out(*)
       type(error_detail), intent(out) :: detail
       integer(c_int32_t) :: res
     end function c_magnitude_scaling_factor_u

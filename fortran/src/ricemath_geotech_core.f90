@@ -347,12 +347,14 @@ contains
     integer(c_int32_t), intent(out), optional :: stat
     character(len=*), intent(out), optional :: errmsg
     type(setting_info), allocatable :: info(:)
-    character(len=:), allocatable :: names(:), name, value
+    character(len=:), allocatable :: name, value
     character(len=256) :: buf
     integer :: i, k, pass, vlen, cnt, dot
     logical :: used
     integer(c_int32_t) :: st
+    allocate (info(0))
     call settings_describe(info, st, errmsg)
+    if (.not. allocated(info)) return
     if (st /= 0) then
       if (present(stat)) stat = st
       return
@@ -398,7 +400,7 @@ contains
     character(len=*), intent(out), optional :: errmsg
     type(error_detail) :: det
     character(kind=c_char), allocatable :: buf(:)
-    integer(c_size_t) :: need
+    integer(c_size_t) :: need, cap
     integer(c_int32_t) :: st
     call prepare(settings)
     allocate (buf(1))
@@ -406,7 +408,8 @@ contains
     st = c_settings_yaml(settings%block, buf, 0_c_size_t, need, det)
     deallocate (buf)
     allocate (buf(need))
-    st = c_settings_yaml(settings%block, buf, need, need, det)
+    cap = need
+    st = c_settings_yaml(settings%block, buf, cap, need, det)
     if (st == 0) then
       text = ctext(buf)
     else
@@ -447,14 +450,15 @@ contains
     integer(c_int32_t), intent(out) :: exact, st
     type(error_detail) :: det
     character(kind=c_char), allocatable :: buf(:)
-    integer(c_size_t) :: need
+    integer(c_size_t) :: need, cap
     allocate (buf(1))
     need = 0
     exact = 0
     st = c_settings_info(index, field, buf, 0_c_size_t, need, exact, det)
     deallocate (buf)
     allocate (buf(need))
-    st = c_settings_info(index, field, buf, need, need, exact, det)
+    cap = need
+    st = c_settings_info(index, field, buf, cap, need, exact, det)
     if (st == 0) then
       text = ctext(buf)
     else
