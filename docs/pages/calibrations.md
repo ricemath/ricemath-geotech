@@ -33,3 +33,7 @@ that a function takes as an argument (`MsfSet`); it has no field in `Settings`.
 The calibration sets of the library are named by key in each language. In Excel (Office.js), give a row with the
 key and the name of the set in the `settings` argument, for example `constants` and `codata2022`; see `excel/README.md`.
 
+
+
+The MATLAB and GNU Octave package (matlab/) does not take a calibration set by name yet:
+`terzaghi_bearing_capacity_table` and `magnitude_scaling_factor_set` are not in it.

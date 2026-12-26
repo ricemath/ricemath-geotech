@@ -144,3 +144,11 @@ settings file, or rows of key, value and standard deviation. `SETTINGS_DEFAULT()
 `RICEMATH_GEOTECH_NAME=value`, `SETTINGS_SET_DEFAULT(settings)` sets the default of the workbook,
 `SETTINGS_YAML(settings)` writes the settings as text and `SETTINGS_DESCRIBE(settings)` gives one row for each key.
 The parser is the one of the C library. See excel/README.md.
+
+## MATLAB and GNU Octave
+
+The package `ricemath.geotech` (matlab/) has the same settings. `ricemath.geotech.settings_defaults()` gives the
+defaults, `settings_from_file(path)` reads a `.yml` file, `settings_from_env()` the variables `RICEMATH_GEOTECH_*`,
+`settings_set(s, key, value, std_dev)` changes a number and `settings(s)` makes `s` the default. A function takes the
+option `'settings', s` for one call. `settings_yaml(s)` writes the settings and `settings_describe(s)` describes
+them. The C library parses the text; the package opens the file. See matlab/README.md.

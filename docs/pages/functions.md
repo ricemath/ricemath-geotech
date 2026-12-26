@@ -266,3 +266,10 @@ darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 Each function above is an Excel function `RICEMATH.GEOTECH.<NAME IN CAPITALS>` (package `excel/`). The ending `_U`
 takes a standard deviation for each input and gives value, std_dev and note in one row; `_PROPAGATE` and `_BATCH`
 take ranges. The list with inputs, units and results is in `excel/README.md`.
+
+## MATLAB and GNU Octave
+
+The package `ricemath.geotech` (matlab/) has the plain, settings, `_u` and `_propagate` forms of the functions whose
+inputs are plain numbers, with the Rust names: `ricemath.geotech.<name>(...)`. Arrays work element by element; two
+outputs give the uncertain result. The functions with an array, text or record input or result are not in it yet. See
+matlab/README.md.
