@@ -35,14 +35,14 @@ key and the name of the set in the `settings` argument, for example `constants` 
 The Java package (`java/`) takes a set by its key: `terzaghiBearingCapacityTable(settings, setKey, ...)` and
 `magnitudeScalingFactorSet(m, setKey)`. An unknown key throws `GeotechException` with the kind `UnknownSet`.
 
-Go: the soil module uses no calibration set, so the Go library has none yet. The sets of constants are there: `geotech.ConstantsKeys()`, `geotech.ConstantsByKey(key)` and `s.SetNamed("constants", key)`.
+Go: the soil and wall modules use no calibration set, so the Go library has none yet. The sets of constants are there: `geotech.ConstantsKeys()`, `geotech.ConstantsByKey(key)` and `s.SetNamed("constants", key)`.
 
 
 In C# a calibration set goes in by its key: `Geotech.TerzaghiBearingCapacityTable(setKey, ...)` and
 `Geotech.MagnitudeScalingFactorSet(m, setKey)`. An unknown key throws `GeotechException` with the kind
 `CfgUnknownSet`. See csharp/README.md.
 
-A calibration set that a function takes as a key (a text) has the same key in Python, JavaScript and Fortran, for example `magnitude_scaling_factor_set(m, set_key, ...)` and `terzaghi_bearing_capacity_table`. The Fortran package is in `fortran/README.md`.
+A calibration set that a function takes as a key (a text) has the same key in Python, JavaScript, Fortran and COBOL, for example `magnitude_scaling_factor_set(m, set_key, ...)` and `terzaghi_bearing_capacity_table`. The Fortran package is in `fortran/README.md`.
 
 In Perl, `Math::RiceMath::Geotech::Settings->set('<field>', '<set key>')` chooses a calibration set by its key. See perl/README.md.
 

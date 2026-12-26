@@ -1,7 +1,7 @@
 # Types and functions
 
-The functions of soil mechanics are listed here by module. Python, JavaScript and Fortran have the same functions
-(`python/README.md`, `wasm/js/README.md`, `fortran/README.md`). The types:
+The functions of soil mechanics are listed here by module. Python, JavaScript, Fortran and COBOL have the same functions
+(`python/README.md`, `wasm/js/README.md`, `fortran/README.md`, `cobol/README.md`). The types:
 
 - `Error`: `OutOfRange { argument }` and `NotFinite { argument }`.
 - `Measured<f64>`: a value and a standard deviation (`new`, `exact`, `value`, `std_dev`).
@@ -285,7 +285,7 @@ The package `com.ricemath.geotech` (`java/`) has each function above as a static
 in camel case (`void_ratio_from_porosity` is `voidRatioFromPorosity`). The `_with` form is the method with a `Settings`
 argument, `_u` is `...U`, `_propagate` is `...Propagate` and `_batch` is `...Batch`. See `java/README.md`.
 
-Go: the soil functions with the plain, `With`, `U` and `Propagate` forms are in `go/` (see `go/README.md`). The other modules are not in the Go library yet. There is no `Batch` form in Go: use a loop.
+Go: the soil functions with the plain, `With`, `U` and `Propagate` forms are in `go/` (see `go/README.md`). The wall functions are there too, with the plain, `U` and `Propagate` forms (`RankineLateralForceU` takes the result to give as its first argument); the modules bearing, settlement, slope, pile and liquefaction are not in the Go library yet. There is no `Batch` form in Go: use a loop.
 
 ## MATLAB and GNU Octave
 

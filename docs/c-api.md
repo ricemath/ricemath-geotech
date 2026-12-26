@@ -177,3 +177,12 @@ committed file differs. Build with `sh matlab/build.sh`. The tests are `matlab/t
 `matlab/tests/readme_check.m`, run in GNU Octave.
 
 The Excel XLL add-in (`excel-xll/`) is built over this C library; each function of the header has a worksheet form.
+
+## COBOL package
+
+`cobol/` holds the COBOL package (GnuCOBOL, `cobc -x -fstatic-call`). A program calls the functions of the
+header above with `CALL "rm_geotech_..."`. `tools/gen_cobol.py` reads `capi/include/ricemath_geotech.h` and
+writes the copybooks in `cobol/copy/`, the C wrapper `cobol/src/geotech_cobol.c` (for the `_u` calls, which
+take a `measured` struct by value) and the replay and invalid-input programs of `cobol/tests/`; run it after
+each change of an export. The tests replay `tests/data/*.tsv` and `spec/config_cases.tsv`, and a coverage
+test reads the header. `cobol/build.sh` builds and runs them. See cobol/README.md.
