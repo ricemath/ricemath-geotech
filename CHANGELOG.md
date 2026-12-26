@@ -4,6 +4,7 @@
 
 ## Unreleased
 - Go library: the slope, pile and liquefaction functions (`FelleniusSlices`, `BishopSimplifiedSlices`, `CircleSlices`, `InfiniteSlopeSafety`, the pile functions, `CyclicStressRatio`, `MagnitudeScalingFactor`, `LiquefactionSafety`) with their `U` and `Propagate` forms; `tools/gen_go_geo_forms.py` writes the repeated forms.
+- Ada library: the module bearing (`terzaghi_bearing_capacity` with `_with` and `_table`, `meyerhof_bearing_capacity`, `hansen_bearing_capacity`, `general_bearing_capacity`, `groundwater_bearing_correction`, `effective_footing`, `gross_factor_of_safety`, `net_factor_of_safety`, with the `_u` and `_propagate` forms), replay tests of tests/data/bearing.tsv and the generator tools/gen_ada_bearing.py.
 - Excel XLL add-in (`excel-xll/`, not in a registry): native add-in over the C library with every function, the settings forms and the uncertain forms; built with mingw in the gate.
 - Ada library: the module wall (earth pressure coefficients, lateral force, gravity wall stability) with the plain, `_u` and `_propagate` forms.
 - Ada library: the module settlement (17 functions with the plain, `_u` and `_propagate` forms; `tools/gen_ada_settlement.py` writes the repeated forms); the status `Unavailable` and up to 7 inputs for the uncertain forms.
