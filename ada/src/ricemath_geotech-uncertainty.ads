@@ -1,3 +1,4 @@
+with Ada.Numerics;
 with Ricemath_Geotech.Settings;
 
 --  Shared checks and the propagation of standard deviations (spec/uncertainty.md).
@@ -24,6 +25,8 @@ package Ricemath_Geotech.Uncertainty is
    Any  : constant Limit := (Real'First, Real'Last);
    Pos  : constant Limit := (0.0, Real'Last);
    Unit : constant Limit := (0.0, 1.0);
+   Friction : constant Limit := (0.0, Ada.Numerics.Pi / 2.0);
+   Gs_Limit : constant Limit := (1.0, Real'Last);
 
    --  Checks. Each gives False for NaN.
    function At_Least (X, Lo : Real) return Boolean is (Is_Finite (X) and then X >= Lo);
