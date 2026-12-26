@@ -9,6 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from gen_csharp import pascal
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "go" / "soil_forms_gen.go"
 
@@ -88,10 +90,6 @@ FUNCS = [
 ]
 
 
-def pascal(key):
-    return "".join(p[:1].upper() + p[1:] for p in key.split("_"))
-
-
 def camel(key):
     p = pascal(key)
     return p[:1].lower() + p[1:]
@@ -141,8 +139,8 @@ def render():
               f"// in the order of the arguments ({params}). Give corr as nil for inputs that are not correlated.",
               f"func {p}Propagate({with_s}values, stdDevs []float64, corr [][]float64) (Propagated, error) {{",
               f"\tif len(values) != {n} {{", '\t\treturn Propagated{}, outOfRange("values")', "\t}",
-              f"\treturn propagate({'s' if water else 'DefaultSettings()'}, values, stdDevs, corr, {c}Names, {c}Limits, "
-              f"eval{p})", "}", ""]
+              (f"\treturn propagate({'s' if water else 'DefaultSettings()'}, values, stdDevs, corr, "
+               f"{c}Names, {c}Limits, eval{p})"), "}", ""]
     text = "\n".join(o)
     return subprocess.run(["gofmt"], input=text, capture_output=True, text=True, check=True).stdout
 
