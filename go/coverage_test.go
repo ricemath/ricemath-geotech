@@ -15,7 +15,7 @@ import (
 
 // openModules is the one list of the modules that the Go port does not have yet. The test fails when a function
 // of a module that is not on this list is missing, and when a module on this list is complete: then remove it.
-var openModules = []string{"liquefaction", "pile", "slope"}
+var openModules = []string{}
 
 // srcModules are the modules of src/ that hold the functions of the C header.
 var srcModules = []string{"soil", "bearing", "wall", "settlement", "slope", "pile", "liquefaction"}

@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- Go library: the slope, pile and liquefaction functions (`FelleniusSlices`, `BishopSimplifiedSlices`, `CircleSlices`, `InfiniteSlopeSafety`, the pile functions, `CyclicStressRatio`, `MagnitudeScalingFactor`, `LiquefactionSafety`) with their `U` and `Propagate` forms; `tools/gen_go_geo_forms.py` writes the repeated forms.
 - Ada library: the modules slope (infinite slope and the method of slices), pile and liquefaction, with replay tests of tests/data and a generator (`tools/gen_ada_scalar.py`); the open-module list of the coverage test is shorter.
 - Go library in go/: the settlement module (17 functions with the plain, `U` and `Propagate` forms, written by `tools/gen_go_settlement_forms.py`), the `ErrUnavailable` error of the uncertain forms, and replay tests of `tests/data/settlement.tsv`.
 - Ada library: the module bearing (`terzaghi_bearing_capacity` with `_with` and `_table`, `meyerhof_bearing_capacity`, `hansen_bearing_capacity`, `general_bearing_capacity`, `groundwater_bearing_correction`, `effective_footing`, `gross_factor_of_safety`, `net_factor_of_safety`, with the `_u` and `_propagate` forms), replay tests of tests/data/bearing.tsv and the generator tools/gen_ada_bearing.py.
