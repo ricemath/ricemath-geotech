@@ -123,7 +123,7 @@ The words for each module are in `docs/pages/functions.md`.
 | `coulomb_ka` | phi, delta, beta, theta | dimensionless | u, corr |
 | `coulomb_kp` | phi, delta, beta, theta | dimensionless | u, corr |
 | `critical_hydraulic_gradient` | specific_gravity, void_ratio | - | u, corr |
-| `cyclic_stress_ratio` | a_max_over_g, sigma_v, sigma_v_eff, r_d | dimensionless; stresses in Pa | settings, u |
+| `cyclic_stress_ratio` | a_max_over_g, sigma_v, sigma_v_eff, r_d | dimensionless; stresses in Pa | settings, u, corr |
 | `darcy_flow` | permeability, gradient, area | m^3/s | u, corr |
 | `darcy_velocity` | permeability, gradient | m/s | u, corr |
 | `degree_of_consolidation` | tv | tv (no unit) | u, corr |
@@ -180,11 +180,64 @@ The words for each module are in `docs/pages/functions.md`.
 | `water_content` | water_mass, solid_mass | mw, ms (kg) | u, corr |
 <!-- /functions -->
 
-Not yet in this package: the functions with an array, text or record input or result
-(`layered_vertical_stress`, `equivalent_permeability`, `rankine_lateral_force`, `retaining_wall_stability`,
-`terzaghi_bearing_capacity` and its variants, `fellenius_slices`, `bishop_simplified_slices`, `circle_slices`,
-`pile_total_capacity`, `magnitude_scaling_factor_set`) and the functions with a record result
-(`unit_weights`, `relative_density`, and similar). Use the C library for them.
+### Functions with arrays, texts, choices and records
+
+These functions take a list of layers or slices as one array for each column, as `python/` takes a list of
+objects. The arrays of one call have the same length; the error kind is `length` when they differ, and an empty
+array is an error. A choice is a name in text (`'continuous'`, `'square'`, `'circular'`; `'active'`, `'passive'`).
+A function with a record result gives a struct with one named field for each number. Errors, the option
+`'settings'` and uncertain numbers are as above; the option `'calibration'` takes the key of a calibration set.
+With measured inputs and two outputs, the first output is the first number of the record (`q_ult`, or `value`
+for `relative_density`) and the second is the uncertain result.
+
+<!-- records -->
+| Function | Inputs and units | Result | Forms |
+| --- | --- | --- | --- |
+| `bishop_simplified_slices` | weight, width, alpha, u, c, phi, max_iterations, tolerance: as fellenius_slices; max_iterations (default 50), tolerance (default 1e-9) | record: factor (1), iterations, converged (0 or 1), low_m_a (0 or 1) | - |
+| `circle_slices` | height, beta, xc, yc, radius, x_left, x_right, gamma, c, phi, ru, n: m, rad, N/m3, Pa; n is the number of slices | record of n-by-1 arrays: weight, width, alpha, u, c, phi (the inputs of fellenius_slices) | - |
+| `coulomb_coefficients` | phi, delta, beta, theta: rad | record: ka, kp (1) | - |
+| `darcy_seepage` | k, i, area, porosity: k m/s, i 1, area m2, porosity 1 | record: velocity (m/s), flow (m3/s), seepage_velocity (m/s) | - |
+| `effective_footing` | b, l, e_b, e_l: m | record: b, l (m) | - |
+| `equivalent_permeability` | thickness, k: thickness m, k m/s (one array each) | record: along, across (m/s) | - |
+| `fellenius_slices` | weight, width, alpha, u, c, phi: weight N/m, width m, alpha rad, u Pa, c Pa, phi rad (one array each, one row for each slice) | number: the safety factor (1) | - |
+| `general_bearing_capacity` | c, q, gamma, b, nc, nq, ng, pc, pq, pg: Pa, N/m3, m, factors 1 | record: q_ult, term_c, term_q, term_g (Pa), nc, nq, ng, pc, pq, pg (1) | u, corr |
+| `groundwater_bearing_correction` | gamma, gamma_sat, df, b, dw: N/m3, m | record: surcharge (Pa), weight (N/m3) | settings |
+| `hansen_bearing_capacity` | c, q, gamma, b, l, df, phi, v, h, ca, eta, beta: Pa, N/m3, m, rad | record: q_ult, term_c, term_q, term_g (Pa), nc, nq, ng, pc, pq, pg (1) | u, corr |
+| `layered_vertical_stress` | thickness, unit_weight, water_depth, z: thickness m, unit_weight N/m3 (one array each), water_depth m, z m | record: total, pore, effective (Pa) | settings |
+| `magnitude_scaling_factor_set` | m, calibration: m 1, calibration: key of the set (text) | number: factor (1) | - |
+| `meyerhof_bearing_capacity` | c, q, gamma, b, l, df, phi, theta: Pa, N/m3, m, rad | record: q_ult, term_c, term_q, term_g (Pa), nc, nq, ng, pc, pq, pg (1) | u, corr |
+| `pile_total_capacity` | side, tip: side N (an array), tip N | number: total capacity (N) | - |
+| `rankine_coefficients` | phi, beta: rad | record: ka, kp (1) | - |
+| `rankine_lateral_force` | k, gamma, h, c, surcharge, state: k 1, gamma N/m3, h m, c Pa, surcharge Pa, state 'active' or 'passive' | record: top_pressure, bottom_pressure (Pa), force_kept, force_cut (N/m), arm_kept, arm_cut (m, NaN when not defined) | - |
+| `relative_density` | e, e_max, e_min: 1 | record: value (1), outside_limits (0 or 1) | u, corr |
+| `retaining_wall_stability` | vertical, horizontal, arm_x, arm_y, b, base_friction, adhesion, passive: vertical, horizontal N/m and arm_x, arm_y m (one array each, one row for each force), b m, base_friction 1, adhesion Pa, passive N/m | record: vertical, horizontal (N/m), resisting_moment, overturning_moment (N m/m), overturning, sliding (1), eccentricity (m), q_max, q_min (Pa) | - |
+| `terzaghi_bearing_capacity` | c, q, gamma, b, phi, shape, local_shear: c Pa, q Pa, gamma N/m3, b m, phi rad, shape 'continuous', 'square' or 'circular', local_shear 0 or 1 | record: q_ult, term_c, term_q, term_g (Pa), nc, nq, ng, pc, pq, pg (1) | settings, u, corr, calibration |
+| `unit_weights` | gs, e, s: gs, e, s: 1 | record: dry, moist, saturated, buoyant (N/m3) | settings |
+<!-- /records -->
+
+Example with three slices (one array for each column):
+
+<!-- example-slices -->
+```matlab
+w = [5e4; 8e4; 6e4];  b = [2; 2; 2];  a = [0.698; 0.436; 0.140];
+u = [5e3; 1.2e4; 9e3];  c = [4e3; 4e3; 6e3];  phi = [0.489; 0.489; 0.524];
+printf('%.4f\n', ricemath.geotech.fellenius_slices(w, b, a, u, c, phi));
+r = ricemath.geotech.bishop_simplified_slices(w, b, a, u, c, phi);
+printf('%.4f %d\n', r.factor, r.converged);
+s = ricemath.geotech.layered_vertical_stress([2; 3], [18000; 19000], 1.5, 4);
+printf('%.1f %.1f %.1f\n', s.total, s.pore, s.effective);
+```
+
+Output:
+
+```output
+1.2538
+1.3217 1
+74000.0 24516.6 49483.4
+```
+
+The `_batch` forms of the C library are not in this package: an array argument of any function already works on each
+element.
 
 ## Release notes
 

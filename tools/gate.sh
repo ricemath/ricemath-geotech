@@ -57,6 +57,7 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
 python3 tools/gen_go_settings.py --check
+python3 tools/gen_go_soil_forms.py --check
 test -z "$(gofmt -l go)"
 (cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race ./...)
 nice -n 10 cargo fmt --all --check
@@ -111,7 +112,7 @@ if ! perl -MFFI::Platypus -e 'exit 0' >/dev/null 2>&1; then
     echo "gate: missing Perl module: FFI::Platypus" >&2
     exit 1
 fi
-perl_hand="perl/Makefile.PL perl/lib/Math/RiceMath/Geotech.pm perl/lib/Math/RiceMath/Geotech/Error.pm perl/lib/Math/RiceMath/Geotech/Native.pm perl/lib/Math/RiceMath/Geotech/Settings.pm perl/lib/Math/RiceMath/Geotech/Uncertain.pm perl/t/*.t perl/t/lib_path.pl"
+perl_hand="perl/Makefile.PL perl/lib/Math/RiceMath/Geotech.pm perl/lib/Math/RiceMath/Geotech/Arrays.pm perl/lib/Math/RiceMath/Geotech/Error.pm perl/lib/Math/RiceMath/Geotech/Native.pm perl/lib/Math/RiceMath/Geotech/Settings.pm perl/lib/Math/RiceMath/Geotech/Uncertain.pm perl/t/*.t perl/t/lib_path.pl"
 for file in $perl_hand; do
     perltidy --profile=perl/.perltidyrc -st "$file" | cmp -s - "$file" || { echo "gate: perltidy would change $file" >&2; exit 1; }
 done

@@ -35,7 +35,7 @@ key and the name of the set in the `settings` argument, for example `constants` 
 The Java package (`java/`) takes a set by its key: `terzaghiBearingCapacityTable(settings, setKey, ...)` and
 `magnitudeScalingFactorSet(m, setKey)`. An unknown key throws `GeotechException` with the kind `UnknownSet`.
 
-Go: calibration sets are not yet available in the Go library (`go/`).
+Go: the soil module uses no calibration set, so the Go library has none yet. The sets of constants are there: `geotech.ConstantsKeys()`, `geotech.ConstantsByKey(key)` and `s.SetNamed("constants", key)`.
 
 
 In C# a calibration set goes in by its key: `Geotech.TerzaghiBearingCapacityTable(setKey, ...)` and

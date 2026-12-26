@@ -39,6 +39,6 @@ review of a licensed engineer. Do not use these results as the only basis for th
 MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
 
-Go: see `go/README.md` (the Go library has the soil functions so far).
+Go: see `go/README.md` (the Go library has the soil functions, the settings and the uncertain forms of the soil functions; the other modules are not in it yet).
 
 The Excel XLL add-in in `excel-xll/` is a native add-in with the same functions; see `excel-xll/README.md`.

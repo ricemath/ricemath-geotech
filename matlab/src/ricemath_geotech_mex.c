@@ -18,6 +18,7 @@ typedef struct {
     int u_settings;
     int32_t (*propagate)(const void*, const double*, const double*, const double*, rm_geotech_uncertain*, double*, rm_geotech_detail*);
     int prop_settings;
+    const char* prop_key; /* not empty: the propagate form has one more input, the setting of this name, first */
 } rm_entry;
 
 typedef struct {
@@ -25,9 +26,36 @@ typedef struct {
     const char* name;
 } rm_kind;
 
+typedef int32_t (*rm_rec_fn)(const void*, const mxArray**, mxArray**, rm_geotech_detail*);
+
+/* A function with an array, text, choice or record input or result (src/records.inc). `n` is the number of
+ * measured inputs of the uncertain forms; `nextra` whole numbers follow them (for example the shape). */
+typedef struct {
+    const char* name;
+    const char* args;
+    int n_in;
+    int has_with;
+    rm_rec_fn fn;
+    int n;
+    int nextra;
+    int32_t (*uncertain)(const void*, const rm_geotech_measured*, rm_geotech_uncertain*, rm_geotech_detail*);
+    int u_settings;
+    int32_t (*propagate)(const void*, const double*, const double*, const double*, rm_geotech_uncertain*, double*, rm_geotech_detail*);
+    int prop_settings;
+} rm_rentry;
+
+/* The whole numbers that follow the measured inputs of an uncertain call. */
+static double rm_extra[4];
+
 #include "../generated/table.inc"
 
 #define MAXN 32
+
+static void fail_arg(const char* kind, const char* arg, const char* reason);
+static char* text_of(const mxArray* a, const char* arg);
+
+#include "records.inc"
+#include "../generated/records.inc"
 
 static void fail(int32_t st, const rm_geotech_detail* d, const char* where) {
     char id[96];
@@ -67,6 +95,40 @@ static const rm_entry* find(const char* name) {
     }
     fail_arg("unavailable", name, "unknown function");
     return 0;
+}
+
+static const rm_rentry* find_rec(const char* name) {
+    for (int i = 0; i < RECS_LEN; i++) {
+        if (strcmp(RECS[i].name, name) == 0) {
+            return &RECS[i];
+        }
+    }
+    fail_arg("unavailable", name, "unknown function");
+    return 0;
+}
+
+/* The uncertain forms of a function of either table. */
+typedef struct {
+    int n;
+    int nextra;
+    int32_t (*uncertain)(const void*, const rm_geotech_measured*, rm_geotech_uncertain*, rm_geotech_detail*);
+    int u_settings;
+    int32_t (*propagate)(const void*, const double*, const double*, const double*, rm_geotech_uncertain*, double*, rm_geotech_detail*);
+    int prop_settings;
+    int prop_n; /* number of inputs of the propagate form */
+} rm_view;
+
+static rm_view view_of(const char* name) {
+    for (int i = 0; i < TABLE_LEN; i++) {
+        if (strcmp(TABLE[i].name, name) == 0) {
+            rm_view v = {TABLE[i].n, 0, TABLE[i].uncertain, TABLE[i].u_settings, TABLE[i].propagate, TABLE[i].prop_settings,
+                         TABLE[i].n + (TABLE[i].prop_key[0] ? 1 : 0)};
+            return v;
+        }
+    }
+    const rm_rentry* r = find_rec(name);
+    rm_view v = {r->n, r->nextra, r->uncertain, r->u_settings, r->propagate, r->prop_settings, r->n};
+    return v;
 }
 
 /* A settings block of the caller: copy it to aligned memory. */
@@ -135,6 +197,43 @@ static void check_len(const mxArray* a, size_t n, const char* arg) {
     }
 }
 
+/* The settings of a call: the block of the caller, or the defaults when the function takes settings. */
+static void* settings_for(const mxArray* a, int has_with) {
+    if (!has_with) {
+        if (!mxIsEmpty(a)) {
+            fail_arg("unavailable", "settings", "this function does not use settings");
+        }
+        return 0;
+    }
+    if (mxIsEmpty(a)) {
+        void* s = aligned_block();
+        rm_geotech_detail d;
+        memset(&d, 0, sizeof d);
+        int32_t st = rm_geotech_settings_default(s, &d);
+        if (st) {
+            fail(st, &d, "");
+        }
+        return s;
+    }
+    return settings_copy(a);
+}
+
+static void op_record(int nlhs, mxArray** plhs, int nrhs, const mxArray** prhs) {
+    char* name = text_of(prhs[1], "name");
+    const rm_rentry* e = find_rec(name);
+    need_args(nrhs, 3 + e->n_in, "arguments");
+    void* s = settings_for(prhs[2], e->has_with);
+    rm_geotech_detail d;
+    memset(&d, 0, sizeof d);
+    mxArray* out = 0;
+    int32_t st = e->fn(s, prhs + 3, &out, &d);
+    if (st) {
+        fail(st, &d, "");
+    }
+    plhs[0] = out;
+    (void)nlhs;
+}
+
 static void op_plain(int nlhs, mxArray** plhs, int nrhs, const mxArray** prhs) {
     char* name = text_of(prhs[1], "name");
     const rm_entry* e = find(name);
@@ -182,11 +281,15 @@ static void op_plain(int nlhs, mxArray** plhs, int nrhs, const mxArray** prhs) {
 
 static void op_uncertain(int nlhs, mxArray** plhs, int nrhs, const mxArray** prhs) {
     char* name = text_of(prhs[1], "name");
-    const rm_entry* e = find(name);
+    rm_view v0 = view_of(name);
+    const rm_view* e = &v0;
     if (!e->uncertain) {
         fail_arg("unavailable", name, "this function has no uncertain form");
     }
-    need_args(nrhs, 3 + 2 * e->n, "arguments");
+    need_args(nrhs, 3 + 2 * e->n + e->nextra, "arguments");
+    for (int i = 0; i < e->nextra; i++) {
+        rm_extra[i] = scal(prhs[3 + 2 * e->n + i], "choice");
+    }
     void* s = 0;
     if (e->u_settings) {
         s = settings_copy(prhs[2]);
@@ -227,30 +330,34 @@ static void op_uncertain(int nlhs, mxArray** plhs, int nrhs, const mxArray** prh
 
 static void op_propagate(int nlhs, mxArray** plhs, int nrhs, const mxArray** prhs) {
     char* name = text_of(prhs[1], "name");
-    const rm_entry* e = find(name);
+    rm_view v0 = view_of(name);
+    const rm_view* e = &v0;
     if (!e->propagate) {
         fail_arg("unavailable", name, "this function has no propagate form");
     }
-    need_args(nrhs, 6, "arguments");
+    need_args(nrhs, 6 + e->nextra, "arguments");
+    for (int i = 0; i < e->nextra; i++) {
+        rm_extra[i] = scal(prhs[6 + i], "choice");
+    }
     void* s = e->prop_settings ? settings_copy(prhs[2]) : 0;
-    check_len(prhs[3], (size_t)e->n, "values");
-    check_len(prhs[4], (size_t)e->n, "std_devs");
+    check_len(prhs[3], (size_t)e->prop_n, "values");
+    check_len(prhs[4], (size_t)e->prop_n, "std_devs");
     double* rowwise = 0;
     if (!mxIsEmpty(prhs[5])) {
-        check_len(prhs[5], (size_t)e->n * (size_t)e->n, "correlation");
+        check_len(prhs[5], (size_t)e->prop_n * (size_t)e->prop_n, "correlation");
         const double* corr = mxGetPr(prhs[5]);
         /* MATLAB stores by column; the library reads row by row. */
-        rowwise = mxCalloc((size_t)e->n * (size_t)e->n, sizeof(double));
-        for (int i = 0; i < e->n; i++) {
-            for (int j = 0; j < e->n; j++) {
-                rowwise[i * e->n + j] = corr[j * e->n + i];
+        rowwise = mxCalloc((size_t)e->prop_n * (size_t)e->prop_n, sizeof(double));
+        for (int i = 0; i < e->prop_n; i++) {
+            for (int j = 0; j < e->prop_n; j++) {
+                rowwise[i * e->prop_n + j] = corr[j * e->prop_n + i];
             }
         }
     }
     rm_geotech_uncertain r;
     rm_geotech_detail d;
     memset(&d, 0, sizeof d);
-    mxArray* grad = mxCreateDoubleMatrix((mwSize)e->n, 1, mxREAL);
+    mxArray* grad = mxCreateDoubleMatrix((mwSize)e->prop_n, 1, mxREAL);
     int32_t st = e->propagate(s, mxGetPr(prhs[3]), mxGetPr(prhs[4]), rowwise, &r, mxGetPr(grad), &d);
     if (st) {
         fail(st, &d, "");
@@ -379,6 +486,28 @@ void mexFunction(int nlhs, mxArray* plhs[], int nrhs, const mxArray* prhs[]) {
         if (nlhs > 1) {
             plhs[1] = mxCreateString(e->args);
         }
+        if (nlhs > 2) {
+            plhs[2] = mxCreateString(e->prop_key); /* the setting that is the first input of the propagate form, or empty */
+        }
+    } else if (strcmp(op, "record_names") == 0) {
+        mxArray* c = mxCreateCellMatrix(RECS_LEN, 1);
+        for (int i = 0; i < RECS_LEN; i++) {
+            mxSetCell(c, i, mxCreateString(RECS[i].name));
+        }
+        plhs[0] = c;
+    } else if (strcmp(op, "record_arity") == 0) {
+        need_args(nrhs, 2, op);
+        const rm_rentry* e = find_rec(mxArrayToString(prhs[1]));
+        double v[5] = {(double)e->n_in, (e->has_with || e->u_settings || e->prop_settings) ? 1.0 : 0.0,
+                       e->uncertain != 0, e->propagate != 0, (double)e->n};
+        plhs[0] = mxCreateDoubleMatrix(1, 5, mxREAL);
+        memcpy(mxGetPr(plhs[0]), v, sizeof v);
+        if (nlhs > 1) {
+            plhs[1] = mxCreateString(e->args);
+        }
+    } else if (strcmp(op, "record") == 0) {
+        need_args(nrhs, 3, op);
+        op_record(nlhs, plhs, nrhs, prhs);
     } else if (strcmp(op, "plain") == 0) {
         need_args(nrhs, 3, op);
         op_plain(nlhs, plhs, nrhs, prhs);
