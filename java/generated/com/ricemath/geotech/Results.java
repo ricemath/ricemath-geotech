@@ -9,7 +9,20 @@ import java.lang.foreign.ValueLayout;
 public final class Results {
     private Results() { }
 
-    /** The C struct bearing: one result of the library. */
+    /**
+     * The C struct bearing: one result of the library.
+     *
+     * @param qUlt the field q_ult (see docs/pages/functions.md)
+     * @param termC the field term_c (see docs/pages/functions.md)
+     * @param termQ the field term_q (see docs/pages/functions.md)
+     * @param termG the field term_g (see docs/pages/functions.md)
+     * @param nc the field nc (see docs/pages/functions.md)
+     * @param nq the field nq (see docs/pages/functions.md)
+     * @param ng the field ng (see docs/pages/functions.md)
+     * @param pc the field pc (see docs/pages/functions.md)
+     * @param pq the field pq (see docs/pages/functions.md)
+     * @param pg the field pg (see docs/pages/functions.md)
+     */
     public record Bearing(double qUlt, double termC, double termQ, double termG, double nc, double nq, double ng, double pc, double pq, double pg) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -47,7 +60,14 @@ public final class Results {
         }
     }
 
-    /** The C struct bishop_outcome: one result of the library. */
+    /**
+     * The C struct bishop_outcome: one result of the library.
+     *
+     * @param factor the field factor (see docs/pages/functions.md)
+     * @param iterations the field iterations (see docs/pages/functions.md)
+     * @param converged the field converged (see docs/pages/functions.md)
+     * @param lowMA the field low_m_a (see docs/pages/functions.md)
+     */
     public record BishopOutcome(double factor, int iterations, boolean converged, boolean lowMA) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -74,7 +94,17 @@ public final class Results {
         }
     }
 
-    /** The C struct budget: one result of the library. */
+    /**
+     * The C struct budget: one result of the library.
+     *
+     * @param value the field value (see docs/pages/functions.md)
+     * @param fromInputs the field from_inputs (see docs/pages/functions.md)
+     * @param fromSettings the field from_settings (see docs/pages/functions.md)
+     * @param scatter the field scatter (see docs/pages/functions.md)
+     * @param total the field total (see docs/pages/functions.md)
+     * @param warningKind the field warning_kind (see docs/pages/functions.md)
+     * @param warningInput the field warning_input (see docs/pages/functions.md)
+     */
     public record Budget(double value, double fromInputs, double fromSettings, double scatter, double total, int warningKind, String warningInput) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -101,7 +131,12 @@ public final class Results {
         }
     }
 
-    /** The C struct earth_pressure_coefficients: one result of the library. */
+    /**
+     * The C struct earth_pressure_coefficients: one result of the library.
+     *
+     * @param ka the field ka (see docs/pages/functions.md)
+     * @param kp the field kp (see docs/pages/functions.md)
+     */
     public record EarthPressureCoefficients(double ka, double kp) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -123,7 +158,12 @@ public final class Results {
         }
     }
 
-    /** The C struct effective_footing_result: one result of the library. */
+    /**
+     * The C struct effective_footing_result: one result of the library.
+     *
+     * @param b the field b (see docs/pages/functions.md)
+     * @param l the field l (see docs/pages/functions.md)
+     */
     public record EffectiveFootingResult(double b, double l) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -145,7 +185,12 @@ public final class Results {
         }
     }
 
-    /** The C struct equivalent_permeability_result: one result of the library. */
+    /**
+     * The C struct equivalent_permeability_result: one result of the library.
+     *
+     * @param along the field along (see docs/pages/functions.md)
+     * @param across the field across (see docs/pages/functions.md)
+     */
     public record EquivalentPermeabilityResult(double along, double across) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -167,7 +212,12 @@ public final class Results {
         }
     }
 
-    /** The C struct groundwater_correction: one result of the library. */
+    /**
+     * The C struct groundwater_correction: one result of the library.
+     *
+     * @param surcharge the field surcharge (see docs/pages/functions.md)
+     * @param weight the field weight (see docs/pages/functions.md)
+     */
     public record GroundwaterCorrection(double surcharge, double weight) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -189,7 +239,18 @@ public final class Results {
         }
     }
 
-    /** The C struct lateral_force: one result of the library. */
+    /**
+     * The C struct lateral_force: one result of the library.
+     *
+     * @param topPressure the field top_pressure (see docs/pages/functions.md)
+     * @param bottomPressure the field bottom_pressure (see docs/pages/functions.md)
+     * @param forceKept the field force_kept (see docs/pages/functions.md)
+     * @param hasArmKept the field has_arm_kept (see docs/pages/functions.md)
+     * @param armKept the field arm_kept (see docs/pages/functions.md)
+     * @param forceCut the field force_cut (see docs/pages/functions.md)
+     * @param hasArmCut the field has_arm_cut (see docs/pages/functions.md)
+     * @param armCut the field arm_cut (see docs/pages/functions.md)
+     */
     public record LateralForce(double topPressure, double bottomPressure, double forceKept, boolean hasArmKept, double armKept, double forceCut, boolean hasArmCut, double armCut) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -225,7 +286,12 @@ public final class Results {
         }
     }
 
-    /** The C struct relative_density_result: one result of the library. */
+    /**
+     * The C struct relative_density_result: one result of the library.
+     *
+     * @param value the field value (see docs/pages/functions.md)
+     * @param outsideLimits the field outside_limits (see docs/pages/functions.md)
+     */
     public record RelativeDensityResult(double value, boolean outsideLimits) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -248,7 +314,13 @@ public final class Results {
         }
     }
 
-    /** The C struct seepage: one result of the library. */
+    /**
+     * The C struct seepage: one result of the library.
+     *
+     * @param velocity the field velocity (see docs/pages/functions.md)
+     * @param flow the field flow (see docs/pages/functions.md)
+     * @param seepageVelocity the field seepage_velocity (see docs/pages/functions.md)
+     */
     public record Seepage(double velocity, double flow, double seepageVelocity) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -272,7 +344,16 @@ public final class Results {
         }
     }
 
-    /** The C struct slice: one result of the library. */
+    /**
+     * The C struct slice: one result of the library.
+     *
+     * @param weight the field weight (see docs/pages/functions.md)
+     * @param width the field width (see docs/pages/functions.md)
+     * @param alpha the field alpha (see docs/pages/functions.md)
+     * @param u the field u (see docs/pages/functions.md)
+     * @param c the field c (see docs/pages/functions.md)
+     * @param phi the field phi (see docs/pages/functions.md)
+     */
     public record Slice(double weight, double width, double alpha, double u, double c, double phi) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -302,7 +383,13 @@ public final class Results {
         }
     }
 
-    /** The C struct stress_profile: one result of the library. */
+    /**
+     * The C struct stress_profile: one result of the library.
+     *
+     * @param total the field total (see docs/pages/functions.md)
+     * @param pore the field pore (see docs/pages/functions.md)
+     * @param effective the field effective (see docs/pages/functions.md)
+     */
     public record StressProfile(double total, double pore, double effective) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -326,7 +413,14 @@ public final class Results {
         }
     }
 
-    /** The C struct unit_weights_result: one result of the library. */
+    /**
+     * The C struct unit_weights_result: one result of the library.
+     *
+     * @param dry the field dry (see docs/pages/functions.md)
+     * @param moist the field moist (see docs/pages/functions.md)
+     * @param saturated the field saturated (see docs/pages/functions.md)
+     * @param buoyant the field buoyant (see docs/pages/functions.md)
+     */
     public record UnitWeightsResult(double dry, double moist, double saturated, double buoyant) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -352,7 +446,14 @@ public final class Results {
         }
     }
 
-    /** The C struct wall_force: one result of the library. */
+    /**
+     * The C struct wall_force: one result of the library.
+     *
+     * @param vertical the field vertical (see docs/pages/functions.md)
+     * @param horizontal the field horizontal (see docs/pages/functions.md)
+     * @param armX the field arm_x (see docs/pages/functions.md)
+     * @param armY the field arm_y (see docs/pages/functions.md)
+     */
     public record WallForce(double vertical, double horizontal, double armX, double armY) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,
@@ -378,7 +479,19 @@ public final class Results {
         }
     }
 
-    /** The C struct wall_stability: one result of the library. */
+    /**
+     * The C struct wall_stability: one result of the library.
+     *
+     * @param vertical the field vertical (see docs/pages/functions.md)
+     * @param horizontal the field horizontal (see docs/pages/functions.md)
+     * @param resistingMoment the field resisting_moment (see docs/pages/functions.md)
+     * @param overturningMoment the field overturning_moment (see docs/pages/functions.md)
+     * @param overturning the field overturning (see docs/pages/functions.md)
+     * @param sliding the field sliding (see docs/pages/functions.md)
+     * @param eccentricity the field eccentricity (see docs/pages/functions.md)
+     * @param qMax the field q_max (see docs/pages/functions.md)
+     * @param qMin the field q_min (see docs/pages/functions.md)
+     */
     public record WallStability(double vertical, double horizontal, double resistingMoment, double overturningMoment, double overturning, double sliding, double eccentricity, double qMax, double qMin) implements CStruct {
         static final MemoryLayout LAYOUT = MemoryLayout.structLayout(
             ValueLayout.JAVA_DOUBLE,

@@ -424,7 +424,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated terzaghiBearingCapacityPropagate(Settings settings, double[] values, double[] stdDevs, double[][] correlation, int shape, boolean localShear) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 5);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 5);
         Object[] rmOut = Native.call("terzaghi_bearing_capacity_propagate", settings, values, stdDevs, Native.flatten(correlation, values.length), shape, localShear, Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1667,7 +1667,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated voidRatioFromPorosityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 1);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 1);
         Object[] rmOut = Native.call("void_ratio_from_porosity_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1694,7 +1694,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated porosityFromVoidRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 1);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 1);
         Object[] rmOut = Native.call("porosity_from_void_ratio_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1722,7 +1722,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated voidRatioFromVolumesPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("void_ratio_from_volumes_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1750,7 +1750,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated porosityFromVolumesPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("porosity_from_volumes_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1778,7 +1778,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated degreeOfSaturationPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("degree_of_saturation_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1806,7 +1806,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated waterContentPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("water_content_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1835,7 +1835,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated saturationFromWaterContentPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("saturation_from_water_content_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1864,7 +1864,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated relativeDensityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("relative_density_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1892,7 +1892,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated effectiveVerticalStressPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("effective_vertical_stress_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1920,7 +1920,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated darcyVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("darcy_velocity_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1949,7 +1949,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated darcyFlowPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("darcy_flow_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -1978,7 +1978,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated seepageVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("seepage_velocity_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2006,7 +2006,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated criticalHydraulicGradientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("critical_hydraulic_gradient_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2034,7 +2034,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated exitGradientSafetyPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("exit_gradient_safety_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2063,7 +2063,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated mohrCoulombShearStrengthPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("mohr_coulomb_shear_strength_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2093,7 +2093,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated mohrCoulombSafetyPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("mohr_coulomb_safety_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2121,7 +2121,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated rankineKaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("rankine_ka_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2149,7 +2149,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated rankineKpPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("rankine_kp_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2178,7 +2178,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated rankineTensionCrackDepthPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("rankine_tension_crack_depth_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2208,7 +2208,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated coulombKaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("coulomb_ka_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2238,7 +2238,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated coulombKpPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("coulomb_kp_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2266,7 +2266,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated atRestCoefficientPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("at_rest_coefficient_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2298,7 +2298,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated mononobeOkabeKaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 6);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 6);
         Object[] rmOut = Native.call("mononobe_okabe_ka_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2330,7 +2330,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated mononobeOkabeKpPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 6);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 6);
         Object[] rmOut = Native.call("mononobe_okabe_kp_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2364,7 +2364,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated mononobeOkabeForcePropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 8);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 8);
         Object[] rmOut = Native.call("mononobe_okabe_force_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2392,7 +2392,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated overturningSafetyFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("overturning_safety_factor_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2424,7 +2424,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated slidingSafetyFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 6);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 6);
         Object[] rmOut = Native.call("sliding_safety_factor_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2454,7 +2454,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated eccentricityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("eccentricity_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2483,7 +2483,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated basePressureMaxPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("base_pressure_max_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2512,7 +2512,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated basePressureMinPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("base_pressure_min_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2541,7 +2541,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated pointLoadStressPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("point_load_stress_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2570,7 +2570,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated lineLoadStressPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("line_load_stress_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2600,7 +2600,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated stripLoadStressPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("strip_load_stress_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2629,7 +2629,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated circularLoadStressPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("circular_load_stress_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2659,7 +2659,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated circularLoadStressAtPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("circular_load_stress_at_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2689,7 +2689,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated rectangularCornerStressPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("rectangular_corner_stress_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2721,7 +2721,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated rectangularLoadStressPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 6);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 6);
         Object[] rmOut = Native.call("rectangular_load_stress_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2754,7 +2754,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated primaryConsolidationSettlementPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 7);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 7);
         Object[] rmOut = Native.call("primary_consolidation_settlement_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2783,7 +2783,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated consolidationTimeFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("consolidation_time_factor_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2810,7 +2810,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated degreeOfConsolidationPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 1);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 1);
         Object[] rmOut = Native.call("degree_of_consolidation_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2837,7 +2837,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated timeFactorFromDegreePropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 1);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 1);
         Object[] rmOut = Native.call("time_factor_from_degree_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2865,7 +2865,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated degreeOfConsolidationAtDepthPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("degree_of_consolidation_at_depth_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2892,7 +2892,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated degreeOfConsolidationHandPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 1);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 1);
         Object[] rmOut = Native.call("degree_of_consolidation_hand_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2923,7 +2923,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated immediateElasticSettlementPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 5);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 5);
         Object[] rmOut = Native.call("immediate_elastic_settlement_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2950,7 +2950,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated cornerInfluenceFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 1);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 1);
         Object[] rmOut = Native.call("corner_influence_factor_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -2977,7 +2977,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated centreInfluenceFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 1);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 1);
         Object[] rmOut = Native.call("centre_influence_factor_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3008,7 +3008,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated secondaryCompressionSettlementPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 5);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 5);
         Object[] rmOut = Native.call("secondary_compression_settlement_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3039,7 +3039,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated infiniteSlopeSafetyPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 5);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 5);
         Object[] rmOut = Native.call("infinite_slope_safety_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3073,7 +3073,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated infiniteSlopeSafetyWaterPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 8);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 8);
         Object[] rmOut = Native.call("infinite_slope_safety_water_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3103,7 +3103,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated pileAlphaSidePropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("pile_alpha_side_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3131,7 +3131,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated pileBetaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("pile_beta_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3161,7 +3161,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated pileBetaSidePropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("pile_beta_side_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3192,7 +3192,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated pileTipPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 5);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 5);
         Object[] rmOut = Native.call("pile_tip_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3220,7 +3220,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated pileAllowableLoadPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("pile_allowable_load_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3250,7 +3250,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated pileAlphaTransitionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("pile_alpha_transition_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3281,7 +3281,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated pileBlockCapacityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 5);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 5);
         Object[] rmOut = Native.call("pile_block_capacity_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3311,7 +3311,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated pileGroupCapacityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("pile_group_capacity_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3339,7 +3339,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated magnitudeScalingFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("magnitude_scaling_factor_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3368,7 +3368,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated liquefactionSafetyPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("liquefaction_safety_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3402,7 +3402,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated meyerhofBearingCapacityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 8);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 8);
         Object[] rmOut = Native.call("meyerhof_bearing_capacity_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3440,7 +3440,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated hansenBearingCapacityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 12);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 12);
         Object[] rmOut = Native.call("hansen_bearing_capacity_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3476,7 +3476,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated generalBearingCapacityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 10);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 10);
         Object[] rmOut = Native.call("general_bearing_capacity_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3504,7 +3504,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated grossFactorOfSafetyPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("gross_factor_of_safety_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3533,7 +3533,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated netFactorOfSafetyPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("net_factor_of_safety_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3575,7 +3575,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated unitWeightDryPropagate(Settings settings, double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("unit_weight_dry_propagate", settings, values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3632,7 +3632,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated unitWeightMoistPropagate(Settings settings, double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 3);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 3);
         Object[] rmOut = Native.call("unit_weight_moist_propagate", settings, values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3687,7 +3687,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated unitWeightSaturatedPropagate(Settings settings, double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("unit_weight_saturated_propagate", settings, values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3742,7 +3742,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated unitWeightBuoyantPropagate(Settings settings, double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 2);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 2);
         Object[] rmOut = Native.call("unit_weight_buoyant_propagate", settings, values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }
@@ -3815,7 +3815,7 @@ public final class Geotech {
      * @throws GeotechException when an input is invalid
      */
     public static Propagated cyclicStressRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
-        Native.sameLength("values,std_devs", values.length, std_devs.length, 4);
+        Native.sameLength("values,stdDevs", values.length, stdDevs.length, 4);
         Object[] rmOut = Native.call("cyclic_stress_ratio_propagate", values, stdDevs, Native.flatten(correlation, values.length), Out.struct(Uncertain.LAYOUT, Uncertain::read), Out.doubles(values.length));
         return new Propagated((Uncertain) rmOut[0], (double[]) rmOut[1]);
     }

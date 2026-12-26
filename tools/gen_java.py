@@ -97,7 +97,8 @@ def make_record(name, fields, tail):
     has_text = any(c for _, _, c, _, _ in fields)
     body = ["        throw new UnsupportedOperationException(\"a result is not written to C\");"] if has_text else writes
     sep = ",\n            "
-    return [f"    /** The C struct {name}: one result of the library. */",
+    params = [f"     * @param {camel(n)} the field {n} (see docs/pages/functions.md)" for _, n, _, _, _ in fields]
+    return ["    /**", f"     * The C struct {name}: one result of the library.", "     *", *params, "     */",
             f"    public record {rec}({comps}) implements CStruct {{",
             f"        static final MemoryLayout LAYOUT = MemoryLayout.structLayout(\n            {sep.join(layout)});",
             "", "        @Override", "        public MemoryLayout layout() {", "            return LAYOUT;", "        }", "",
@@ -237,7 +238,7 @@ class Fn:
                 body.append(f"        Native.sameLength(\"{','.join(self.arrays)}\", "
                             + ", ".join(a + ".length" for a in self.arrays) + ");")
         if self.form == "propagate":
-            body.append(f"        Native.sameLength(\"values,std_devs\", values.length, std_devs.length, {self.propagate_n});")
+            body.append(f"        Native.sameLength(\"values,stdDevs\", values.length, stdDevs.length, {self.propagate_n});")
         args = ", ".join(['"' + self.stem_c() + '"'] + self.cargs)
         head = f"    public static {rtype} {self.jname}({decl}) {{"
         main = lines + [head] + body + [f"        Object[] rmOut = Native.call({args});", f"        return {ret};", "    }", ""]
