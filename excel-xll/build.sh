@@ -21,5 +21,5 @@ cc $cflags -D_POSIX_C_SOURCE=200809L $srcs "$here/tests/host_test.c" "$root/targ
     -lpthread -ldl -lm -o "$out/host_test"
 # shellcheck disable=SC2086
 x86_64-w64-mingw32-gcc $cflags -shared $srcs "$root/target/x86_64-pc-windows-gnu/debug/libricemath_geotech_capi.a" \
-    -lws2_32 -luserenv -lntdll -lbcrypt -static-libgcc -o "$out/ricemath_geotech.xll"
+    -lws2_32 -luserenv -lntdll -lbcrypt -lsynchronization -static-libgcc -o "$out/ricemath_geotech.xll"
 echo "built $out/host_test and $out/ricemath_geotech.xll"

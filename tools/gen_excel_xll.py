@@ -30,7 +30,7 @@ HAND = [  # (worksheet name, core function, kinds, min, max, C functions used, h
      "The kind, the argument and the reason of the last error."),
 ]
 RENAME = {"settings_apply_yaml": "SETTINGS_SET_DEFAULT"}
-BAD_TEXT = {"settings_apply_env_var": "RICEMATH_GEOTECH_NO_SUCH_KEY"}
+BAD_TEXT = {"settings_apply_env_var": "RICEMATH_GEOTECH_NO_SUCH_KEY", "settings_apply_env_text": "RICEMATH_GEOTECH_NO_SUCH_KEY=1\n"}
 
 
 def parse(text):
