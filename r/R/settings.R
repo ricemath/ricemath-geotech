@@ -69,7 +69,7 @@ settings <- function(default = FALSE) {
 #' @rdname settings-functions
 #' @export
 settings_from_file <- function(path) {
-  text <- tryCatch(paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n"),
+  text <- tryCatch(paste(suppressWarnings(readLines(path, warn = FALSE, encoding = "UTF-8")), collapse = "\n"),
                    error = function(e) stop(ricemath_geotech_error("Unreadable", "", conditionMessage(e), source = path)))
   .apply(settings(), 0L, text, NULL, paste0("file ", path), source = path)
 }
