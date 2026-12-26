@@ -4,6 +4,7 @@
 Formulas for soil mechanics (phase relations, effective stress, seepage, bearing capacity, earth pressure,
 settlement, slopes, piles and liquefaction) for JavaScript and TypeScript. The numbers are plain JavaScript values.
 The mathematics is the Rust crate `ricemath-geotech`, built for WebAssembly. Units are SI (m, kg, s, N, Pa, rad).
+The same functions are in Python (`python/`) and in Excel (Office.js, `excel/`, namespace `RICEMATH.GEOTECH`).
 
 ## Start
 
