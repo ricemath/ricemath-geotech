@@ -15,7 +15,7 @@ static int core_settings_size(const xarg *a, int na, xret *r)
     for (i = 0; i < 0; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
     x_ret = (double)rm_geotech_settings_size(); st = 0;
     if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
-    rc = rt_ret_text(r, "ok");
+    rc = rt_ret_num(r, (double)x_ret);
 done:
     return rc;
 }
@@ -28,7 +28,7 @@ static int core_settings_align(const xarg *a, int na, xret *r)
     for (i = 0; i < 0; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
     x_ret = (double)rm_geotech_settings_align(); st = 0;
     if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
-    rc = rt_ret_text(r, "ok");
+    rc = rt_ret_num(r, (double)x_ret);
 done:
     return rc;
 }
@@ -220,7 +220,7 @@ static int core_settings_info_count(const xarg *a, int na, xret *r)
     for (i = 0; i < 0; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
     x_ret = (double)rm_geotech_settings_info_count(); st = 0;
     if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
-    rc = rt_ret_text(r, "ok");
+    rc = rt_ret_num(r, (double)x_ret);
 done:
     return rc;
 }

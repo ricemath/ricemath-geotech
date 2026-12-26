@@ -18,6 +18,7 @@ typedef struct {
 
 extern const xl_export xl_exports[];
 
+XLL_EXPORT void xlAutoFree12(LPXLOPER12 x);
 LPXLOPER12 xl_call(int index, LPXLOPER12 *args, int n);
 /* The text of the argument types of the function `index`: `Q` for the result and each argument. */
 void xl_type_text(int index, char *buf, size_t cap);

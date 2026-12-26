@@ -208,6 +208,8 @@ class Gen:
         return k, names
 
     def code(self, core):
+        if self.ret != "int32_t":
+            self.out = [("num", "x_ret")]
         k, names = self.kinds_final()
         if self.opt_settings:
             self.opt.add(len(k) - 1)
@@ -252,7 +254,6 @@ class Gen:
         text_ = "\n".join(L)
         if self.ret != "int32_t":
             text_ = text_.replace("int32_t st = 0;", "int32_t st = 0; double x_ret = 0;")
-            self.out = [("num", "x_ret")]
         return text_, k, nmin, nmax, names
 
     def fields_of(self, typ):
