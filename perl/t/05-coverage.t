@@ -12,6 +12,7 @@ my $header = File::Spec->catfile(repo_root(), 'capi', 'include', 'ricemath_geote
 my (%all, %extra_input);
 for my $line (read_lines($header)) {
     $all{$1} = 1 if $line =~ /\Aint32_t rm_geotech_(\w+)\(/;
+
     # A propagate form with an extra first input (a setting) has no form in the finished languages.
     $extra_input{$1} = 1 if $line =~ /\A\/\* `_propagate` form of `(\w+)`: \d+ inputs, the first is/;
 }
