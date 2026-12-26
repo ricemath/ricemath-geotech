@@ -2,3 +2,4 @@
 - Gate output shows all steps pass up to the Perl step; it stops on "gate: missing Perl module: FFI::Platypus".
 - `perl -MFFI::Platypus` fails on this host: module not installed. Offline run, cannot install. Gate must not be weakened.
 - No code change made. Cause is the host environment, not the repository.
+- Wrote NEEDS_OWNER.json: FFI::Platypus missing on host. Stopping.
