@@ -12,15 +12,30 @@ function s = settings_from_env(environ)
         end
         return
     end
-    info = ricemath_geotech_mex('settings_info');
-    for i = 1:size(info, 1)
-        base = ['RICEMATH_GEOTECH_' upper(strrep(info{i, 1}, '.', '__'))];
-        for suffix = {'', '_SD'}
-            name = [base suffix{1}];
-            value = getenv(name);
-            if ~isempty(value)
-                s = ricemath_geotech_mex('settings_apply_env_var', s, name, value);
-            end
+    % The keys are the lines of the YAML text of the defaults (a section has no value).
+    lines = strsplit(ricemath_geotech_mex('settings_yaml', s), "\n");
+    section = '';
+    for i = 2:numel(lines)
+        sec = regexp(lines{i}, '^ +([A-Za-z0-9_]+):\s*(#.*)?$', 'tokens', 'once');
+        if ~isempty(sec)
+            section = sec{1};
+            continue
+        end
+        tok = regexp(lines{i}, '^( +)([A-Za-z0-9_]+):\s+[^#\s]', 'tokens', 'once');
+        if isempty(tok)
+            continue
+        end
+        key = tok{2};
+        if numel(tok{1}) >= 4 && ~isempty(section)
+            key = [section '.' key];
+        end
+        if strcmp(key, 'constants.set')
+            key = 'constants';
+        end
+        name = ['RICEMATH_GEOTECH_' upper(strrep(key, '.', '__'))];
+        value = getenv(name);
+        if ~isempty(value)
+            s = ricemath_geotech_mex('settings_apply_env_var', s, name, value);
         end
     end
 end

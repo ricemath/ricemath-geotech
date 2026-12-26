@@ -291,7 +291,7 @@ static void op_settings(const char* op, int nlhs, mxArray** plhs, int nrhs, cons
         plhs[0] = c;
         return;
     }
-    need_args(nrhs, 1, op);
+    need_args(nrhs, 2, op);
     void* p = settings_copy(prhs[1]);
     if (strcmp(op, "settings_yaml") == 0) {
         size_t need = 0;
