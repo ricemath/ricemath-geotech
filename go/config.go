@@ -539,7 +539,7 @@ func parseItem(it item) (parsed, error) {
 func (s *Settings) applyParsed(p parsed) {
 	switch p.kind {
 	case parsedSelect:
-		setKeys[p.index].selectSet(s, p.name)
+		setKeys[p.index].choose(s, p.name)
 	case parsedValue:
 		numKeys[p.index].put(s, Exact(p.value))
 	case parsedStdDev:

@@ -33,9 +33,8 @@ func (n *numKey) inRange(v float64) bool {
 type setKey struct {
 	key       string
 	sets      []string
-	select_   func(*Settings, string) bool
+	choose  func(*Settings, string) bool
 	current   func(*Settings) string
-	selectSet func(*Settings, string)
 }
 
 // resolve finds what a key names: the index, whether it is a set, and whether it is the `_sd` of a number.
@@ -113,12 +112,12 @@ func (s *Settings) SetFraction(key string, num, den int64) error {
 }
 
 // SetNamed selects a named set for a set field (for example `constants`).
-func (s *Settings) SetNamed(key, setKey string) error {
+func (s *Settings) SetNamed(key, name string) error {
 	i, isSet, _, found := resolve(key)
 	if !found || !isSet {
 		return configErr(ConfigUnknownKey)
 	}
-	if !setKeys[i].select_(s, setKey) {
+	if !setKeys[i].choose(s, name) {
 		return configErr(ConfigUnknownSet)
 	}
 	return nil

@@ -108,7 +108,7 @@ def render():
     for r in consts_numkeys(consts, fields):
         o += r
     o += ["}", "", "var setKeys = []setKey{", "\t{", '\t\tkey: "constants",', "\t\tsets: ConstantsKeys(),",
-          "\t\tselect: func(s *Settings, k string) bool {", "\t\t\tc, ok := ConstantsByKey(k)", "\t\t\tif ok {",
+          "\t\tchoose: func(s *Settings, k string) bool {", "\t\t\tc, ok := ConstantsByKey(k)", "\t\t\tif ok {",
           "\t\t\t\ts.Constants = c", "\t\t\t}", "\t\t\treturn ok", "\t\t},",
           "\t\tcurrent: func(s *Settings) string { return s.Constants.Key },", "\t},", "}", "",
           "var _ = math.Inf"]
