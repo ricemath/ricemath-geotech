@@ -311,22 +311,66 @@ def emit_geotech(funcs):
     return "\n".join(o) + "\n"
 
 
+README = ROOT / "csharp" / "README.md"
+START, END = "<!-- functions -->", "<!-- /functions -->"
+
+
+def units_of(name):
+    path = ROOT / "spec" / "functions" / f"{name}.yaml"
+    if path.is_file():
+        m = re.search(r'^units: "?(.*?)"?$', path.read_text(encoding="utf-8"), re.MULTILINE)
+        if m:
+            return m.group(1).replace("|", "/")
+    return "SI units"
+
+
+def function_table(funcs):
+    rows = ["| Method | Inputs | What it gives | Units |", "| --- | --- | --- | --- |"]
+    forms = []
+    for name, _, params, doc in funcs:
+        if name.startswith("settings_"):
+            continue
+        if name.endswith(("_u", "_propagate", "_batch", "_with")):
+            forms.append(pascal(name))
+            continue
+        ins = [camel(n) for t, n in params[:-1] if n not in ("settings", "correlation") and not n.endswith("_len")
+               and not t.endswith("*") or t.startswith("const")]
+        ins = [camel(n) for t, n in params[:-1] if (not t.endswith("*") or t.startswith("const")) and n not in ("settings", "correlation") and not n.endswith("_len")]
+        rows.append(f"| `{pascal(name)}` | {', '.join(ins)} | {doc.replace('|', '/').replace('`', '')} | {units_of(name)} |")
+    rows += ["", "The same functions have these other forms (see the sections above): " + ", ".join(f"`{n}`" for n in forms) + "."]
+    return "\n".join(rows)
+
+
+def readme_text(funcs):
+    text = README.read_text(encoding="utf-8") if README.is_file() else ""
+    if START not in text or END not in text:
+        return None
+    a, b = text.index(START) + len(START), text.index(END)
+    return text[:a] + "\n" + function_table(funcs) + "\n" + text[b:]
+
+
 def build():
     text = HEADER.read_text(encoding="utf-8")
     structs, funcs, defines = parse(text)
     if not funcs:
         raise SystemExit("gen_csharp: no function found in the header")
+    build.funcs = funcs
     return {"Types.g.cs": emit_types(structs, defines), "Native.g.cs": emit_native(funcs),
             "Geotech.g.cs": emit_geotech(funcs)}
 
 
 def main():
     files = build()
+    page = readme_text(build.funcs)
     if "--check" in sys.argv:
+        if page is None or page != README.read_text(encoding="utf-8"):
+            sys.exit("gen_csharp: the function list of csharp/README.md is not current")
         bad = [n for n, t in files.items() if not (OUT / n).is_file() or (OUT / n).read_text(encoding="utf-8") != t]
         if bad:
             sys.exit("gen_csharp: committed file differs: " + ", ".join(bad))
         return
+    if page is not None:
+        README.write_text(page, encoding="utf-8")
     OUT.mkdir(parents=True, exist_ok=True)
     for n, t in files.items():
         (OUT / n).write_text(t, encoding="utf-8")

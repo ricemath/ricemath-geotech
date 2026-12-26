@@ -81,7 +81,7 @@ foreach (var m in geotech)
     var callArgs = m.GetParameters().Select(p =>
         p.ParameterType == typeof(double) ? (object?)double.NaN :
         p.ParameterType == typeof(Measured) ? new Measured(double.NaN, 0.0) :
-        p.ParameterType == typeof(double[]) ? (p.Name is "correlation" or "gradient" ? null : new[] { double.NaN }) :
+        p.ParameterType == typeof(double[]) ? (p.HasDefaultValue ? null : new[] { double.NaN }) :
         p.ParameterType == typeof(Slice[]) ? Array.Empty<Slice>() :
         p.ParameterType == typeof(WallForce[]) ? Array.Empty<WallForce>() :
         p.ParameterType == typeof(string) ? "no_such_set" :
