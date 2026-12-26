@@ -15,6 +15,7 @@ include = [
     # Tests of the repository (they read spec/ or tools/); not in the package.
     "!/tests/settings_data.rs", "!/tests/python_package.rs", "!/tests/python_functions.rs",
     "!/tests/python_describe_batch.rs", "!/tests/python_wheel.rs",
+    "!/tests/ci_workflows.rs",
 ]
 publish = false
 
