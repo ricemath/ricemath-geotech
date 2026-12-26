@@ -226,7 +226,7 @@ def wrapper(spec, base, e, byname):
     return L
 
 
-def gen_functions(funcs):
+def build_entries(funcs):
     byname = {n: (n, r, p, d) for n, r, p, d in funcs if not n.startswith("settings_")}
     entries = {}
     for n in byname:
@@ -238,6 +238,11 @@ def gen_functions(funcs):
             first = byname[e["plain"]][2]
             if first and split_param(first[0])[1] == "settings":
                 e["with"], e["plain"] = e["plain"], None
+    return byname, entries
+
+
+def gen_functions(funcs):
+    byname, entries = build_entries(funcs)
     generics, public, bodies = {}, [], []
     for base, e in entries.items():
         spec = base
@@ -264,6 +269,91 @@ def gen_functions(funcs):
     return "\n".join(L) + "\n"
 
 
+def spec_of(base, entries):
+    if base.endswith("_u") and base[:-2] in entries:
+        return base[:-2] + "_measured"
+    if base + "_u" in entries:
+        return base + "_real"
+    return base
+
+
+def gen_test_table(structs, funcs):
+    byname, entries = build_entries(funcs)
+    sdef = dict(structs)
+    rows, inval = [], []
+    for base, e in entries.items():
+        main = e["with"] or e["plain"]
+        params = [split_param(p) for p in byname[main][2]]
+        vis = [q for q in params if q[1] not in ("settings", "detail")]
+        # replay: plain call with only double inputs and one double result
+        if e["plain"] and not base.endswith(("_u", "_propagate")) and all(
+                (t == "double" and not pt) or (name == "out" and t == "double" and pt) for t, name, pt, _c in vis):
+            n_in = sum(1 for q in vis if q[1] != "out")
+            call = ", ".join(f"args({i + 1})" for i in range(n_in))
+            rows.append((base, n_in, call))
+        # invalid: NaN in each double, no such key, one element arrays
+        decl, args = [], []
+        has_size = any(q[1] in ("n", "len") and not q[2] for q in params)
+        nm = 1
+        if base.endswith("_propagate"):
+            sib = base[:-10] + "_u"
+            sib = sib if sib in byname else base[:-10] + "_with_u"
+            nm = sum(1 for p in byname[sib][2] if split_param(p)[0] == "rm_geotech_measured")
+        for t, name, pt, const in params:
+            if name in ("settings", "detail") or (t == "size_t" and not pt):
+                continue
+            if pt and t == "size_t":
+                continue
+            if base.endswith("_propagate") and name in ("correlation", "gradient"):
+                continue
+            if t == "char":
+                args.append("'no_such_key'")
+            elif not pt and t == "double":
+                args.append("nan()")
+            elif not pt and t in ("int32_t", "uint32_t"):
+                args.append("0_c_int32_t")
+            elif not pt and t == "rm_geotech_measured":
+                args.append("measured(nan(), 0.0_c_double)")
+            elif pt and name == "out":
+                decl.append(f"{ftype(t)} :: out" + ("(1)" if has_size else ""))
+                args.append("out")
+            elif pt and t == "double":
+                if base.endswith("_propagate") and name == "values":
+                    args.append("[" + ", ".join(["nan()"] * nm) + "]")
+                elif base.endswith("_propagate"):
+                    args.append("[" + ", ".join(["0.0_c_double"] * nm) + "]")
+                else:
+                    args.append("[nan()]")
+            elif pt:
+                fields = sdef[tname(t)]
+                vals = ", ".join("nan()" if ft == "double" else "0_c_int32_t" for ft, _fn, _d in fields)
+                args.append(f"[{tname(t)}({vals})]")
+        keyed = []
+        names = [q[1] for q in params if q[1] not in ("settings", "detail") and not (q[0] == "size_t")]
+        for nme, a in zip([q[1] for q in params if q[1] not in ("settings", "detail") and not
+                           (q[0] == "size_t") and not (base.endswith("_propagate") and q[1] in ("correlation", "gradient"))], args):
+            keyed.append(f"{nme}={a}")
+        spec = spec_of(base, entries)
+        blk = ["    block", "      integer(c_int32_t) :: st"] + ["      " + d for d in decl]
+        blk += wrap(f"      call {spec}(", keyed + ["stat=st"], ")", "    ")
+        blk += [f"      call expect_error('{spec}', st, nfail)", "    end block"]
+        inval += blk
+    L = [FIRST, "module replay_table", "  use, intrinsic :: iso_c_binding", "  use ricemath_geotech",
+         "  use test_util", "  implicit none", "contains",
+         "  subroutine replay_row(name, args, n, got, st, handled)",
+         "    character(len=*), intent(in) :: name", "    real(c_double), intent(in) :: args(:)",
+         "    integer, intent(in) :: n", "    real(c_double), intent(out) :: got",
+         "    integer(c_int32_t), intent(out) :: st", "    logical, intent(out) :: handled",
+         "    handled = .true.", "    got = 0.0_c_double", "    st = 0", "    select case (trim(name))"]
+    for base, n_in, call in rows:
+        L += [f"    case ('{base}')", f"      if (n /= {n_in}) then", "        handled = .false.", "      else",
+              f"        call {base}({call + ', ' if call else ''}got, stat=st)", "      end if"]
+    L += ["    case default", "      handled = .false.", "    end select", "  end subroutine replay_row", "",
+          "  subroutine run_invalid(nfail)", "    integer, intent(inout) :: nfail"] + inval + [
+          "  end subroutine run_invalid", "end module replay_table"]
+    return "\n".join(L) + "\n"
+
+
 def main():
     consts, structs, funcs = parse(HEADER.read_text(encoding="utf-8"))
     if not funcs:
@@ -273,7 +363,8 @@ def main():
         if s in fnames:
             sys.exit(f"gen_fortran: type name {s} is also a function name")
     files = {"ricemath_geotech_capi.f90": gen_capi(consts, structs, funcs),
-             "ricemath_geotech_functions.f90": gen_functions(funcs)}
+             "ricemath_geotech_functions.f90": gen_functions(funcs),
+             "../test/replay_table.f90": gen_test_table(structs, funcs)}
     bad = []
     for name, body in files.items():
         path = OUT_DIR / name
