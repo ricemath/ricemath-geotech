@@ -1,0 +1,14 @@
+name = "ricemath_geotech"
+description = "Geotechnical engineering functions with uncertain numbers (Ada 2022 port)"
+version = "0.1.0"
+licenses = "MIT OR Apache-2.0"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice"]
+maintainers-logins = []
+website = ""
+tags = ["geotechnical", "engineering", "soil"]
+executables = []
+
+[build-switches]
+"*".ada_version = "Ada2022"
+"*".style_checks = "No"
