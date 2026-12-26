@@ -486,7 +486,12 @@ package body Ricemath_Geotech.Settlement_Core is
                else
                   Lo := T;
                end if;
-               Next := T - F / P.Slope;
+               --  An infinite step is a step outside the bracket: the next value is the middle.
+               if P.Slope /= 0.0 and then abs F <= abs P.Slope * 1.0E300 then
+                  Next := T - F / P.Slope;
+               else
+                  Next := Hi + 1.0;
+               end if;
                if not (Next > Lo and then Next < Hi) then
                   Next := 0.5 * (Lo + Hi);
                end if;
