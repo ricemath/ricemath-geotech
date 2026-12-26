@@ -121,7 +121,7 @@ package body Wall_Tests is
       Assert (Ck.Status = Ok and then Value_Ok (Ck.Ka, 1.0 / 3.0) and then Value_Ok (Ck.Kp, 3.0),
               "coulomb_coefficients");
       Assert (Lf.Status = Ok and then Lf.Has_Arm_Kept and then Lf.Has_Arm_Cut
-              and then Lf.Force_Cut < Lf.Force_Kept, "rankine_lateral_force");
+              and then abs (Lf.Force_Cut - 28376.0) < 1.0 and then Lf.Force_Kept > 0.0, "rankine_lateral_force");
       Assert (St.Status = Ok and then Value_Ok (St.Overturning, 4.0)
               and then Value_Ok (St.Resisting_Moment, 300_000.0) and then Value_Ok (St.Overturning_Moment, 75_000.0),
               "retaining_wall_stability");

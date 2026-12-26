@@ -1,3 +1,4 @@
+with AUnit;
 with AUnit.Test_Cases;
 
 package Wall_Tests is
