@@ -1,1 +1,2 @@
 Plan: write excel-xll/ (generator tools/gen_excel_xll.py -> generated C, host test, mingw build), gate step, docs. Commit per step.
+- 2026-12-26T08:58:21Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-4c902b9ddf634bbe8baccd9fb63df8d0.md.
