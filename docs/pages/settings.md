@@ -145,3 +145,11 @@ and `settings_apply_file` read config text, `settings_apply_environment` reads t
 `settings_to_yaml`, `settings_fingerprint` and `settings_describe` write the settings. `set_default_settings(s)`
 sets the settings for each call without the argument. The C library parses the text, so the cases of
 `spec/config_cases.tsv` give the same results as in the other languages. See fortran/README.md.
+
+## MATLAB and GNU Octave
+
+The package `ricemath.geotech` (matlab/) has the same settings. `ricemath.geotech.settings_defaults()` gives the
+defaults, `settings_from_file(path)` reads a `.yml` file, `settings_from_env()` the variables `RICEMATH_GEOTECH_*`,
+`settings_set(s, key, value, std_dev)` changes a number and `settings(s)` makes `s` the default. A function takes the
+option `'settings', s` for one call. `settings_yaml(s)` writes the settings and `settings_describe(s)` describes
+them. The C library parses the text; the package opens the file. See matlab/README.md.

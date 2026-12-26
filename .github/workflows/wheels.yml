@@ -1,0 +1,22 @@
+name: wheels
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    uses: ./.github/workflows/platform-wheels.yml
+    with:
+      package-kind: ctypes
+      python-package: pyrmathgeotech
+      library-stem: ricemath_geotech_capi
+      c-library-package: ricemath-geotech-capi
+      c-library-dir: capi
+      replay-package: ricemath-geotech
+      replay-results-variable: GEOTECH_REPLAY_RESULTS
+      test-command: for f in python/tests/check_*.py; do python -I "$f" "$PWD" || exit 1; done

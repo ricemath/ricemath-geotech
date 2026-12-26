@@ -32,3 +32,6 @@ that a function takes as an argument (`MsfSet`); it has no field in `Settings`.
 
 
 A calibration set that a function takes as a key (a text) has the same key in Python, JavaScript and Fortran, for example `magnitude_scaling_factor_set(m, set_key, ...)` and `terzaghi_bearing_capacity_table`. The Fortran package is in `fortran/README.md`.
+
+The MATLAB and GNU Octave package (matlab/) does not take a calibration set by name yet:
+`terzaghi_bearing_capacity_table` and `magnitude_scaling_factor_set` are not in it.

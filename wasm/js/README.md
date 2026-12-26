@@ -89,4 +89,4 @@ The package has `index.d.ts`; the types are checked with `tsc --strict`. The lic
 
 ## Other languages
 
-The same functions are in Python (`python/README.md`) and in Fortran (`fortran/README.md`).
+The same functions are in Python (`python/README.md`), in Fortran (`fortran/README.md`) and in MATLAB / GNU Octave (`matlab/README.md`).
