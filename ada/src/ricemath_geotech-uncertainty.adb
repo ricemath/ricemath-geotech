@@ -128,7 +128,11 @@ package body Ricemath_Geotech.Uncertainty is
          Res.Status := Bad_Correlation;
          return Res;
       end if;
-      E := F (S, Values);
+      declare
+         Vals : constant Real_Array (1 .. N) := Values;
+      begin
+         E := F (S, Vals);
+      end;
       if E.Status /= Ok then
          Res.Status := E.Status;
          Res.Argument := E.Argument;
