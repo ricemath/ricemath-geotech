@@ -1,4 +1,0 @@
-- Task: resolve merge conflicts in CHANGELOG.md and README.md after merging origin/dev-001.
-- CHANGELOG.md: kept both Unreleased lines (Excel XLL add-in, Ada wall module).
-- README.md: kept the XLL paragraph and took the dev-001 Ada line (soil, settlement and wall functions); it replaces the older "so far" line.
-- Next: check that no markers remain anywhere, then stop. The gate was not run (only docs changed).
