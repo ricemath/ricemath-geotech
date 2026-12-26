@@ -9,6 +9,7 @@ SEXP rmg_settings_get(SEXP, SEXP);
 SEXP rmg_settings_yaml(SEXP);
 SEXP rmg_settings_info(void);
 SEXP rmg_eval(SEXP, SEXP, SEXP, SEXP);
+SEXP rmg_arrays(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 
 static const R_CallMethodDef calls[] = {
     {"rmg_settings_new", (DL_FUNC)&rmg_settings_new, 0},
@@ -18,6 +19,7 @@ static const R_CallMethodDef calls[] = {
     {"rmg_settings_yaml", (DL_FUNC)&rmg_settings_yaml, 1},
     {"rmg_settings_info", (DL_FUNC)&rmg_settings_info, 0},
     {"rmg_eval", (DL_FUNC)&rmg_eval, 4},
+    {"rmg_arrays", (DL_FUNC)&rmg_arrays, 6},
     {NULL, NULL, 0}};
 
 void R_init_ricemathgeotech(DllInfo *dll) {
