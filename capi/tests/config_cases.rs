@@ -1,4 +1,15 @@
 //! Each line of spec/config_cases.tsv through the C calls gives the result of the Rust calls.
+#![expect(
+    clippy::cognitive_complexity,
+    clippy::doc_markdown,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::panic,
+    clippy::std_instead_of_core,
+    clippy::too_many_lines,
+    clippy::unwrap_used,
+    trivial_numeric_casts,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech_capi::*;
 use std::ffi::c_void;

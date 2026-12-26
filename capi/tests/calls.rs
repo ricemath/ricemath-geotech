@@ -2,6 +2,17 @@
 //! exports give the bits of the Rust calls; each call has an invalid input; a changed setting changes a
 //! `_with` result as in Rust.
 #![expect(
+    clippy::cognitive_complexity,
+    clippy::indexing_slicing,
+    clippy::manual_let_else,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::single_match_else,
+    clippy::std_instead_of_core,
+    clippy::undocumented_unsafe_blocks,
+    clippy::unwrap_used,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
+#![expect(
     clippy::float_cmp,
     clippy::too_many_lines,
     unused_assignments,

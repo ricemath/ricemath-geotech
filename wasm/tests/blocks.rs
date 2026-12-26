@@ -1,4 +1,9 @@
 //! The block calls and the settings text calls on the host.
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::std_instead_of_core,
+    reason = "kept to keep the result bits and the C boundary as they are"
+)]
 use ricemath_geotech_wasm::*;
 
 #[test]

@@ -1,8 +1,4 @@
 //! The batch exports: bits of the plain functions, errors, 4 threads with their own settings.
-#![expect(
-    clippy::float_cmp,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::soil;
 use ricemath_geotech_capi::*;
