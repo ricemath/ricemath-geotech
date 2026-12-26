@@ -32,3 +32,7 @@ that a function takes as an argument (`MsfSet`); it has no field in `Settings`.
 
 The Java package (`java/`) takes a set by its key: `terzaghiBearingCapacityTable(settings, setKey, ...)` and
 `magnitudeScalingFactorSet(m, setKey)`. An unknown key throws `GeotechException` with the kind `UnknownSet`.
+
+
+The MATLAB and GNU Octave package (matlab/) does not take a calibration set by name yet:
+`terzaghi_bearing_capacity_table` and `magnitude_scaling_factor_set` are not in it.

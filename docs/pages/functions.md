@@ -266,3 +266,10 @@ darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 The package `com.ricemath.geotech` (`java/`) has each function above as a static method of `Geotech`, with the Rust name
 in camel case (`void_ratio_from_porosity` is `voidRatioFromPorosity`). The `_with` form is the method with a `Settings`
 argument, `_u` is `...U`, `_propagate` is `...Propagate` and `_batch` is `...Batch`. See `java/README.md`.
+
+## MATLAB and GNU Octave
+
+The package `ricemath.geotech` (matlab/) has the plain, settings, `_u` and `_propagate` forms of the functions whose
+inputs are plain numbers, with the Rust names: `ricemath.geotech.<name>(...)`. Arrays work element by element; two
+outputs give the uncertain result. The functions with an array, text or record input or result are not in it yet. See
+matlab/README.md.

@@ -142,3 +142,11 @@ The package `com.ricemath.geotech` (java/) has the same settings. `Settings.defa
 `Settings.fromFile(path)` reads a `.yml` file, `Settings.fromEnvironment()` reads the variables `RICEMATH_GEOTECH_*`,
 `Settings.setDefault(settings)` sets the default, `settings.yaml()` writes the settings as text and `Settings.describe()`
 lists the keys with unit and source. A function takes a `Settings` as its first argument for one call. See java/README.md.
+
+## MATLAB and GNU Octave
+
+The package `ricemath.geotech` (matlab/) has the same settings. `ricemath.geotech.settings_defaults()` gives the
+defaults, `settings_from_file(path)` reads a `.yml` file, `settings_from_env()` the variables `RICEMATH_GEOTECH_*`,
+`settings_set(s, key, value, std_dev)` changes a number and `settings(s)` makes `s` the default. A function takes the
+option `'settings', s` for one call. `settings_yaml(s)` writes the settings and `settings_describe(s)` describes
+them. The C library parses the text; the package opens the file. See matlab/README.md.
