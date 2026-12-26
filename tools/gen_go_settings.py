@@ -83,8 +83,8 @@ def settings_part(settings, nums):
     for r in settings:
         exact = "true" if r[1] == "number" and r[3] == "0" else "false"
         c = quote(r[7]) if r[1] == "set" else f"citation{pascal(r[0])}"
-        o += [f"\t\t{{Key: {quote(r[0])}, Unit: {quote(r[4])}, Citation: {c}, Locator: {quote(r[8])}, "
-              f"Exact: {exact}, Text: {quote(r[9])}}},"]
+        head = f"\t\t{{Key: {quote(r[0])}, Unit: {quote(r[4])}, Citation: {c}, Locator: {quote(r[8])}, "
+        o.append(head + f"Exact: {exact}, Text: {quote(r[9])}}},")
     return o + ["\t}", "}", ""]
 
 
