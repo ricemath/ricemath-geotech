@@ -60,6 +60,8 @@ echo "== C smoke test"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech-capi
 smoke_dir="$(mktemp -d)"
 cc -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -Icapi/include capi/tests/smoke.c target/debug/libricemath_geotech_capi.a -lpthread -ldl -lm -o "$smoke_dir/smoke"
+echo "== Python user page: function list and examples compared with their output"
+python3 -I tools/python_readme.py --check
 echo "== C example: output compared with capi/examples/batch.expected"
 cc -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -Icapi/include capi/examples/batch.c target/debug/libricemath_geotech_capi.a -lpthread -ldl -lm -o "$smoke_dir/batch"
 "$smoke_dir/batch" | diff - capi/examples/batch.expected

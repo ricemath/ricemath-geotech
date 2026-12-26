@@ -1,7 +1,8 @@
 """Python interface of ricemath-geotech."""
 from __future__ import annotations
 
-from . import functions
+from . import batch, functions
+from .batch import *
 from .enums import Shape
 from .errors import CalculationError, ConfigError, RicemathError, from_status
 from .functions import *
@@ -61,4 +62,5 @@ __all__ = [
     "terzaghi_bearing_capacity",
 ]
 __all__ += functions.__all__
+__all__ += batch.__all__
 __version__ = "0.1.0"

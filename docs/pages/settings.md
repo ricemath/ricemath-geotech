@@ -123,3 +123,15 @@ constants of the hand form of the degree of consolidation) are parts of a formul
 1): the ratio of the equivalent uniform shear stress to the peak shear stress (NIST GCR 99-777 Eq. 2.1). The key is
 a field of `Settings`, a line of a `.yml` file and an environment variable like the others.
 
+## Python
+
+The package `pyrmathgeotech` (python/) has the same settings. `Settings()` gives the defaults;
+`settings.speed_of_light`-style attributes work as `s.constants.speed_of_light = 3e8` and
+`s.unit_weight_water = 9810.0`. `Settings.from_file(path)` reads a `.yml` file, `load_env_file(path)` a `.env` file,
+`apply_environ()` the variables `RICEMATH_GEOTECH_*`; `RICEMATH_CONFIG=<path>` loads a file for `pyrmathgeotech.settings`.
+A function takes `settings=` for one call.
+
+`s.describe()` says which numbers are in use: for each key the value, the standard deviation, the unit, the
+citation and the origin (`default`, `file <path>, line <n>`, `environment variable <NAME>` or `program`).
+`s.describe(as_dict=True)` gives `{key: {"value", "std_dev", "unit", "citation", "origin"}}`. The origin of a key
+that a source set to its default value stays `default`. See python/README.md.
