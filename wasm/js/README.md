@@ -88,3 +88,5 @@ error. A `Settings` object holds memory until `free()` (or until it is garbage c
 The package has `index.d.ts`; the types are checked with `tsc --strict`. The licence is MIT OR Apache-2.0.
 
 The same library is also in Python (`python/README.md`), Perl (`perl/README.md`) and MATLAB / GNU Octave (`matlab/`).
+
+The Go library is in `go/` (see `go/README.md`).

@@ -134,6 +134,8 @@ for the other functions (only `unit_weight_dry` is wrapped). The test is `tests/
 settings files and variables itself and gives the text to the parser of the C library. Functions with plain number
 inputs have a Perl function; uncertain results use the `_propagate` calls. See perl/README.md.
 
+The Go library in `go/` is a port, not a binding of the C library; it does not use cgo.
+
 ## MATLAB and GNU Octave package
 
 `matlab/` holds the package `ricemath.geotech`: one MEX file over this library (`matlab/src/ricemath_geotech_mex.c`)

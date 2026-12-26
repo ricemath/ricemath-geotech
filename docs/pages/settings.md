@@ -142,6 +142,8 @@ The package `Math::RiceMath::Geotech` (perl/) has the same settings in the class
 `Math::RiceMath::Geotech::Settings`: `new`, `from_file`, `from_env`, `get`, `set`, `apply_yaml`, `apply_env_text`,
 `yaml`, `describe` and `set_default`. The C library parses the text. See perl/README.md.
 
+Go: settings are not yet available in the Go library (`go/`).
+
 ## MATLAB and GNU Octave
 
 The package `ricemath.geotech` (matlab/) has the same settings. `ricemath.geotech.settings_defaults()` gives the

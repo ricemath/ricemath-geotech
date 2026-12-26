@@ -210,3 +210,5 @@ Batch forms (columns in, `array.array` out): `critical_hydraulic_gradient_batch`
 <!-- /functions -->
 
 The same library is also in JavaScript (`wasm/js/README.md`), Perl (`perl/README.md`) and MATLAB / GNU Octave (`matlab/`).
+
+The Go library is in `go/` (see `go/README.md`).
