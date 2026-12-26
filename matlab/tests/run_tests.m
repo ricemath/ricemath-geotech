@@ -116,35 +116,34 @@ fprintf('replay: %d reference rows\n', compared);
 
 % --- 2b. replay of the reference data for the functions with arrays, choices and records
 % Each row of tests/data/ names a number of one function; here is the function and the field that gives it.
-G = @ricemath.geotech;
 fld = @(s, k) s.(k);
 col = @(a) reshape(a, 6, [])';
 slices = @(a) {a(1:6:end)', a(2:6:end)', a(3:6:end)', a(4:6:end)', a(5:6:end)', a(6:6:end)'};
-cs = @(a) G.circle_slices(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9), a(10), a(11), a(12));
+cs = @(a) ricemath.geotech.circle_slices(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9), a(10), a(11), a(12));
 rowmap = {
-    'terzaghi_strip', 5, @(a) G.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'continuous', 0).q_ult
-    'terzaghi_square_local', 5, @(a) G.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'square', 1).q_ult
-    'terzaghi_circle', 5, @(a) G.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'circular', 0).q_ult
-    'meyerhof', 8, @(a) fld(G.meyerhof_bearing_capacity(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8)), 'q_ult')
-    'general', 10, @(a) fld(G.general_bearing_capacity(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9), a(10)), 'q_ult')
-    'groundwater_surcharge', 5, @(a) fld(G.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5)), 'surcharge')
-    'groundwater_weight', 5, @(a) fld(G.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5)), 'weight')
-    'effective_footing_b', 4, @(a) fld(G.effective_footing(a(1), a(2), a(3), a(4)), 'b')
-    'effective_footing_l', 4, @(a) fld(G.effective_footing(a(1), a(2), a(3), a(4)), 'l')
-    'unit_weight_dry', 2, @(a) fld(G.unit_weights(a(1), a(2), 0), 'dry')
-    'unit_weight_moist', 3, @(a) fld(G.unit_weights(a(1), a(2), a(3)), 'moist')
-    'unit_weight_saturated', 2, @(a) fld(G.unit_weights(a(1), a(2), 0), 'saturated')
-    'unit_weight_buoyant', 2, @(a) fld(G.unit_weights(a(1), a(2), 0), 'buoyant')
-    'relative_density_value', 3, @(a) fld(G.relative_density(a(1), a(2), a(3)), 'value')
-    'darcy_velocity', 2, @(a) fld(G.darcy_seepage(a(1), a(2), 1, 0.5), 'velocity')
-    'darcy_flow', 3, @(a) fld(G.darcy_seepage(a(1), a(2), a(3), 0.5), 'flow')
-    'seepage_velocity', 3, @(a) fld(G.darcy_seepage(a(1), a(2), 1, a(3)), 'seepage_velocity')
-    'rankine_ka', 2, @(a) fld(G.rankine_coefficients(a(1), a(2)), 'ka')
-    'rankine_kp', 2, @(a) fld(G.rankine_coefficients(a(1), a(2)), 'kp')
-    'coulomb_ka', 4, @(a) fld(G.coulomb_coefficients(a(1), a(2), a(3), a(4)), 'ka')
-    'coulomb_kp', 4, @(a) fld(G.coulomb_coefficients(a(1), a(2), a(3), a(4)), 'kp')
-    'circle_fellenius', 12, @(a) fld_call(@G.fellenius_slices, cs(a))
-    'circle_bishop', 12, @(a) fld(fld_call(@G.bishop_simplified_slices, cs(a)), 'factor')
+    'terzaghi_strip', 5, @(a) fld(ricemath.geotech.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'continuous', 0), 'q_ult')
+    'terzaghi_square_local', 5, @(a) fld(ricemath.geotech.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'square', 1), 'q_ult')
+    'terzaghi_circle', 5, @(a) fld(ricemath.geotech.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'circular', 0), 'q_ult')
+    'meyerhof', 8, @(a) fld(ricemath.geotech.meyerhof_bearing_capacity(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8)), 'q_ult')
+    'general', 10, @(a) fld(ricemath.geotech.general_bearing_capacity(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9), a(10)), 'q_ult')
+    'groundwater_surcharge', 5, @(a) fld(ricemath.geotech.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5)), 'surcharge')
+    'groundwater_weight', 5, @(a) fld(ricemath.geotech.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5)), 'weight')
+    'effective_footing_b', 4, @(a) fld(ricemath.geotech.effective_footing(a(1), a(2), a(3), a(4)), 'b')
+    'effective_footing_l', 4, @(a) fld(ricemath.geotech.effective_footing(a(1), a(2), a(3), a(4)), 'l')
+    'unit_weight_dry', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0), 'dry')
+    'unit_weight_moist', 3, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), a(3)), 'moist')
+    'unit_weight_saturated', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0), 'saturated')
+    'unit_weight_buoyant', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0), 'buoyant')
+    'relative_density_value', 3, @(a) fld(ricemath.geotech.relative_density(a(1), a(2), a(3)), 'value')
+    'darcy_velocity', 2, @(a) fld(ricemath.geotech.darcy_seepage(a(1), a(2), 1, 0.5), 'velocity')
+    'darcy_flow', 3, @(a) fld(ricemath.geotech.darcy_seepage(a(1), a(2), a(3), 0.5), 'flow')
+    'seepage_velocity', 3, @(a) fld(ricemath.geotech.darcy_seepage(a(1), a(2), 1, a(3)), 'seepage_velocity')
+    'rankine_ka', 2, @(a) fld(ricemath.geotech.rankine_coefficients(a(1), a(2)), 'ka')
+    'rankine_kp', 2, @(a) fld(ricemath.geotech.rankine_coefficients(a(1), a(2)), 'kp')
+    'coulomb_ka', 4, @(a) fld(ricemath.geotech.coulomb_coefficients(a(1), a(2), a(3), a(4)), 'ka')
+    'coulomb_kp', 4, @(a) fld(ricemath.geotech.coulomb_coefficients(a(1), a(2), a(3), a(4)), 'kp')
+    'circle_fellenius', 12, @(a) fld_call(@ricemath.geotech.fellenius_slices, cs(a))
+    'circle_bishop', 12, @(a) fld(fld_call(@ricemath.geotech.bishop_simplified_slices, cs(a)), 'factor')
 };
 function r = fld_call(f, s)
     r = f(s.weight, s.width, s.alpha, s.u, s.c, s.phi);
@@ -154,12 +153,12 @@ for state = {'active', 'passive'}
             {'arm_kept', 'arm_kept'}, {'arm_cut', 'arm_cut'}}
         field = part{1}{2};
         rowmap(end + 1, :) = {['lateral_' part{1}{1} '_' state{1}], 5, ...
-            @(a) fld(G.rankine_lateral_force(a(1), a(2), a(3), a(4), a(5), state{1}), field)}; %#ok<SAGROW>
+            @(a) fld(ricemath.geotech.rankine_lateral_force(a(1), a(2), a(3), a(4), a(5), state{1}), field)}; %#ok<SAGROW>
     end
 end
 % The functions of the slices read the flat list of the data as six numbers for each slice.
-rowmap(end + 1, :) = {'fellenius_slices', 0, @(a) G.fellenius_slices(a(1:6:end)', a(2:6:end)', a(3:6:end)', a(4:6:end)', a(5:6:end)', a(6:6:end)')};
-rowmap(end + 1, :) = {'bishop_simplified_slices', 0, @(a) fld(G.bishop_simplified_slices(a(1:6:end)', a(2:6:end)', a(3:6:end)', a(4:6:end)', a(5:6:end)', a(6:6:end)'), 'factor')};
+rowmap(end + 1, :) = {'fellenius_slices', 0, @(a) ricemath.geotech.fellenius_slices(a(1:6:end)', a(2:6:end)', a(3:6:end)', a(4:6:end)', a(5:6:end)', a(6:6:end)')};
+rowmap(end + 1, :) = {'bishop_simplified_slices', 0, @(a) fld(ricemath.geotech.bishop_simplified_slices(a(1:6:end)', a(2:6:end)', a(3:6:end)', a(4:6:end)', a(5:6:end)', a(6:6:end)'), 'factor')};
 replayed = zeros(size(rowmap, 1), 1);
 for i = 1:numel(files)
     lines = strsplit(fileread(fullfile(files(i).folder, files(i).name)), "\n");
@@ -199,72 +198,73 @@ for i = 1:numel(records)
     assert(strncmp(id, 'ricemath:geotech:', 17), ['no error for NaN: ' records{i}]);
 end
 % arrays of different length, an empty array, and a value out of range
-assert(strcmp(error_id(@() G.layered_vertical_stress([1; 2], 18000, 1, 1)), 'ricemath:geotech:length'));
-assert(strcmp(error_id(@() G.layered_vertical_stress([], [], 1, 1)), 'ricemath:geotech:length') || ...
-    strncmp(error_id(@() G.layered_vertical_stress([], [], 1, 1)), 'ricemath:geotech:', 17));
-assert(strcmp(error_id(@() G.layered_vertical_stress([1; -2], [18000; 18000], 1, 1)), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() G.equivalent_permeability([1 2], 1e-5)), 'ricemath:geotech:length'));
-assert(strncmp(error_id(@() G.equivalent_permeability([], [])), 'ricemath:geotech:', 17));
-assert(strcmp(error_id(@() G.equivalent_permeability([1 2], [1e-5 -1])), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() G.fellenius_slices([1e4 1e4], 1, 0.3, 0, 5e3, 0.5)), 'ricemath:geotech:length') || ...
-    strcmp(error_id(@() G.fellenius_slices([1e4 1e4], [1 1 1], 0.3, 0, 5e3, 0.5)), 'ricemath:geotech:length'));
-assert(strcmp(error_id(@() G.fellenius_slices([1e4 1e4], [1 1 1], [0.3 0.3], [0 0], [5e3 5e3], [0.5 0.5])), 'ricemath:geotech:length'));
-assert(strncmp(error_id(@() G.fellenius_slices([], [], [], [], [], [])), 'ricemath:geotech:', 17));
-assert(strcmp(error_id(@() G.fellenius_slices(1e4, -1, 0.3, 0, 5e3, 0.5)), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() G.bishop_simplified_slices([1e4 1e4], [1 1 1], [0.3 0.3], [0 0], [5e3 5e3], [0.5 0.5])), 'ricemath:geotech:length'));
-assert(strncmp(error_id(@() G.bishop_simplified_slices([], [], [], [], [], [])), 'ricemath:geotech:', 17));
-assert(strncmp(error_id(@() G.bishop_simplified_slices(1e4, 1, 0.3, 0, 5e3, 0.5, 50, -1)), 'ricemath:geotech:', 17));
-assert(strcmp(error_id(@() G.retaining_wall_stability([100 50], [0 0 0], [1 1], [0 0], 2, 0.5, 0, 0)), 'ricemath:geotech:length'));
-assert(strncmp(error_id(@() G.retaining_wall_stability([], [], [], [], 2, 0.5, 0, 0)), 'ricemath:geotech:', 17));
-assert(strcmp(error_id(@() G.retaining_wall_stability(100, 10, 1, 1, -2, 0.5, 0, 0)), 'ricemath:geotech:out_of_range'));
-assert(strncmp(error_id(@() G.pile_total_capacity([], 50)), 'ricemath:geotech:', 17));
-assert(strcmp(error_id(@() G.pile_total_capacity([100 -5], 50)), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() G.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 0)), 'ricemath:geotech:out_of_range') || ...
-    strncmp(error_id(@() G.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 0)), 'ricemath:geotech:', 17));
-assert(strcmp(error_id(@() G.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 2.5)), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() G.circle_slices(-5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 4)), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() G.unit_weights(2.7, 0.6, 2)), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() G.relative_density(0.6, 0.4, 0.9)), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() G.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5, 'round')), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() G.terzaghi_bearing_capacity(0, 18000, 18000, -2, 0.5)), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() G.rankine_lateral_force(0.4, 17000, 6, 0, 0, 'sideways')), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() G.magnitude_scaling_factor_set(7.5, 'no-such-set')), 'ricemath:geotech:unknown_set'));
-assert(strcmp(error_id(@() G.unit_weights(2.7, 0.6)), 'ricemath:geotech:length'));
+assert(strcmp(error_id(@() ricemath.geotech.layered_vertical_stress([1; 2], 18000, 1, 1)), 'ricemath:geotech:length'));
+assert(strcmp(error_id(@() ricemath.geotech.layered_vertical_stress([], [], 1, 1)), 'ricemath:geotech:length') || ...
+    strncmp(error_id(@() ricemath.geotech.layered_vertical_stress([], [], 1, 1)), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() ricemath.geotech.layered_vertical_stress([1; -2], [18000; 18000], 1, 1)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.equivalent_permeability([1 2], 1e-5)), 'ricemath:geotech:length'));
+assert(strncmp(error_id(@() ricemath.geotech.equivalent_permeability([], [])), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() ricemath.geotech.equivalent_permeability([1 2], [1e-5 -1])), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.fellenius_slices([1e4 1e4], 1, 0.3, 0, 5e3, 0.5)), 'ricemath:geotech:length') || ...
+    strcmp(error_id(@() ricemath.geotech.fellenius_slices([1e4 1e4], [1 1 1], 0.3, 0, 5e3, 0.5)), 'ricemath:geotech:length'));
+assert(strcmp(error_id(@() ricemath.geotech.fellenius_slices([1e4 1e4], [1 1 1], [0.3 0.3], [0 0], [5e3 5e3], [0.5 0.5])), 'ricemath:geotech:length'));
+assert(strncmp(error_id(@() ricemath.geotech.fellenius_slices([], [], [], [], [], [])), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() ricemath.geotech.fellenius_slices(1e4, -1, 0.3, 0, 5e3, 0.5)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.bishop_simplified_slices([1e4 1e4], [1 1 1], [0.3 0.3], [0 0], [5e3 5e3], [0.5 0.5])), 'ricemath:geotech:length'));
+assert(strncmp(error_id(@() ricemath.geotech.bishop_simplified_slices([], [], [], [], [], [])), 'ricemath:geotech:', 17));
+assert(strncmp(error_id(@() ricemath.geotech.bishop_simplified_slices(1e4, 1, 0.3, 0, 5e3, 0.5, 50, -1)), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() ricemath.geotech.retaining_wall_stability([100 50], [0 0 0], [1 1], [0 0], 2, 0.5, 0, 0)), 'ricemath:geotech:length'));
+assert(strncmp(error_id(@() ricemath.geotech.retaining_wall_stability([], [], [], [], 2, 0.5, 0, 0)), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() ricemath.geotech.retaining_wall_stability(100, 10, 1, 1, -2, 0.5, 0, 0)), 'ricemath:geotech:out_of_range'));
+% An empty list of side resistances is valid in the C library: the total is the tip resistance.
+assert(ricemath.geotech.pile_total_capacity([], 50) == 50);
+assert(strcmp(error_id(@() ricemath.geotech.pile_total_capacity([100 -5], 50)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 0)), 'ricemath:geotech:out_of_range') || ...
+    strncmp(error_id(@() ricemath.geotech.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 0)), 'ricemath:geotech:', 17));
+assert(strcmp(error_id(@() ricemath.geotech.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 2.5)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.circle_slices(-5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 4)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.unit_weights(2.7, 0.6, 2)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.relative_density(0.6, 0.4, 0.9)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5, 'round')), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.terzaghi_bearing_capacity(0, 18000, 18000, -2, 0.5)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.rankine_lateral_force(0.4, 17000, 6, 0, 0, 'sideways')), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.magnitude_scaling_factor_set(7.5, 'no-such-set')), 'ricemath:geotech:unknown_set'));
+assert(strcmp(error_id(@() ricemath.geotech.unit_weights(2.7, 0.6)), 'ricemath:geotech:length'));
 % results by the definition of the function
-p = G.pile_total_capacity([100 200], 50);
+p = ricemath.geotech.pile_total_capacity([100 200], 50);
 assert(p == 350);
-sp = G.layered_vertical_stress([2; 3], [18000; 19000], 1.5, 4);
+sp = ricemath.geotech.layered_vertical_stress([2; 3], [18000; 19000], 1.5, 4);
 assert(abs(sp.total - (2 * 18000 + 2 * 19000)) < 1e-6 && abs(sp.effective - (sp.total - sp.pore)) < 1e-6);
-ep = G.equivalent_permeability([1 1], [1e-5 1e-7]);
+ep = ricemath.geotech.equivalent_permeability([1 1], [1e-5 1e-7]);
 assert(ep.along > ep.across && ep.across > 0);
-ws = G.retaining_wall_stability([100; 50], [0; 20], [1; 1], [0; 1], 2, 0.5, 0, 0);
+ws = ricemath.geotech.retaining_wall_stability([100; 50], [0; 20], [1; 1], [0; 1], 2, 0.5, 0, 0);
 assert(abs(ws.vertical - 150) < 1e-9 && abs(ws.horizontal - 20) < 1e-9);
-cc = G.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 4);
+cc = ricemath.geotech.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 4);
 assert(isequal(size(cc.weight), [4 1]) && all(cc.width > 0));
-assert(abs(G.fellenius_slices(cc.weight, cc.width, cc.alpha, cc.u, cc.c, cc.phi) - ...
-    G.fellenius_slices(cc.weight', cc.width', cc.alpha', cc.u', cc.c', cc.phi')) < 1e-12);
-br = G.bishop_simplified_slices(cc.weight, cc.width, cc.alpha, cc.u, cc.c, cc.phi);
+assert(abs(ricemath.geotech.fellenius_slices(cc.weight, cc.width, cc.alpha, cc.u, cc.c, cc.phi) - ...
+    ricemath.geotech.fellenius_slices(cc.weight', cc.width', cc.alpha', cc.u', cc.c', cc.phi')) < 1e-12);
+br = ricemath.geotech.bishop_simplified_slices(cc.weight, cc.width, cc.alpha, cc.u, cc.c, cc.phi);
 assert(br.converged == 1 && br.iterations > 0 && br.factor > 0);
 % the settings option, the calibration option and the uncertain forms
-s0 = G.settings();
-t0 = G.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5);
-t1 = G.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5, 'continuous', 0, 'settings', s0);
+s0 = ricemath.geotech.settings();
+t0 = ricemath.geotech.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5);
+t1 = ricemath.geotech.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5, 'continuous', 0, 'settings', s0);
 assert(t0.q_ult == t1.q_ult);
-assert(strcmp(error_id(@() G.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5, 'continuous', 0, 'calibration', 'no-such-set')), 'ricemath:geotech:unknown_set'));
-assert(strcmp(error_id(@() G.relative_density(0.6, 0.9, 0.4, 'settings', s0)), 'ricemath:geotech:unavailable'));
-[v, u] = G.relative_density(G.measured(0.6, 0.01), 0.9, 0.4);
+assert(strcmp(error_id(@() ricemath.geotech.terzaghi_bearing_capacity(0, 18000, 18000, 2, 0.5, 'continuous', 0, 'calibration', 'no-such-set')), 'ricemath:geotech:unknown_set'));
+assert(strcmp(error_id(@() ricemath.geotech.relative_density(0.6, 0.9, 0.4, 'settings', s0)), 'ricemath:geotech:unavailable'));
+[v, u] = ricemath.geotech.relative_density(ricemath.geotech.measured(0.6, 0.01), 0.9, 0.4);
 assert(abs(v - 0.6) < 1e-12 && u.std_dev > 0);
-[v, u] = G.terzaghi_bearing_capacity(G.measured(1e4, 500), 18000, 18000, 2, 0.5, 'square', 0);
-assert(abs(v - G.terzaghi_bearing_capacity(1e4, 18000, 18000, 2, 0.5, 'square', 0).q_ult) < 1e-6 && u.std_dev > 0);
-[v, u] = G.terzaghi_bearing_capacity(1e4, 18000, 18000, 2, 0.5, 'circular', 1, 'correlation', eye(5));
+[v, u] = ricemath.geotech.terzaghi_bearing_capacity(ricemath.geotech.measured(1e4, 500), 18000, 18000, 2, 0.5, 'square', 0);
+assert(abs(v - fld(ricemath.geotech.terzaghi_bearing_capacity(1e4, 18000, 18000, 2, 0.5, 'square', 0), 'q_ult')) < 1e-6 && u.std_dev > 0);
+[v, u] = ricemath.geotech.terzaghi_bearing_capacity(1e4, 18000, 18000, 2, 0.5, 'circular', 1, 'correlation', eye(5));
 assert(numel(u.gradient) == 5 && u.std_dev == 0);
-[v, u] = G.meyerhof_bearing_capacity(G.measured(1e4, 500), 18000, 18000, 2, 2, 0, 0.5, 0);
+[v, u] = ricemath.geotech.meyerhof_bearing_capacity(ricemath.geotech.measured(1e4, 500), 18000, 18000, 2, 2, 0, 0.5, 0);
 assert(u.std_dev > 0);
-[v, u] = G.general_bearing_capacity(G.measured(1e4, 500), 18000, 18000, 2, 30, 18, 15, 1.1, 1.2, 0.9);
+[v, u] = ricemath.geotech.general_bearing_capacity(ricemath.geotech.measured(1e4, 500), 18000, 18000, 2, 30, 18, 15, 1.1, 1.2, 0.9);
 assert(u.std_dev > 0);
-[v, u] = G.hansen_bearing_capacity(G.measured(1e4, 500), 18000, 18000, 2, 3, 0, 0.5, 1, 0, 0, 0, 0);
+[v, u] = ricemath.geotech.hansen_bearing_capacity(ricemath.geotech.measured(1e4, 500), 18000, 18000, 2, 3, 0, 0.5, 1, 0, 0, 0, 0);
 assert(u.std_dev > 0);
-[v, u] = G.relative_density(0.6, 0.9, 0.4, 'correlation', eye(3));
+[v, u] = ricemath.geotech.relative_density(0.6, 0.9, 0.4, 'correlation', eye(3));
 assert(numel(u.gradient) == 3);
 fprintf('records: functions with arrays, choices and records checked\n');
 
