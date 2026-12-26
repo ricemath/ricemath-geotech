@@ -80,6 +80,14 @@ def _make(base: str, names: tuple[str, ...], with_settings: bool):
     return fn
 
 
-__all__ = [f"{_b}_batch" for _b in sorted(_BATCH)]
+__all__ = [
+    "critical_hydraulic_gradient_batch",
+    "darcy_velocity_batch",
+    "effective_vertical_stress_batch",
+    "mohr_coulomb_shear_strength_batch",
+    "unit_weight_dry_batch",
+    "unit_weight_saturated_batch",
+    "void_ratio_from_porosity_batch",
+]
 for _base, (_names, _ws) in sorted(_BATCH.items()):
     globals()[f"{_base}_batch"] = _make(_base, _names, _ws)
