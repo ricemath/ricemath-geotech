@@ -271,7 +271,7 @@ take ranges. The list with inputs, units and results is in `excel/README.md`.
 ## Other languages
 
 The same functions are in Python (`python/README.md`), JavaScript (`wasm/js/README.md`), Excel (`excel/README.md`), Java (`java/README.md`) Perl (`perl/README.md`) and Ada (`ada/README.md`).
-The Ada library has the module `soil` with the plain, `_with`, `_u` and `_propagate` forms; the other modules are open. The array calls are not in Ada: use a loop.
+The Ada library has the modules `soil`, `slope`, `pile` and `liquefaction` with the plain, `_with`, `_u` and `_propagate` forms; the modules bearing, settlement and wall are open. The array calls are not in Ada: use a loop.
 The Perl package has the functions with plain number inputs; its page lists them with their units.
 
 ## C#

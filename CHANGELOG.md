@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- Ada library: the modules slope (infinite slope and the method of slices), pile and liquefaction, with replay tests of tests/data and a generator (`tools/gen_ada_scalar.py`); the open-module list of the coverage test is shorter.
 - Ada library `ricemath_geotech` started in ada/ (Ada 2022 port, built from the source folder): the module soil with the plain, `_with`, `_u` and `_propagate` forms, the settings record and the types for uncertain numbers; the other modules are open.
 - MATLAB / Octave package: the functions with arrays (layers, slices), texts, choices and records (`unit_weights`, `layered_vertical_stress`, `terzaghi_bearing_capacity`, `fellenius_slices`, `circle_slices` and the others), with uncertain forms; `matlab/tests/run_tests.m` stops when a function of the C header is missing.
 - Perl and R: the ten functions with layers, slices, texts and records (`layered_vertical_stress`, `equivalent_permeability`, `rankine_lateral_force`, `retaining_wall_stability`, `terzaghi_bearing_capacity` with its settings, table and uncertain forms, `fellenius_slices`, `bishop_simplified_slices`, `circle_slices`, `pile_total_capacity`, `magnitude_scaling_factor_set`); the coverage tests of both packages now fail when a function of the C header is missing (the `_batch` calls stay out).

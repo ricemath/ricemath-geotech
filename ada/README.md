@@ -1,7 +1,7 @@
 <!-- user-page -->
 # ricemath_geotech for Ada
 
-Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. At present the Ada library has the module `soil` (phase relations, effective stress, seepage and shear strength), the settings record and the types for uncertain numbers. The other modules are open and are added in later releases.
+Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. At present the Ada library has the modules `soil` (phase relations, effective stress, seepage and shear strength), `slope` (infinite slope and the method of slices), `pile` (axial pile capacity) and `liquefaction` (cyclic stress ratio and factor of safety), the settings record and the types for uncertain numbers. The other modules (bearing, settlement, wall) are open and are added in later releases.
 
 ## Install
 
@@ -53,7 +53,7 @@ A `Measured` is a value and a standard deviation: `(2.7, 0.05)`; `Exact (2.7)` h
 
 ## Settings
 
-`Ricemath_Geotech.Settings.Settings_Type` has the fields `Unit_Weight_Water` (9806.65 N/m^3), `Local_Shear_Fraction` (2/3) and `Equivalent_Stress_Fraction` (0.65), each a `Measured`. `Settings.Default` has the defaults. A function that uses a setting has a `_With` form that takes the record first. Settings from text, from a file and from the variables `RICEMATH_GEOTECH_*` are not in Ada yet.
+`Ricemath_Geotech.Settings.Settings_Type` has the fields `Unit_Weight_Water` (9806.65 N/m^3), `Local_Shear_Fraction` (2/3) and `Equivalent_Stress_Fraction` (0.65), each a `Measured`. `Settings.Default` has the defaults. A function that uses a setting has a `_With` form that takes the record first. The record `Settings.Msf_Set` holds the exponent of a named magnitude scaling set (`Settings.Nceer_Lower`, `Settings.Nceer_Upper`). Settings from text, from a file and from the variables `RICEMATH_GEOTECH_*` are not in Ada yet.
 
 ## Functions
 
@@ -89,6 +89,53 @@ Module `Ricemath_Geotech.Soil`. Units are SI: m, m^3, kg, N/m^3, Pa, s; angles i
 
 The array calls (`_batch`) are not in Ada: use a loop.
 
+### Slope (`Ricemath_Geotech.Slope`)
+
+Angles in rad, unit weights in N/m^3, stresses in Pa, lengths in m. Each function has the plain call, `_U` and `_Propagate`.
+
+| Function | Inputs | Result |
+|---|---|---|
+| `Infinite_Slope_Safety` | slope angle beta (rad, above 0 and below pi/2), depth h, unit weight gamma, cohesion c, friction angle phi | factor of safety c/(gamma h cos^2(beta) tan(beta)) + tan(phi)/tan(beta) |
+| `Infinite_Slope_Safety_Water` | beta, h, gamma above the water, gamma_sat, gamma_w, c, phi, water height ratio m (0 to 1) | factor of safety with seepage parallel to the slope |
+
+### Method of slices (`Ricemath_Geotech.Slope.Slices`)
+
+A `Slice` has `Weight` (N per m), `Width` (m), `Alpha` (rad, base angle), `U` (pore pressure, Pa), `C` (Pa) and `Phi` (rad). A `Slice_Array` is a list of slices.
+
+| Function | Inputs | Result |
+|---|---|---|
+| `Fellenius_Slices`, `_U`, `_Propagate` | slices (and a standard deviation for each value of each slice) | factor of safety of the ordinary method; `_Propagate` gives the gradient for each value |
+| `Bishop_Simplified_Slices`, `_U`, `_Propagate` | slices, maximum iterations, relative tolerance | `Bishop_Result`: `Factor`, `Iterations`, `Converged`, `Low_M_A` (a divisor m_a is below 0.2) |
+| `Circle_Slices` | height, beta, circle centre (xc, yc) and radius, x_left, x_right, gamma, c, phi, pore pressure ratio ru, an array to fill | fills the slices of a circle through a slope; the status is in `Item` |
+
+### Pile (`Ricemath_Geotech.Pile`)
+
+Forces in N, stresses in Pa, lengths in m, angles in rad. Each function has the plain call, `_U` and `_Propagate`, except `Pile_Total_Capacity`.
+
+| Function | Inputs | Result |
+|---|---|---|
+| `Pile_Alpha_Side` | alpha, undrained strength cu, perimeter p, segment length l | alpha cu p l |
+| `Pile_Beta` | k, interface friction angle delta (0 up to pi/2) | beta = k tan(delta) |
+| `Pile_Beta_Side` | beta, average effective stress, p, l | beta sigma' p l |
+| `Pile_Tip` | area, c, Nc, sigma', Nq | area (c Nc + sigma' Nq) |
+| `Pile_Total_Capacity` | array of side resistances, tip resistance | the sum (no `_U`: add the variances yourself) |
+| `Pile_Allowable_Load` | ultimate load, factor of safety | Q/FS |
+| `Pile_Alpha_Transition` | su, reference pressure pa, coefficient, exponent | coefficient (su/pa)^exponent |
+| `Pile_Block_Capacity` | b, l, z, side shear, base resistance | 2 (b + l) z side shear + b l base resistance |
+| `Pile_Group_Capacity` | number of piles n (1 or more), single capacity, efficiency (0 to 1), block capacity | the smaller of n single efficiency and the block capacity |
+
+### Liquefaction (`Ricemath_Geotech.Liquefaction`)
+
+| Function | Inputs | Result |
+|---|---|---|
+| `Cyclic_Stress_Ratio`, `_With`, `_U`, `_With_U`, `_Propagate` | a_max/g, total stress, effective stress (Pa), stress reduction r_d (0 to 1); the setting `Equivalent_Stress_Fraction` | CSR = fraction (a_max/g) (sigma/sigma') r_d. The `_Propagate` form takes the fraction as its first value |
+| `Magnitude_Scaling_Factor`, `_U`, `_Propagate` | magnitude M, exponent n | (M/7.5)^n |
+| `Magnitude_Scaling_Factor_Set` | M, a set (`Settings.Nceer_Lower` or `Settings.Nceer_Upper`) | the factor with the exponent of the set; M above the range of the set is an error |
+| `Liquefaction_Safety`, `_U`, `_Propagate` | CRR for M 7.5, MSF, CSR | CRR MSF / CSR |
+
+Not in Ada: use a loop. The array calls (`_batch`) of these modules (for example `Pile_Alpha_Side_Batch`) are not in Ada.
+
 ## Release notes
 
 - 0.1.0: first Ada release: module `soil`, the settings record, the types and propagation of uncertain numbers.
+- Next: modules `slope`, `pile` and `liquefaction`.
