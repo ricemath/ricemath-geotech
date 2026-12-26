@@ -52,7 +52,7 @@ my $dir  = tempdir(CLEANUP => 1);
 my $path = File::Spec->catfile($dir, 'geotech.yml');
 open my $fh, '>:raw', $path or die "cannot write $path: $!";
 print {$fh} "geotech:\n  constants.speed_of_light: 3e8\n  unit_weight_water: 9810\n" or die "cannot write: $!";
-close $fh                                                 or die "cannot close: $!";
+close $fh                                                                            or die "cannot close: $!";
 my $f = Math::RiceMath::Geotech::Settings->from_file($path);
 is(scalar $f->get('constants.speed_of_light'), 3e8, 'settings from a file');
 like($f->describe, qr/from: file \Q$path\E/, 'describe names the file');
