@@ -77,8 +77,7 @@ public final class ErrorsTest {
             return new Measured(Double.NaN, 0.0);
         }
         if (t == double[].class) {
-            return new double[] {Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN}.length == 0
-                ? null : filled(method);
+            return filled(method);
         }
         if (t == double[][].class) {
             return null;
