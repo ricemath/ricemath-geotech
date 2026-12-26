@@ -32,3 +32,6 @@ that a function takes as an argument (`MsfSet`); it has no field in `Settings`.
 
 
 In Perl, `Math::RiceMath::Geotech::Settings->set('<field>', '<set key>')` chooses a calibration set by its key. See perl/README.md.
+
+The MATLAB and GNU Octave package (matlab/) does not take a calibration set by name yet:
+`terzaghi_bearing_capacity_table` and `magnitude_scaling_factor_set` are not in it.

@@ -209,4 +209,4 @@ OutOfRange porosity 1
 Batch forms (columns in, `array.array` out): `critical_hydraulic_gradient_batch`, `darcy_velocity_batch`, `effective_vertical_stress_batch`, `mohr_coulomb_shear_strength_batch`, `unit_weight_dry_batch`, `unit_weight_saturated_batch`, `void_ratio_from_porosity_batch`.
 <!-- /functions -->
 
-The same library is also in JavaScript (`wasm/js/README.md`) and Perl (`perl/README.md`).
+The same library is also in JavaScript (`wasm/js/README.md`), Perl (`perl/README.md`) and MATLAB / GNU Octave (`matlab/`).

@@ -265,3 +265,10 @@ darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 
 The same functions are in Python (`python/README.md`), JavaScript (`wasm/js/README.md`) and Perl (`perl/README.md`).
 The Perl package has the functions with plain number inputs; its page lists them with their units.
+
+## MATLAB and GNU Octave
+
+The package `ricemath.geotech` (matlab/) has the plain, settings, `_u` and `_propagate` forms of the functions whose
+inputs are plain numbers, with the Rust names: `ricemath.geotech.<name>(...)`. Arrays work element by element; two
+outputs give the uncertain result. The functions with an array, text or record input or result are not in it yet. See
+matlab/README.md.

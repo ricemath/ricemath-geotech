@@ -141,3 +141,11 @@ that a source set to its default value stays `default`. See python/README.md.
 The package `Math::RiceMath::Geotech` (perl/) has the same settings in the class
 `Math::RiceMath::Geotech::Settings`: `new`, `from_file`, `from_env`, `get`, `set`, `apply_yaml`, `apply_env_text`,
 `yaml`, `describe` and `set_default`. The C library parses the text. See perl/README.md.
+
+## MATLAB and GNU Octave
+
+The package `ricemath.geotech` (matlab/) has the same settings. `ricemath.geotech.settings_defaults()` gives the
+defaults, `settings_from_file(path)` reads a `.yml` file, `settings_from_env()` the variables `RICEMATH_GEOTECH_*`,
+`settings_set(s, key, value, std_dev)` changes a number and `settings(s)` makes `s` the default. A function takes the
+option `'settings', s` for one call. `settings_yaml(s)` writes the settings and `settings_describe(s)` describes
+them. The C library parses the text; the package opens the file. See matlab/README.md.
