@@ -41,4 +41,4 @@ Copyright (c) 2026 Kevin J. Rice.
 
 Go: see `go/README.md` (the Go library has the soil functions, the settings and the uncertain forms of the soil functions; the other modules are not in it yet).
 
-Ada: see `ada/README.md` (an Ada 2022 port; it has the soil functions so far).
+Ada: see `ada/README.md` (an Ada 2022 port; it has the soil and bearing functions so far).

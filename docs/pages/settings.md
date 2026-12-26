@@ -185,3 +185,7 @@ defaults, `settings_from_file(path)` reads a `.yml` file, `settings_from_env()` 
 `settings_set(s, key, value, std_dev)` changes a number and `settings(s)` makes `s` the default. A function takes the
 option `'settings', s` for one call. `settings_yaml(s)` writes the settings and `settings_describe(s)` describes
 them. The C library parses the text; the package opens the file. See matlab/README.md.
+
+In Ada, `Ricemath_Geotech.Settings.Settings_Type` has the fields `Unit_Weight_Water`, `Local_Shear_Fraction` and
+`Equivalent_Stress_Fraction`; `Settings.Default` has the defaults and a `_With` function takes the record first.
+Settings from text, from a file and from the variables `RICEMATH_GEOTECH_*` are not in Ada yet. See ada/README.md.

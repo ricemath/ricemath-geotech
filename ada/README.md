@@ -1,7 +1,7 @@
 <!-- user-page -->
 # ricemath_geotech for Ada
 
-Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. At present the Ada library has the module `soil` (phase relations, effective stress, seepage and shear strength), the settings record and the types for uncertain numbers. The other modules are open and are added in later releases.
+Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. At present the Ada library has the modules `soil` (phase relations, effective stress, seepage and shear strength) and `bearing` (bearing capacity of shallow foundations), the settings record and the types for uncertain numbers. The other modules are open and are added in later releases.
 
 ## Install
 
@@ -89,6 +89,24 @@ Module `Ricemath_Geotech.Soil`. Units are SI: m, m^3, kg, N/m^3, Pa, s; angles i
 
 The array calls (`_batch`) are not in Ada: use a loop.
 
+## Bearing capacity
+
+Module `Ricemath_Geotech.Bearing`. Units are SI: m, N/m^3, Pa, N; angles in radians. Each function has the plain call; `_With` where it uses a setting; `_U` and `_Propagate` for the inputs that are plain numbers. A bearing capacity function gives a `Bearing_Result` with `Q_Ult` and the terms `Term_C`, `Term_Q`, `Term_G`, the factors `Nc`, `Nq`, `Ng` and the products of the other factors `Pc`, `Pq`, `Pg`. The factors of one method are never used with another.
+
+| Function | Inputs | Result |
+|---|---|---|
+| `Terzaghi_Bearing_Capacity`, `_With`, `_Table`, `_U`, `_Propagate` | c, q (Pa), gamma (N/m^3), b (m), phi (rad, 0 up to, not including, pi/2), `Shape` (`Continuous`, `Square` or `Circular`), `Local_Shear` | `Bearing_Result`; `_With` uses `Local_Shear_Fraction`; `_Table` takes a set of Table 5-2 (`Ufc_Table_5_2` is the printed set); a phi above 50 degrees gives the warning `Outside_Calibration` in `_U` and `_Propagate` |
+| `Meyerhof_Bearing_Capacity`, `_U`, `_Propagate` | c, q, gamma, b and l (m, l at least b, an infinite l is a strip), df (m), phi, theta (load inclination, rad) | `Bearing_Result` (Table 5-6) |
+| `Hansen_Bearing_Capacity`, `_U`, `_Propagate` | c, q, gamma, b, l, df, phi, v and h (N), ca (Pa), eta and beta (rad) | `Bearing_Result` (Tables 5-7 and 5-8) |
+| `General_Bearing_Capacity`, `_U`, `_Propagate` | c, q, gamma, b, Nc, Nq, Ng, Pc, Pq, Pg | `Bearing_Result`: q_ult = c Nc Pc + q Nq Pq + 0.5 gamma b Ng Pg |
+| `Groundwater_Bearing_Correction`, `_With`, `_U`, `_Propagate` | gamma, gamma_sat (N/m^3), df, b, dw (m) | `Groundwater_Result` with `Surcharge` (Pa) and `Weight` (N/m^3); `_U` and `_Propagate` give a `Groundwater_Uncertain` with both outputs |
+| `Effective_Footing`, `_U`, `_Propagate` | b, l, e_b, e_l (m) | `Footing_Result` with `B` = b - 2 e_b and `L` = l - 2 e_l; `_U` and `_Propagate` give a `Footing_Uncertain` |
+| `Gross_Factor_Of_Safety`, `_U`, `_Propagate` | q_ult, q_applied (Pa) | q_ult/q_applied |
+| `Net_Factor_Of_Safety`, `_U`, `_Propagate` | q_ult, q_applied, q0 (Pa) | (q_ult - q0)/(q_applied - q0) |
+
+Not in Ada: use a loop for the array calls (`_batch`) of these functions.
+
 ## Release notes
 
 - 0.1.0: first Ada release: module `soil`, the settings record, the types and propagation of uncertain numbers.
+- Next: module `bearing` with the plain, `_With`, `_Table`, `_U` and `_Propagate` forms.
