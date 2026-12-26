@@ -30,7 +30,7 @@ HAND = [  # (worksheet name, core function, kinds, min, max, C functions used, h
     ("LAST_ERROR", "core_last_error", "", 0, 0, "",
      "The kind, the argument and the reason of the last error."),
 ]
-RENAME = {"settings_apply_yaml": "SETTINGS_SET_DEFAULT"}
+RENAME: dict[str, str] = {"settings_apply_yaml": "SETTINGS_SET_DEFAULT"}
 BAD_TEXT = {"settings_apply_env_var": "RICEMATH_GEOTECH_NO_SUCH_KEY", "settings_apply_env_text": "RICEMATH_GEOTECH_NO_SUCH_KEY=1\n"}
 
 
@@ -50,6 +50,12 @@ def parse(text):
             params.append((typ, name, "*" in q, const))
         funcs[m.group(3)] = (m.group(2), params, m.group(1) or "")
     return structs, funcs
+
+
+def must(m):
+    if m is None:
+        raise SystemExit("gen_excel_xll: internal pattern mismatch")
+    return m
 
 
 def help_of(doc):
@@ -102,6 +108,7 @@ class Gen:
             self.p_settings()
         elif typ == "char" and ptr and const:
             self.p_str(name)
+            return 1
         elif typ == "double" and ptr and const and prop:
             self.p_prop_array(name)
         elif typ == "double" and ptr and const:
@@ -287,7 +294,6 @@ class Gen:
         out = self.out
         if not out or all(o[0] == "skip" for o in out):
             return ["rc = rt_ret_text(r, \"ok\");"]
-        row1, grad = [], None
         for kind, v in out:
             if kind == "num" and len(out) == 1:
                 return [f"rc = rt_ret_num(r, (double){v});"]
@@ -295,6 +301,11 @@ class Gen:
                 return ["{ char hex[24]; snprintf(hex, sizeof hex, \"%016llx\", (unsigned long long)o64); rc = rt_ret_text(r, hex); }"]
             if kind == "array":
                 return self.array_result(v)
+        return self.row_result(out)
+
+    def row_result(self, out):
+        row1, grad = [], None
+        for kind, v in out:
             if kind == "num":
                 row1.append(("num", f"(double){v}"))
             elif kind == "struct":
@@ -328,7 +339,7 @@ def collect(structs, funcs):
             continue
         c_names = [name] + ([name + "_with"] if name + "_with" in funcs else [])
         use = c_names[-1]
-        ws = RENAME.get(name, name.upper())
+        ws: str = RENAME[name] if name in RENAME else name.upper()
         uncertain = name.endswith(("_u", "_propagate"))
         items.append((ws, "core_" + ws.lower(), name, use, c_names, uncertain))
     return items
@@ -355,7 +366,7 @@ def udf_lines(structs, funcs):
 
 
 def export_line(idx, line):
-    m = re.match(r'XLL_UDF\((\w+), "(\w+)", "(\w*)", (\d+), (\d+),', line)
+    m = must(re.match(r'XLL_UDF\((\w+), "(\w+)", "(\w*)", (\d+), (\d+),', line))
     ws, nmax = m.group(2), int(m.group(5))
     params = ", ".join(f"LPXLOPER12 p{j}" for j in range(nmax)) or "void"
     arr = ", ".join(f"p{j}" for j in range(nmax)) or "NULL"
@@ -370,13 +381,13 @@ def render(structs, funcs):
     gen += code
     gen += ["", "const xl_udf xl_udfs[] = {"]
     for line in allines:
-        core, ws, kinds, nmin, nmax, cn, bad, an, hp = ROW.match(line).groups()
+        core, ws, kinds, nmin, nmax, cn, bad, an, hp = must(ROW.match(line)).groups()
         gen.append(f"    {{{cn}, {ws}, {kinds}, {nmin}, {nmax}, {core}, {bad}, {an}, {hp}}},")
     gen += ["};", f"const int xl_udf_count = {len(allines)};", ""]
     gen += [export_line(idx, line) for idx, line in enumerate(allines)]
     gen += ["", "const xl_export xl_exports[] = {"]
     for line in allines:
-        ws = re.match(r'XLL_UDF\(\w+, "(\w+)"', line).group(1)
+        ws = must(re.match(r'XLL_UDF\(\w+, "(\w+)"', line)).group(1)
         gen.append(f'    {{"xl_{ws}", (void *)xl_{ws}}},')
     gen += ["};", ""]
     hdr = [FIRST, "/* XLL_UDF(core, worksheet name, kinds, min args, max args, C functions, bad text, argument names, help) */"]
