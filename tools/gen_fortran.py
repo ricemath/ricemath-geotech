@@ -180,6 +180,8 @@ def wrapper(spec, base, e, byname):
                               f"size(correlation, 2) /= size({ref}))")
             if is_prop and "gradient" in args:
                 checks.append(f"present(gradient) .and. size(gradient) /= size({ref})")
+    if is_prop:  # the optional arguments go after `out`
+        args = [a for a in args if a not in ("correlation", "gradient")] + [a for a in args if a in ("correlation", "gradient")]
     arglist = args + (["settings"] if withn else []) + (["bad_index"] if bad else []) + ["stat", "errmsg"]
     L = wrap(f"  subroutine {spec}(", arglist, ")")
     L += ["    use, intrinsic :: iso_c_binding", "    use ricemath_geotech_capi",

@@ -912,8 +912,8 @@ contains
     call raise(x_status, x_det, 'terzaghi_bearing_capacity_measured', stat, errmsg)
   end subroutine terzaghi_bearing_capacity_measured
 
-  subroutine terzaghi_bearing_capacity_propagate(values, std_devs, correlation, shape, local_shear, &
-      out, gradient, settings, stat, errmsg)
+  subroutine terzaghi_bearing_capacity_propagate(values, std_devs, shape, local_shear, out, &
+      correlation, gradient, settings, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -2528,7 +2528,7 @@ contains
     call raise(x_status, x_det, 'void_ratio_from_porosity_measured', stat, errmsg)
   end subroutine void_ratio_from_porosity_measured
 
-  subroutine void_ratio_from_porosity_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine void_ratio_from_porosity_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -2585,7 +2585,7 @@ contains
     call raise(x_status, x_det, 'porosity_from_void_ratio_measured', stat, errmsg)
   end subroutine porosity_from_void_ratio_measured
 
-  subroutine porosity_from_void_ratio_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine porosity_from_void_ratio_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -2643,7 +2643,7 @@ contains
     call raise(x_status, x_det, 'void_ratio_from_volumes_measured', stat, errmsg)
   end subroutine void_ratio_from_volumes_measured
 
-  subroutine void_ratio_from_volumes_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine void_ratio_from_volumes_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -2701,7 +2701,7 @@ contains
     call raise(x_status, x_det, 'porosity_from_volumes_measured', stat, errmsg)
   end subroutine porosity_from_volumes_measured
 
-  subroutine porosity_from_volumes_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine porosity_from_volumes_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -2759,7 +2759,7 @@ contains
     call raise(x_status, x_det, 'degree_of_saturation_measured', stat, errmsg)
   end subroutine degree_of_saturation_measured
 
-  subroutine degree_of_saturation_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine degree_of_saturation_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -2817,7 +2817,7 @@ contains
     call raise(x_status, x_det, 'water_content_measured', stat, errmsg)
   end subroutine water_content_measured
 
-  subroutine water_content_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine water_content_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -2877,7 +2877,7 @@ contains
     call raise(x_status, x_det, 'saturation_from_water_content_measured', stat, errmsg)
   end subroutine saturation_from_water_content_measured
 
-  subroutine saturation_from_water_content_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine saturation_from_water_content_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -2936,7 +2936,7 @@ contains
     call raise(x_status, x_det, 'relative_density_measured', stat, errmsg)
   end subroutine relative_density_measured
 
-  subroutine relative_density_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine relative_density_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -2993,7 +2993,7 @@ contains
     call raise(x_status, x_det, 'effective_vertical_stress_measured', stat, errmsg)
   end subroutine effective_vertical_stress_measured
 
-  subroutine effective_vertical_stress_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine effective_vertical_stress_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -3051,7 +3051,7 @@ contains
     call raise(x_status, x_det, 'darcy_velocity_measured', stat, errmsg)
   end subroutine darcy_velocity_measured
 
-  subroutine darcy_velocity_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine darcy_velocity_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -3109,7 +3109,7 @@ contains
     call raise(x_status, x_det, 'darcy_flow_measured', stat, errmsg)
   end subroutine darcy_flow_measured
 
-  subroutine darcy_flow_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine darcy_flow_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -3167,7 +3167,7 @@ contains
     call raise(x_status, x_det, 'seepage_velocity_measured', stat, errmsg)
   end subroutine seepage_velocity_measured
 
-  subroutine seepage_velocity_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine seepage_velocity_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -3224,7 +3224,7 @@ contains
     call raise(x_status, x_det, 'critical_hydraulic_gradient_measured', stat, errmsg)
   end subroutine critical_hydraulic_gradient_measured
 
-  subroutine critical_hydraulic_gradient_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine critical_hydraulic_gradient_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -3282,7 +3282,7 @@ contains
     call raise(x_status, x_det, 'exit_gradient_safety_measured', stat, errmsg)
   end subroutine exit_gradient_safety_measured
 
-  subroutine exit_gradient_safety_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine exit_gradient_safety_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -3343,7 +3343,7 @@ contains
     call raise(x_status, x_det, 'mohr_coulomb_shear_strength_measured', stat, errmsg)
   end subroutine mohr_coulomb_shear_strength_measured
 
-  subroutine mohr_coulomb_shear_strength_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine mohr_coulomb_shear_strength_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -3405,7 +3405,7 @@ contains
     call raise(x_status, x_det, 'mohr_coulomb_safety_measured', stat, errmsg)
   end subroutine mohr_coulomb_safety_measured
 
-  subroutine mohr_coulomb_safety_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine mohr_coulomb_safety_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -3463,7 +3463,7 @@ contains
     call raise(x_status, x_det, 'rankine_ka_measured', stat, errmsg)
   end subroutine rankine_ka_measured
 
-  subroutine rankine_ka_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine rankine_ka_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -3520,7 +3520,7 @@ contains
     call raise(x_status, x_det, 'rankine_kp_measured', stat, errmsg)
   end subroutine rankine_kp_measured
 
-  subroutine rankine_kp_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine rankine_kp_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -3578,7 +3578,7 @@ contains
     call raise(x_status, x_det, 'rankine_tension_crack_depth_measured', stat, errmsg)
   end subroutine rankine_tension_crack_depth_measured
 
-  subroutine rankine_tension_crack_depth_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine rankine_tension_crack_depth_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -3638,7 +3638,7 @@ contains
     call raise(x_status, x_det, 'coulomb_ka_measured', stat, errmsg)
   end subroutine coulomb_ka_measured
 
-  subroutine coulomb_ka_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine coulomb_ka_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -3697,7 +3697,7 @@ contains
     call raise(x_status, x_det, 'coulomb_kp_measured', stat, errmsg)
   end subroutine coulomb_kp_measured
 
-  subroutine coulomb_kp_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine coulomb_kp_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -3754,7 +3754,7 @@ contains
     call raise(x_status, x_det, 'at_rest_coefficient_measured', stat, errmsg)
   end subroutine at_rest_coefficient_measured
 
-  subroutine at_rest_coefficient_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine at_rest_coefficient_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -3816,7 +3816,7 @@ contains
     call raise(x_status, x_det, 'mononobe_okabe_ka_measured', stat, errmsg)
   end subroutine mononobe_okabe_ka_measured
 
-  subroutine mononobe_okabe_ka_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine mononobe_okabe_ka_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -3877,7 +3877,7 @@ contains
     call raise(x_status, x_det, 'mononobe_okabe_kp_measured', stat, errmsg)
   end subroutine mononobe_okabe_kp_measured
 
-  subroutine mononobe_okabe_kp_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine mononobe_okabe_kp_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -3941,7 +3941,7 @@ contains
     call raise(x_status, x_det, 'mononobe_okabe_force_measured', stat, errmsg)
   end subroutine mononobe_okabe_force_measured
 
-  subroutine mononobe_okabe_force_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine mononobe_okabe_force_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -4000,7 +4000,7 @@ contains
     call raise(x_status, x_det, 'overturning_safety_factor_measured', stat, errmsg)
   end subroutine overturning_safety_factor_measured
 
-  subroutine overturning_safety_factor_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine overturning_safety_factor_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -4064,7 +4064,7 @@ contains
     call raise(x_status, x_det, 'sliding_safety_factor_measured', stat, errmsg)
   end subroutine sliding_safety_factor_measured
 
-  subroutine sliding_safety_factor_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine sliding_safety_factor_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -4125,7 +4125,7 @@ contains
     call raise(x_status, x_det, 'eccentricity_measured', stat, errmsg)
   end subroutine eccentricity_measured
 
-  subroutine eccentricity_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine eccentricity_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -4183,7 +4183,7 @@ contains
     call raise(x_status, x_det, 'base_pressure_max_measured', stat, errmsg)
   end subroutine base_pressure_max_measured
 
-  subroutine base_pressure_max_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine base_pressure_max_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -4241,7 +4241,7 @@ contains
     call raise(x_status, x_det, 'base_pressure_min_measured', stat, errmsg)
   end subroutine base_pressure_min_measured
 
-  subroutine base_pressure_min_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine base_pressure_min_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -4299,7 +4299,7 @@ contains
     call raise(x_status, x_det, 'point_load_stress_measured', stat, errmsg)
   end subroutine point_load_stress_measured
 
-  subroutine point_load_stress_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine point_load_stress_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -4357,7 +4357,7 @@ contains
     call raise(x_status, x_det, 'line_load_stress_measured', stat, errmsg)
   end subroutine line_load_stress_measured
 
-  subroutine line_load_stress_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine line_load_stress_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -4416,7 +4416,7 @@ contains
     call raise(x_status, x_det, 'strip_load_stress_measured', stat, errmsg)
   end subroutine strip_load_stress_measured
 
-  subroutine strip_load_stress_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine strip_load_stress_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -4474,7 +4474,7 @@ contains
     call raise(x_status, x_det, 'circular_load_stress_measured', stat, errmsg)
   end subroutine circular_load_stress_measured
 
-  subroutine circular_load_stress_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine circular_load_stress_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -4534,7 +4534,7 @@ contains
     call raise(x_status, x_det, 'circular_load_stress_at_measured', stat, errmsg)
   end subroutine circular_load_stress_at_measured
 
-  subroutine circular_load_stress_at_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine circular_load_stress_at_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -4594,7 +4594,7 @@ contains
     call raise(x_status, x_det, 'rectangular_corner_stress_measured', stat, errmsg)
   end subroutine rectangular_corner_stress_measured
 
-  subroutine rectangular_corner_stress_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine rectangular_corner_stress_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -4656,7 +4656,7 @@ contains
     call raise(x_status, x_det, 'rectangular_load_stress_measured', stat, errmsg)
   end subroutine rectangular_load_stress_measured
 
-  subroutine rectangular_load_stress_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine rectangular_load_stress_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -4721,7 +4721,7 @@ contains
     call raise(x_status, x_det, 'primary_consolidation_settlement_measured', stat, errmsg)
   end subroutine primary_consolidation_settlement_measured
 
-  subroutine primary_consolidation_settlement_propagate(values, std_devs, correlation, out, &
+  subroutine primary_consolidation_settlement_propagate(values, std_devs, out, correlation, &
       gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -4781,7 +4781,7 @@ contains
     call raise(x_status, x_det, 'consolidation_time_factor_measured', stat, errmsg)
   end subroutine consolidation_time_factor_measured
 
-  subroutine consolidation_time_factor_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine consolidation_time_factor_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -4838,7 +4838,7 @@ contains
     call raise(x_status, x_det, 'degree_of_consolidation_measured', stat, errmsg)
   end subroutine degree_of_consolidation_measured
 
-  subroutine degree_of_consolidation_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine degree_of_consolidation_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -4895,7 +4895,7 @@ contains
     call raise(x_status, x_det, 'time_factor_from_degree_measured', stat, errmsg)
   end subroutine time_factor_from_degree_measured
 
-  subroutine time_factor_from_degree_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine time_factor_from_degree_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -4953,7 +4953,7 @@ contains
     call raise(x_status, x_det, 'degree_of_consolidation_at_depth_measured', stat, errmsg)
   end subroutine degree_of_consolidation_at_depth_measured
 
-  subroutine degree_of_consolidation_at_depth_propagate(values, std_devs, correlation, out, &
+  subroutine degree_of_consolidation_at_depth_propagate(values, std_devs, out, correlation, &
       gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5011,7 +5011,7 @@ contains
     call raise(x_status, x_det, 'degree_of_consolidation_hand_measured', stat, errmsg)
   end subroutine degree_of_consolidation_hand_measured
 
-  subroutine degree_of_consolidation_hand_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine degree_of_consolidation_hand_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5072,7 +5072,7 @@ contains
     call raise(x_status, x_det, 'immediate_elastic_settlement_measured', stat, errmsg)
   end subroutine immediate_elastic_settlement_measured
 
-  subroutine immediate_elastic_settlement_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine immediate_elastic_settlement_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5129,7 +5129,7 @@ contains
     call raise(x_status, x_det, 'corner_influence_factor_measured', stat, errmsg)
   end subroutine corner_influence_factor_measured
 
-  subroutine corner_influence_factor_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine corner_influence_factor_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5186,7 +5186,7 @@ contains
     call raise(x_status, x_det, 'centre_influence_factor_measured', stat, errmsg)
   end subroutine centre_influence_factor_measured
 
-  subroutine centre_influence_factor_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine centre_influence_factor_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5247,7 +5247,7 @@ contains
     call raise(x_status, x_det, 'secondary_compression_settlement_measured', stat, errmsg)
   end subroutine secondary_compression_settlement_measured
 
-  subroutine secondary_compression_settlement_propagate(values, std_devs, correlation, out, &
+  subroutine secondary_compression_settlement_propagate(values, std_devs, out, correlation, &
       gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5309,7 +5309,7 @@ contains
     call raise(x_status, x_det, 'infinite_slope_safety_measured', stat, errmsg)
   end subroutine infinite_slope_safety_measured
 
-  subroutine infinite_slope_safety_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine infinite_slope_safety_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5375,7 +5375,7 @@ contains
     call raise(x_status, x_det, 'infinite_slope_safety_water_measured', stat, errmsg)
   end subroutine infinite_slope_safety_water_measured
 
-  subroutine infinite_slope_safety_water_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine infinite_slope_safety_water_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5435,7 +5435,7 @@ contains
     call raise(x_status, x_det, 'pile_alpha_side_measured', stat, errmsg)
   end subroutine pile_alpha_side_measured
 
-  subroutine pile_alpha_side_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine pile_alpha_side_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -5492,7 +5492,7 @@ contains
     call raise(x_status, x_det, 'pile_beta_measured', stat, errmsg)
   end subroutine pile_beta_measured
 
-  subroutine pile_beta_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine pile_beta_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -5551,7 +5551,7 @@ contains
     call raise(x_status, x_det, 'pile_beta_side_measured', stat, errmsg)
   end subroutine pile_beta_side_measured
 
-  subroutine pile_beta_side_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine pile_beta_side_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -5611,7 +5611,7 @@ contains
     call raise(x_status, x_det, 'pile_tip_measured', stat, errmsg)
   end subroutine pile_tip_measured
 
-  subroutine pile_tip_propagate(values, std_devs, correlation, out, gradient, stat, errmsg)
+  subroutine pile_tip_propagate(values, std_devs, out, correlation, gradient, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
     use ricemath_geotech_core
@@ -5668,7 +5668,7 @@ contains
     call raise(x_status, x_det, 'pile_allowable_load_measured', stat, errmsg)
   end subroutine pile_allowable_load_measured
 
-  subroutine pile_allowable_load_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine pile_allowable_load_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5728,7 +5728,7 @@ contains
     call raise(x_status, x_det, 'pile_alpha_transition_measured', stat, errmsg)
   end subroutine pile_alpha_transition_measured
 
-  subroutine pile_alpha_transition_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine pile_alpha_transition_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5789,7 +5789,7 @@ contains
     call raise(x_status, x_det, 'pile_block_capacity_measured', stat, errmsg)
   end subroutine pile_block_capacity_measured
 
-  subroutine pile_block_capacity_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine pile_block_capacity_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5849,7 +5849,7 @@ contains
     call raise(x_status, x_det, 'pile_group_capacity_measured', stat, errmsg)
   end subroutine pile_group_capacity_measured
 
-  subroutine pile_group_capacity_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine pile_group_capacity_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5907,7 +5907,7 @@ contains
     call raise(x_status, x_det, 'magnitude_scaling_factor_measured', stat, errmsg)
   end subroutine magnitude_scaling_factor_measured
 
-  subroutine magnitude_scaling_factor_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine magnitude_scaling_factor_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -5966,7 +5966,7 @@ contains
     call raise(x_status, x_det, 'liquefaction_safety_measured', stat, errmsg)
   end subroutine liquefaction_safety_measured
 
-  subroutine liquefaction_safety_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine liquefaction_safety_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -6031,7 +6031,7 @@ contains
     call raise(x_status, x_det, 'meyerhof_bearing_capacity_measured', stat, errmsg)
   end subroutine meyerhof_bearing_capacity_measured
 
-  subroutine meyerhof_bearing_capacity_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine meyerhof_bearing_capacity_propagate(values, std_devs, out, correlation, gradient, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -6101,7 +6101,7 @@ contains
     call raise(x_status, x_det, 'hansen_bearing_capacity_measured', stat, errmsg)
   end subroutine hansen_bearing_capacity_measured
 
-  subroutine hansen_bearing_capacity_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine hansen_bearing_capacity_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -6168,7 +6168,7 @@ contains
     call raise(x_status, x_det, 'general_bearing_capacity_measured', stat, errmsg)
   end subroutine general_bearing_capacity_measured
 
-  subroutine general_bearing_capacity_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine general_bearing_capacity_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -6226,7 +6226,7 @@ contains
     call raise(x_status, x_det, 'gross_factor_of_safety_measured', stat, errmsg)
   end subroutine gross_factor_of_safety_measured
 
-  subroutine gross_factor_of_safety_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine gross_factor_of_safety_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -6285,7 +6285,7 @@ contains
     call raise(x_status, x_det, 'net_factor_of_safety_measured', stat, errmsg)
   end subroutine net_factor_of_safety_measured
 
-  subroutine net_factor_of_safety_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine net_factor_of_safety_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -6346,7 +6346,7 @@ contains
     call raise(x_status, x_det, 'unit_weight_dry_measured', stat, errmsg)
   end subroutine unit_weight_dry_measured
 
-  subroutine unit_weight_dry_propagate(values, std_devs, correlation, out, gradient, settings, &
+  subroutine unit_weight_dry_propagate(values, std_devs, out, correlation, gradient, settings, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -6414,7 +6414,7 @@ contains
     call raise(x_status, x_det, 'unit_weight_moist_measured', stat, errmsg)
   end subroutine unit_weight_moist_measured
 
-  subroutine unit_weight_moist_propagate(values, std_devs, correlation, out, gradient, settings, &
+  subroutine unit_weight_moist_propagate(values, std_devs, out, correlation, gradient, settings, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -6480,7 +6480,7 @@ contains
     call raise(x_status, x_det, 'unit_weight_saturated_measured', stat, errmsg)
   end subroutine unit_weight_saturated_measured
 
-  subroutine unit_weight_saturated_propagate(values, std_devs, correlation, out, gradient, &
+  subroutine unit_weight_saturated_propagate(values, std_devs, out, correlation, gradient, &
       settings, stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -6545,7 +6545,7 @@ contains
     call raise(x_status, x_det, 'unit_weight_buoyant_measured', stat, errmsg)
   end subroutine unit_weight_buoyant_measured
 
-  subroutine unit_weight_buoyant_propagate(values, std_devs, correlation, out, gradient, settings, &
+  subroutine unit_weight_buoyant_propagate(values, std_devs, out, correlation, gradient, settings, &
       stat, errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
@@ -6618,7 +6618,7 @@ contains
     call raise(x_status, x_det, 'cyclic_stress_ratio_measured', stat, errmsg)
   end subroutine cyclic_stress_ratio_measured
 
-  subroutine cyclic_stress_ratio_propagate(values, std_devs, correlation, out, gradient, stat, &
+  subroutine cyclic_stress_ratio_propagate(values, std_devs, out, correlation, gradient, stat, &
       errmsg)
     use, intrinsic :: iso_c_binding
     use ricemath_geotech_capi
