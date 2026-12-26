@@ -5,6 +5,14 @@ The crate `ricemath-geotech-capi` (folder `capi/`) gives the library to C. The h
 functions are the reference: each C call gives the same bits as its Rust function. The function
 list, formulas and units are in [pages/functions.md](pages/functions.md).
 
+## Use a C archive
+
+The workflow `c-release.yml` builds one archive per platform when a tag `v*` is pushed. To use one:
+unpack it (`tar -xzf <archive>`; on Windows unpack the `.zip`), add the `include` folder of the
+archive to the include path (`-Ipath/include`, with `#include "ricemath_geotech.h"`), and link the
+static library of the archive: `cc -std=c99 -Ipath/include main.c path/lib/libricemath_geotech_capi.a -lpthread -ldl -lm -o main`.
+On Windows (MSVC) link `ricemath_geotech_capi.lib` instead.
+
 ## Build and link
 
 ```sh
