@@ -51,11 +51,12 @@ is($c, 299792458, 'default speed of light');
 my $dir  = tempdir(CLEANUP => 1);
 my $path = File::Spec->catfile($dir, 'geotech.yml');
 open my $fh, '>:raw', $path or die "cannot write $path: $!";
-print {$fh} "geotech:\n  constants.speed_of_light: 3e8\n" or die "cannot write: $!";
+print {$fh} "geotech:\n  constants.speed_of_light: 3e8\n  unit_weight_water: 9810\n" or die "cannot write: $!";
 close $fh                                                 or die "cannot close: $!";
 my $f = Math::RiceMath::Geotech::Settings->from_file($path);
 is(scalar $f->get('constants.speed_of_light'), 3e8, 'settings from a file');
 like($f->describe, qr/from: file \Q$path\E/, 'describe names the file');
+is($f->describe(1)->{unit_weight_water}{origin}, "file $path", 'origin of a described key is the file');
 
 my $e = Math::RiceMath::Geotech::Settings->from_env({RICEMATH_GEOTECH_CONSTANTS__SPEED_OF_LIGHT => '2e8', OTHER => 1});
 is(scalar $e->get('constants.speed_of_light'), 2e8, 'settings from variables');
