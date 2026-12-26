@@ -20,8 +20,8 @@ FUNCS = [
     ("rectangular_load_stress",
      [("q", "Any"), ("b", "Pos"), ("l", "Pos"), ("x", "Any"), ("y", "Any"), ("z", "Pos")]),
     ("primary_consolidation_settlement",
-     [("h", "Pos"), ("e0", "Pos"), ("cc", "Pos"), ("cr", "Pos"), ("sigma0", "Pos"), ("d_sigma", "Any"),
-      ("pc", "Pos")]),
+     [("h", "Pos"), ("e0", "Pos"), ("cc", "Pos"), ("cr", "Pos"), ("sigma0", "Pos"),
+      ("d_sigma", "Any"), ("pc", "Pos")]),
     ("consolidation_time_factor", [("cv", "Pos"), ("t", "Pos"), ("h_dr", "Pos")]),
     ("degree_of_consolidation", [("tv", "Pos")]),
     ("time_factor_from_degree", [("u", "Unit")]),
@@ -72,8 +72,8 @@ def spec_and_body():
                f"     (Propagate (Settings.Default, Values, Std_Dev, \"{names}\", [{lims}], {ev}'Access));",
                f"   function {n}_Propagate (Values, Std_Dev : Real_Array; Correlation : Matrix)",
                "     return Uncertain_Result is",
-               f"     (Propagate (Settings.Default, Values, Std_Dev, Correlation, \"{names}\", [{lims}],"
-               f" {ev}'Access));", ""]
+               f"     (Propagate (Settings.Default, Values, Std_Dev, Correlation, \"{names}\", [{lims}], {ev}'Access));",
+               ""]
     sp += ["end Ricemath_Geotech.Settlement;"]
     bd += ["end Ricemath_Geotech.Settlement;"]
     return "\n".join(sp) + "\n", "\n".join(bd) + "\n"
@@ -109,17 +109,21 @@ def dispatch():
 
 
 def main():
+    """Write the four files, or with --check list the ones that differ from the generator output."""
     sp, bd = spec_and_body()
-    out = {ROOT / "ada/src/ricemath_geotech-settlement.ads": sp, ROOT / "ada/src/ricemath_geotech-settlement.adb": bd}
     dsp, dbd = dispatch()
-    out[ROOT / "ada/tests/src/settlement_dispatch.ads"] = dsp
-    out[ROOT / "ada/tests/src/settlement_dispatch.adb"] = dbd
+    base = ROOT / "ada"
+    out = {
+        base / "src/ricemath_geotech-settlement.ads": sp,
+        base / "src/ricemath_geotech-settlement.adb": bd,
+        base / "tests/src/settlement_dispatch.ads": dsp,
+        base / "tests/src/settlement_dispatch.adb": dbd,
+    }
     if "--check" in sys.argv:
-        for path, text in out.items():
-            if not path.exists() or path.read_text() != text:
-                print(f"gen_ada_settlement: {path} differs from the generator output", file=sys.stderr)
-                return 1
-        return 0
+        stale = [p for p, t in out.items() if not p.exists() or p.read_text() != t]
+        for path in stale:
+            print(f"gen_ada_settlement: {path} differs from the generator output", file=sys.stderr)
+        return 1 if stale else 0
     for path, text in out.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
