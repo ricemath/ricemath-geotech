@@ -225,7 +225,7 @@ def wrapper(spec, base, e, byname):
     if bad:
         L.append("    if (present(bad_index)) bad_index = x_bad + 1_c_size_t")
     L += [f"    call raise(x_status, x_det, '{spec}', stat, errmsg)", f"  end subroutine {spec}"]
-    return L
+    return L, arglist
 
 
 def build_entries(funcs):
@@ -254,7 +254,7 @@ def gen_functions(funcs):
         elif base + "_u" in entries:
             spec = base + "_real"
             generics.setdefault(base, []).append(spec)
-        bodies += wrapper(spec, base, e, byname) + [""]
+        bodies += wrapper(spec, base, e, byname)[0] + [""]
         public.append(spec)
     L = [FIRST, "module ricemath_geotech_functions", "  use, intrinsic :: iso_c_binding",
          "  use ricemath_geotech_capi", "  use ricemath_geotech_core", "  implicit none", "  private"]
@@ -269,6 +269,54 @@ def gen_functions(funcs):
     L += bodies
     L.append("end module ricemath_geotech_functions")
     return "\n".join(L) + "\n"
+
+
+START, END = "<!-- functions -->", "<!-- /functions -->"
+README = ROOT / "fortran" / "README.md"
+
+
+def units_of(name):
+    path = ROOT / "spec" / "functions" / f"{name}.yaml"
+    if path.is_file():
+        m = re.search(r'^units: "?(.*?)"?$', path.read_text(encoding="utf-8"), re.MULTILINE)
+        if m:
+            return m.group(1).replace("|", "/")
+    return "-"
+
+
+def readme_table(funcs):
+    """The list of the functions for the user page, from the C header and spec/functions."""
+    byname, entries = build_entries(funcs)
+    rows = ["| Call | Arguments | Result | Unit |", "| --- | --- | --- | --- |"]
+    for base, e in entries.items():
+        if base.endswith(("_u", "_propagate")) and base[:-2] in entries:
+            continue
+        spec = spec_of(base, entries)
+        args = wrapper(spec, base, e, byname)[1]
+        args = [a for a in args if a not in ("stat", "errmsg")]
+        doc = byname[e["with"] or e["plain"]][3].split(". ")[0].rstrip(".").replace("|", "/")
+        unit = units_of(base.removesuffix("_u").removesuffix("_propagate"))
+        forms = base
+        if base + "_u" in entries:
+            forms += ", " + base + "_u" if False else ""
+        rows.append(f"| `{base}` | {', '.join(args)} | {doc} | {unit} |")
+    return "\n".join(rows)
+
+
+def render_readme(text, funcs):
+    a, b = text.index(START) + len(START), text.index(END)
+    return text[:a] + "\n" + readme_table(funcs) + "\n" + text[b:]
+
+
+def check_readme(text):
+    problems = []
+    if "<!-- user-page -->" not in text:
+        problems.append("the mark <!-- user-page --> is missing")
+    for name in ("example.f90", "example.expected"):
+        body = (ROOT / "fortran" / "example" / name).read_text(encoding="utf-8").rstrip("\n")
+        if body not in text:
+            problems.append(f"the page does not hold fortran/example/{name} word for word")
+    return problems
 
 
 def spec_of(base, entries):
@@ -376,6 +424,17 @@ def main():
         else:
             OUT_DIR.mkdir(parents=True, exist_ok=True)
             path.write_text(body, encoding="utf-8")
+    if README.is_file():
+        old = README.read_text(encoding="utf-8")
+        new = render_readme(old, funcs)
+        if "--check" in sys.argv[1:]:
+            if new != old:
+                bad.append("fortran/README.md")
+            bad += [f"fortran/README.md: {m}" for m in check_readme(old)]
+        else:
+            README.write_text(new, encoding="utf-8")
+    elif "--check" in sys.argv[1:]:
+        bad.append("fortran/README.md is missing")
     if bad:
         sys.exit("gen_fortran: differs from the committed file: " + ", ".join(bad) + " (run tools/gen_fortran.py)")
 
