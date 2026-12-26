@@ -237,8 +237,8 @@ sp = ricemath.geotech.layered_vertical_stress([2; 3], [18000; 19000], 1.5, 4);
 assert(abs(sp.total - (2 * 18000 + 2 * 19000)) < 1e-6 && abs(sp.effective - (sp.total - sp.pore)) < 1e-6);
 ep = ricemath.geotech.equivalent_permeability([1 1], [1e-5 1e-7]);
 assert(ep.along > ep.across && ep.across > 0);
-ws = ricemath.geotech.retaining_wall_stability([100; 50], [0; 20], [1; 1], [0; 1], 2, 0.5, 0, 0);
-assert(abs(ws.vertical - 150) < 1e-9 && abs(ws.horizontal - 20) < 1e-9);
+ws = ricemath.geotech.retaining_wall_stability([2e5; 0], [0; 5e4], [1.5; 0], [0; 1.5], 3, 0.4, 0, 0);
+assert(abs(ws.vertical - 2e5) < 1e-6 && abs(ws.horizontal - 5e4) < 1e-6 && abs(ws.overturning - 4) < 1e-12);
 cc = ricemath.geotech.circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 4);
 assert(isequal(size(cc.weight), [4 1]) && all(cc.width > 0));
 assert(abs(ricemath.geotech.fellenius_slices(cc.weight, cc.width, cc.alpha, cc.u, cc.c, cc.phi) - ...
