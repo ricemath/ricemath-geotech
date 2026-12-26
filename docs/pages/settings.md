@@ -145,6 +145,8 @@ settings file, or rows of key, value and standard deviation. `SETTINGS_DEFAULT()
 `SETTINGS_YAML(settings)` writes the settings as text and `SETTINGS_DESCRIBE(settings)` gives one row for each key.
 The parser is the one of the C library. See excel/README.md.
 
+Go: settings are not yet available in the Go library (`go/`).
+
 ## MATLAB and GNU Octave
 
 The package `ricemath.geotech` (matlab/) has the same settings. `ricemath.geotech.settings_defaults()` gives the

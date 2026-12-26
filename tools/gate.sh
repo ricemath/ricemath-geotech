@@ -54,6 +54,9 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
+python3 tools/gen_go_settings.py --check
+test -z "$(gofmt -l go)"
+(cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race ./...)
 nice -n 10 cargo fmt --all --check
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
 nice -n 10 cargo test --offline --locked -j 2 --workspace
@@ -89,6 +92,16 @@ tsc -p excel/tsconfig.json
 eslint --no-eslintrc -c excel/.eslintrc.json excel/src/node.mjs excel/src/geotech.mjs excel/tests/functions.test.mjs excel/tests/readme.test.mjs
 node --no-warnings excel/tests/functions.test.mjs
 node --no-warnings excel/tests/readme.test.mjs
+
+echo "== Go library: gofmt, vet, golangci-lint, tests with -race"
+for tool in go golangci-lint gofmt; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool" >&2
+        exit 1
+    fi
+done
+test -z "$(gofmt -l go)"
+(cd go && go vet ./... && golangci-lint run -c .golangci.yml ./... && go test -race -count=1 ./...)
 
 echo "== MATLAB / Octave package: build the MEX file, replay the reference data and spec/config_cases.tsv, check the user page"
 for tool in octave-cli mkoctfile; do

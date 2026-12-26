@@ -134,6 +134,8 @@ package of `wasm/js/` (the WebAssembly build of this C library). `tools/gen_exce
 writes `excel/generated/` (the function table, `functions.json` and the manifest). The test
 `excel/tests/functions.test.mjs` reads this header and fails when a function has no Excel function.
 
+The Go library in `go/` is a port, not a binding of the C library; it does not use cgo.
+
 ## MATLAB and GNU Octave package
 
 `matlab/` holds the package `ricemath.geotech`: one MEX file over this library (`matlab/src/ricemath_geotech_mex.c`)

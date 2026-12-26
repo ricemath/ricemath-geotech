@@ -267,6 +267,8 @@ Each function above is an Excel function `RICEMATH.GEOTECH.<NAME IN CAPITALS>` (
 takes a standard deviation for each input and gives value, std_dev and note in one row; `_PROPAGATE` and `_BATCH`
 take ranges. The list with inputs, units and results is in `excel/README.md`.
 
+Go: the soil functions with plain forms are in `go/` (see `go/README.md`).
+
 ## MATLAB and GNU Octave
 
 The package `ricemath.geotech` (matlab/) has the plain, settings, `_u` and `_propagate` forms of the functions whose

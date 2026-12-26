@@ -211,6 +211,8 @@ Batch forms (columns in, `array.array` out): `critical_hydraulic_gradient_batch`
 
 ## Other languages
 
+The Go library is in `go/` (see `go/README.md`).
+
 The same functions, settings and errors are in the package `@ricemath/geotech` for JavaScript
 (`wasm/js/`), in the Excel (Office.js) package `RICEMATH.GEOTECH` (`excel/`) and in the MATLAB / GNU Octave
 package `ricemath.geotech` (`matlab/`).
