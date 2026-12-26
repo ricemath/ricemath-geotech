@@ -78,28 +78,6 @@ func TestInvalidInput(t *testing.T) {
 	}
 }
 
-// TestCoverage reads the C header: every ported name must be in it. It reports the names still open.
-func TestCoverage(t *testing.T) {
-	text, err := os.ReadFile("../capi/include/ricemath_geotech.h")
-	if err != nil {
-		t.Fatal(err)
-	}
-	re := regexp.MustCompile(`rm_geotech_([a-z0-9_]+)\(`)
-	header := map[string]bool{}
-	for _, m := range re.FindAllStringSubmatch(string(text), -1) {
-		header[m[1]] = true
-	}
-	if len(header) == 0 {
-		t.Fatal("no function name found in the C header")
-	}
-	for _, name := range geotech.Names() {
-		if !header[name] {
-			t.Errorf("%s is not in the C header", name)
-		}
-	}
-	t.Logf("header names: %d, ported plain functions: %d", len(header), len(geotech.Names()))
-}
-
 // TestCoverageAgainstHeader reads the C header and checks that every ported name is in it.
 // The header is the list of functions; the names still open are reported, not hidden.
 func TestCoverageAgainstHeader(t *testing.T) {
