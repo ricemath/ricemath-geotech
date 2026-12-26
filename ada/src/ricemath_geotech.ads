@@ -49,7 +49,7 @@ package Ricemath_Geotech is
       Warning_Input : Names.Bounded_String := Names.Null_Bounded_String;
    end record;
 
-   Max_Inputs : constant := 4;
+   Max_Inputs : constant := 8;
    type Gradient_Array is array (1 .. Max_Inputs) of Real;
 
    --  The result of a _u or _propagate call. Gradient has one entry for each input.

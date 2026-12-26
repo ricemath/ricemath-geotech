@@ -32,6 +32,11 @@ package Ricemath_Geotech.Uncertainty is
    function At_Least (X, Lo : Real) return Boolean is (Is_Finite (X) and then X >= Lo);
    function Above (X, Lo : Real) return Boolean is (Is_Finite (X) and then X > Lo);
 
+   function Within (X, Lo, Hi : Real) return Boolean is (Is_Finite (X) and then X >= Lo and then X <= Hi);
+
+   --  A gradient from the first partial derivatives; the others are 0.
+   function To_Gradient (G : Real_Array) return Gradient_Array;
+
    function Fail (Argument : String) return Eval;
    function Done (Value : Real; Grad : Gradient_Array; D_Gw : Real := 0.0) return Eval;
 
