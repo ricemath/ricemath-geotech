@@ -1,6 +1,9 @@
 package geotech
 
-import "math"
+import (
+	"errors"
+	"math"
+)
 
 // This file ports src/wall.rs: earth pressure coefficients, wall forces and the stability of a gravity
 // retaining wall. Units are SI (m, N/m^3, Pa, N per m of wall, rad). No wall function uses a setting. The
@@ -186,20 +189,20 @@ func evalCrack(x []dn) (dn, error) {
 	return x[0].mul(x[0].k(2)).div(x[1].mul(x[2].sqrt())), nil
 }
 
-// RankineCoefficients are the active and passive Rankine coefficients.
-type RankineCoefficients struct{ Ka, Kp float64 }
+// RankinePair is the active and passive Rankine coefficients.
+type RankinePair struct{ Ka, Kp float64 }
 
-// RankineCoefficientsOf gives Ka and Kp for the friction angle phi and the backfill slope beta (rad).
-func RankineCoefficientsOf(phi, beta float64) (RankineCoefficients, error) {
+// RankineCoefficients gives Ka and Kp for the friction angle phi and the backfill slope beta (rad).
+func RankineCoefficients(phi, beta float64) (RankinePair, error) {
 	ka, err := RankineKa(phi, beta)
 	if err != nil {
-		return RankineCoefficients{}, err
+		return RankinePair{}, err
 	}
 	kp, err := RankineKp(phi, beta)
 	if err != nil {
-		return RankineCoefficients{}, err
+		return RankinePair{}, err
 	}
-	return RankineCoefficients{Ka: ka, Kp: kp}, nil
+	return RankinePair{Ka: ka, Kp: kp}, nil
 }
 
 // LateralOutput selects one result of RankineLateralForce for the U and Propagate forms.
@@ -309,7 +312,7 @@ func RankineLateralForce(k, gamma, h, c, surcharge float64, active bool) (Latera
 	arm := func(o LateralOutput) (*float64, error) {
 		a, err := get(o)
 		var e *Error
-		if err != nil && asError(err, &e) && e.Kind == KindOutOfRange && (e.Argument == "surcharge" || e.Argument == "h") {
+		if err != nil && errors.As(err, &e) && e.Kind == KindOutOfRange && (e.Argument == "surcharge" || e.Argument == "h") {
 			if _, errF := get(ForceKept); errF == nil {
 				return nil, nil
 			}
@@ -415,20 +418,20 @@ func passiveK(x []dn) (dn, error) {
 func evalCoulombKa(x []dn) (dn, error) { return activeK([]dn{x[0], x[1], x[2], x[3], x[0].k(0)}) }
 func evalCoulombKp(x []dn) (dn, error) { return passiveK([]dn{x[0], x[1], x[2], x[3], x[0].k(0)}) }
 
-// CoulombCoefficients are the active and passive Coulomb coefficients.
-type CoulombCoefficients struct{ Ka, Kp float64 }
+// CoulombPair is the active and passive Coulomb coefficients.
+type CoulombPair struct{ Ka, Kp float64 }
 
-// CoulombCoefficientsOf gives Ka and Kp for phi, delta, beta and theta (rad).
-func CoulombCoefficientsOf(phi, delta, beta, theta float64) (CoulombCoefficients, error) {
+// CoulombCoefficients gives Ka and Kp for phi, delta, beta and theta (rad).
+func CoulombCoefficients(phi, delta, beta, theta float64) (CoulombPair, error) {
 	ka, err := CoulombKa(phi, delta, beta, theta)
 	if err != nil {
-		return CoulombCoefficients{}, err
+		return CoulombPair{}, err
 	}
 	kp, err := CoulombKp(phi, delta, beta, theta)
 	if err != nil {
-		return CoulombCoefficients{}, err
+		return CoulombPair{}, err
 	}
-	return CoulombCoefficients{Ka: ka, Kp: kp}, nil
+	return CoulombPair{Ka: ka, Kp: kp}, nil
 }
 
 func evalAtRest(x []dn) (dn, error) {
@@ -491,23 +494,13 @@ func evalOverturning(x []dn) (dn, error) {
 }
 
 func evalSliding(x []dn) (dn, error) {
-	for _, ck := range []struct {
-		v    float64
-		arg  string
-		zero bool
-	}{{x[0].v, "vertical", false}, {x[2].v, "adhesion", true}, {x[3].v, "b", false}, {x[4].v, "passive", true}, {x[5].v, "horizontal", false}} {
-		var err error
-		if ck.zero {
-			err = atLeast(ck.v, 0, ck.arg)
-		} else {
-			err = above(ck.v, 0, ck.arg)
-		}
+	// vertical, base friction angle, adhesion (Pa), base width, passive force, horizontal
+	checks := []error{above(x[0].v, 0, "vertical"), within(x[1].v, 0, math.Pi/2, "base_friction"),
+		atLeast(x[2].v, 0, "adhesion"), above(x[3].v, 0, "b"), atLeast(x[4].v, 0, "passive"), above(x[5].v, 0, "horizontal")}
+	for _, err := range checks {
 		if err != nil {
 			return dn{}, err
 		}
-	}
-	if err := within(x[1].v, 0, math.Pi/2, "base_friction"); err != nil {
-		return dn{}, err
 	}
 	t := x[1].sin().div(x[1].cos())
 	return x[0].mul(t).add(x[2].mul(x[3])).add(x[4]).div(x[5]), nil
