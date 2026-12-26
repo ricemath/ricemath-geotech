@@ -2434,14 +2434,13 @@ contains
     real(c_double), intent(in) :: single
     real(c_double), intent(in) :: efficiency
     real(c_double), intent(in) :: block
-    real(c_double), intent(out) :: out(:)
+    real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out), optional :: stat
     character(len=*), intent(out), optional :: errmsg
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    x_n = int(size(out), c_size_t)
     x_status = c_pile_group_capacity(n, single, efficiency, block, out, x_det)
     call raise(x_status, x_det, 'pile_group_capacity_real', stat, errmsg)
   end subroutine pile_group_capacity_real
@@ -2482,14 +2481,13 @@ contains
     implicit none
     real(c_double), intent(in) :: m
     real(c_double), intent(in) :: n
-    real(c_double), intent(out) :: out(:)
+    real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out), optional :: stat
     character(len=*), intent(out), optional :: errmsg
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    x_n = int(size(out), c_size_t)
     x_status = c_magnitude_scaling_factor(m, n, out, x_det)
     call raise(x_status, x_det, 'magnitude_scaling_factor_real', stat, errmsg)
   end subroutine magnitude_scaling_factor_real
@@ -5840,14 +5838,13 @@ contains
     type(measured), intent(in) :: single
     type(measured), intent(in) :: efficiency
     type(measured), intent(in) :: block
-    type(uncertain), intent(out) :: out(:)
+    type(uncertain), intent(out) :: out
     integer(c_int32_t), intent(out), optional :: stat
     character(len=*), intent(out), optional :: errmsg
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    x_n = int(size(out), c_size_t)
     x_status = c_pile_group_capacity_u(n, single, efficiency, block, out, x_det)
     call raise(x_status, x_det, 'pile_group_capacity_measured', stat, errmsg)
   end subroutine pile_group_capacity_measured
@@ -5899,14 +5896,13 @@ contains
     implicit none
     type(measured), intent(in) :: m
     type(measured), intent(in) :: n
-    type(uncertain), intent(out) :: out(:)
+    type(uncertain), intent(out) :: out
     integer(c_int32_t), intent(out), optional :: stat
     character(len=*), intent(out), optional :: errmsg
     integer(c_int32_t) :: x_status
     type(error_detail) :: x_det
     integer(c_size_t) :: x_n
     x_n = 0_c_size_t
-    x_n = int(size(out), c_size_t)
     x_status = c_magnitude_scaling_factor_u(m, n, out, x_det)
     call raise(x_status, x_det, 'magnitude_scaling_factor_measured', stat, errmsg)
   end subroutine magnitude_scaling_factor_measured

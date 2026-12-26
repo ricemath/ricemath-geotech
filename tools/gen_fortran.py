@@ -104,7 +104,7 @@ def gen_capi(consts, structs, funcs):
         L.append(f"  end type {n}")
     L.append("  interface")
     for name, ret, params, _doc in funcs:
-        has_size = any(split_param(p)[1] in ("n", "len") and not split_param(p)[2] for p in params)
+        has_size = any(split_param(p)[1] in ("n", "len") and split_param(p)[0] == "size_t" for p in params)
         decl = cdecl(name, params, has_size)
         L += wrap(f"    function c_{name}(", [d[0] for d in decl], ") &", "    ")
         L.append(f"        bind(C, name=\"{PREFIX}{name}\") result(res)")
@@ -123,7 +123,7 @@ def gen_capi(consts, structs, funcs):
 def wrapper(spec, base, e, byname):
     plain, withn = e["plain"], e["with"]
     params = [split_param(p) for p in byname[withn or plain][2]]
-    has_size = any(_n in ("n", "len") and not pt for t, _n, pt, _c in params)
+    has_size = any(_n in ("n", "len") and t == "size_t" for t, _n, pt, _c in params)
     is_prop = base.endswith("_propagate")
     args, decls, pre, call_args = [], [], [], []
     arrays_in, out_arrays, bad = [], [], False
@@ -293,7 +293,7 @@ def gen_test_table(structs, funcs):
             rows.append((base, n_in, call))
         # invalid: NaN in each double, no such key, one element arrays
         decl, args = [], []
-        has_size = any(q[1] in ("n", "len") and not q[2] for q in params)
+        has_size = any(q[1] in ("n", "len") and q[0] == "size_t" for q in params)
         nm = 1
         if base.endswith("_propagate"):
             sib = base[:-10] + "_u"
@@ -319,9 +319,9 @@ def gen_test_table(structs, funcs):
                 args.append("out")
             elif pt and t == "double":
                 if base.endswith("_propagate") and name == "values":
-                    args.append("[" + ", ".join(["nan()"] * nm) + "]")
+                    args.append(f"spread(nan(), 1, {nm})")
                 elif base.endswith("_propagate"):
-                    args.append("[" + ", ".join(["0.0_c_double"] * nm) + "]")
+                    args.append(f"spread(0.0_c_double, 1, {nm})")
                 else:
                     args.append("[nan()]")
             elif pt:

@@ -551,9 +551,9 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call terzaghi_bearing_capacity_propagate(values=[nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
-        shape=0_c_int32_t, local_shear=0_c_int32_t, out=out, stat=st)
+      call terzaghi_bearing_capacity_propagate(values=spread(nan(), 1, 5), &
+        std_devs=spread(0.0_c_double, 1, 5), shape=0_c_int32_t, local_shear=0_c_int32_t, out=out, &
+        stat=st)
       call expect_error('terzaghi_bearing_capacity_propagate', st, nfail)
     end block
     block
@@ -1015,7 +1015,7 @@ contains
     end block
     block
       integer(c_int32_t) :: st
-      real(c_double) :: out(1)
+      real(c_double) :: out
       call pile_group_capacity_real(n=nan(), single=nan(), efficiency=nan(), block=nan(), out=out, &
         stat=st)
       call expect_error('pile_group_capacity_real', st, nfail)
@@ -1029,7 +1029,7 @@ contains
     end block
     block
       integer(c_int32_t) :: st
-      real(c_double) :: out(1)
+      real(c_double) :: out
       call magnitude_scaling_factor_real(m=nan(), n=nan(), out=out, stat=st)
       call expect_error('magnitude_scaling_factor_real', st, nfail)
     end block
@@ -1049,8 +1049,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call void_ratio_from_porosity_propagate(values=[nan()], std_devs=[0.0_c_double], out=out, &
-        stat=st)
+      call void_ratio_from_porosity_propagate(values=spread(nan(), 1, 1), &
+        std_devs=spread(0.0_c_double, 1, 1), out=out, stat=st)
       call expect_error('void_ratio_from_porosity_propagate', st, nfail)
     end block
     block
@@ -1063,8 +1063,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call porosity_from_void_ratio_propagate(values=[nan()], std_devs=[0.0_c_double], out=out, &
-        stat=st)
+      call porosity_from_void_ratio_propagate(values=spread(nan(), 1, 1), &
+        std_devs=spread(0.0_c_double, 1, 1), out=out, stat=st)
       call expect_error('porosity_from_void_ratio_propagate', st, nfail)
     end block
     block
@@ -1077,8 +1077,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call void_ratio_from_volumes_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call void_ratio_from_volumes_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('void_ratio_from_volumes_propagate', st, nfail)
     end block
     block
@@ -1091,8 +1091,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call porosity_from_volumes_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call porosity_from_volumes_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('porosity_from_volumes_propagate', st, nfail)
     end block
     block
@@ -1105,8 +1105,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call degree_of_saturation_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call degree_of_saturation_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('degree_of_saturation_propagate', st, nfail)
     end block
     block
@@ -1119,7 +1119,7 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call water_content_propagate(values=[nan(), nan()], std_devs=[0.0_c_double, 0.0_c_double], &
+      call water_content_propagate(values=spread(nan(), 1, 2), std_devs=spread(0.0_c_double, 1, 2), &
         out=out, stat=st)
       call expect_error('water_content_propagate', st, nfail)
     end block
@@ -1134,8 +1134,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call saturation_from_water_content_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call saturation_from_water_content_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('saturation_from_water_content_propagate', st, nfail)
     end block
     block
@@ -1148,8 +1148,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call relative_density_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call relative_density_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('relative_density_propagate', st, nfail)
     end block
     block
@@ -1162,8 +1162,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call effective_vertical_stress_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call effective_vertical_stress_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('effective_vertical_stress_propagate', st, nfail)
     end block
     block
@@ -1176,8 +1176,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call darcy_velocity_propagate(values=[nan(), nan()], std_devs=[0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call darcy_velocity_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('darcy_velocity_propagate', st, nfail)
     end block
     block
@@ -1191,8 +1191,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call darcy_flow_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call darcy_flow_propagate(values=spread(nan(), 1, 3), std_devs=spread(0.0_c_double, 1, 3), &
+        out=out, stat=st)
       call expect_error('darcy_flow_propagate', st, nfail)
     end block
     block
@@ -1206,8 +1206,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call seepage_velocity_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call seepage_velocity_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('seepage_velocity_propagate', st, nfail)
     end block
     block
@@ -1220,8 +1220,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call critical_hydraulic_gradient_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call critical_hydraulic_gradient_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('critical_hydraulic_gradient_propagate', st, nfail)
     end block
     block
@@ -1234,8 +1234,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call exit_gradient_safety_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call exit_gradient_safety_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('exit_gradient_safety_propagate', st, nfail)
     end block
     block
@@ -1249,8 +1249,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call mohr_coulomb_shear_strength_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call mohr_coulomb_shear_strength_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('mohr_coulomb_shear_strength_propagate', st, nfail)
     end block
     block
@@ -1264,8 +1264,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call mohr_coulomb_safety_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call mohr_coulomb_safety_propagate(values=spread(nan(), 1, 4), &
+        std_devs=spread(0.0_c_double, 1, 4), out=out, stat=st)
       call expect_error('mohr_coulomb_safety_propagate', st, nfail)
     end block
     block
@@ -1278,7 +1278,7 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call rankine_ka_propagate(values=[nan(), nan()], std_devs=[0.0_c_double, 0.0_c_double], &
+      call rankine_ka_propagate(values=spread(nan(), 1, 2), std_devs=spread(0.0_c_double, 1, 2), &
         out=out, stat=st)
       call expect_error('rankine_ka_propagate', st, nfail)
     end block
@@ -1292,7 +1292,7 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call rankine_kp_propagate(values=[nan(), nan()], std_devs=[0.0_c_double, 0.0_c_double], &
+      call rankine_kp_propagate(values=spread(nan(), 1, 2), std_devs=spread(0.0_c_double, 1, 2), &
         out=out, stat=st)
       call expect_error('rankine_kp_propagate', st, nfail)
     end block
@@ -1306,8 +1306,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call rankine_tension_crack_depth_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call rankine_tension_crack_depth_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('rankine_tension_crack_depth_propagate', st, nfail)
     end block
     block
@@ -1321,8 +1321,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call coulomb_ka_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call coulomb_ka_propagate(values=spread(nan(), 1, 4), std_devs=spread(0.0_c_double, 1, 4), &
+        out=out, stat=st)
       call expect_error('coulomb_ka_propagate', st, nfail)
     end block
     block
@@ -1336,8 +1336,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call coulomb_kp_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call coulomb_kp_propagate(values=spread(nan(), 1, 4), std_devs=spread(0.0_c_double, 1, 4), &
+        out=out, stat=st)
       call expect_error('coulomb_kp_propagate', st, nfail)
     end block
     block
@@ -1350,8 +1350,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call at_rest_coefficient_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call at_rest_coefficient_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('at_rest_coefficient_propagate', st, nfail)
     end block
     block
@@ -1366,9 +1366,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call mononobe_okabe_ka_propagate(values=[nan(), nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call mononobe_okabe_ka_propagate(values=spread(nan(), 1, 6), &
+        std_devs=spread(0.0_c_double, 1, 6), out=out, stat=st)
       call expect_error('mononobe_okabe_ka_propagate', st, nfail)
     end block
     block
@@ -1383,9 +1382,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call mononobe_okabe_kp_propagate(values=[nan(), nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call mononobe_okabe_kp_propagate(values=spread(nan(), 1, 6), &
+        std_devs=spread(0.0_c_double, 1, 6), out=out, stat=st)
       call expect_error('mononobe_okabe_kp_propagate', st, nfail)
     end block
     block
@@ -1401,10 +1399,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call mononobe_okabe_force_propagate( &
-        values=[nan(), nan(), nan(), nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call mononobe_okabe_force_propagate(values=spread(nan(), 1, 8), &
+        std_devs=spread(0.0_c_double, 1, 8), out=out, stat=st)
       call expect_error('mononobe_okabe_force_propagate', st, nfail)
     end block
     block
@@ -1417,8 +1413,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call overturning_safety_factor_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call overturning_safety_factor_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('overturning_safety_factor_propagate', st, nfail)
     end block
     block
@@ -1433,9 +1429,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call sliding_safety_factor_propagate(values=[nan(), nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call sliding_safety_factor_propagate(values=spread(nan(), 1, 6), &
+        std_devs=spread(0.0_c_double, 1, 6), out=out, stat=st)
       call expect_error('sliding_safety_factor_propagate', st, nfail)
     end block
     block
@@ -1450,8 +1445,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call eccentricity_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call eccentricity_propagate(values=spread(nan(), 1, 4), std_devs=spread(0.0_c_double, 1, 4), &
+        out=out, stat=st)
       call expect_error('eccentricity_propagate', st, nfail)
     end block
     block
@@ -1464,8 +1459,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call base_pressure_max_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call base_pressure_max_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('base_pressure_max_propagate', st, nfail)
     end block
     block
@@ -1478,8 +1473,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call base_pressure_min_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call base_pressure_min_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('base_pressure_min_propagate', st, nfail)
     end block
     block
@@ -1492,8 +1487,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call point_load_stress_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call point_load_stress_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('point_load_stress_propagate', st, nfail)
     end block
     block
@@ -1506,8 +1501,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call line_load_stress_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call line_load_stress_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('line_load_stress_propagate', st, nfail)
     end block
     block
@@ -1521,8 +1516,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call strip_load_stress_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call strip_load_stress_propagate(values=spread(nan(), 1, 4), &
+        std_devs=spread(0.0_c_double, 1, 4), out=out, stat=st)
       call expect_error('strip_load_stress_propagate', st, nfail)
     end block
     block
@@ -1535,8 +1530,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call circular_load_stress_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call circular_load_stress_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('circular_load_stress_propagate', st, nfail)
     end block
     block
@@ -1550,8 +1545,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call circular_load_stress_at_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call circular_load_stress_at_propagate(values=spread(nan(), 1, 4), &
+        std_devs=spread(0.0_c_double, 1, 4), out=out, stat=st)
       call expect_error('circular_load_stress_at_propagate', st, nfail)
     end block
     block
@@ -1565,8 +1560,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call rectangular_corner_stress_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call rectangular_corner_stress_propagate(values=spread(nan(), 1, 4), &
+        std_devs=spread(0.0_c_double, 1, 4), out=out, stat=st)
       call expect_error('rectangular_corner_stress_propagate', st, nfail)
     end block
     block
@@ -1581,9 +1576,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call rectangular_load_stress_propagate(values=[nan(), nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call rectangular_load_stress_propagate(values=spread(nan(), 1, 6), &
+        std_devs=spread(0.0_c_double, 1, 6), out=out, stat=st)
       call expect_error('rectangular_load_stress_propagate', st, nfail)
     end block
     block
@@ -1598,10 +1592,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call primary_consolidation_settlement_propagate( &
-        values=[nan(), nan(), nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call primary_consolidation_settlement_propagate(values=spread(nan(), 1, 7), &
+        std_devs=spread(0.0_c_double, 1, 7), out=out, stat=st)
       call expect_error('primary_consolidation_settlement_propagate', st, nfail)
     end block
     block
@@ -1614,8 +1606,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call consolidation_time_factor_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call consolidation_time_factor_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('consolidation_time_factor_propagate', st, nfail)
     end block
     block
@@ -1627,8 +1619,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call degree_of_consolidation_propagate(values=[nan()], std_devs=[0.0_c_double], out=out, &
-        stat=st)
+      call degree_of_consolidation_propagate(values=spread(nan(), 1, 1), &
+        std_devs=spread(0.0_c_double, 1, 1), out=out, stat=st)
       call expect_error('degree_of_consolidation_propagate', st, nfail)
     end block
     block
@@ -1640,8 +1632,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call time_factor_from_degree_propagate(values=[nan()], std_devs=[0.0_c_double], out=out, &
-        stat=st)
+      call time_factor_from_degree_propagate(values=spread(nan(), 1, 1), &
+        std_devs=spread(0.0_c_double, 1, 1), out=out, stat=st)
       call expect_error('time_factor_from_degree_propagate', st, nfail)
     end block
     block
@@ -1654,8 +1646,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call degree_of_consolidation_at_depth_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call degree_of_consolidation_at_depth_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('degree_of_consolidation_at_depth_propagate', st, nfail)
     end block
     block
@@ -1667,8 +1659,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call degree_of_consolidation_hand_propagate(values=[nan()], std_devs=[0.0_c_double], out=out, &
-        stat=st)
+      call degree_of_consolidation_hand_propagate(values=spread(nan(), 1, 1), &
+        std_devs=spread(0.0_c_double, 1, 1), out=out, stat=st)
       call expect_error('degree_of_consolidation_hand_propagate', st, nfail)
     end block
     block
@@ -1682,9 +1674,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call immediate_elastic_settlement_propagate(values=[nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, &
-        stat=st)
+      call immediate_elastic_settlement_propagate(values=spread(nan(), 1, 5), &
+        std_devs=spread(0.0_c_double, 1, 5), out=out, stat=st)
       call expect_error('immediate_elastic_settlement_propagate', st, nfail)
     end block
     block
@@ -1697,8 +1688,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call corner_influence_factor_propagate(values=[nan()], std_devs=[0.0_c_double], out=out, &
-        stat=st)
+      call corner_influence_factor_propagate(values=spread(nan(), 1, 1), &
+        std_devs=spread(0.0_c_double, 1, 1), out=out, stat=st)
       call expect_error('corner_influence_factor_propagate', st, nfail)
     end block
     block
@@ -1711,8 +1702,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call centre_influence_factor_propagate(values=[nan()], std_devs=[0.0_c_double], out=out, &
-        stat=st)
+      call centre_influence_factor_propagate(values=spread(nan(), 1, 1), &
+        std_devs=spread(0.0_c_double, 1, 1), out=out, stat=st)
       call expect_error('centre_influence_factor_propagate', st, nfail)
     end block
     block
@@ -1726,9 +1717,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call secondary_compression_settlement_propagate(values=[nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, &
-        stat=st)
+      call secondary_compression_settlement_propagate(values=spread(nan(), 1, 5), &
+        std_devs=spread(0.0_c_double, 1, 5), out=out, stat=st)
       call expect_error('secondary_compression_settlement_propagate', st, nfail)
     end block
     block
@@ -1742,9 +1732,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call infinite_slope_safety_propagate(values=[nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, &
-        stat=st)
+      call infinite_slope_safety_propagate(values=spread(nan(), 1, 5), &
+        std_devs=spread(0.0_c_double, 1, 5), out=out, stat=st)
       call expect_error('infinite_slope_safety_propagate', st, nfail)
     end block
     block
@@ -1760,10 +1749,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call infinite_slope_safety_water_propagate( &
-        values=[nan(), nan(), nan(), nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call infinite_slope_safety_water_propagate(values=spread(nan(), 1, 8), &
+        std_devs=spread(0.0_c_double, 1, 8), out=out, stat=st)
       call expect_error('infinite_slope_safety_water_propagate', st, nfail)
     end block
     block
@@ -1777,8 +1764,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call pile_alpha_side_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call pile_alpha_side_propagate(values=spread(nan(), 1, 4), &
+        std_devs=spread(0.0_c_double, 1, 4), out=out, stat=st)
       call expect_error('pile_alpha_side_propagate', st, nfail)
     end block
     block
@@ -1791,7 +1778,7 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call pile_beta_propagate(values=[nan(), nan()], std_devs=[0.0_c_double, 0.0_c_double], &
+      call pile_beta_propagate(values=spread(nan(), 1, 2), std_devs=spread(0.0_c_double, 1, 2), &
         out=out, stat=st)
       call expect_error('pile_beta_propagate', st, nfail)
     end block
@@ -1806,8 +1793,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call pile_beta_side_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call pile_beta_side_propagate(values=spread(nan(), 1, 4), &
+        std_devs=spread(0.0_c_double, 1, 4), out=out, stat=st)
       call expect_error('pile_beta_side_propagate', st, nfail)
     end block
     block
@@ -1821,9 +1808,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call pile_tip_propagate(values=[nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, &
-        stat=st)
+      call pile_tip_propagate(values=spread(nan(), 1, 5), std_devs=spread(0.0_c_double, 1, 5), &
+        out=out, stat=st)
       call expect_error('pile_tip_propagate', st, nfail)
     end block
     block
@@ -1836,8 +1822,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call pile_allowable_load_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call pile_allowable_load_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('pile_allowable_load_propagate', st, nfail)
     end block
     block
@@ -1851,8 +1837,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call pile_alpha_transition_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call pile_alpha_transition_propagate(values=spread(nan(), 1, 4), &
+        std_devs=spread(0.0_c_double, 1, 4), out=out, stat=st)
       call expect_error('pile_alpha_transition_propagate', st, nfail)
     end block
     block
@@ -1867,14 +1853,13 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call pile_block_capacity_propagate(values=[nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, &
-        stat=st)
+      call pile_block_capacity_propagate(values=spread(nan(), 1, 5), &
+        std_devs=spread(0.0_c_double, 1, 5), out=out, stat=st)
       call expect_error('pile_block_capacity_propagate', st, nfail)
     end block
     block
       integer(c_int32_t) :: st
-      type(uncertain) :: out(1)
+      type(uncertain) :: out
       call pile_group_capacity_measured(n=measured(nan(), 0.0_c_double), &
         single=measured(nan(), 0.0_c_double), efficiency=measured(nan(), 0.0_c_double), &
         block=measured(nan(), 0.0_c_double), out=out, stat=st)
@@ -1883,13 +1868,13 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call pile_group_capacity_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call pile_group_capacity_propagate(values=spread(nan(), 1, 4), &
+        std_devs=spread(0.0_c_double, 1, 4), out=out, stat=st)
       call expect_error('pile_group_capacity_propagate', st, nfail)
     end block
     block
       integer(c_int32_t) :: st
-      type(uncertain) :: out(1)
+      type(uncertain) :: out
       call magnitude_scaling_factor_measured(m=measured(nan(), 0.0_c_double), &
         n=measured(nan(), 0.0_c_double), out=out, stat=st)
       call expect_error('magnitude_scaling_factor_measured', st, nfail)
@@ -1897,8 +1882,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call magnitude_scaling_factor_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call magnitude_scaling_factor_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('magnitude_scaling_factor_propagate', st, nfail)
     end block
     block
@@ -1911,8 +1896,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call liquefaction_safety_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call liquefaction_safety_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('liquefaction_safety_propagate', st, nfail)
     end block
     block
@@ -1928,10 +1913,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call meyerhof_bearing_capacity_propagate( &
-        values=[nan(), nan(), nan(), nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call meyerhof_bearing_capacity_propagate(values=spread(nan(), 1, 8), &
+        std_devs=spread(0.0_c_double, 1, 8), out=out, stat=st)
       call expect_error('meyerhof_bearing_capacity_propagate', st, nfail)
     end block
     block
@@ -1949,10 +1932,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call hansen_bearing_capacity_propagate( &
-        values=[nan(), nan(), nan(), nan(), nan(), nan(), nan(), nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call hansen_bearing_capacity_propagate(values=spread(nan(), 1, 12), &
+        std_devs=spread(0.0_c_double, 1, 12), out=out, stat=st)
       call expect_error('hansen_bearing_capacity_propagate', st, nfail)
     end block
     block
@@ -1969,10 +1950,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call general_bearing_capacity_propagate( &
-        values=[nan(), nan(), nan(), nan(), nan(), nan(), nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call general_bearing_capacity_propagate(values=spread(nan(), 1, 10), &
+        std_devs=spread(0.0_c_double, 1, 10), out=out, stat=st)
       call expect_error('general_bearing_capacity_propagate', st, nfail)
     end block
     block
@@ -1985,8 +1964,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call gross_factor_of_safety_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call gross_factor_of_safety_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('gross_factor_of_safety_propagate', st, nfail)
     end block
     block
@@ -1999,8 +1978,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call net_factor_of_safety_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call net_factor_of_safety_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('net_factor_of_safety_propagate', st, nfail)
     end block
     block
@@ -2013,8 +1992,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call unit_weight_dry_propagate(values=[nan(), nan()], std_devs=[0.0_c_double, 0.0_c_double], &
-        out=out, stat=st)
+      call unit_weight_dry_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('unit_weight_dry_propagate', st, nfail)
     end block
     block
@@ -2028,8 +2007,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call unit_weight_moist_propagate(values=[nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call unit_weight_moist_propagate(values=spread(nan(), 1, 3), &
+        std_devs=spread(0.0_c_double, 1, 3), out=out, stat=st)
       call expect_error('unit_weight_moist_propagate', st, nfail)
     end block
     block
@@ -2042,8 +2021,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call unit_weight_saturated_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call unit_weight_saturated_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('unit_weight_saturated_propagate', st, nfail)
     end block
     block
@@ -2056,8 +2035,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call unit_weight_buoyant_propagate(values=[nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call unit_weight_buoyant_propagate(values=spread(nan(), 1, 2), &
+        std_devs=spread(0.0_c_double, 1, 2), out=out, stat=st)
       call expect_error('unit_weight_buoyant_propagate', st, nfail)
     end block
     block
@@ -2071,8 +2050,8 @@ contains
     block
       integer(c_int32_t) :: st
       type(uncertain) :: out
-      call cyclic_stress_ratio_propagate(values=[nan(), nan(), nan(), nan()], &
-        std_devs=[0.0_c_double, 0.0_c_double, 0.0_c_double, 0.0_c_double], out=out, stat=st)
+      call cyclic_stress_ratio_propagate(values=spread(nan(), 1, 4), &
+        std_devs=spread(0.0_c_double, 1, 4), out=out, stat=st)
       call expect_error('cyclic_stress_ratio_propagate', st, nfail)
     end block
   end subroutine run_invalid
