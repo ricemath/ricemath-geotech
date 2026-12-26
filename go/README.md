@@ -1,7 +1,7 @@
 <!-- user-page -->
 # ricemath-geotech for Go
 
-This library is not complete. The Go port has the soil, wall and settlement functions, the settings and the uncertain numbers listed below. The modules bearing, slope, pile and liquefaction are not yet available.
+This library has the soil, bearing, wall and settlement functions, the settings and the uncertain numbers listed below. The modules slope, pile and liquefaction are not yet available.
 
 ## Install
 
@@ -109,6 +109,22 @@ All units are SI: lengths in m, loads in N, pressures in Pa, times in s. Each fu
 
 `PrimaryConsolidationSettlementU` and `DegreeOfConsolidationHandU` give the note `near_limit` when the formula changes within two standard deviations. A result whose derivative is not finite, or whose formula changes by a large step there, gives `geotech.ErrUnavailable`.
 
+## Bearing capacity functions
+
+Pressures are in Pa, unit weights in N/m^3, lengths in m and angles in radians (0 up to, not including, pi/2).
+Each bearing capacity function gives a `Bearing`: `QUlt`, the three terms `TermC`, `TermQ` and `TermG`, the factors
+`Nc`, `Nq` and `Ng`, and the products `Pc`, `Pq` and `Pg` of the shape, depth, inclination, base and ground factors.
+
+- `TerzaghiBearingCapacity(c, q, gamma, b, phi, shape, localShear)`: Terzaghi (1943). `shape` is `TerzaghiContinuous`, `TerzaghiSquare` or `TerzaghiCircular`; `localShear` uses the setting `local_shear_fraction`. `TerzaghiBearingCapacityWith(settings, ...)` takes the settings and `TerzaghiBearingCapacityTable(settings, table, ...)` a set of Table 5-2 (`UfcTable52Default()` or `UfcTable52ByKey(key)`).
+- `MeyerhofBearingCapacity(c, q, gamma, b, l, df, phi, theta)`: Meyerhof (1963); `0 < b <= l`; `theta` is the load inclination and is at most `phi`.
+- `HansenBearingCapacity(c, q, gamma, b, l, df, phi, v, h, ca, eta, beta)`: Brinch Hansen (1970); `v` and `h` are loads in N, `ca` is the base adhesion in Pa, `eta` is the base tilt and `beta` the ground slope. Give `math.Inf(1)` as `l` for a strip.
+- `GeneralBearingCapacity(c, q, gamma, b, nc, nq, ng, pc, pq, pg)`: q_ult = c Nc Pc + q Nq Pq + 0.5 gamma B Ng Pg for a method that is not in the library.
+- `GroundwaterBearingCorrection(gamma, gammaSat, df, b, dw)` and `GroundwaterBearingCorrectionWith(settings, ...)`: the surcharge (`Surcharge`, Pa) and the unit weight for the width term (`Weight`, N/m^3) for a water table at depth `dw`.
+- `EffectiveFootingOf(b, l, eB, eL)`: effective width `B - 2 eB` and length `L - 2 eL` in m.
+- `GrossFactorOfSafety(qUlt, qApplied)`: `qUlt / qApplied`.
+- `NetFactorOfSafety(qUlt, qApplied, q0)`: `(qUlt - q0) / (qApplied - q0)`.
+- Uncertain forms: `TerzaghiBearingCapacityU(settings, c, q, gamma, b, phi, shape, localShear)`, `MeyerhofBearingCapacityU`, `HansenBearingCapacityU`, `GeneralBearingCapacityU`, `GroundwaterBearingCorrectionU(settings, ...)`, `EffectiveFootingU`, `GrossFactorOfSafetyU` and `NetFactorOfSafetyU` take a `Measured` for each input. The `Propagate` forms (`TerzaghiBearingCapacityPropagate(settings, values, stdDevs, corr, shape, localShear)`, `MeyerhofBearingCapacityPropagate`, `HansenBearingCapacityPropagate`, `GeneralBearingCapacityPropagate`, `GroundwaterBearingCorrectionPropagate(settings, ...)`, `EffectiveFootingPropagate`, `GrossFactorOfSafetyPropagate` and `NetFactorOfSafetyPropagate`) take slices and give the gradient. `TerzaghiBearingCapacityU` gives the note `outside_calibration` for a friction angle outside Table 5-2.
+
 ## Uncertain forms
 
 Each soil function with plain number inputs has a `U` form and a `Propagate` form, with the same names in PascalCase:
@@ -152,8 +168,8 @@ The format of the text is in the page `docs/pages/settings.md`. The default sett
 
 ## Not in Go
 
-- The array calls (`_batch`): not in Go: use a loop. This is also so for the settlement functions.
-- The modules bearing, slope, pile and liquefaction.
+- The array calls (`_batch`): not in Go, use a loop. This is also so for the settlement and bearing functions.
+- The modules slope, pile and liquefaction.
 
 ## Release notes
 
@@ -161,3 +177,4 @@ The format of the text is in the page `docs/pages/settings.md`. The default sett
 - The wall functions with the plain, `U` and `Propagate` forms.
 - The `With`, `U` and `Propagate` forms of the soil functions, the settings, config text and the uncertain numbers.
 - The settlement module: seventeen functions with the plain, `U` and `Propagate` forms.
+- The bearing capacity functions with their `With`, `U` and `Propagate` forms.

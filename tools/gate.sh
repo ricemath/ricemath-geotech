@@ -61,6 +61,7 @@ EOF
 python3 tools/gen_go_settings.py --check
 python3 tools/gen_go_soil_forms.py --check
 python3 tools/gen_go_settlement_forms.py --check
+python3 tools/gen_go_bearing_table.py --check
 python3 tools/gen_go_wall_forms.py --check
 test -z "$(gofmt -l go)"
 (cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race ./...)
