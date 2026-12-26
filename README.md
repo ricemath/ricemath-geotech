@@ -40,3 +40,5 @@ MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
 
 Go: see `go/README.md` (the Go library has the soil, bearing and wall functions, the settings and the uncertain forms; the modules settlement, slope, pile and liquefaction are not in it yet).
+
+Ada: see `ada/README.md` (an Ada 2022 port; it has the soil functions so far).

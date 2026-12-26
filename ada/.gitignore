@@ -1,0 +1,11 @@
+obj/
+bin/
+lib/
+alire/
+config/
+tests/obj/
+tests/bin/
+*.ali
+*.o
+example/obj/
+example/bin/
