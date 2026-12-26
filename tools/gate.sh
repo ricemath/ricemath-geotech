@@ -10,6 +10,7 @@ python3 -I tools/check_exact_numbers.py
 python3 -I tools/check_spec_functions.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python.py --check
+python3 -I tools/gen_matlab.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
@@ -81,6 +82,16 @@ node wasm/js/tests/readme.test.mjs
 echo "== R package ricemathgeotech: generated files, install into a temporary library, testthat"
 python3 tools/gen_r.py --check
 sh tools/r_gate.sh
+echo "== MATLAB / Octave package: build the MEX file, replay the reference data and spec/config_cases.tsv, check the user page"
+for tool in octave-cli mkoctfile; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "gate: missing tool: $tool (GNU Octave)" >&2
+        exit 1
+    fi
+done
+sh matlab/build.sh "$smoke_dir/matlab"
+octave-cli --no-gui matlab/tests/run_tests.m "$smoke_dir/matlab"
+octave-cli --no-gui matlab/tests/readme_check.m "$smoke_dir/matlab"
 echo "== microcontroller: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
