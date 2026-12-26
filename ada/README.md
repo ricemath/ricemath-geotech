@@ -1,7 +1,11 @@
 <!-- user-page -->
 # ricemath_geotech for Ada
 
+<<<<<<< HEAD
 Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. The Ada library has the modules `soil` (phase relations, effective stress, seepage and shear strength) and `wall` (earth pressure and retaining walls), the settings record and the types for uncertain numbers. The other modules are not in Ada yet.
+=======
+Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. At present the Ada library has the modules `soil` (phase relations, effective stress, seepage and shear strength) and `settlement` (stress under loads, consolidation and settlement), the settings record and the types for uncertain numbers. The other modules are open and are added in later releases.
+>>>>>>> origin/dev-001
 
 ## Install
 
@@ -49,7 +53,7 @@ A function gives a `Result` with `Status`, `Argument` and `Value`. `Status` is `
 
 ## How to give an uncertainty
 
-A `Measured` is a value and a standard deviation: `(2.7, 0.05)`; `Exact (2.7)` has standard deviation 0. The `_U` form takes one `Measured` for each input and gives an `Uncertain_Result` with `Output.Value`, `Output.Std_Dev` and `Output.Warning` (`Near_Limit` when the value plus or minus 2 standard deviations leaves the range of an input). The `_Propagate` form takes `Values` and `Std_Dev` arrays, with a `Correlation` matrix when the inputs are correlated, and gives the gradient in `Gradient`. A negative standard deviation gives `Bad_Std_Dev`; a matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite gives `Bad_Correlation`.
+A `Measured` is a value and a standard deviation: `(2.7, 0.05)`; `Exact (2.7)` has standard deviation 0. The `_U` form takes one `Measured` for each input and gives an `Uncertain_Result` with `Output.Value`, `Output.Std_Dev` and `Output.Warning` (`Near_Limit` when the value plus or minus 2 standard deviations leaves the range of an input). The `_Propagate` form takes `Values` and `Std_Dev` arrays, with a `Correlation` matrix when the inputs are correlated, and gives the gradient in `Gradient`. A negative standard deviation gives `Bad_Std_Dev`; a standard deviation that cannot be given (an infinite derivative, or an input within two standard deviations of a step in the formula) gives `Unavailable`; a matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite gives `Bad_Correlation`.
 
 ## Settings
 
@@ -111,7 +115,34 @@ Module `Ricemath_Geotech.Wall`. Units are SI: m, N/m^3, Pa, N per m of wall, N m
 
 Not in Ada: use a loop (the array calls, `_batch`).
 
+## Settlement functions
+
+Module `Ricemath_Geotech.Settlement`. Units are SI: m, s, Pa; no function uses a setting, so no function has a `_With` form. Each function has the plain call, `_U` and `_Propagate` (with an optional `Correlation` matrix). The array calls (`_batch`) are not in Ada: use a loop.
+
+| Function | Inputs | Result |
+|---|---|---|
+| `Point_Load_Stress` | load, horizontal distance r, depth z (m) | Boussinesq vertical stress under a point load, Pa |
+| `Line_Load_Stress` | load per metre, horizontal distance x, depth z | stress under a line load, Pa |
+| `Strip_Load_Stress` | q (Pa), x from the centre line, depth z, width b (m) | stress under a strip load, Pa |
+| `Circular_Load_Stress` | q (Pa), depth z, radius a (m) | stress under the centre of a circle, Pa |
+| `Circular_Load_Stress_At` | q (Pa), depth z, distance r from the centre, radius a (m) | stress at the distance r, Pa (an integral over the angle) |
+| `Rectangular_Corner_Stress` | q (Pa), b, l, depth z (m) | stress under the corner of a rectangle, Pa |
+| `Rectangular_Load_Stress` | q (Pa), b, l, point x, y, depth z (m) | stress under any point, by four signed corners, Pa |
+| `Primary_Consolidation_Settlement` | h, e0, cc, cr, sigma0, d_sigma (Pa), pc (Pa) | primary settlement, m (`pc` below `sigma0` is an error) |
+| `Consolidation_Time_Factor` | cv (m^2/s), t (s), drainage path h_dr (m) | T = cv t / h_dr^2 |
+| `Degree_Of_Consolidation` | time factor Tv | average degree of consolidation U (0 to 1) |
+| `Time_Factor_From_Degree` | U (0 up to, not including, 1) | the time factor Tv |
+| `Degree_Of_Consolidation_At_Depth` | z/H (0 to 2), Tv | degree of consolidation at a depth |
+| `Degree_Of_Consolidation_Hand` | Tv | the two short hand forms of U |
+| `Immediate_Elastic_Settlement` | q (Pa), b (m), Es (Pa), Poisson ratio nu (0 to 0.5), influence factor | q b (1 - nu^2) I / Es, m |
+| `Corner_Influence_Factor` | l/b | influence factor of a flexible rectangle (corner) |
+| `Centre_Influence_Factor` | l/b | influence factor of a flexible rectangle (centre) |
+| `Secondary_Compression_Settlement` | c_alpha, e_p, h (m), t1, t2 (s) | Ca h/(1 + ep) log10(t2/t1), m |
+
+Not in Ada: use a loop (the array calls `_batch` of these functions).
+
 ## Release notes
 
 - 0.1.0: first Ada release: module `soil`, the settings record, the types and propagation of uncertain numbers.
 - Module `wall`: the earth pressure coefficients, the lateral force and the stability of a gravity wall.
+- Module `settlement`: the plain, `_U` and `_Propagate` forms of all its functions.

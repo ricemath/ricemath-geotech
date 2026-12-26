@@ -4,6 +4,7 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
 with Coverage_Tests;
+with Settlement_Tests;
 with Soil_Tests;
 with Wall_Tests;
 
@@ -16,6 +17,7 @@ procedure Tests is
    begin
       S.Add_Test (new Soil_Tests.Test);
       S.Add_Test (new Wall_Tests.Test);
+      S.Add_Test (new Settlement_Tests.Test);
       S.Add_Test (new Coverage_Tests.Test);
       return S;
    end Suite;
