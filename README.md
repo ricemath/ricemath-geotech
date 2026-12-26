@@ -1,10 +1,42 @@
 # ricemath-geotech
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-geotech/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-geotech/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-geotech/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-geotech/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-geotech/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-geotech/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-geotech/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-geotech/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-geotech/blob/main/ada/README.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-geotech/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-geotech/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-geotech/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-geotech/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-geotech/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-geotech/blob/main/excel/README.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-geotech/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-geotech/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-geotech/blob/main/docs/pages/under-construction.md#vb)
+
 Formulas for soil mechanics: bearing capacity, earth pressure, settlement, slopes and piles with uncertainty.
 
 This library holds the short formulas of soil mechanics: phase relations, effective stress, seepage, bearing capacity, earth pressure, retaining walls, stress under loads, consolidation, settlement, slopes, piles and a first liquefaction check.
 
-Status: in development. No version is published yet.
+## Install
+
+```sh
+cargo add ricemath-geotech
+```
+
+There is no release yet: `Cargo.toml` has `publish = false`, so this command does not find the crate for now.
+Use the source folder until a release is out.
+
+## Quick start
+
+```rust
+use ricemath_geotech::soil::mohr_coulomb_shear_strength;
+
+fn main() {
+    // Cohesion 10 kPa, effective stress 100 kPa, friction angle 30 degrees.
+    let phi = 30.0_f64.to_radians();
+    let tau = mohr_coulomb_shear_strength(10e3, 100e3, phi).unwrap();
+    println!("shear strength: {tau:.1} Pa");
+}
+```
+
+It prints:
+
+```text
+shear strength: 67735.0 Pa
+```
+
+## Functions
+
+The list of all functions, with their units and settings, is in [docs/pages/functions.md](docs/pages/functions.md).
 
 ## Why
 
@@ -39,9 +71,13 @@ review of a licensed engineer. Do not use these results as the only basis for th
 MIT OR Apache-2.0, at your option; see LICENSE-MIT and LICENSE-APACHE.
 Copyright (c) 2026 Kevin J. Rice.
 
-Go: see `go/README.md` (the Go library has the soil, bearing, wall, settlement, slope, pile and liquefaction functions, the settings and the uncertain forms).
+## Release notes
 
-Ada: see `ada/README.md` (an Ada 2022 port; it has the soil, bearing, settlement and wall functions).
-The Excel XLL add-in in `excel-xll/` is a native add-in with the same functions; see `excel-xll/README.md`.
+There is no release yet. The changes of the library are in [CHANGELOG.md](CHANGELOG.md).
 
-Ada: see `ada/README.md` (an Ada 2022 port; it has the soil, bearing, settlement, slope, pile, liquefaction and wall functions so far).
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-geotech/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-geotech/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

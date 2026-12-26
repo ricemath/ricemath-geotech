@@ -210,4 +210,6 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech --no-default-
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech --no-default-features --features simd --target thumbv7em-none-eabihf
 nice -n 10 cargo build --offline --locked -j 2 --no-default-features
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
+echo "== user pages: mark, language line, footer, release notes"
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'
