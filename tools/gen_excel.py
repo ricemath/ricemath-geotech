@@ -41,7 +41,9 @@ def user_params(form):
 
 
 def arg_for(name, kind, structs):
-    if kind in ("d", "i", "m"):
+    if kind == "m":
+        return {"name": name, "type": "number", "optional": False, "measured": True}
+    if kind in ("d", "i"):
         return {"name": name, "type": "number", "optional": False}
     if kind == "T":
         return {"name": name, "type": "string", "optional": False}
@@ -82,9 +84,9 @@ def build_defs(table, structs):
                 form_name == "plain" and "with" in forms)
             args = [arg_for(n, k, structs) for n, k in user_params(form)]
             if form_name == "u":
-                args = ([dict(a, type="number") for a in args]
-                        + [{"name": a["name"] + "_std_dev", "type": "number", "optional": False,
-                            "doc": "Standard deviation of " + a["name"] + "."} for a in args])
+                args = (args + [{"name": a["name"] + "_std_dev", "type": "number", "optional": False,
+                                 "sdOf": a["name"], "doc": "Standard deviation of " + a["name"] + "."}
+                                for a in args if a.get("measured")])
             if has_settings:
                 args.append(dict(SETTINGS_ARG))
             defs.append({"id": entry["stem"].upper() + SUFFIX[form_name], "wasm": js,

@@ -8717,18 +8717,6 @@
      "type": "number"
     },
     {
-     "description": "Standard deviation of shape.",
-     "dimensionality": "scalar",
-     "name": "shape_std_dev",
-     "type": "number"
-    },
-    {
-     "description": "Standard deviation of local_shear.",
-     "dimensionality": "scalar",
-     "name": "local_shear_std_dev",
-     "type": "number"
-    },
-    {
      "description": "Optional. Text of a settings file, or a range of key, value and standard deviation.",
      "dimensionality": "matrix",
      "name": "settings",

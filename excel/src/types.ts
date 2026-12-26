@@ -7,6 +7,10 @@ export interface ArgDef {
   optional: boolean;
   /** The field names of a `records` range, in column order. */
   fields?: string[];
+  /** The argument takes a {value, stdDev} in the `_U` form; its standard deviation is another argument. */
+  measured?: boolean;
+  /** The name of the argument that this argument gives the standard deviation of. */
+  sdOf?: string;
   doc?: string;
 }
 export type ResultType = "number" | "column" | "record" | "table" | "uncertain";
