@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_csharp import pascal
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -139,10 +140,10 @@ def render(funcs=None, script="gen_go_soil_forms.py", source="src/soil.rs", limi
         o += [f"// {p}U is the `U` form of {p}: the result with its standard deviation, from the standard",
               "// deviations of the inputs" + (" and of the unit weight of water." if water else "."),
               f"func {p}U({with_s}{mparams} Measured) (Uncertain, error) {{",
-              f"\tp, err := {p}Propagate({'s, ' if water else ''}[]float64{{" +
+              f"\tprop, err := {p}Propagate({'s, ' if water else ''}[]float64{{" +
               ", ".join(f"{camel(a)}.value" for a, _ in args) + "}, []float64{" +
               ", ".join(f"{camel(a)}.stdDev" for a, _ in args) + "}, nil)",
-              "\tif err != nil {", "\t\treturn Uncertain{}, err", "\t}", "\treturn p.Output, nil", "}", ""]
+              "\tif err != nil {", "\t\treturn Uncertain{}, err", "\t}", "\treturn prop.Output, nil", "}", ""]
         o += [f"// {p}Propagate gives the result, its standard deviation and the gradient. The slices have {n} entries,",
               f"// in the order of the arguments ({params}). Give corr as nil for inputs that are not correlated.",
               f"func {p}Propagate({with_s}values, stdDevs []float64, corr [][]float64) (Propagated, error) {{",

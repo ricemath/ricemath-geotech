@@ -27,11 +27,11 @@ func evalVoidRatioFromPorosity(_ Settings, v []float64) (evalResult, error) {
 // VoidRatioFromPorosityU is the `U` form of VoidRatioFromPorosity: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func VoidRatioFromPorosityU(porosity Measured) (Uncertain, error) {
-	p, err := VoidRatioFromPorosityPropagate([]float64{porosity.value}, []float64{porosity.stdDev}, nil)
+	prop, err := VoidRatioFromPorosityPropagate([]float64{porosity.value}, []float64{porosity.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // VoidRatioFromPorosityPropagate gives the result, its standard deviation and the gradient. The slices have 1 entries,
@@ -58,11 +58,11 @@ func evalPorosityFromVoidRatio(_ Settings, v []float64) (evalResult, error) {
 // PorosityFromVoidRatioU is the `U` form of PorosityFromVoidRatio: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func PorosityFromVoidRatioU(voidRatio Measured) (Uncertain, error) {
-	p, err := PorosityFromVoidRatioPropagate([]float64{voidRatio.value}, []float64{voidRatio.stdDev}, nil)
+	prop, err := PorosityFromVoidRatioPropagate([]float64{voidRatio.value}, []float64{voidRatio.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // PorosityFromVoidRatioPropagate gives the result, its standard deviation and the gradient. The slices have 1 entries,
@@ -91,11 +91,11 @@ func evalVoidRatioFromVolumes(_ Settings, v []float64) (evalResult, error) {
 // VoidRatioFromVolumesU is the `U` form of VoidRatioFromVolumes: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func VoidRatioFromVolumesU(voidVolume, solidVolume Measured) (Uncertain, error) {
-	p, err := VoidRatioFromVolumesPropagate([]float64{voidVolume.value, solidVolume.value}, []float64{voidVolume.stdDev, solidVolume.stdDev}, nil)
+	prop, err := VoidRatioFromVolumesPropagate([]float64{voidVolume.value, solidVolume.value}, []float64{voidVolume.stdDev, solidVolume.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // VoidRatioFromVolumesPropagate gives the result, its standard deviation and the gradient. The slices have 2 entries,
@@ -127,11 +127,11 @@ func evalPorosityFromVolumes(_ Settings, v []float64) (evalResult, error) {
 // PorosityFromVolumesU is the `U` form of PorosityFromVolumes: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func PorosityFromVolumesU(voidVolume, totalVolume Measured) (Uncertain, error) {
-	p, err := PorosityFromVolumesPropagate([]float64{voidVolume.value, totalVolume.value}, []float64{voidVolume.stdDev, totalVolume.stdDev}, nil)
+	prop, err := PorosityFromVolumesPropagate([]float64{voidVolume.value, totalVolume.value}, []float64{voidVolume.stdDev, totalVolume.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // PorosityFromVolumesPropagate gives the result, its standard deviation and the gradient. The slices have 2 entries,
@@ -163,11 +163,11 @@ func evalDegreeOfSaturation(_ Settings, v []float64) (evalResult, error) {
 // DegreeOfSaturationU is the `U` form of DegreeOfSaturation: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func DegreeOfSaturationU(waterVolume, voidVolume Measured) (Uncertain, error) {
-	p, err := DegreeOfSaturationPropagate([]float64{waterVolume.value, voidVolume.value}, []float64{waterVolume.stdDev, voidVolume.stdDev}, nil)
+	prop, err := DegreeOfSaturationPropagate([]float64{waterVolume.value, voidVolume.value}, []float64{waterVolume.stdDev, voidVolume.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // DegreeOfSaturationPropagate gives the result, its standard deviation and the gradient. The slices have 2 entries,
@@ -196,11 +196,11 @@ func evalWaterContent(_ Settings, v []float64) (evalResult, error) {
 // WaterContentU is the `U` form of WaterContent: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func WaterContentU(waterMass, solidMass Measured) (Uncertain, error) {
-	p, err := WaterContentPropagate([]float64{waterMass.value, solidMass.value}, []float64{waterMass.stdDev, solidMass.stdDev}, nil)
+	prop, err := WaterContentPropagate([]float64{waterMass.value, solidMass.value}, []float64{waterMass.stdDev, solidMass.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // WaterContentPropagate gives the result, its standard deviation and the gradient. The slices have 2 entries,
@@ -236,11 +236,11 @@ func evalSaturationFromWaterContent(_ Settings, v []float64) (evalResult, error)
 // SaturationFromWaterContentU is the `U` form of SaturationFromWaterContent: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func SaturationFromWaterContentU(waterContent, specificGravity, voidRatio Measured) (Uncertain, error) {
-	p, err := SaturationFromWaterContentPropagate([]float64{waterContent.value, specificGravity.value, voidRatio.value}, []float64{waterContent.stdDev, specificGravity.stdDev, voidRatio.stdDev}, nil)
+	prop, err := SaturationFromWaterContentPropagate([]float64{waterContent.value, specificGravity.value, voidRatio.value}, []float64{waterContent.stdDev, specificGravity.stdDev, voidRatio.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // SaturationFromWaterContentPropagate gives the result, its standard deviation and the gradient. The slices have 3 entries,
@@ -274,11 +274,11 @@ func evalUnitWeightDry(s Settings, v []float64) (evalResult, error) {
 // UnitWeightDryU is the `U` form of UnitWeightDry: the result with its standard deviation, from the standard
 // deviations of the inputs and of the unit weight of water.
 func UnitWeightDryU(s Settings, specificGravity, voidRatio Measured) (Uncertain, error) {
-	p, err := UnitWeightDryPropagate(s, []float64{specificGravity.value, voidRatio.value}, []float64{specificGravity.stdDev, voidRatio.stdDev}, nil)
+	prop, err := UnitWeightDryPropagate(s, []float64{specificGravity.value, voidRatio.value}, []float64{specificGravity.stdDev, voidRatio.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // UnitWeightDryPropagate gives the result, its standard deviation and the gradient. The slices have 2 entries,
@@ -318,11 +318,11 @@ func evalUnitWeightMoist(s Settings, v []float64) (evalResult, error) {
 // UnitWeightMoistU is the `U` form of UnitWeightMoist: the result with its standard deviation, from the standard
 // deviations of the inputs and of the unit weight of water.
 func UnitWeightMoistU(s Settings, specificGravity, voidRatio, saturation Measured) (Uncertain, error) {
-	p, err := UnitWeightMoistPropagate(s, []float64{specificGravity.value, voidRatio.value, saturation.value}, []float64{specificGravity.stdDev, voidRatio.stdDev, saturation.stdDev}, nil)
+	prop, err := UnitWeightMoistPropagate(s, []float64{specificGravity.value, voidRatio.value, saturation.value}, []float64{specificGravity.stdDev, voidRatio.stdDev, saturation.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // UnitWeightMoistPropagate gives the result, its standard deviation and the gradient. The slices have 3 entries,
@@ -356,11 +356,11 @@ func evalUnitWeightSaturated(s Settings, v []float64) (evalResult, error) {
 // UnitWeightSaturatedU is the `U` form of UnitWeightSaturated: the result with its standard deviation, from the standard
 // deviations of the inputs and of the unit weight of water.
 func UnitWeightSaturatedU(s Settings, specificGravity, voidRatio Measured) (Uncertain, error) {
-	p, err := UnitWeightSaturatedPropagate(s, []float64{specificGravity.value, voidRatio.value}, []float64{specificGravity.stdDev, voidRatio.stdDev}, nil)
+	prop, err := UnitWeightSaturatedPropagate(s, []float64{specificGravity.value, voidRatio.value}, []float64{specificGravity.stdDev, voidRatio.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // UnitWeightSaturatedPropagate gives the result, its standard deviation and the gradient. The slices have 2 entries,
@@ -394,11 +394,11 @@ func evalUnitWeightBuoyant(s Settings, v []float64) (evalResult, error) {
 // UnitWeightBuoyantU is the `U` form of UnitWeightBuoyant: the result with its standard deviation, from the standard
 // deviations of the inputs and of the unit weight of water.
 func UnitWeightBuoyantU(s Settings, specificGravity, voidRatio Measured) (Uncertain, error) {
-	p, err := UnitWeightBuoyantPropagate(s, []float64{specificGravity.value, voidRatio.value}, []float64{specificGravity.stdDev, voidRatio.stdDev}, nil)
+	prop, err := UnitWeightBuoyantPropagate(s, []float64{specificGravity.value, voidRatio.value}, []float64{specificGravity.stdDev, voidRatio.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // UnitWeightBuoyantPropagate gives the result, its standard deviation and the gradient. The slices have 2 entries,
@@ -434,11 +434,11 @@ func evalRelativeDensity(_ Settings, v []float64) (evalResult, error) {
 // RelativeDensityU is the `U` form of RelativeDensity: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func RelativeDensityU(voidRatio, eMax, eMin Measured) (Uncertain, error) {
-	p, err := RelativeDensityPropagate([]float64{voidRatio.value, eMax.value, eMin.value}, []float64{voidRatio.stdDev, eMax.stdDev, eMin.stdDev}, nil)
+	prop, err := RelativeDensityPropagate([]float64{voidRatio.value, eMax.value, eMin.value}, []float64{voidRatio.stdDev, eMax.stdDev, eMin.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // RelativeDensityPropagate gives the result, its standard deviation and the gradient. The slices have 3 entries,
@@ -467,11 +467,11 @@ func evalEffectiveVerticalStress(_ Settings, v []float64) (evalResult, error) {
 // EffectiveVerticalStressU is the `U` form of EffectiveVerticalStress: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func EffectiveVerticalStressU(totalStress, porePressure Measured) (Uncertain, error) {
-	p, err := EffectiveVerticalStressPropagate([]float64{totalStress.value, porePressure.value}, []float64{totalStress.stdDev, porePressure.stdDev}, nil)
+	prop, err := EffectiveVerticalStressPropagate([]float64{totalStress.value, porePressure.value}, []float64{totalStress.stdDev, porePressure.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // EffectiveVerticalStressPropagate gives the result, its standard deviation and the gradient. The slices have 2 entries,
@@ -500,11 +500,11 @@ func evalDarcyVelocity(_ Settings, v []float64) (evalResult, error) {
 // DarcyVelocityU is the `U` form of DarcyVelocity: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func DarcyVelocityU(permeability, gradient Measured) (Uncertain, error) {
-	p, err := DarcyVelocityPropagate([]float64{permeability.value, gradient.value}, []float64{permeability.stdDev, gradient.stdDev}, nil)
+	prop, err := DarcyVelocityPropagate([]float64{permeability.value, gradient.value}, []float64{permeability.stdDev, gradient.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // DarcyVelocityPropagate gives the result, its standard deviation and the gradient. The slices have 2 entries,
@@ -536,11 +536,11 @@ func evalDarcyFlow(_ Settings, v []float64) (evalResult, error) {
 // DarcyFlowU is the `U` form of DarcyFlow: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func DarcyFlowU(permeability, gradient, area Measured) (Uncertain, error) {
-	p, err := DarcyFlowPropagate([]float64{permeability.value, gradient.value, area.value}, []float64{permeability.stdDev, gradient.stdDev, area.stdDev}, nil)
+	prop, err := DarcyFlowPropagate([]float64{permeability.value, gradient.value, area.value}, []float64{permeability.stdDev, gradient.stdDev, area.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // DarcyFlowPropagate gives the result, its standard deviation and the gradient. The slices have 3 entries,
@@ -576,11 +576,11 @@ func evalSeepageVelocity(_ Settings, v []float64) (evalResult, error) {
 // SeepageVelocityU is the `U` form of SeepageVelocity: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func SeepageVelocityU(permeability, gradient, porosity Measured) (Uncertain, error) {
-	p, err := SeepageVelocityPropagate([]float64{permeability.value, gradient.value, porosity.value}, []float64{permeability.stdDev, gradient.stdDev, porosity.stdDev}, nil)
+	prop, err := SeepageVelocityPropagate([]float64{permeability.value, gradient.value, porosity.value}, []float64{permeability.stdDev, gradient.stdDev, porosity.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // SeepageVelocityPropagate gives the result, its standard deviation and the gradient. The slices have 3 entries,
@@ -610,11 +610,11 @@ func evalCriticalHydraulicGradient(_ Settings, v []float64) (evalResult, error) 
 // CriticalHydraulicGradientU is the `U` form of CriticalHydraulicGradient: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func CriticalHydraulicGradientU(specificGravity, voidRatio Measured) (Uncertain, error) {
-	p, err := CriticalHydraulicGradientPropagate([]float64{specificGravity.value, voidRatio.value}, []float64{specificGravity.stdDev, voidRatio.stdDev}, nil)
+	prop, err := CriticalHydraulicGradientPropagate([]float64{specificGravity.value, voidRatio.value}, []float64{specificGravity.stdDev, voidRatio.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // CriticalHydraulicGradientPropagate gives the result, its standard deviation and the gradient. The slices have 2 entries,
@@ -643,11 +643,11 @@ func evalExitGradientSafety(_ Settings, v []float64) (evalResult, error) {
 // ExitGradientSafetyU is the `U` form of ExitGradientSafety: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func ExitGradientSafetyU(criticalGradient, exitGradient Measured) (Uncertain, error) {
-	p, err := ExitGradientSafetyPropagate([]float64{criticalGradient.value, exitGradient.value}, []float64{criticalGradient.stdDev, exitGradient.stdDev}, nil)
+	prop, err := ExitGradientSafetyPropagate([]float64{criticalGradient.value, exitGradient.value}, []float64{criticalGradient.stdDev, exitGradient.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // ExitGradientSafetyPropagate gives the result, its standard deviation and the gradient. The slices have 2 entries,
@@ -680,11 +680,11 @@ func evalMohrCoulombShearStrength(_ Settings, v []float64) (evalResult, error) {
 // MohrCoulombShearStrengthU is the `U` form of MohrCoulombShearStrength: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func MohrCoulombShearStrengthU(cohesion, effectiveStress, frictionAngle Measured) (Uncertain, error) {
-	p, err := MohrCoulombShearStrengthPropagate([]float64{cohesion.value, effectiveStress.value, frictionAngle.value}, []float64{cohesion.stdDev, effectiveStress.stdDev, frictionAngle.stdDev}, nil)
+	prop, err := MohrCoulombShearStrengthPropagate([]float64{cohesion.value, effectiveStress.value, frictionAngle.value}, []float64{cohesion.stdDev, effectiveStress.stdDev, frictionAngle.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // MohrCoulombShearStrengthPropagate gives the result, its standard deviation and the gradient. The slices have 3 entries,
@@ -729,11 +729,11 @@ func evalMohrCoulombSafety(_ Settings, v []float64) (evalResult, error) {
 // MohrCoulombSafetyU is the `U` form of MohrCoulombSafety: the result with its standard deviation, from the standard
 // deviations of the inputs.
 func MohrCoulombSafetyU(majorStress, minorStress, cohesion, frictionAngle Measured) (Uncertain, error) {
-	p, err := MohrCoulombSafetyPropagate([]float64{majorStress.value, minorStress.value, cohesion.value, frictionAngle.value}, []float64{majorStress.stdDev, minorStress.stdDev, cohesion.stdDev, frictionAngle.stdDev}, nil)
+	prop, err := MohrCoulombSafetyPropagate([]float64{majorStress.value, minorStress.value, cohesion.value, frictionAngle.value}, []float64{majorStress.stdDev, minorStress.stdDev, cohesion.stdDev, frictionAngle.stdDev}, nil)
 	if err != nil {
 		return Uncertain{}, err
 	}
-	return p.Output, nil
+	return prop.Output, nil
 }
 
 // MohrCoulombSafetyPropagate gives the result, its standard deviation and the gradient. The slices have 4 entries,

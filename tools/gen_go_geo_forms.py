@@ -8,6 +8,7 @@ Usage: gen_go_geo_forms.py [--check]   (--check fails when the committed file di
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_go_soil_forms import ABOVE1, ANY, FRICTION, POS, UNIT, render
 
 ROOT = Path(__file__).resolve().parent.parent
