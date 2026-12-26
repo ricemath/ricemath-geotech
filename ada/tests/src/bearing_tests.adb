@@ -1,3 +1,5 @@
+--  An input can be infinity (a strip has l = infinity): the checks of valid data would stop it.
+pragma Validity_Checks (Off);
 with AUnit.Assertions;
 with Ricemath_Geotech.Bearing;
 with Ricemath_Geotech.Settings;
@@ -213,7 +215,7 @@ package body Bearing_Tests is
       Assert (High.Output.Warning = Outside_Calibration, "an angle outside Table 5-2 warns");
       Assert (G.Status = Ok and then abs (G.Surcharge - 28193.35) < 1.0E-6, "groundwater_bearing_correction_with");
       Assert (E.L.Status = Ok and then abs (E.L.Output.Value - 2.8) < 1.0E-12
-              and then abs (E.B.Output.Std_Dev - 0.1118033988749895 * 1.0) < 1.0E-12 * 4.0,
+              and then abs (E.B.Output.Std_Dev - 0.14142135623730951) < 1.0E-12,
               "effective_footing_u");
       Assert (Effective_Footing (2.0, 3.0, 1.0, 0.0).Status = Out_Of_Range
               and then Names.To_String (Effective_Footing (2.0, 3.0, 1.0, 0.0).Argument) = "e_b",

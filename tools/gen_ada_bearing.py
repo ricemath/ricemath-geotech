@@ -208,6 +208,8 @@ end Ricemath_Geotech.Bearing;
 """
 
 BODY_HEAD = FIRST + r"""
+--  An input can be infinity (a strip has l = infinity): the checks of valid data would stop it.
+pragma Validity_Checks (Off);
 with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Geotech.Bearing_Core;
 with Ricemath_Geotech.Uncertainty;

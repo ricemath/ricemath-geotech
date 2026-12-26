@@ -1,3 +1,5 @@
+--  An input can be infinity (a strip has l = infinity): the checks of valid data would stop it.
+pragma Validity_Checks (Off);
 with Ada.Numerics.Long_Elementary_Functions;
 
 package body Ricemath_Geotech.Uncertainty is
