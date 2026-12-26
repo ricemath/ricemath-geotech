@@ -65,7 +65,7 @@ static void replay_file(const char *root, const char *file, int *done, int *skip
     while (fgets(line, sizeof line, f) != NULL) {
         char *name = strtok(line, "\t"), *inputs = strtok(NULL, "\t"), *value = strtok(NULL, "\t");
         const xl_udf *u;
-        xarg a[16];
+        xarg a[32];
         xret r;
         int n = 0, nn = 0, k, rc;
         char *tok, *save = NULL;
@@ -76,7 +76,7 @@ static void replay_file(const char *root, const char *file, int *done, int *skip
         for (k = 0; u != NULL && u->kinds[k]; k++) {
             nn += u->kinds[k] == 'n';
         }
-        for (tok = strtok_r(inputs, ";", &save); tok != NULL && n < 16; tok = strtok_r(NULL, ";", &save)) {
+        for (tok = strtok_r(inputs, ";", &save); tok != NULL && n < 32; tok = strtok_r(NULL, ";", &save)) {
             a[n++] = num(strtod(tok, NULL));
         }
         if (u == NULL || nn != n || strpbrk(u->kinds, "irts") != NULL) {
@@ -99,7 +99,7 @@ static void invalid_all(void)
     int i;
     for (i = 0; i < xl_udf_count; i++) {
         const xl_udf *u = &xl_udfs[i];
-        xarg a[16];
+        xarg a[32];
         double nan_cell = NAN;
         xret r;
         int k, rc;

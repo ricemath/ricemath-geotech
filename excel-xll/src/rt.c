@@ -6,7 +6,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if defined(_WIN32)
+#define environ _environ
+#else
 extern char **environ;
+#endif
 
 rm_geotech_detail rt_last_detail;
 

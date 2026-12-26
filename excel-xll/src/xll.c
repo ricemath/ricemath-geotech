@@ -2,6 +2,7 @@
 #include "xll.h"
 
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -141,12 +142,12 @@ static void fill_cell(XLOPER12 *x, const xcell *c)
 LPXLOPER12 xl_call(int index, LPXLOPER12 *args, int n)
 {
     const xl_udf *u = &xl_udfs[index];
-    xarg a[16];
-    double *owned[16];
+    xarg a[32];
+    double *owned[32];
     xret r;
     LPXLOPER12 out;
     int i, rc;
-    if (n > 16) {
+    if (n > 32) {
         return make_error(XL_VALUE);
     }
     for (i = 0; i < n; i++) {
@@ -216,7 +217,7 @@ typedef int(__stdcall *excel12v_fn)(int, int, int, LPXLOPER12 *, LPXLOPER12);
 static excel12v_fn find_excel12v(void)
 {
     HMODULE m = LoadLibraryA("XLCALL32.DLL");
-    return m == NULL ? NULL : (excel12v_fn)GetProcAddress(m, "Excel12v");
+    return m == NULL ? NULL : (excel12v_fn)(void *)GetProcAddress(m, "Excel12v");
 }
 
 static void text_arg(XLOPER12 *x, const char *s)
