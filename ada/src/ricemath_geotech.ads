@@ -49,6 +49,9 @@ package Ricemath_Geotech is
       Warning_Input : Names.Bounded_String := Names.Null_Bounded_String;
    end record;
 
+   --  The shape of the footing for the Terzaghi shape factors of Table 5-5.
+   type Terzaghi_Shape is (Continuous, Square, Circular);
+
    Max_Inputs : constant := 12;
    type Gradient_Array is array (1 .. Max_Inputs) of Real;
 

@@ -10,9 +10,6 @@ package Ricemath_Geotech.Bearing_Core is
 
    subtype Settings_Type is Settings.Settings_Type;
 
-   --  The shape of the footing for the Terzaghi shape factors of Table 5-5.
-   type Terzaghi_Shape is (Continuous, Square, Circular);
-
    type Grad_Vec is array (1 .. Max_Inputs) of Real;
 
    --  A value and its partial derivatives with respect to the variables 1 .. Max_Inputs.
