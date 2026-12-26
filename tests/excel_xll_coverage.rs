@@ -10,7 +10,10 @@ fn read(path: &str) -> String {
 fn header_functions() -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     for line in read("capi/include/ricemath_geotech.h").lines() {
-        if let Some(rest) = line.strip_prefix("int32_t rm_geotech_").or_else(|| line.strip_prefix("size_t rm_geotech_")) {
+        if let Some(rest) = line
+            .strip_prefix("int32_t rm_geotech_")
+            .or_else(|| line.strip_prefix("size_t rm_geotech_"))
+        {
             if let Some(end) = rest.find('(') {
                 names.insert(rest[..end].to_string());
             }
@@ -40,12 +43,23 @@ fn each_header_function_has_an_excel_xll_form() {
         .into_iter()
         .filter(|n| !n.ends_with("_batch") && !listed.contains(n))
         .collect();
-    assert!(missing.is_empty(), "no Excel XLL form for: {}", missing.join(", "));
+    assert!(
+        missing.is_empty(),
+        "no Excel XLL form for: {}",
+        missing.join(", ")
+    );
 }
 
 #[test]
 fn the_lists_name_only_functions_of_the_header() {
     let header = header_functions();
-    let extra: Vec<String> = listed_functions().into_iter().filter(|n| !header.contains(n)).collect();
-    assert!(extra.is_empty(), "not in the C header: {}", extra.join(", "));
+    let extra: Vec<String> = listed_functions()
+        .into_iter()
+        .filter(|n| !header.contains(n))
+        .collect();
+    assert!(
+        extra.is_empty(),
+        "not in the C header: {}",
+        extra.join(", ")
+    );
 }
