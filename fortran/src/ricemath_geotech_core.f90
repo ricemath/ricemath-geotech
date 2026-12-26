@@ -43,14 +43,51 @@ contains
     t = transfer(a(1:i - 1), t)
   end function ctext
 
-  !> The text of an error: the argument and the reason of the detail.
-  function error_text(det) result(t)
+  !> The words of a status of the C library.
+  function status_words(status) result(t)
+    integer(c_int32_t), intent(in) :: status
+    character(len=:), allocatable :: t
+    character(len=16) :: num
+    select case (status)
+    case (geotech_err_null_pointer); t = 'null pointer'
+    case (geotech_err_internal); t = 'internal error'
+    case (geotech_err_out_of_range); t = 'out of range'
+    case (geotech_err_not_finite); t = 'not a finite number'
+    case (geotech_err_bad_std_dev); t = 'bad standard deviation'
+    case (geotech_err_bad_correlation); t = 'bad correlation'
+    case (geotech_err_unavailable); t = 'unavailable'
+    case (geotech_err_bad_utf8); t = 'bad UTF-8 text'
+    case (geotech_err_misaligned); t = 'misaligned block'
+    case (geotech_err_buffer_too_small); t = 'buffer too small'
+    case (geotech_err_bad_index); t = 'bad index'
+    case (geotech_err_length); t = 'bad length'
+    case (geotech_err_cfg_unknown_key); t = 'unknown key'
+    case (geotech_err_cfg_unknown_set); t = 'unknown set'
+    case (geotech_err_cfg_bad_number); t = 'bad number'
+    case (geotech_err_cfg_out_of_range); t = 'setting out of range'
+    case (geotech_err_cfg_negative_std_dev); t = 'negative standard deviation'
+    case (geotech_err_cfg_bad_syntax); t = 'bad syntax'
+    case (geotech_err_cfg_too_deep); t = 'block too deep'
+    case (geotech_err_cfg_duplicate_key); t = 'duplicate key'
+    case (geotech_err_cfg_duplicate_section); t = 'duplicate section'
+    case (geotech_err_cfg_not_supported); t = 'not supported'
+    case (geotech_err_file); t = 'cannot read the file'
+    case default
+      write (num, '(i0)') status
+      t = 'error ' // trim(num)
+    end select
+  end function status_words
+
+  !> The text of an error: the argument, the words of the status and the reason of the detail.
+  function error_text(det, status) result(t)
     type(error_detail), intent(in) :: det
+    integer(c_int32_t), intent(in) :: status
     character(len=:), allocatable :: t
     character(len=16) :: num
     t = ctext(det%argument)
     if (len(t) > 0) t = t // ': '
-    t = t // ctext(det%reason)
+    t = t // status_words(status)
+    if (len(ctext(det%reason)) > 0) t = t // ' (' // ctext(det%reason) // ')'
     if (det%line > 0) then
       write (num, '(i0)') det%line
       t = t // ' (line ' // trim(num) // ')'
@@ -77,7 +114,7 @@ contains
       if (present(errmsg)) errmsg = ''
       return
     end if
-    msg = name // ': ' // error_text(det)
+    msg = trim_spec(name) // ': ' // error_text(det, status)
     if (present(errmsg)) errmsg = msg
     if (present(stat)) then
       stat = status
@@ -85,6 +122,21 @@ contains
       error stop msg
     end if
   end subroutine raise
+
+  !> The name of the call without the suffix of the specific form.
+  function trim_spec(name) result(t)
+    character(len=*), intent(in) :: name
+    character(len=:), allocatable :: t
+    integer :: n
+    n = len_trim(name)
+    t = name(:n)
+    if (n > 5) then
+      if (name(n - 4:n) == '_real') t = name(:n - 5)
+    end if
+    if (n > 9) then
+      if (name(n - 8:n) == '_measured') t = name(:n - 9)
+    end if
+  end function trim_spec
 
   subroutine raise_length(name, stat, errmsg)
     character(len=*), intent(in) :: name
