@@ -61,10 +61,6 @@ def ada(name):
     return "_".join(w.capitalize() for w in name.split("_"))
 
 
-def wrap(text, indent="     "):
-    return text
-
-
 def regular_spec(name, core, kind, args):
     n = ada(name)
     names = ", ".join(a[0] for a in args)
