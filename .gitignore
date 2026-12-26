@@ -13,3 +13,15 @@ __pycache__/
 r/src/*.o
 r/src/*.so
 /fortran/build/
+
+# Compiled files: built by the build scripts, never tracked (tools/check_no_compiled_files.py)
+/matlab/build/
+*.so
+*.dylib
+*.dll
+*.o
+*.a
+*.mex
+*.mexa64
+*.mexw64
+*.pyd
