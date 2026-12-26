@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- Ada library `ricemath_geotech` started in ada/ (Ada 2022 port, built from the source folder): the module soil with the plain, `_with`, `_u` and `_propagate` forms, the settings record and the types for uncertain numbers; the other modules are open.
 - GitHub gate (`ci.yml`) runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on the developer's machine before merge.
 - Perl package `Math::RiceMath::Geotech` (`perl/`): FFI::Platypus over the C library; the functions with plain number inputs, `std_dev` and `correlation` options, settings, error objects, replay tests, user page; `tools/gen_perl.py` writes the function file.
 - C# assembly `Ricemath.Geotech` (`csharp/`): `LibraryImport` over the C library, `Geotech` methods for each header function (written by `tools/gen_csharp.py`), `Settings`, `_u`, `_propagate` and `_batch` forms, a test program (reference replay, header coverage, errors, four threads, config cases, page example) and the user page `csharp/README.md`; the gate runs them. No `docs/python.md` exists, so it is not changed.

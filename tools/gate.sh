@@ -11,6 +11,8 @@ python3 -I tools/check_spec_functions.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python.py --check
 python3 -I tools/gen_csharp.py --check
+echo "== ada: build, AUnit tests, example"
+sh ada/gate.sh
 python3 -I tools/gen_matlab.py --check
 echo "== crates.io package: file list and size"
 python3 -I - <<'EOF'
