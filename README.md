@@ -42,3 +42,5 @@ Copyright (c) 2026 Kevin J. Rice.
 Go: see `go/README.md` (the Go library has the soil, bearing and wall functions, the settings and the uncertain forms; the modules settlement, slope, pile and liquefaction are not in it yet).
 
 Ada: see `ada/README.md` (an Ada 2022 port; it has the soil, bearing, settlement and wall functions).
+The Excel XLL add-in in `excel-xll/` is a native add-in with the same functions; see `excel-xll/README.md`.
+

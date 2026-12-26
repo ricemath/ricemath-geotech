@@ -4,6 +4,7 @@
 
 ## Unreleased
 - Ada library: the module bearing (`terzaghi_bearing_capacity` with `_with` and `_table`, `meyerhof_bearing_capacity`, `hansen_bearing_capacity`, `general_bearing_capacity`, `groundwater_bearing_correction`, `effective_footing`, `gross_factor_of_safety`, `net_factor_of_safety`, with the `_u` and `_propagate` forms), replay tests of tests/data/bearing.tsv and the generator tools/gen_ada_bearing.py.
+- Excel XLL add-in (`excel-xll/`, not in a registry): native add-in over the C library with every function, the settings forms and the uncertain forms; built with mingw in the gate.
 - Ada library: the module wall (earth pressure coefficients, lateral force, gravity wall stability) with the plain, `_u` and `_propagate` forms.
 - Ada library: the module settlement (17 functions with the plain, `_u` and `_propagate` forms; `tools/gen_ada_settlement.py` writes the repeated forms); the status `Unavailable` and up to 7 inputs for the uncertain forms.
 - Ada library `ricemath_geotech` started in ada/ (Ada 2022 port, built from the source folder): the module soil with the plain, `_with`, `_u` and `_propagate` forms, the settings record and the types for uncertain numbers; the other modules are open.

@@ -51,3 +51,4 @@ The MATLAB and GNU Octave package (matlab/) does not take a calibration set by n
 
 In Ada, `Ricemath_Geotech.Bearing.Terzaghi_Bearing_Capacity_Table` takes a set of Table 5-2; `Ufc_Table_5_2` is the
 printed set (`ufc_table_5_2`). Other calibration sets are not in Ada yet. See ada/README.md.
+Excel XLL: the function `TERZAGHI_BEARING_CAPACITY_TABLE` of the add-in takes a calibration set key.
