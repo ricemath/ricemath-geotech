@@ -285,7 +285,7 @@ The package `com.ricemath.geotech` (`java/`) has each function above as a static
 in camel case (`void_ratio_from_porosity` is `voidRatioFromPorosity`). The `_with` form is the method with a `Settings`
 argument, `_u` is `...U`, `_propagate` is `...Propagate` and `_batch` is `...Batch`. See `java/README.md`.
 
-Go: the soil functions with the plain, `With`, `U` and `Propagate` forms are in `go/` (see `go/README.md`). The other modules are not in the Go library yet. There is no `Batch` form in Go: use a loop.
+Go: the soil, slope, pile and liquefaction functions with the plain, `With`, `U` and `Propagate` forms are in `go/` (see `go/README.md`). The bearing, wall and settlement modules are not in the Go library yet. There is no `Batch` form in Go: use a loop.
 
 ## MATLAB and GNU Octave
 

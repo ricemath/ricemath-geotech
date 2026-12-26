@@ -1,7 +1,7 @@
 <!-- user-page -->
 # ricemath-geotech for Go
 
-This library is not complete. The Go port has the soil functions, the settings and the uncertain numbers listed below. The modules bearing, wall, settlement, slope, pile and liquefaction are not yet available.
+This library is not complete. The Go port has the soil, slope, pile and liquefaction functions, the settings and the uncertain numbers listed below. The modules bearing, wall and settlement are not yet available.
 
 ## Install
 
@@ -68,6 +68,38 @@ All units are SI. A ratio has no unit.
 - `EquivalentPermeability(thickness, k)`: permeability along and across the layers, m/s.
 - Each unit weight function has a `...With(settings, ...)` form. Use `DefaultSettings()` to get the unit weight of water (9806.65 N/m^3).
 
+### Slope
+
+- `InfiniteSlopeSafety(beta, h, gamma, c, phi)`: safety factor of an infinite slope without water. Angles in rad (`0 < beta < pi/2`, `0 <= phi <= pi/2`), `h` in m, `gamma` in N/m^3, `c` in Pa.
+- `InfiniteSlopeSafetyWater(beta, h, gamma, gammaSat, gammaW, c, phi, m)`: safety factor with a water table at the part `m` (0 to 1) of the depth `h` above the slip plane; unit weights in N/m^3.
+- `FelleniusSlices(slices)`: safety factor by the ordinary method of slices. A `Slice` has `Weight` (N per m of slope), `Width` (m), `Alpha` (rad), `U` and `C` (Pa) and `Phi` (rad).
+- `BishopSimplifiedSlices(slices, maxIterations, tolerance)`: safety factor by the simplified method of Bishop, as `BishopOutcome` (`Factor`, `Iterations`, `Converged`, `LowMa`).
+- `CircleSlices(height, beta, xc, yc, radius, xLeft, xRight, gamma, c, phi, ru, out)`: fills `out` with equal-width slices of a circular slip surface under a straight slope (lengths in m, `gamma` in N/m^3, `c` in Pa, angles in rad, `ru` 0 to 1).
+- The slice functions have `FelleniusSlicesU`, `FelleniusSlicesPropagate`, `BishopSimplifiedSlicesU` and `BishopSimplifiedSlicesPropagate`, with a `Slice` of standard deviations (and a `Slice` slice for the gradient). A result that did not converge gives `geotech.ErrUnavailable`.
+
+### Pile
+
+All results are forces in N. Lengths are in m, areas in m^2, stresses in Pa, angles in rad.
+
+- `PileAlphaSide(alpha, cu, p, l)`: side resistance in clay, `alpha cu p L`.
+- `PileBeta(k, delta)`: the coefficient `K tan(delta)`, `0 <= delta < pi/2`.
+- `PileBetaSide(beta, sigmaVEff, p, l)`: side resistance `beta sigma' p L`.
+- `PileTip(area, c, nc, sigmaVEff, nq)`: tip resistance `A (c Nc + sigma' Nq)`.
+- `PileTotalCapacity(side, tip)`: the sum of the side resistances of the segments and the tip (no `U` form).
+- `PileAllowableLoad(qUlt, fs)`: `Q_ult / FS`.
+- `PileAlphaTransition(su, pa, coefficient, exponent)`: `alpha = a (su/Pa)^n`; no number is stored, give the coefficient and the exponent.
+- `PileBlockCapacity(b, l, z, sideShear, baseResistance)`: block resistance `2 (B + L) Z tau + B L q_b`.
+- `PileGroupCapacity(n, single, efficiency, block)`: `min(n eta R, R_block)`; `n >= 1`, `0 < efficiency <= 1`.
+
+### Liquefaction
+
+- `CyclicStressRatio(aMaxOverG, sigmaV, sigmaVEff, rD)`: cyclic stress ratio with the setting `equivalent_stress_fraction` (default 0.65); stresses in Pa. `CyclicStressRatioWith(settings, ...)` and `CyclicStressRatioWithU(settings, ...)` use settings of your own.
+- `MagnitudeScalingFactor(m, n)`: `(M/7.5)^n`.
+- `MagnitudeScalingFactorSet(m, set)`: the same with a named exponent set, `geotech.NCEERLower` (n = -2.56) or `geotech.NCEERUpper` (n = -3.3, for M up to 7.5). `geotech.MsfSetByKey(key)` finds a set.
+- `LiquefactionSafety(crr75, msf, csr)`: factor of safety `CRR7.5 MSF / CSR`; you give CRR7.5.
+
+Each function of the slope, pile and liquefaction lists, except the functions with slices and `PileTotalCapacity` and `MagnitudeScalingFactorSet`, has a `U` form (a `Measured` for each input) and a `Propagate` form, as in the section on uncertain forms.
+
 ## Uncertain forms
 
 Each soil function with plain number inputs has a `U` form and a `Propagate` form, with the same names in PascalCase:
@@ -111,8 +143,8 @@ The format of the text is in the page `docs/pages/settings.md`. The default sett
 
 ## Not in Go
 
-- The array calls (`_batch`): not in Go, use a loop.
-- The modules bearing, wall, settlement, slope, pile and liquefaction.
+- The array calls (`_batch`): Not in Go: use a loop.
+- The modules bearing, wall and settlement.
 
 ## Release notes
 

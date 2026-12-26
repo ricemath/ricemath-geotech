@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- Go library: the slope, pile and liquefaction functions (`FelleniusSlices`, `BishopSimplifiedSlices`, `CircleSlices`, `InfiniteSlopeSafety`, the pile functions, `CyclicStressRatio`, `MagnitudeScalingFactor`, `LiquefactionSafety`) with their `U` and `Propagate` forms; `tools/gen_go_geo_forms.py` writes the repeated forms.
 - MATLAB / Octave package: the functions with arrays (layers, slices), texts, choices and records (`unit_weights`, `layered_vertical_stress`, `terzaghi_bearing_capacity`, `fellenius_slices`, `circle_slices` and the others), with uncertain forms; `matlab/tests/run_tests.m` stops when a function of the C header is missing.
 - Perl and R: the ten functions with layers, slices, texts and records (`layered_vertical_stress`, `equivalent_permeability`, `rankine_lateral_force`, `retaining_wall_stability`, `terzaghi_bearing_capacity` with its settings, table and uncertain forms, `fellenius_slices`, `bishop_simplified_slices`, `circle_slices`, `pile_total_capacity`, `magnitude_scaling_factor_set`); the coverage tests of both packages now fail when a function of the C header is missing (the `_batch` calls stay out).
 - The compiled MEX file `matlab/build/ricemath_geotech_mex.mex` is no longer tracked by git; `matlab/build.sh` builds it, and the gate fails when git tracks a compiled file (`tools/check_no_compiled_files.py`).
