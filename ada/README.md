@@ -1,0 +1,94 @@
+<!-- user-page -->
+# ricemath_geotech for Ada
+
+Geotechnical engineering functions in Ada 2022: a port of the Rust crate `ricemath-geotech`, not a binding. It uses no C library and raises no exception for a bad input. At present the Ada library has the module `soil` (phase relations, effective stress, seepage and shear strength), the settings record and the types for uncertain numbers. The other modules are open and are added in later releases.
+
+## Install
+
+Build from the source folder with GNAT and `gprbuild`, or with Alire:
+
+```sh
+cd ada
+gprbuild -P ricemath_geotech.gpr      # library in ada/lib
+```
+
+In your own project: `with "path/to/ada/ricemath_geotech.gpr";`. With Alire, pin the folder: `alr with ricemath_geotech --use=path/to/ada`.
+
+## Example
+
+```ada
+with Ada.Text_IO;
+with Ricemath_Geotech;           use Ricemath_Geotech;
+with Ricemath_Geotech.Settings;
+with Ricemath_Geotech.Soil;
+
+procedure Example is
+   Dry : constant Result := Soil.Unit_Weight_Dry (2.7, 0.6);
+   Unc : constant Uncertain_Result :=
+     Soil.Unit_Weight_Dry_U (Settings.Default, (2.7, 0.05), (0.6, 0.02));
+   Bad : constant Result := Soil.Void_Ratio_From_Porosity (1.5);
+begin
+   Ada.Text_IO.Put_Line ("dry unit weight:" & Long_Float'Image (Dry.Value));
+   Ada.Text_IO.Put_Line ("std dev:" & Long_Float'Image (Unc.Output.Std_Dev));
+   Ada.Text_IO.Put_Line
+     (Status_Kind'Image (Bad.Status) & ": " & Argument_Name (Bad) & " - " & Reason (Bad.Status));
+end Example;
+```
+
+Output:
+
+```text
+dry unit weight: 1.65487218750000E+04
+std dev: 3.69739159976058E+02
+OUT_OF_RANGE: porosity - the argument is outside its allowed range
+```
+
+## How to read an error
+
+A function gives a `Result` with `Status`, `Argument` and `Value`. `Status` is `Ok` or the kind of error. `Argument_Name (R)` is the name of the input at fault, as in the Rust crate (for example `porosity`). `Reason (Status)` is one line of words. When `Status` is not `Ok`, `Value` is 0 and must not be used.
+
+## How to give an uncertainty
+
+A `Measured` is a value and a standard deviation: `(2.7, 0.05)`; `Exact (2.7)` has standard deviation 0. The `_U` form takes one `Measured` for each input and gives an `Uncertain_Result` with `Output.Value`, `Output.Std_Dev` and `Output.Warning` (`Near_Limit` when the value plus or minus 2 standard deviations leaves the range of an input). The `_Propagate` form takes `Values` and `Std_Dev` arrays, with a `Correlation` matrix when the inputs are correlated, and gives the gradient in `Gradient`. A negative standard deviation gives `Bad_Std_Dev`; a matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite gives `Bad_Correlation`.
+
+## Settings
+
+`Ricemath_Geotech.Settings.Settings_Type` has the fields `Unit_Weight_Water` (9806.65 N/m^3), `Local_Shear_Fraction` (2/3) and `Equivalent_Stress_Fraction` (0.65), each a `Measured`. `Settings.Default` has the defaults. A function that uses a setting has a `_With` form that takes the record first. Settings from text, from a file and from the variables `RICEMATH_GEOTECH_*` are not in Ada yet.
+
+## Functions
+
+Module `Ricemath_Geotech.Soil`. Units are SI: m, m^3, kg, N/m^3, Pa, s; angles in radians. Each function has the plain call; `_With` where it uses the unit weight of water; `_U` and `_Propagate` for the functions with a fixed number of real inputs.
+
+| Function | Inputs | Result |
+|---|---|---|
+| `Void_Ratio_From_Porosity` | porosity n (0 up to, not including, 1) | void ratio e = n/(1 - n) |
+| `Porosity_From_Void_Ratio` | void ratio e (0 or more) | porosity n = e/(1 + e) |
+| `Void_Ratio_From_Volumes` | void volume, solid volume (m^3) | e = Vv/Vs |
+| `Porosity_From_Volumes` | void volume, total volume (m^3) | n = Vv/Vt |
+| `Degree_Of_Saturation` | water volume, void volume (m^3) | S = Vw/Vv (0 to 1) |
+| `Water_Content` | water mass, solid mass (kg) | w = Mw/Ms |
+| `Saturation_From_Water_Content` | w, Gs, e | S = w Gs/e (above 1 is an error) |
+| `Unit_Weight_Dry`, `_With` | Gs, e | N/m^3 |
+| `Unit_Weight_Moist`, `_With` | Gs, e, saturation S | N/m^3 |
+| `Unit_Weight_Saturated`, `_With` | Gs, e | N/m^3 |
+| `Unit_Weight_Buoyant`, `_With` | Gs, e | N/m^3 |
+| `Unit_Weights`, `_With`, `_U` | Gs, e, S | dry, moist, saturated and buoyant unit weight |
+| `Relative_Density_Value`, `_U`, `_Propagate` | e, e_max, e_min | Dr = (e_max - e)/(e_max - e_min); the value is not cut |
+| `Relative_Density` | e, e_max, e_min | the value and the flag `Outside_Limits` |
+| `Effective_Vertical_Stress` | total stress, pore pressure (Pa) | sigma' = sigma - u, Pa |
+| `Layered_Vertical_Stress`, `_With` | thickness and unit weight arrays, water depth, depth z | total, pore and effective stress, Pa (no `_U`: the inputs are arrays) |
+| `Darcy_Velocity` | permeability k (m/s), gradient i | v = k i, m/s |
+| `Darcy_Flow` | k, i, area (m^2) | q = k i A, m^3/s |
+| `Seepage_Velocity` | k, i, porosity n | k i/n, m/s |
+| `Darcy_Seepage`, `_U` | k, i, area, porosity | velocity, flow and seepage velocity |
+| `Equivalent_Permeability` | thickness and permeability arrays | along and across the layers, m/s (no `_U`: the inputs are arrays) |
+| `Critical_Hydraulic_Gradient` | Gs, e | (Gs - 1)/(1 + e) |
+| `Exit_Gradient_Safety` | critical gradient, exit gradient | the ratio ic/ie |
+| `Mohr_Coulomb_Shear_Strength` | cohesion c, effective stress sigma' (Pa), friction angle phi (rad) | c + sigma' tan(phi), Pa |
+| `Mohr_Coulomb_Safety` | major stress, minor stress, cohesion (Pa), friction angle (rad) | radius of the strength circle over the radius of the stress circle; below 1 the circle crosses the line |
+
+The array calls (`_batch`) are not in Ada: use a loop.
+
+## Release notes
+
+- 0.1.0: first Ada release: module `soil`, the settings record, the types and propagation of uncertain numbers.
