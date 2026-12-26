@@ -1,4 +1,5 @@
-"""Write ada/src/ricemath_geotech-bearing_table.ads: Table 5-2 of UFC 3-220-20 read from src/settings.rs.
+"""Write ada/src/ricemath_geotech-bearing_table.ads (Table 5-2 of UFC 3-220-20, read from src/settings.rs)
+and ricemath_geotech-bearing.ads and .adb (the repeated forms of the module bearing).
 
 Run it without an argument to write the file, and with --check to compare it with the file on disk.
 """
@@ -37,12 +38,474 @@ def build():
     return "\n".join(lines)
 
 
+# name, core function, [(argument, rust name, limit)], result kind
+REGULAR = [
+    ("meyerhof_bearing_capacity", "Meyerhof", "bearing",
+     [("C", "c", "Pos"), ("Q", "q", "Pos"), ("Gamma", "gamma", "Pos"), ("B", "b", "Tiny"), ("L", "l", "Tiny"),
+      ("Df", "df", "Pos"), ("Phi", "phi", "Friction"), ("Theta", "theta", "Friction")]),
+    ("hansen_bearing_capacity", "Hansen", "bearing",
+     [("C", "c", "Pos"), ("Q", "q", "Pos"), ("Gamma", "gamma", "Pos"), ("B", "b", "Tiny"), ("L", "l", "Tiny"),
+      ("Df", "df", "Pos"), ("Phi", "phi", "Friction"), ("V", "v", "Tiny"), ("H", "h", "Pos"),
+      ("Ca", "ca", "Pos"), ("Eta", "eta", "Friction"), ("Beta", "beta", "Friction")]),
+    ("general_bearing_capacity", "General", "bearing",
+     [("C", "c", "Pos"), ("Q", "q", "Pos"), ("Gamma", "gamma", "Pos"), ("B", "b", "Tiny"), ("Nc", "nc", "Pos"),
+      ("Nq", "nq", "Pos"), ("Ng", "ng", "Pos"), ("Pc", "pc", "Pos"), ("Pq", "pq", "Pos"), ("Pg", "pg", "Pos")]),
+    ("gross_factor_of_safety", "Gross", "value",
+     [("Q_Ult", "q_ult", "Pos"), ("Q_Applied", "q_applied", "Tiny")]),
+    ("net_factor_of_safety", "Net", "value",
+     [("Q_Ult", "q_ult", "Pos"), ("Q_Applied", "q_applied", "Pos"), ("Q0", "q0", "Pos")]),
+]
+
+
+def ada(name):
+    return "_".join(w.capitalize() for w in name.split("_"))
+
+
+def wrap(text, indent="     "):
+    return text
+
+
+def regular_spec(name, core, kind, args):
+    n = ada(name)
+    names = ", ".join(a[0] for a in args)
+    ret = "Bearing_Result" if kind == "bearing" else "Result"
+    return [
+        f"   --  {name}: inputs {', '.join(a[1] for a in args)}.",
+        f"   function {n} ({names} : Real) return {ret};",
+        f"   function {n}_U ({names} : Measured) return Uncertain_Result;",
+        f"   function {n}_Propagate (Values, Std_Dev : Real_Array) return Uncertain_Result;",
+        f"   function {n}_Propagate (Values, Std_Dev : Real_Array; Correlation : Matrix)",
+        "     return Uncertain_Result;", ""]
+
+
+def regular_body(name, core, kind, args):
+    n = ada(name)
+    cnt = len(args)
+    names = ", ".join(a[0] for a in args)
+    ret = "Bearing_Result" if kind == "bearing" else "Result"
+    conv = "To_Bearing" if kind == "bearing" else "To_Value"
+    csv = ",".join(a[1] for a in args)
+    lim = ", ".join(a[2] for a in args)
+    return [
+        f"   function Eval_{n} (S : Settings_Type; V : Real_Array) return Eval is",
+        "      pragma Unreferenced (S);",
+        f"      D : Dual_Array (1 .. {cnt});",
+        "   begin",
+        "      for I in D'Range loop",
+        "         D (I) := Var (V (V'First + I - 1), I);",
+        "      end loop;",
+        f"      return To_Eval (Bearing_Core.{core} (D), {cnt});",
+        f"   end Eval_{n};", "",
+        f"   function {n} ({names} : Real) return {ret} is",
+        f"      D : constant Dual_Array := [{', '.join('Const (' + a[0] + ')' for a in args)}];",
+        "   begin",
+        f"      return {conv} (Bearing_Core.{core} (D));",
+        f"   end {n};", "",
+        f"   function {n}_Propagate (Values, Std_Dev : Real_Array) return Uncertain_Result is",
+        "   begin",
+        f"      return Propagate (Settings.Default, Values, Std_Dev, \"{csv}\",",
+        f"                        [{lim}], Eval_{n}'Access);",
+        f"   end {n}_Propagate;", "",
+        f"   function {n}_Propagate (Values, Std_Dev : Real_Array; Correlation : Matrix)",
+        "     return Uncertain_Result is",
+        "   begin",
+        f"      return Propagate (Settings.Default, Values, Std_Dev, Correlation, \"{csv}\",",
+        f"                        [{lim}], Eval_{n}'Access);",
+        f"   end {n}_Propagate;", "",
+        f"   function {n}_U ({names} : Measured) return Uncertain_Result is",
+        "   begin",
+        f"      return {n}_Propagate ([{', '.join(a[0] + '.Value' for a in args)}],",
+        f"                            [{', '.join(a[0] + '.Std_Dev' for a in args)}]);",
+        f"   end {n}_U;", ""]
+
+
+SPEC_HEAD = FIRST + """
+with Ricemath_Geotech.Bearing_Table;
+with Ricemath_Geotech.Settings;
+
+--  Bearing capacity of shallow foundations (src/bearing.rs): Terzaghi, Meyerhof, Brinch Hansen, a general
+--  form, the groundwater correction, the effective footing and the factors of safety.
+--  SI units: m, N/m^3, Pa, N, rad. Each function has the plain call, _With when it uses a setting,
+--  _U (a standard deviation for each input) and _Propagate (correlation and gradient).
+--  The array calls (_batch) are not in Ada: use a loop.
+package Ricemath_Geotech.Bearing is
+
+   subtype Settings_Type is Settings.Settings_Type;
+   subtype Table_52 is Bearing_Table.Table_52;
+
+   Ufc_Table_5_2 : Table_52 renames Bearing_Table.Ufc_Table_5_2;
+
+   --  The answer of a bearing capacity function: q_ult = c Nc Pc + q Nq Pq + 0.5 g B Ng Pg (Pa).
+   type Bearing_Result is record
+      Status   : Status_Kind := Ok;
+      Argument : Names.Bounded_String := Names.Null_Bounded_String;
+      Q_Ult, Term_C, Term_Q, Term_G : Real := 0.0;
+      Nc, Nq, Ng, Pc, Pq, Pg : Real := 0.0;
+   end record;
+
+   --  The surcharge and the unit weight for the width term below the base.
+   type Groundwater_Result is record
+      Status    : Status_Kind := Ok;
+      Argument  : Names.Bounded_String := Names.Null_Bounded_String;
+      Surcharge, Weight : Real := 0.0;
+   end record;
+
+   type Groundwater_Uncertain is record
+      Surcharge, Weight : Uncertain_Result;
+   end record;
+
+   --  The effective width and length (m).
+   type Footing_Result is record
+      Status   : Status_Kind := Ok;
+      Argument : Names.Bounded_String := Names.Null_Bounded_String;
+      B, L     : Real := 0.0;
+   end record;
+
+   type Footing_Uncertain is record
+      B, L : Uncertain_Result;
+   end record;
+
+   --  terzaghi_bearing_capacity: inputs c, q, gamma, b, phi; shape and local shear.
+   function Terzaghi_Bearing_Capacity
+     (C, Q, Gamma, B, Phi : Real; Shape : Terzaghi_Shape; Local_Shear : Boolean) return Bearing_Result;
+   function Terzaghi_Bearing_Capacity_With
+     (S : Settings_Type; C, Q, Gamma, B, Phi : Real; Shape : Terzaghi_Shape; Local_Shear : Boolean)
+      return Bearing_Result;
+   function Terzaghi_Bearing_Capacity_Table
+     (S : Settings_Type; Table : Table_52; C, Q, Gamma, B, Phi : Real; Shape : Terzaghi_Shape;
+      Local_Shear : Boolean) return Bearing_Result;
+   function Terzaghi_Bearing_Capacity_U
+     (S : Settings_Type; C, Q, Gamma, B, Phi : Measured; Shape : Terzaghi_Shape; Local_Shear : Boolean)
+      return Uncertain_Result;
+   function Terzaghi_Bearing_Capacity_Propagate
+     (S : Settings_Type; Values, Std_Dev : Real_Array; Shape : Terzaghi_Shape; Local_Shear : Boolean)
+      return Uncertain_Result;
+   function Terzaghi_Bearing_Capacity_Propagate
+     (S : Settings_Type; Values, Std_Dev : Real_Array; Correlation : Matrix; Shape : Terzaghi_Shape;
+      Local_Shear : Boolean) return Uncertain_Result;
+
+"""
+
+SPEC_TAIL = """   --  groundwater_bearing_correction: inputs gamma, gamma_sat, df, b, dw.
+   function Groundwater_Bearing_Correction (Gamma, Gamma_Sat, Df, B, Dw : Real) return Groundwater_Result;
+   function Groundwater_Bearing_Correction_With
+     (S : Settings_Type; Gamma, Gamma_Sat, Df, B, Dw : Real) return Groundwater_Result;
+   function Groundwater_Bearing_Correction_U
+     (S : Settings_Type; Gamma, Gamma_Sat, Df, B, Dw : Measured) return Groundwater_Uncertain;
+   function Groundwater_Bearing_Correction_Propagate
+     (S : Settings_Type; Values, Std_Dev : Real_Array) return Groundwater_Uncertain;
+   function Groundwater_Bearing_Correction_Propagate
+     (S : Settings_Type; Values, Std_Dev : Real_Array; Correlation : Matrix) return Groundwater_Uncertain;
+
+   --  effective_footing: inputs b, l, e_b, e_l.
+   function Effective_Footing (B, L, E_B, E_L : Real) return Footing_Result;
+   function Effective_Footing_U (B, L, E_B, E_L : Measured) return Footing_Uncertain;
+   function Effective_Footing_Propagate (Values, Std_Dev : Real_Array) return Footing_Uncertain;
+   function Effective_Footing_Propagate (Values, Std_Dev : Real_Array; Correlation : Matrix)
+     return Footing_Uncertain;
+
+end Ricemath_Geotech.Bearing;
+"""
+
+BODY_HEAD = FIRST + r"""
+with Ada.Numerics.Long_Elementary_Functions;
+with Ricemath_Geotech.Bearing_Core;
+with Ricemath_Geotech.Uncertainty;
+
+package body Ricemath_Geotech.Bearing is
+
+   use Ricemath_Geotech.Bearing_Core;
+   use Ricemath_Geotech.Uncertainty;
+
+   Pos  : constant Limit := Uncertainty.Pos;
+   Tiny : constant Limit := (Real'Model_Small, Real'Last);
+   Friction : constant Limit := Uncertainty.Friction;
+
+   function To_Bearing (O : Out_Rec) return Bearing_Result is
+   begin
+      if O.Status /= Ok then
+         return (Status => O.Status, Argument => O.Argument, others => 0.0);
+      end if;
+      return (Status => Ok, Argument => Names.Null_Bounded_String, Q_Ult => O.Q.V, Term_C => O.Tc.V,
+              Term_Q => O.Tq.V, Term_G => O.Tg.V, Nc => O.N (1).V, Nq => O.N (2).V, Ng => O.N (3).V,
+              Pc => O.P (1).V, Pq => O.P (2).V, Pg => O.P (3).V);
+   end To_Bearing;
+
+   function To_Value (O : Out_Rec) return Result is
+   begin
+      return (Status => O.Status, Argument => O.Argument, Value => O.Q.V);
+   end To_Value;
+
+   -----------------------------------------------------------------------------------------
+   --  Terzaghi
+
+   function Terzaghi_Bearing_Capacity_Table
+     (S : Settings_Type; Table : Table_52; C, Q, Gamma, B, Phi : Real; Shape : Terzaghi_Shape;
+      Local_Shear : Boolean) return Bearing_Result
+   is
+      D : constant Dual_Array := [Const (C), Const (Q), Const (Gamma), Const (B), Const (Phi),
+                                  Const (S.Local_Shear_Fraction.Value)];
+   begin
+      return To_Bearing (Terzaghi (D, Shape, Local_Shear, Table));
+   end Terzaghi_Bearing_Capacity_Table;
+
+   function Terzaghi_Bearing_Capacity_With
+     (S : Settings_Type; C, Q, Gamma, B, Phi : Real; Shape : Terzaghi_Shape; Local_Shear : Boolean)
+      return Bearing_Result is
+     (Terzaghi_Bearing_Capacity_Table (S, Ufc_Table_5_2, C, Q, Gamma, B, Phi, Shape, Local_Shear));
+
+   function Terzaghi_Bearing_Capacity
+     (C, Q, Gamma, B, Phi : Real; Shape : Terzaghi_Shape; Local_Shear : Boolean) return Bearing_Result is
+     (Terzaghi_Bearing_Capacity_With (Settings.Default, C, Q, Gamma, B, Phi, Shape, Local_Shear));
+
+   --  The evaluation of one shape and one kind of shear (the variable 6 is the local shear fraction).
+   function Eval_Terzaghi (V : Real_Array; S : Settings_Type; Shape : Terzaghi_Shape; Local : Boolean)
+      return Eval
+   is
+      D : Dual_Array (1 .. 6);
+   begin
+      for I in 1 .. 5 loop
+         D (I) := Var (V (V'First + I - 1), I);
+      end loop;
+      D (6) := Var (S.Local_Shear_Fraction.Value, 6);
+      return To_Eval (Terzaghi (D, Shape, Local, Ufc_Table_5_2), 5, Local => True);
+   end Eval_Terzaghi;
+
+   function E_Cont (S : Settings_Type; V : Real_Array) return Eval is (Eval_Terzaghi (V, S, Continuous, False));
+   function E_Cont_Local (S : Settings_Type; V : Real_Array) return Eval is (Eval_Terzaghi (V, S, Continuous, True));
+   function E_Sq (S : Settings_Type; V : Real_Array) return Eval is (Eval_Terzaghi (V, S, Square, False));
+   function E_Sq_Local (S : Settings_Type; V : Real_Array) return Eval is (Eval_Terzaghi (V, S, Square, True));
+   function E_Circ (S : Settings_Type; V : Real_Array) return Eval is (Eval_Terzaghi (V, S, Circular, False));
+   function E_Circ_Local (S : Settings_Type; V : Real_Array) return Eval is (Eval_Terzaghi (V, S, Circular, True));
+
+   function Terzaghi_Function (Shape : Terzaghi_Shape; Local : Boolean) return Eval_Function is
+     (case Shape is
+         when Continuous => (if Local then E_Cont_Local'Access else E_Cont'Access),
+         when Square     => (if Local then E_Sq_Local'Access else E_Sq'Access),
+         when Circular   => (if Local then E_Circ_Local'Access else E_Circ'Access));
+
+   Terzaghi_Limits : constant Limit_Array := [Pos, Pos, Pos, Tiny, Friction];
+   Terzaghi_Names  : constant String := "c,q,gamma,b,phi";
+
+   --  A friction angle outside the table gives the warning Outside_Calibration for phi.
+   procedure Calibration_Warning (R : in out Uncertain_Result; Phi : Real) is
+   begin
+      if R.Status = Ok and then R.Output.Warning = No_Warning
+        and then (Phi < Ufc_Table_5_2.Valid_Min_Phi or else Phi > Ufc_Table_5_2.Valid_Max_Phi)
+      then
+         R.Output.Warning := Outside_Calibration;
+         R.Output.Warning_Input := Names.To_Bounded_String ("phi");
+      end if;
+   end Calibration_Warning;
+
+   function Bad_Fraction (S : Settings_Type) return Boolean is
+     (not (Is_Finite (S.Local_Shear_Fraction.Std_Dev) and then S.Local_Shear_Fraction.Std_Dev >= 0.0));
+
+   function Fraction_Error return Uncertain_Result is
+     ((Status => Bad_Std_Dev, Argument => Names.To_Bounded_String ("local_shear_fraction"), others => <>));
+
+   function Terzaghi_Bearing_Capacity_Propagate
+     (S : Settings_Type; Values, Std_Dev : Real_Array; Shape : Terzaghi_Shape; Local_Shear : Boolean)
+      return Uncertain_Result
+   is
+      R : Uncertain_Result;
+   begin
+      if Bad_Fraction (S) then
+         return Fraction_Error;
+      end if;
+      R := Propagate (S, Values, Std_Dev, Terzaghi_Names, Terzaghi_Limits,
+                      Terzaghi_Function (Shape, Local_Shear));
+      Calibration_Warning (R, Values (Values'First + 4));
+      return R;
+   end Terzaghi_Bearing_Capacity_Propagate;
+
+   function Terzaghi_Bearing_Capacity_Propagate
+     (S : Settings_Type; Values, Std_Dev : Real_Array; Correlation : Matrix; Shape : Terzaghi_Shape;
+      Local_Shear : Boolean) return Uncertain_Result
+   is
+      R : Uncertain_Result;
+   begin
+      if Bad_Fraction (S) then
+         return Fraction_Error;
+      end if;
+      R := Propagate (S, Values, Std_Dev, Correlation, Terzaghi_Names, Terzaghi_Limits,
+                      Terzaghi_Function (Shape, Local_Shear));
+      Calibration_Warning (R, Values (Values'First + 4));
+      return R;
+   end Terzaghi_Bearing_Capacity_Propagate;
+
+   function Terzaghi_Bearing_Capacity_U
+     (S : Settings_Type; C, Q, Gamma, B, Phi : Measured; Shape : Terzaghi_Shape; Local_Shear : Boolean)
+      return Uncertain_Result is
+     (Terzaghi_Bearing_Capacity_Propagate
+        (S, [C.Value, Q.Value, Gamma.Value, B.Value, Phi.Value],
+         [C.Std_Dev, Q.Std_Dev, Gamma.Std_Dev, B.Std_Dev, Phi.Std_Dev], Shape, Local_Shear));
+
+   -----------------------------------------------------------------------------------------
+   --  Meyerhof, Hansen, the general form and the factors of safety (generated)
+
+"""
+
+BODY_TAIL = r"""   -----------------------------------------------------------------------------------------
+   --  Groundwater
+
+   --  The unit weight of water is the variable 6 and comes from the setting.
+   function Water_Var (S : Settings_Type; V : Real_Array; Which : Positive) return Eval is
+      D : Dual_Array (1 .. 6);
+   begin
+      for I in 1 .. 5 loop
+         D (I) := Var (V (V'First + I - 1), I);
+      end loop;
+      D (6) := Var (S.Unit_Weight_Water.Value, 6);
+      return To_Eval (Groundwater (D, Which), 5, Water => True);
+   end Water_Var;
+
+   function Water_Surcharge (S : Settings_Type; V : Real_Array) return Eval is (Water_Var (S, V, 1));
+   function Water_Weight (S : Settings_Type; V : Real_Array) return Eval is (Water_Var (S, V, 2));
+
+   Water_Limits : constant Limit_Array := [Tiny, Tiny, Pos, Tiny, Pos];
+   Water_Names  : constant String := "gamma,gamma_sat,df,b,dw";
+
+   function Groundwater_Bearing_Correction_With
+     (S : Settings_Type; Gamma, Gamma_Sat, Df, B, Dw : Real) return Groundwater_Result
+   is
+      D : constant Dual_Array :=
+        [Const (Gamma), Const (Gamma_Sat), Const (Df), Const (B), Const (Dw), Const (S.Unit_Weight_Water.Value)];
+      A : constant Out_Rec := Groundwater (D, 1);
+      W : constant Out_Rec := Groundwater (D, 2);
+   begin
+      if A.Status /= Ok then
+         return (Status => A.Status, Argument => A.Argument, others => 0.0);
+      end if;
+      return (Status => Ok, Argument => Names.Null_Bounded_String, Surcharge => A.Q.V, Weight => W.Q.V);
+   end Groundwater_Bearing_Correction_With;
+
+   function Groundwater_Bearing_Correction (Gamma, Gamma_Sat, Df, B, Dw : Real) return Groundwater_Result is
+     (Groundwater_Bearing_Correction_With (Settings.Default, Gamma, Gamma_Sat, Df, B, Dw));
+
+   function Groundwater_Bearing_Correction_Propagate
+     (S : Settings_Type; Values, Std_Dev : Real_Array) return Groundwater_Uncertain is
+     (Surcharge => Propagate (S, Values, Std_Dev, Water_Names, Water_Limits, Water_Surcharge'Access),
+      Weight    => Propagate (S, Values, Std_Dev, Water_Names, Water_Limits, Water_Weight'Access));
+
+   function Groundwater_Bearing_Correction_Propagate
+     (S : Settings_Type; Values, Std_Dev : Real_Array; Correlation : Matrix) return Groundwater_Uncertain is
+     (Surcharge => Propagate (S, Values, Std_Dev, Correlation, Water_Names, Water_Limits,
+                              Water_Surcharge'Access),
+      Weight    => Propagate (S, Values, Std_Dev, Correlation, Water_Names, Water_Limits,
+                              Water_Weight'Access));
+
+   function Groundwater_Bearing_Correction_U
+     (S : Settings_Type; Gamma, Gamma_Sat, Df, B, Dw : Measured) return Groundwater_Uncertain is
+     (Groundwater_Bearing_Correction_Propagate
+        (S, [Gamma.Value, Gamma_Sat.Value, Df.Value, B.Value, Dw.Value],
+         [Gamma.Std_Dev, Gamma_Sat.Std_Dev, Df.Std_Dev, B.Std_Dev, Dw.Std_Dev]));
+
+   -----------------------------------------------------------------------------------------
+   --  Effective footing: b - 2 e_b and l - 2 e_l
+
+   function Effective_Footing (B, L, E_B, E_L : Real) return Footing_Result is
+      Eff_B : constant Real := B - 2.0 * E_B;
+      Eff_L : constant Real := L - 2.0 * E_L;
+   begin
+      if not Above (B, 0.0) then
+         return (Status => Out_Of_Range, Argument => Names.To_Bounded_String ("b"), others => 0.0);
+      elsif not Above (L, 0.0) then
+         return (Status => Out_Of_Range, Argument => Names.To_Bounded_String ("l"), others => 0.0);
+      elsif not At_Least (E_B, 0.0) then
+         return (Status => Out_Of_Range, Argument => Names.To_Bounded_String ("e_b"), others => 0.0);
+      elsif not At_Least (E_L, 0.0) then
+         return (Status => Out_Of_Range, Argument => Names.To_Bounded_String ("e_l"), others => 0.0);
+      elsif not (Eff_B > 0.0 and then Eff_L > 0.0) then
+         return (Status => Out_Of_Range, Argument => Names.To_Bounded_String ("e_b"), others => 0.0);
+      end if;
+      return (Status => Ok, Argument => Names.Null_Bounded_String, B => Eff_B, L => Eff_L);
+   end Effective_Footing;
+
+   --  Both outputs, with the gradients (1, 0, -2, 0) and (0, 1, 0, -2).
+   function Footing_Propagate
+     (Values, Std_Dev : Real_Array; Correlation : Matrix; Has_Corr : Boolean) return Footing_Uncertain
+   is
+      F   : constant Footing_Result :=
+        Effective_Footing (Values (Values'First), Values (Values'First + 1),
+                           Values (Values'First + 2), Values (Values'First + 3));
+      Arg : constant array (1 .. 4) of Names.Bounded_String :=
+        [Names.To_Bounded_String ("b"), Names.To_Bounded_String ("l"),
+         Names.To_Bounded_String ("e_b"), Names.To_Bounded_String ("e_l")];
+      Fail : Uncertain_Result;
+
+      function One (Value : Real; G : Gradient_Array) return Uncertain_Result is
+         Var : Real := 0.0;
+         R   : Real;
+      begin
+         for I in 1 .. 4 loop
+            for J in 1 .. 4 loop
+               R := (if Has_Corr then Correlation (Correlation'First (1) + I - 1, Correlation'First (2) + J - 1)
+                     elsif I = J then 1.0 else 0.0);
+               Var := Var + G (I) * G (J) * Std_Dev (Std_Dev'First + I - 1) * Std_Dev (Std_Dev'First + J - 1) * R;
+            end loop;
+         end loop;
+         return (Status => Ok, Argument => Names.Null_Bounded_String,
+                 Output => (Value => Value, Std_Dev => Ada.Numerics.Long_Elementary_Functions.Sqrt (Real'Max (Var, 0.0)),
+                            others => <>),
+                 Gradient => G);
+      end One;
+   begin
+      if Values'Length /= 4 or else Std_Dev'Length /= 4 then
+         Fail := (Status => Out_Of_Range, Argument => Names.To_Bounded_String ("values"), others => <>);
+         return (B => Fail, L => Fail);
+      end if;
+      if F.Status /= Ok then
+         Fail := (Status => F.Status, Argument => F.Argument, others => <>);
+         return (B => Fail, L => Fail);
+      end if;
+      for I in 1 .. 4 loop
+         if not (Is_Finite (Std_Dev (Std_Dev'First + I - 1)) and then Std_Dev (Std_Dev'First + I - 1) >= 0.0) then
+            Fail := (Status => Bad_Std_Dev, Argument => Arg (I), others => <>);
+            return (B => Fail, L => Fail);
+         end if;
+      end loop;
+      if Has_Corr and then (Correlation'Length (1) /= 4 or else not Valid_Correlation (Correlation)) then
+         Fail := (Status => Bad_Correlation, others => <>);
+         return (B => Fail, L => Fail);
+      end if;
+      return (B => One (F.B, (1 => 1.0, 3 => -2.0, others => 0.0)),
+              L => One (F.L, (2 => 1.0, 4 => -2.0, others => 0.0)));
+   end Footing_Propagate;
+
+   function Effective_Footing_Propagate (Values, Std_Dev : Real_Array) return Footing_Uncertain is
+     (Footing_Propagate (Values, Std_Dev, (1 .. 1 => (1 .. 1 => 1.0)), False));
+
+   function Effective_Footing_Propagate (Values, Std_Dev : Real_Array; Correlation : Matrix)
+     return Footing_Uncertain is (Footing_Propagate (Values, Std_Dev, Correlation, True));
+
+   function Effective_Footing_U (B, L, E_B, E_L : Measured) return Footing_Uncertain is
+     (Effective_Footing_Propagate ([B.Value, L.Value, E_B.Value, E_L.Value],
+                                   [B.Std_Dev, L.Std_Dev, E_B.Std_Dev, E_L.Std_Dev]));
+
+end Ricemath_Geotech.Bearing;
+"""
+
+
+def build_bearing():
+    spec = [SPEC_HEAD]
+    body = [BODY_HEAD]
+    for name, core, kind, args in REGULAR:
+        spec += [l + "\n" for l in regular_spec(name, core, kind, args)]
+        body += regular_body(name, core, kind, args)
+    return "".join(spec) + SPEC_TAIL, "".join(l + "\n" for l in body) + BODY_TAIL
+
+
 if __name__ == "__main__":
-    path = ROOT / "ada" / "src" / "ricemath_geotech-bearing_table.ads"
-    new = build()
-    if "--check" in sys.argv:
-        if not path.exists() or path.read_text() != new:
-            print(f"{path} is not current: run tools/gen_ada_bearing.py", file=sys.stderr)
-            sys.exit(1)
-    else:
-        path.write_text(new)
+    src = ROOT / "ada" / "src"
+    spec, body = build_bearing()
+    files = {src / "ricemath_geotech-bearing_table.ads": build(),
+             src / "ricemath_geotech-bearing.ads": spec,
+             src / "ricemath_geotech-bearing.adb": body}
+    for path, new in files.items():
+        if "--check" in sys.argv:
+            if not path.exists() or path.read_text() != new:
+                print(f"{path} is not current: run tools/gen_ada_bearing.py", file=sys.stderr)
+                sys.exit(1)
+        else:
+            path.write_text(new)
