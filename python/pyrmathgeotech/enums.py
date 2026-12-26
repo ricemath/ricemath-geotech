@@ -9,4 +9,4 @@ class Shape(enum.IntEnum):
 
     CONTINUOUS = 0
     SQUARE = 1
-    CIRCULAR = 2
+    CIRCULAR = 2  # noqa: V107
