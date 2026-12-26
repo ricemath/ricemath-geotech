@@ -329,7 +329,7 @@ def render(structs, funcs):
         body, kinds, nmin, nmax, names = g.code(core)
         code.append(body)
         help_ = help_of(funcs[use][2]).replace("\n", " ")
-        bad = BAD_TEXT.get(name, "")
+        bad = BAD_TEXT.get(name, "").replace("\n", "\\n")
         line = (f'XLL_UDF({core}, "{ws}", "{kinds}", {nmin}, {nmax}, "{" ".join(c_names)}", "{bad}", '
                 f'"{",".join(names)}", "{help_}")')
         (unc if uncertain else plain).append(line)

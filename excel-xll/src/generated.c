@@ -6026,7 +6026,7 @@ const xl_udf xl_udfs[] = {
     {"settings_set_fraction", "SETTINGS_SET_FRACTION", "sii", 3, 3, core_settings_set_fraction, "", "key,num,den", "Set an exact number by key from the fraction num / den."},
     {"settings_set_named", "SETTINGS_SET_NAMED", "ss", 2, 2, core_settings_set_named, "", "key,set_key", "Set a field from a named set (for example constants from codata2022)."},
     {"settings_apply_yaml", "SETTINGS_SET_DEFAULT", "s", 1, 1, core_settings_set_default, "", "text_in", "Apply the section geotech of the text of a .yml file."},
-    {"settings_apply_env_text", "SETTINGS_APPLY_ENV_TEXT", "s", 1, 1, core_settings_apply_env_text, "", "text_in", "Apply the lines RICEMATH_GEOTECH_* of the text of a .env file."},
+    {"settings_apply_env_text", "SETTINGS_APPLY_ENV_TEXT", "s", 1, 1, core_settings_apply_env_text, "RICEMATH_GEOTECH_NO_SUCH_KEY=1\n", "text_in", "Apply the lines RICEMATH_GEOTECH_* of the text of a .env file."},
     {"settings_apply_env_var", "SETTINGS_APPLY_ENV_VAR", "ss", 2, 2, core_settings_apply_env_var, "RICEMATH_GEOTECH_NO_SUCH_KEY", "name,value", "Apply one environment variable."},
     {"settings_yaml", "SETTINGS_YAML", "", 0, 0, core_settings_yaml, "", "", "Write the settings as config text into a buffer."},
     {"settings_fingerprint", "SETTINGS_FINGERPRINT", "", 0, 0, core_settings_fingerprint, "", "", "The fingerprint (FNV-1a, 64 bit) of the config text of the settings."},
