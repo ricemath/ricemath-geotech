@@ -144,6 +144,16 @@ The assembly `Ricemath.Geotech` (csharp/) has the same settings. `new Settings()
 the calls of the C library. A function that uses a setting takes an optional last argument `Settings? settings`.
 See csharp/README.md.
 
+## Fortran
+
+The Fortran package `ricemath_geotech` (`fortran/`) has the same settings. `settings_default(s)` gives the
+defaults. A call that uses a setting takes the optional argument `settings=s`. `settings_get`, `settings_set`,
+`settings_set_fraction` and `settings_set_named` change one key. `settings_apply_yaml`, `settings_apply_env_text`
+and `settings_apply_file` read config text, `settings_apply_environment` reads the environment, and
+`settings_to_yaml`, `settings_fingerprint` and `settings_describe` write the settings. `set_default_settings(s)`
+sets the settings for each call without the argument. The C library parses the text, so the cases of
+`spec/config_cases.tsv` give the same results as in the other languages. See fortran/README.md.
+
 Go: settings are not yet available in the Go library (`go/`).
 
 ## MATLAB and GNU Octave

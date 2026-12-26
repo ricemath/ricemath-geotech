@@ -37,5 +37,7 @@ In C# a calibration set goes in by its key: `Geotech.TerzaghiBearingCapacityTabl
 `Geotech.MagnitudeScalingFactorSet(m, setKey)`. An unknown key throws `GeotechException` with the kind
 `CfgUnknownSet`. See csharp/README.md.
 
+A calibration set that a function takes as a key (a text) has the same key in Python, JavaScript and Fortran, for example `magnitude_scaling_factor_set(m, set_key, ...)` and `terzaghi_bearing_capacity_table`. The Fortran package is in `fortran/README.md`.
+
 The MATLAB and GNU Octave package (matlab/) does not take a calibration set by name yet:
 `terzaghi_bearing_capacity_table` and `magnitude_scaling_factor_set` are not in it.
