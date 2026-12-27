@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import NamedTuple
+from typing import NamedTuple, TypedDict
 
 from ._call import run as _run
 from .settings import Settings
@@ -10,7 +10,11 @@ from .uncertain import Uncertain
 
 __all__ = ['Bearing', 'EarthPressureCoefficients', 'EffectiveFootingResult', 'GroundwaterCorrection', 'RelativeDensityResult', 'Seepage', 'UnitWeightsResult', 'at_rest_coefficient', 'base_pressure_max', 'base_pressure_min', 'calibrations', 'centre_influence_factor', 'circular_load_stress', 'circular_load_stress_at', 'consolidation_time_factor', 'corner_influence_factor', 'coulomb_coefficients', 'coulomb_ka', 'coulomb_kp', 'critical_hydraulic_gradient', 'cyclic_stress_ratio', 'darcy_flow', 'darcy_seepage', 'darcy_velocity', 'degree_of_consolidation', 'degree_of_consolidation_at_depth', 'degree_of_consolidation_hand', 'degree_of_saturation', 'eccentricity', 'effective_footing', 'effective_vertical_stress', 'exit_gradient_safety', 'general_bearing_capacity', 'gross_factor_of_safety', 'groundwater_bearing_correction', 'hansen_bearing_capacity', 'immediate_elastic_settlement', 'infinite_slope_safety', 'infinite_slope_safety_water', 'line_load_stress', 'liquefaction_safety', 'magnitude_scaling_factor', 'meyerhof_bearing_capacity', 'mohr_coulomb_safety', 'mohr_coulomb_shear_strength', 'mononobe_okabe_force', 'mononobe_okabe_ka', 'mononobe_okabe_kp', 'net_factor_of_safety', 'overturning_safety_factor', 'pile_allowable_load', 'pile_alpha_side', 'pile_alpha_transition', 'pile_beta', 'pile_beta_side', 'pile_block_capacity', 'pile_group_capacity', 'pile_tip', 'point_load_stress', 'porosity_from_void_ratio', 'porosity_from_volumes', 'primary_consolidation_settlement', 'rankine_coefficients', 'rankine_ka', 'rankine_kp', 'rankine_tension_crack_depth', 'rectangular_corner_stress', 'rectangular_load_stress', 'relative_density', 'relative_density_value', 'saturation_from_water_content', 'secondary_compression_settlement', 'seepage_velocity', 'sliding_safety_factor', 'strip_load_stress', 'time_factor_from_degree', 'unit_weight_buoyant', 'unit_weight_dry', 'unit_weight_moist', 'unit_weight_saturated', 'unit_weights', 'void_ratio_from_porosity', 'void_ratio_from_volumes', 'water_content']
 
-FORMS: dict[str, dict] = {
+# The C symbols of one function: its argument names, result type and the optional forms.
+_Form = TypedDict("_Form", {"args": list[str], "out": str, "with": str | None, "u": str | None,
+                           "u_with": str | None, "propagate": str | None, "propagate_settings": bool})
+
+FORMS: dict[str, _Form] = {
     'void_ratio_from_porosity': {'args': ['porosity'], 'out': 'double', 'with': None, 'u': 'void_ratio_from_porosity_u', 'u_with': None, 'propagate': 'void_ratio_from_porosity_propagate', 'propagate_settings': False},
     'porosity_from_void_ratio': {'args': ['void_ratio'], 'out': 'double', 'with': None, 'u': 'porosity_from_void_ratio_u', 'u_with': None, 'propagate': 'porosity_from_void_ratio_propagate', 'propagate_settings': False},
     'void_ratio_from_volumes': {'args': ['void_volume', 'solid_volume'], 'out': 'double', 'with': None, 'u': 'void_ratio_from_volumes_u', 'u_with': None, 'propagate': 'void_ratio_from_volumes_propagate', 'propagate_settings': False},

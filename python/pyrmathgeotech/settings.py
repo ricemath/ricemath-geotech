@@ -347,4 +347,4 @@ def _initial() -> Settings:
     return s
 
 
-settings = _initial()
+settings: Settings = _initial()

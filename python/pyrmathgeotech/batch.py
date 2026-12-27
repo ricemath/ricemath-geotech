@@ -28,7 +28,7 @@ _BATCH: dict[str, tuple[tuple[str, ...], bool]] = {
 }
 
 
-def to_array(name: str, column) -> array:
+def to_array(name: str, column: object) -> array[float]:
     """A column as `array.array('d')`. An array of doubles is used as it is, other input is copied."""
     if isinstance(column, array) and column.typecode == "d":
         return column
