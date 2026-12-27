@@ -87,6 +87,8 @@ if run.returncode != 0:
 crates = glob.glob(os.path.join(root, "target", "package", "ricemath-geotech-*.crate"))
 if len(crates) != 1:
     sys.exit("package test: expected exactly one .crate file, found %d" % len(crates))
+# The test binaries hold the folder of their package: a build from an older folder must not be reused.
+shutil.rmtree(os.path.join(root, "target", "package-test"), ignore_errors=True)
 work = tempfile.mkdtemp(prefix="geotech-package-test-")
 try:
     with tarfile.open(crates[0], "r:gz") as tar:
