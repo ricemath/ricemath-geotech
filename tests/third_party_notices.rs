@@ -11,7 +11,10 @@ fn read(path: &str) -> String {
 fn notice_has_the_licence_text_of_libm() {
     let notice = read("NOTICE");
     let mark = "==== Licence texts of the code that compiled packages contain ====";
-    let section = notice.split(mark).nth(1).expect("NOTICE has the section mark");
+    let section = notice
+        .split(mark)
+        .nth(1)
+        .expect("NOTICE has the section mark");
     assert!(section.contains("---- libm "), "the section names libm");
     assert!(section.contains("Permission is hereby granted, free of charge"));
     assert!(notice.contains("libm (MIT; its licence text is in the section below)"));
