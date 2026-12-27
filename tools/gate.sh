@@ -65,6 +65,62 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
+echo "== crates.io package: tests run in the unpacked package, with no python3, node or git"
+python3 -I - <<'PYEOF'
+"""Package test: unpack the .crate in a new folder outside the repository and run cargo test there."""
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+root = os.getcwd()
+for old in glob.glob(os.path.join(root, "target", "package", "ricemath-geotech-*.crate")):
+    os.remove(old)
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+                     capture_output=True, text=True)
+if run.returncode != 0:
+    sys.exit("package test: cargo package failed:\n" + run.stdout + run.stderr)
+crates = glob.glob(os.path.join(root, "target", "package", "ricemath-geotech-*.crate"))
+if len(crates) != 1:
+    sys.exit("package test: expected exactly one .crate file, found %d" % len(crates))
+work = tempfile.mkdtemp(prefix="geotech-package-test-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work, filter="data")
+    unpacked = glob.glob(os.path.join(work, "ricemath-geotech-*"))
+    if len(unpacked) != 1:
+        sys.exit("package test: the .crate file has no single folder")
+    bindir = os.path.join(work, "bin")
+    os.mkdir(bindir)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bindir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bindir, tool)
+        with open(path, "w") as handle:
+            handle.write("#!/bin/sh\necho 'package test: %s is not available here' >&2\nexit 127\n" % tool)
+        os.chmod(path, 0o755)
+    env = dict(os.environ)
+    env["PATH"] = bindir
+    env["CARGO_TARGET_DIR"] = os.path.join(root, "target", "package-test")
+    test = subprocess.run(["cargo", "test", "--offline"], cwd=unpacked[0], env=env,
+                          capture_output=True, text=True)
+    if test.returncode != 0:
+        print(test.stdout)
+        print(test.stderr, file=sys.stderr)
+        sys.exit("package test: cargo test failed in the unpacked package")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", test.stdout))
+    print("package test: %d tests passed in the unpacked package" % total)
+    if total == 0:
+        sys.exit("package test: no test ran")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PYEOF
 python3 tools/gen_go_settings.py --check
 python3 tools/gen_go_soil_forms.py --check
 python3 tools/gen_go_geo_forms.py --check
