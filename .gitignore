@@ -25,3 +25,6 @@ r/src/*.so
 *.mexa64
 *.mexw64
 *.pyd
+
+# Copy of the root NOTICE for the wheel: made by the workflows, never tracked
+/python/NOTICE
