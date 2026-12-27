@@ -50,6 +50,9 @@ _Path = str | os.PathLike[str]
 class _SetView:
     """The coefficients of a set field: `settings.constants.speed_of_light`."""
 
+    _owner: Settings
+    _field: str
+
     def __init__(self, owner: Settings, field: str) -> None:
         object.__setattr__(self, "_owner", owner)
         object.__setattr__(self, "_field", field)
@@ -141,10 +144,10 @@ class Settings:
                 st = _n.lib.rm_geotech_settings_set_fraction(
                     self._ptr, k, len(k), value.numerator, value.denominator, d)
                 if st == 0 and sd:
-                    return self._set(key + "_sd", float(sd))
+                    return self._set(key + "_sd", sd)
             else:
                 st = _n.lib.rm_geotech_settings_set(self._ptr, k, len(k), float(value),
-                                                    float(sd), d)
+                                                    sd, d)
         self._check(st, d, key=key)
 
     def __getattr__(self, name: str) -> float | Value | _SetView:

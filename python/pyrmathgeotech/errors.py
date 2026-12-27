@@ -1,15 +1,8 @@
 """Errors. Each class is also a `ValueError`; the fields are kind, line, key and reason."""
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Any
 
-
-class _DetailLike(Protocol):
-    """The fields of the C `Detail` structure that `from_status` reads."""
-
-    argument: bytes
-    reason: bytes
-    line: int
 
 KINDS = {
     1: "NullPointer", 3: "OutOfRange", 4: "NotFinite", 5: "BadStdDev", 6: "BadCorrelation",
@@ -47,7 +40,8 @@ class CalculationError(RicemathError):
     """An invalid input of a function."""
 
 
-def from_status(status: int, detail: _DetailLike, source: str = "", key: str = "") -> RicemathError:
+# Any: `detail` is a ctypes Structure whose fields exist only at run time.
+def from_status(status: int, detail: Any, source: str = "", key: str = "") -> RicemathError:
     kind = KINDS.get(status, f"Status{status}")
     cls = ConfigError if status >= 32 else CalculationError
     arg = detail.argument.decode("utf-8", "replace")

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ctypes
 from array import array
+from typing import Any, cast
 
 from . import _native as _n
 from .errors import from_status
@@ -38,7 +39,7 @@ def to_array(name: str, column: object) -> array[float]:
         except TypeError as e:
             raise TypeError(f"column {name}: numbers are needed ({e})") from e
     try:
-        view = memoryview(column)
+        view = memoryview(cast(Any, column))  # Any: the buffer protocol has no static type before Python 3.12
     except TypeError as e:
         raise TypeError(f"column {name}: a list or an object with the buffer protocol is needed, "
                         f"not {type(column).__name__}") from e
