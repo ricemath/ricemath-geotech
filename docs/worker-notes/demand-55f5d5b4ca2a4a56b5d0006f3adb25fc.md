@@ -7,3 +7,4 @@
 - Gate run 3: fixed fmt, expect reason, lint baseline regenerated; rerunning gate.
 - 2026-12-27T18:30:55Z launcher: no commit for 65 s; 413 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-55f5d5b4ca2a4a56b5d0006f3adb25fc.md, tools/lint/baseline.txt.
 - 2026-12-27T18:31:57Z launcher: no commit for 60 s; 475 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-55f5d5b4ca2a4a56b5d0006f3adb25fc.md, tools/lint/baseline.txt.
+- 2026-12-27T18:33:33Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-55f5d5b4ca2a4a56b5d0006f3adb25fc.md, tools/lint/baseline.txt, wasm/js/ricemath_geotech.wasm.
