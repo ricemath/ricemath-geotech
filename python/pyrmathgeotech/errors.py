@@ -1,6 +1,8 @@
 """Errors. Each class is also a `ValueError`; the fields are kind, line, key and reason."""
 from __future__ import annotations
 
+from typing import Any
+
 KINDS = {
     1: "NullPointer", 3: "OutOfRange", 4: "NotFinite", 5: "BadStdDev", 6: "BadCorrelation",
     7: "Unavailable", 8: "BadUtf8", 10: "BufferTooSmall", 11: "BadIndex", 12: "Length",
@@ -14,6 +16,11 @@ class RicemathError(ValueError):
     """Base class of the errors of this package."""
 
     index: int = -1  # noqa: V107
+    kind: str
+    line: int
+    key: str
+    reason: str
+    source: str
 
     def __init__(self, kind: str, line: int = 0, key: str = "", reason: str = "",
                  source: str = "") -> None:
@@ -32,7 +39,7 @@ class CalculationError(RicemathError):
     """An invalid input of a function."""
 
 
-def from_status(status: int, detail, source: str = "", key: str = "") -> RicemathError:
+def from_status(status: int, detail: Any, source: str = "", key: str = "") -> RicemathError:
     kind = KINDS.get(status, f"Status{status}")
     cls = ConfigError if status >= 32 else CalculationError
     arg = detail.argument.decode("utf-8", "replace")

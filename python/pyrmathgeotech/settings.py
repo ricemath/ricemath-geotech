@@ -8,7 +8,8 @@ import ctypes
 import os
 import re
 from fractions import Fraction
-from typing import NamedTuple
+from collections.abc import Mapping
+from typing import ClassVar, NamedTuple, Union
 
 from . import _native as _n
 from .errors import ConfigError, from_status
@@ -41,6 +42,11 @@ def _b(text: str) -> bytes:
     return text.encode("utf-8")
 
 
+# A value of a setting: a number, an exact fraction, a (value, std_dev) pair or a set name.
+_Number = Union[float, Fraction, tuple[float, float], str]
+_Path = Union[str, os.PathLike[str]]
+
+
 class _SetView:
     """The coefficients of a set field: `settings.constants.speed_of_light`."""
 
@@ -48,13 +54,13 @@ class _SetView:
         object.__setattr__(self, "_owner", owner)
         object.__setattr__(self, "_field", field)
 
-    def __getattr__(self, name: str):
+    def __getattr__(self, name: str) -> Union[float, Value]:
         if name.startswith("_"):
             raise AttributeError(name)
         v = self._owner.get(f"{self._field}.{name}")
         return v.value if v.std_dev == 0 else v
 
-    def __setattr__(self, name: str, value) -> None:
+    def __setattr__(self, name: str, value: _Number) -> None:
         self._owner.set(f"{self._field}.{name}", value)
 
 
@@ -116,13 +122,13 @@ class Settings:
                     d, key=key)
         return Value(out.value, out.std_dev)
 
-    def set(self, key: str, value) -> None:
+    def set(self, key: str, value: _Number) -> None:
         """Set a number, a `Fraction` (stays exact), a `(value, std_dev)` pair, or a set key."""
         before = self._state()
         self._set(key, value)
         self._note(before, "program")
 
-    def _set(self, key: str, value) -> None:
+    def _set(self, key: str, value: _Number) -> None:
         k, d = _b(key), _detail()
         if isinstance(value, str):
             v = _b(value)
@@ -141,7 +147,7 @@ class Settings:
                                                     float(sd), d)
         self._check(st, d, key=key)
 
-    def __getattr__(self, name: str):
+    def __getattr__(self, name: str) -> Union[float, Value, _SetView]:
         if name.startswith("_"):
             raise AttributeError(name)
         if name not in self._top_keys():
@@ -151,7 +157,7 @@ class Settings:
         v = self.get(name)
         return v.value if v.std_dev == 0 else v
 
-    def __setattr__(self, name: str, value) -> None:
+    def __setattr__(self, name: str, value: _Number) -> None:
         if name not in self._top_keys():
             raise AttributeError(f"no setting {name!r}")
         self.set(name, value)
@@ -178,7 +184,7 @@ class Settings:
         self._note(before, f"file {source}" if source else "program (env text)", text)
         return n
 
-    def apply_environ(self, environ=None) -> int:
+    def apply_environ(self, environ: Mapping[str, str] | None = None) -> int:
         """Apply the variables `RICEMATH_GEOTECH_*` (default: `os.environ`)."""
         used_total = 0
         for name in sorted(os.environ if environ is None else environ):
@@ -196,19 +202,19 @@ class Settings:
         return used_total
 
     @classmethod
-    def from_file(cls, path) -> Settings:
+    def from_file(cls, path: _Path) -> Settings:
         """Read a `.yml` file on top of the defaults."""
         s = cls()
         s.apply_file(path)
         return s
 
-    def apply_file(self, path) -> int:
+    def apply_file(self, path: _Path) -> int:
         with open(path, encoding="utf-8", newline="") as f:
             text = f.read()
         return self.apply_yaml(text, source=str(path))
 
     @classmethod
-    def from_env(cls, environ=None) -> Settings:
+    def from_env(cls, environ: Mapping[str, str] | None = None) -> Settings:
         s = cls()
         s.apply_environ(environ)
         return s
@@ -267,7 +273,7 @@ class Settings:
                     break
             self._origin[base] = where
 
-    def describe(self, as_dict: bool = False):
+    def describe(self, as_dict: bool = False) -> Union[str, dict[str, dict[str, object]]]:
         """Say which numbers are in use: value, standard deviation, unit, citation and origin.
 
         The origin is `default`, `file <path>, line <n>`, `environment variable <NAME>` or `program`.
@@ -314,13 +320,13 @@ class Settings:
                 out[texts[0]] = texts[1]
         return out
 
-    def __eq__(self, other) -> bool:
+    def __eq__(self, other: object) -> bool:
         return isinstance(other, Settings) and self.yaml() == other.yaml()
 
-    __hash__ = None  # type: ignore[assignment]
+    __hash__: ClassVar[None]  # type: ignore[assignment]  # unhashable: it has a mutable state
 
 
-def load_env_file(path) -> Settings:
+def load_env_file(path: _Path) -> Settings:
     """Read a `.env` file into a new `Settings`. It does not change `os.environ`."""
     s = Settings()
     with open(path, encoding="utf-8", newline="") as f:
