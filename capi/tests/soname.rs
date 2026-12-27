@@ -1,6 +1,10 @@
 //! The shared library names itself: its SONAME is the short name, and a program linked with the full
 //! path of the file needs the short name only (Linux, read with `readelf -d`).
 #![cfg(target_os = "linux")]
+#![expect(
+    clippy::expect_used,
+    reason = "a failed build or tool is a failed test, with its message"
+)]
 
 use std::fs;
 use std::path::{Path, PathBuf};
