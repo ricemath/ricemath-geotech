@@ -3,7 +3,6 @@
 //! exact input that gives the value of the plain call.
 #![expect(
     clippy::assert_is_empty,
-    clippy::cast_sign_loss,
     clippy::doc_markdown,
     clippy::indexing_slicing,
     clippy::manual_assert_eq,
