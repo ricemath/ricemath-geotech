@@ -3,3 +3,4 @@
 - Then run tools/gate.sh; commit; stop.
 - Workflow steps added (name check + relocated run); docs/sources/ci copy is the roots workflow, left unchanged (read-only pinned copy). tools/c_package_files.py absent.
 - Test soname passes; running gate.
+- 2026-12-27T18:27:45Z launcher: no commit for 60 s; 222 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-55f5d5b4ca2a4a56b5d0006f3adb25fc.md.
