@@ -9,7 +9,7 @@ capi/tests/calls.rs 11
 capi/tests/calls_more.rs 8
 capi/tests/config_cases.rs 8
 capi/tests/soname.rs 1
-capi/tests/uncertain.rs 10
+capi/tests/uncertain.rs 9
 examples/bearing.rs 3
 examples/read_config.rs 1
 examples/settlement.rs 2
