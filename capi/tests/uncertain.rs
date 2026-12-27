@@ -47,7 +47,7 @@ fn blank_u() -> rm_geotech_uncertain {
 fn text(t: &[std::ffi::c_char]) -> String {
     t.iter()
         .take_while(|c| **c != 0)
-        .map(|c| *c as u8 as char)
+        .flat_map(|c| c.to_ne_bytes().map(char::from))
         .collect()
 }
 

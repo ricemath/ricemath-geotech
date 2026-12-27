@@ -1,10 +1,6 @@
 //! A test of the repository: `release-ci.yml` calls `platform-tests.yml`, and each of its three jobs
 //! (native, Alpine, emulated) tests the unpacked crate package, not the repository folder.
 #![cfg(test)]
-#![expect(
-    clippy::expect_used,
-    reason = "a missing file is a failed test, with its message"
-)]
 
 use std::fs;
 
@@ -13,21 +9,23 @@ fn read(name: &str) -> String {
     fs::read_to_string(&path).unwrap_or_else(|_| panic!("missing {path}"))
 }
 
-/// The text of one job: from its line to the next job line.
+/// The text of one job: from its line to the next line with two spaces of indent and a colon.
 fn job(text: &str, name: &str) -> String {
-    let start = text.find(&format!("\n  {name}:\n")).expect("job exists");
-    let rest = &text[start + 1..];
-    let end = rest
-        .match_indices("\n  ")
-        .find(|(i, _)| {
-            let tail = &rest[i + 3..];
-            !tail.starts_with(' ')
-                && !tail.starts_with('#')
-                && tail.contains(":\n")
-                && tail.find(":\n") < tail.find('\n').map(|n| n + 1)
-        })
-        .map_or(rest.len(), |(i, _)| i);
-    rest[..end.max(name.len())].to_string()
+    let mut body = String::new();
+    let mut inside = false;
+    for line in text.lines() {
+        let top =
+            line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
+        if top {
+            inside = line.trim() == format!("{name}:");
+        }
+        if inside {
+            body.push_str(line);
+            body.push('\n');
+        }
+    }
+    assert!(!body.is_empty(), "job {name} missing");
+    body
 }
 
 #[test]
