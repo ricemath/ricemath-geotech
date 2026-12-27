@@ -7,7 +7,9 @@ The crate `ricemath-geotech-capi` (folder `capi/`) gives the library to C. The h
 functions are the reference: each C call gives the same bits as its Rust function. The function
 list, formulas and units are in [pages/functions.md](pages/functions.md).
 
-## Use a C archive
+## Install
+
+### Use a C archive
 
 The workflow `c-release.yml` builds one archive per platform when a tag `v*` is pushed. To use one:
 unpack it (`tar -xzf <archive>`; on Windows unpack the `.zip`), add the `include` folder of the
@@ -15,7 +17,7 @@ archive to the include path (`-Ipath/include`, with `#include "ricemath_geotech.
 static library of the archive: `cc -std=c99 -Ipath/include main.c path/lib/libricemath_geotech_capi.a -lpthread -ldl -lm -o main`.
 On Windows (MSVC) link `ricemath_geotech_capi.lib` instead.
 
-## Build and link
+### Build and link
 
 ```sh
 cargo build --release -p ricemath-geotech-capi
@@ -101,8 +103,7 @@ Rules:
 ## Example
 
 `capi/examples/batch.c` sets one setting from a `.yml` text, calls `rm_geotech_unit_weight_dry_batch` on
-four samples (the last has an invalid void ratio) and shows a pointer error. The gate builds it,
-runs it and compares the output with `capi/examples/batch.expected`.
+four samples (the last has an invalid void ratio) and shows a pointer error.
 
 ```sh
 cc -std=c99 -Icapi/include capi/examples/batch.c target/debug/libricemath_geotech_capi.a -lpthread -ldl -lm -o batch
@@ -127,14 +128,12 @@ g.unit_weight_dry(2.65, 0.8, settings=s)
 
 Errors are `ConfigError` or `CalculationError` (both `ValueError`) with `kind`, `line`, `key`, `reason`.
 Python only opens files and reads the environment; the C library parses the text. Not done yet: wrappers
-for the other functions (only `unit_weight_dry` is wrapped). The test is `tests/python_package.rs`.
+for the other functions (only `unit_weight_dry` is wrapped).
 
 ## Excel (Office.js) package
 
 `excel/` holds the custom functions of the namespace `RICEMATH.GEOTECH`, written in TypeScript over the
-package of `wasm/js/` (the WebAssembly build of this C library). `tools/gen_excel.py` reads this header and
-writes `excel/generated/` (the function table, `functions.json` and the manifest). The test
-`excel/tests/functions.test.mjs` reads this header and fails when a function has no Excel function.
+package of `wasm/js/` (the WebAssembly build of this C library).
 
 ## Perl package
 
@@ -147,51 +146,104 @@ inputs have a Perl function; uncertain results use the `_propagate` calls. See p
 
 `csharp/` holds the assembly `Ricemath.Geotech`, a `LibraryImport` binding over this library. The loader reads
 the file named by `RICEMATH_GEOTECH_LIB`, then the folder of the program, then `target/release/` and
-`target/debug/`. `tools/gen_csharp.py` reads `capi/include/ricemath_geotech.h` and writes `csharp/generated/`;
-the gate fails when a committed file differs. C# only opens files and reads the environment; the C library parses
-the text. The test program is `csharp/tests/Program.cs` (see `csharp/README.md`).
+`target/debug/`. C# only opens files and reads the environment; the C library parses
+the text.
 
 ## Java package
 
 `java/` holds the package `com.ricemath.geotech`. It calls this library with the Foreign Function and Memory API
-(Java 22 or later). `tools/gen_java.py` reads `capi/include/ricemath_geotech.h` and writes `java/generated/`; the gate fails
-when a committed file differs. The loader looks in `target/release/` and `target/debug/` of the current folder and of each
+(Java 22 or later). The loader looks in `target/release/` and `target/debug/` of the current folder and of each
 folder above it, or in the file of the property `ricemath.geotech.lib`. Java only reads files and the environment; the C
 library parses the text. See `java/README.md`.
 
 ## Fortran package
 
 `fortran/` holds the Fortran module `ricemath_geotech` (iso_c_binding, built with `fpm`). It calls each
-function of the header above. `tools/gen_fortran.py` reads `capi/include/ricemath_geotech.h` and writes the
-interfaces and the wrappers in `fortran/src/` and the replay table of `fortran/test/`; run it after each change
-of an export. Each C function has a subroutine with `intent` on each argument and the optional `stat` and
-`errmsg`. A generic name gives the `measured` form, and `settings` is an optional argument. The tests replay
-`tests/data/*.tsv` and `spec/config_cases.tsv`, and a coverage test reads the header. See fortran/README.md.
+function of the header above. Each C function has a subroutine with `intent` on each argument and the optional `stat` and
+`errmsg`. A generic name gives the `measured` form, and `settings` is an optional argument. See fortran/README.md.
 
 The Go library in `go/` is a port, not a binding of the C library; it does not use cgo.
 
 ## MATLAB and GNU Octave package
 
 `matlab/` holds the package `ricemath.geotech`: one MEX file over this library (`matlab/src/ricemath_geotech_mex.c`)
-and one `.m` file for each function with plain-number inputs. `tools/gen_matlab.py` writes the table of the MEX
-file (`matlab/generated/table.inc`) and the `.m` files from `capi/include/ricemath_geotech.h`; the gate fails when a
-committed file differs. Build with `sh matlab/build.sh`. The tests are `matlab/tests/run_tests.m` and
-`matlab/tests/readme_check.m`, run in GNU Octave.
+and one `.m` file for each function with plain-number inputs. Build with `sh matlab/build.sh`.
 
 The Excel XLL add-in (`excel-xll/`) is built over this C library; each function of the header has a worksheet form.
 
 ## COBOL package
 
 `cobol/` holds the COBOL package (GnuCOBOL, `cobc -x -fstatic-call`). A program calls the functions of the
-header above with `CALL "rm_geotech_..."`. `tools/gen_cobol.py` reads `capi/include/ricemath_geotech.h` and
-writes the copybooks in `cobol/copy/`, the C wrapper `cobol/src/geotech_cobol.c` (for the `_u` calls, which
-take a `measured` struct by value) and the replay and invalid-input programs of `cobol/tests/`; run it after
-each change of an export. The tests replay `tests/data/*.tsv` and `spec/config_cases.tsv`, and a coverage
-test reads the header. `cobol/build.sh` builds and runs them. See cobol/README.md.
+header above with `CALL "rm_geotech_..."`. See cobol/README.md.
 
 ## Release notes
 
 - 0.1.0: first version. The header, the settings block, the status codes, the batch calls and the example.
+
+## Technical notes
+
+### C example
+
+The gate builds it,
+runs it and compares the output with `capi/examples/batch.expected`.
+
+### Python checks
+
+The test is `tests/python_package.rs`.
+
+### Excel checks
+
+`tools/gen_excel.py` reads this header and
+writes `excel/generated/` (the function table, `functions.json` and the manifest). The test
+`excel/tests/functions.test.mjs` reads this header and fails when a function has no Excel function.
+
+### C# generation
+
+`tools/gen_csharp.py` reads `capi/include/ricemath_geotech.h` and writes `csharp/generated/`;
+the gate fails when a committed file differs.
+
+### C# checks
+
+The test program is `csharp/tests/Program.cs` (see `csharp/README.md`).
+
+### Java generation
+
+`tools/gen_java.py` reads `capi/include/ricemath_geotech.h` and writes `java/generated/`; the gate fails
+when a committed file differs.
+
+### Fortran generation
+
+`tools/gen_fortran.py` reads `capi/include/ricemath_geotech.h` and writes the
+interfaces and the wrappers in `fortran/src/` and the replay table of `fortran/test/`; run it after each change
+of an export.
+
+### Fortran checks
+
+The tests replay
+`tests/data/*.tsv` and `spec/config_cases.tsv`, and a coverage test reads the header.
+
+### MATLAB and GNU Octave generation
+
+`tools/gen_matlab.py` writes the table of the MEX
+file (`matlab/generated/table.inc`) and the `.m` files from `capi/include/ricemath_geotech.h`; the gate fails when a
+committed file differs.
+
+### MATLAB and GNU Octave checks
+
+The tests are `matlab/tests/run_tests.m` and
+`matlab/tests/readme_check.m`, run in GNU Octave.
+
+### COBOL generation
+
+`tools/gen_cobol.py` reads `capi/include/ricemath_geotech.h` and
+writes the copybooks in `cobol/copy/`, the C wrapper `cobol/src/geotech_cobol.c` (for the `_u` calls, which
+take a `measured` struct by value) and the replay and invalid-input programs of `cobol/tests/`; run it after
+each change of an export.
+
+### COBOL checks
+
+The tests replay `tests/data/*.tsv` and `spec/config_cases.tsv`, and a coverage
+test reads the header. `cobol/build.sh` builds and runs them.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

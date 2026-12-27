@@ -93,7 +93,10 @@ fn c_api_page_keeps_build_details_in_technical_notes() {
             in_notes = heading == "technical notes";
         }
         if line.starts_with('#') {
-            assert!(!lower.contains("(owner steps)"), "unexpected heading: {line}");
+            assert!(
+                !lower.contains("(owner steps)"),
+                "unexpected heading: {line}"
+            );
         }
         if !in_notes {
             for phrase in [
@@ -115,7 +118,9 @@ fn c_api_page_keeps_build_details_in_technical_notes() {
     }
     assert_eq!(last_section, "## Technical notes");
     let (_, footer) = text.split_once("\n---\n").expect("page footer");
-    let (_, after_notice) = footer.split_once("at your option.").expect("licence notice");
+    let (_, after_notice) = footer
+        .split_once("at your option.")
+        .expect("licence notice");
     let mut trailing = after_notice.trim();
     while let Some(comment) = trailing.strip_prefix("<!--") {
         let (_, rest) = comment.split_once("-->").expect("closed footer comment");
