@@ -11,6 +11,12 @@ python3 -I tools/check_spec_functions.py
 python3 -I tools/check_no_compiled_files.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python.py --check
+echo "== python: public types are complete"
+if ! command -v pyright >/dev/null 2>&1; then
+  echo "GATE STOP: pyright is not installed; the Python type completeness check cannot run"
+  exit 1
+fi
+PYTHONPATH=python pyright --verifytypes pyrmathgeotech --ignoreexternal
 python3 -I tools/gen_csharp.py --check
 echo "== ada: build, AUnit tests, example"
 sh ada/gate.sh

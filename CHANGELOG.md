@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- Python: each public name of `pyrmathgeotech` has a complete type (`pyright --verifytypes` reports 100 percent) and the gate checks it. No behaviour or name changed.
 - Lint standard v1: workspace lint tables, `tools/lint/` (clippy and ruff settings, `check_lints.py`, baselines) and a gate step; the exceptions are `expect` attributes with reasons. No result changed.
 - WebAssembly bits: `wasm/tests/native_bits.rs` writes the bits of the native calls of each reference row to `target/wasm-bits/native-bits.tsv`; `wasm/tests/replay.mjs` compares them with the bits of the `.wasm` calls with no tolerance (a NaN as `NaN`), and fails on a missing row on either side. The gate runs the native step before the replay and fails when node is missing. No function differed in bits, so no `src/` change was made. Check of a one-bit change: `docs/wasm-bits-check.md`.
 - Go library: the slope, pile and liquefaction functions (`FelleniusSlices`, `BishopSimplifiedSlices`, `CircleSlices`, `InfiniteSlopeSafety`, the pile functions, `CyclicStressRatio`, `MagnitudeScalingFactor`, `LiquefactionSafety`) with their `U` and `Propagate` forms; `tools/gen_go_geo_forms.py` writes the repeated forms.

@@ -194,10 +194,13 @@ def retaining_wall_stability(forces: Sequence[WallForce], b: float, base_frictio
     return WallStability(*[getattr(out, n) for n in WallStability._fields])
 
 
-def terzaghi_bearing_capacity(c, q, gamma, b, phi, shape: Shape = Shape.CONTINUOUS,
+def terzaghi_bearing_capacity(c: float | Uncertain, q: float | Uncertain,
+                              gamma: float | Uncertain, b: float | Uncertain,
+                              phi: float | Uncertain, shape: Shape = Shape.CONTINUOUS,
                               local_shear: bool = False, *, settings: Settings | None = None,
                               calibration: str | None = None,
-                              correlation: Sequence[Sequence[float]] | None = None):
+                              correlation: Sequence[Sequence[float]] | None = None
+                              ) -> Bearing | Uncertain:
     """Terzaghi bearing capacity (Pa) with the three terms and the factors. `shape` is a `Shape`;
     `calibration` is the key of a set of Table 5-2 (see `calibrations()`). An uncertain argument gives
     an `Uncertain` for q_ult; `correlation=` is the 5x5 matrix of (c, q, gamma, b, phi).
