@@ -17,6 +17,10 @@ archive to the include path (`-Ipath/include`, with `#include "ricemath_geotech.
 static library of the archive: `cc -std=c99 -Ipath/include main.c path/lib/libricemath_geotech_capi.a -lpthread -ldl -lm -o main`.
 On Windows (MSVC) link `ricemath_geotech_capi.lib` instead.
 
+A program finds the shared library by its short name: on Linux the library has the SONAME
+`libricemath_geotech_capi.so`, and on macOS its install name is `@rpath/libricemath_geotech_capi.dylib`.
+Put the library in a folder of the dynamic loader's search path, or add an rpath to the link.
+
 ### Build and link
 
 ```sh
