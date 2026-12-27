@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from typing import Any
 
-
 KINDS = {
     1: "NullPointer", 3: "OutOfRange", 4: "NotFinite", 5: "BadStdDev", 6: "BadCorrelation",
     7: "Unavailable", 8: "BadUtf8", 10: "BufferTooSmall", 11: "BadIndex", 12: "Length",
