@@ -7,9 +7,9 @@ from __future__ import annotations
 import ctypes
 import os
 import re
-from fractions import Fraction
 from collections.abc import Mapping
-from typing import ClassVar, NamedTuple, Union
+from fractions import Fraction
+from typing import ClassVar, NamedTuple
 
 from . import _native as _n
 from .errors import ConfigError, from_status
@@ -43,8 +43,8 @@ def _b(text: str) -> bytes:
 
 
 # A value of a setting: a number, an exact fraction, a (value, std_dev) pair or a set name.
-_Number = Union[float, Fraction, tuple[float, float], str]
-_Path = Union[str, os.PathLike[str]]
+_Number = float | Fraction | tuple[float, float] | str
+_Path = str | os.PathLike[str]
 
 
 class _SetView:
@@ -54,7 +54,7 @@ class _SetView:
         object.__setattr__(self, "_owner", owner)
         object.__setattr__(self, "_field", field)
 
-    def __getattr__(self, name: str) -> Union[float, Value]:
+    def __getattr__(self, name: str) -> float | Value:
         if name.startswith("_"):
             raise AttributeError(name)
         v = self._owner.get(f"{self._field}.{name}")
@@ -147,7 +147,7 @@ class Settings:
                                                     float(sd), d)
         self._check(st, d, key=key)
 
-    def __getattr__(self, name: str) -> Union[float, Value, _SetView]:
+    def __getattr__(self, name: str) -> float | Value | _SetView:
         if name.startswith("_"):
             raise AttributeError(name)
         if name not in self._top_keys():
@@ -273,7 +273,7 @@ class Settings:
                     break
             self._origin[base] = where
 
-    def describe(self, as_dict: bool = False) -> Union[str, dict[str, dict[str, object]]]:
+    def describe(self, as_dict: bool = False) -> str | dict[str, dict[str, object]]:
         """Say which numbers are in use: value, standard deviation, unit, citation and origin.
 
         The origin is `default`, `file <path>, line <n>`, `environment variable <NAME>` or `program`.
