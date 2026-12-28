@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- A small external crate with `ricemath-geotech` as a path dependency and `default-features = false` built for `thumbv7em-none-eabihf`. After `cargo generate-lockfile --offline`, ran `nice -n 10 cargo build -j 2 --offline --locked --target thumbv7em-none-eabihf` in that crate.
 - Package test: the gate and the platform run (`platform-tests.yml`, called by `release-ci.yml`) unpack the crate package and run `cargo test` in it; tests of the repository (`ci_workflows`, `repo_exact_numbers`, `excel_xll_coverage`, `lint_standard`, `third_party_notices`, `user_pages`, and the older `settings_data` and `python_*`, `r_package`) are left out of the package and still run in the gate.
 - The C shared library names itself (SONAME on Linux, install name `@rpath/` on macOS), so a program that links it finds it where it is installed, not in the build folder. The release check runs the staged library from a new folder.
 - Python: each public name of `pyrmathgeotech` has a complete type (`pyright --verifytypes` reports 100 percent) and the gate checks it. No behaviour or name changed.
