@@ -3,3 +3,4 @@ Then I will inspect the retained task-head changes and feature declarations.
 I will update the documentation at its source and run a path-dependency no_std build if the target is installed.
 I will run the project gate and record only commands actually run in the change log.
 - 2026-12-28T17:04:19Z launcher: no commit for 63 s; 223 s elapsed. Files changed so far: docs/worker-notes/demand-55b3c7739f4d466dbbc309dde17bccd0.md.
+- 2026-12-28T17:05:55Z launcher: no commit for 60 s; 318 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-55b3c7739f4d466dbbc309dde17bccd0.md.
