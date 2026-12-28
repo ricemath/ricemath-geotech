@@ -15,6 +15,15 @@ cargo add ricemath-geotech
 There is no release yet: `Cargo.toml` has `publish = false`, so this command does not find the crate for now.
 Use the source folder until a release is out.
 
+For a system without the standard library, use this dependency line in `Cargo.toml`:
+
+```toml
+ricemath-geotech = { version = "0.1.0", default-features = false }
+```
+
+The default `std` feature adds `std::error::Error` implementations for the error types. The optional `simd`
+feature enables SIMD kernels for batch calls.
+
 ## Quick start
 
 ```rust
