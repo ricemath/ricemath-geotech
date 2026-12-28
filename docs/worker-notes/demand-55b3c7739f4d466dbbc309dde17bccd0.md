@@ -1,3 +1,4 @@
-# Worker notes: demand-55b3c7739f4d466dbbc309dde17bccd0
-
-- 2026-12-28T17:02:06Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+I will read the repository instructions, README, PLAN, and required spec files first.
+Then I will inspect the retained task-head changes and feature declarations.
+I will update the documentation at its source and run a path-dependency no_std build if the target is installed.
+I will run the project gate and record only commands actually run in the change log.
