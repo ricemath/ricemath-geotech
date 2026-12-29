@@ -102,7 +102,9 @@ fn github_gate_uses_shared_image_and_fetches_tracked_locks() {
     assert!(ci.contains("runs-on: ubuntu-24.04"));
     assert!(ci.contains("ghcr.io/ricemath/ricemath-gate@sha256:228e761ebd0252ddda32759ecacd9cf058e94b2e3def95fdd3ce17352bf61bed"));
     let setup = manifest(".github/workflows/gate-setup.sh");
-    let setup_step = ci.find("bash .github/workflows/gate-setup.sh").expect("setup step");
+    let setup_step = ci
+        .find("bash .github/workflows/gate-setup.sh")
+        .expect("setup step");
     let gate_step = ci.find("run: tools/gate.sh").expect("gate step");
     assert!(setup_step < gate_step, "setup must run before the gate");
     assert!(setup.contains("git ls-files '*Cargo.lock'"));
