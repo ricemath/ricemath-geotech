@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/geotech",
+    "description": "Geotechnical engineering functions: PHP package over the C library of ricemath-geotech, with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "classmap": ["src/"]
+    }
+}
