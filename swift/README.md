@@ -96,100 +96,100 @@ takes arrays and gives an array. It has its own line.
 <!-- functions -->
 | Function | Inputs | Units | Result | Forms |
 | --- | --- | --- | --- | --- |
-| `voidRatioFromPorosityBatch` | porosity | e (-), n (-) | `[Double]` | Double; batch |
-| `effectiveVerticalStressBatch` | totalStress, porePressure | Pa | `[Double]` | Double; batch |
-| `darcyVelocityBatch` | permeability, gradient | m/s | `[Double]` | Double; batch |
-| `criticalHydraulicGradientBatch` | specificGravity, voidRatio | - | `[Double]` | Double; batch |
-| `unitWeightDryBatch` | specificGravity, voidRatio | N/m^3 | `[Double]` | Double; batch |
-| `unitWeightSaturatedBatch` | specificGravity, voidRatio | N/m^3 | `[Double]` | Double; batch |
-| `mohrCoulombShearStrengthBatch` | cohesion, effectiveStress, frictionAngle | Pa, rad | `[Double]` | Double; batch |
-| `layeredVerticalStress` | thickness, unitWeight, waterDepth, z | m, N/m^3, Pa | `StressProfile` | Double |
-| `equivalentPermeability` | thickness, k | m, m/s | `EquivalentPermeabilityResult` | Double |
-| `rankineLateralForce` | k, gamma, h, c, surcharge, active | Pa, N/m, m | `LateralForce` | Double |
-| `retainingWallStability` | forces, b, baseFriction, adhesion, passive | N/m, N m/m, Pa | `WallStability` | Double |
-| `terzaghiBearingCapacity` | c, q, gamma, b, phi, shape, localShear | Pa, N/m^3, m, rad | `Bearing` | Double; propagate, uncertain |
-| `terzaghiBearingCapacityTable` | setKey, c, q, gamma, b, phi, shape, localShear | see docs/pages/functions.md | `Bearing` | Double |
-| `felleniusSlices` | slices | dimensionless; W in N/m, b in m, a and phi in rad, u and c in Pa | `Double` | Double |
-| `bishopSimplifiedSlices` | slices, maxIterations, tolerance | dimensionless; as fellenius_slices | `BishopOutcome` | Double |
-| `circleSlices` | height, beta, xc, yc, radius, xLeft, xRight, gamma, c, phi, ru, n | lengths in m, gamma in N/m^3, c in Pa, angles in rad | `[SlipSlice]` | Double |
-| `pileTotalCapacity` | side, tip | N | `Double` | Double |
-| `magnitudeScalingFactorSet` | m, setKey | see docs/pages/functions.md | `Double` | Double |
-| `voidRatioFromPorosity` | porosity | e (-), n (-) | `Double` | Double, Float; propagate, uncertain |
-| `porosityFromVoidRatio` | voidRatio | n (-), e (-) | `Double` | Double, Float; propagate, uncertain |
-| `voidRatioFromVolumes` | voidVolume, solidVolume | Vv, Vs (m^3) | `Double` | Double, Float; propagate, uncertain |
-| `porosityFromVolumes` | voidVolume, totalVolume | Vv, V (m^3) | `Double` | Double, Float; propagate, uncertain |
-| `degreeOfSaturation` | waterVolume, voidVolume | Vw, Vv (m^3) | `Double` | Double, Float; propagate, uncertain |
-| `waterContent` | waterMass, solidMass | mw, ms (kg) | `Double` | Double, Float; propagate, uncertain |
-| `saturationFromWaterContent` | waterContent, specificGravity, voidRatio | all (-) | `Double` | Double, Float; propagate, uncertain |
-| `unitWeightDry` | specificGravity, voidRatio | N/m^3 | `Double` | Double, Float; propagate, uncertain |
-| `unitWeightMoist` | specificGravity, voidRatio, saturation | N/m^3 | `Double` | Double, Float; propagate, uncertain |
-| `unitWeightSaturated` | specificGravity, voidRatio | N/m^3 | `Double` | Double, Float; propagate, uncertain |
-| `unitWeightBuoyant` | specificGravity, voidRatio | N/m^3 | `Double` | Double, Float; propagate, uncertain |
-| `unitWeights` | gs, e, s | N/m^3 | `UnitWeightsResult` | Double |
-| `relativeDensityValue` | voidRatio, eMax, eMin | see docs/pages/functions.md | `Double` | Double, Float |
-| `relativeDensity` | e, eMax, eMin | e (-) | `RelativeDensityResult` | Double; propagate, uncertain |
-| `effectiveVerticalStress` | totalStress, porePressure | Pa | `Double` | Double, Float; propagate, uncertain |
-| `darcyVelocity` | permeability, gradient | m/s | `Double` | Double, Float; propagate, uncertain |
-| `darcyFlow` | permeability, gradient, area | m^3/s | `Double` | Double, Float; propagate, uncertain |
-| `seepageVelocity` | permeability, gradient, porosity | m/s | `Double` | Double, Float; propagate, uncertain |
-| `darcySeepage` | k, i, area, porosity | m/s, m^3/s | `Seepage` | Double |
-| `criticalHydraulicGradient` | specificGravity, voidRatio | - | `Double` | Double, Float; propagate, uncertain |
-| `exitGradientSafety` | criticalGradient, exitGradient | - | `Double` | Double, Float; propagate, uncertain |
-| `mohrCoulombShearStrength` | cohesion, effectiveStress, frictionAngle | Pa, rad | `Double` | Double, Float; propagate, uncertain |
-| `mohrCoulombSafety` | majorStress, minorStress, cohesion, frictionAngle | Pa, rad | `Double` | Double, Float; propagate, uncertain |
-| `rankineKa` | phi, beta | dimensionless | `Double` | Double, Float; propagate, uncertain |
-| `rankineKp` | phi, beta | dimensionless | `Double` | Double, Float; propagate, uncertain |
-| `rankineCoefficients` | phi, beta | dimensionless | `EarthPressureCoefficients` | Double |
-| `rankineTensionCrackDepth` | c, gamma, ka | m | `Double` | Double, Float; propagate, uncertain |
-| `coulombKa` | phi, delta, beta, theta | dimensionless | `Double` | Double, Float; propagate, uncertain |
-| `coulombKp` | phi, delta, beta, theta | dimensionless | `Double` | Double, Float; propagate, uncertain |
-| `coulombCoefficients` | phi, delta, beta, theta | dimensionless | `EarthPressureCoefficients` | Double |
-| `atRestCoefficient` | phi, ocr | dimensionless | `Double` | Double, Float; propagate, uncertain |
-| `mononobeOkabeKa` | phi, delta, beta, theta, kh, kv | dimensionless | `Double` | Double, Float; propagate, uncertain |
-| `mononobeOkabeKp` | phi, delta, beta, theta, kh, kv | dimensionless | `Double` | Double, Float; propagate, uncertain |
-| `mononobeOkabeForce` | phi, delta, beta, theta, kh, kv, gamma, h | N/m | `Double` | Double, Float; propagate, uncertain |
-| `overturningSafetyFactor` | resistingMoment, overturningMoment | dimensionless | `Double` | Double, Float; propagate, uncertain |
-| `slidingSafetyFactor` | vertical, baseFriction, adhesion, b, passive, horizontal | dimensionless | `Double` | Double, Float; propagate, uncertain |
-| `eccentricity` | b, resistingMoment, overturningMoment, vertical | m | `Double` | Double, Float; propagate, uncertain |
-| `basePressureMax` | vertical, b, e | Pa | `Double` | Double, Float; propagate, uncertain |
-| `basePressureMin` | vertical, b, e | Pa | `Double` | Double, Float; propagate, uncertain |
-| `meyerhofBearingCapacity` | c, q, gamma, b, l, df, phi, theta | Pa, N/m^3, m, rad | `Bearing` | Double; propagate, uncertain |
-| `hansenBearingCapacity` | c, q, gamma, b, l, df, phi, v, h, ca, eta, beta | Pa, N/m^3, m, N, rad | `Bearing` | Double; propagate, uncertain |
-| `generalBearingCapacity` | c, q, gamma, b, nc, nq, ng, pc, pq, pg | Pa, N/m^3, m | `Bearing` | Double; propagate, uncertain |
-| `groundwaterBearingCorrection` | gamma, gammaSat, df, b, dw | N/m^3, m, Pa | `GroundwaterCorrection` | Double |
-| `effectiveFooting` | b, l, eB, eL | m | `EffectiveFootingResult` | Double |
-| `grossFactorOfSafety` | qUlt, qApplied | Pa | `Double` | Double, Float; propagate, uncertain |
-| `netFactorOfSafety` | qUlt, qApplied, q0 | Pa | `Double` | Double, Float; propagate, uncertain |
-| `pointLoadStress` | load, r, z | load (N), r, z (m); result Pa | `Double` | Double, Float; propagate, uncertain |
-| `lineLoadStress` | load, x, z | load (N/m), x, z (m); result Pa | `Double` | Double, Float; propagate, uncertain |
-| `stripLoadStress` | q, x, z, b | q (Pa), x, z, b (m); result Pa | `Double` | Double, Float; propagate, uncertain |
-| `circularLoadStress` | q, z, a | q (Pa), z, a (m); result Pa | `Double` | Double, Float; propagate, uncertain |
-| `circularLoadStressAt` | q, z, r, a | q (Pa), z, r, a (m); result Pa | `Double` | Double, Float; propagate, uncertain |
-| `rectangularCornerStress` | q, b, l, z | q (Pa), b, l, z (m); result Pa | `Double` | Double, Float; propagate, uncertain |
-| `rectangularLoadStress` | q, b, l, x, y, z | q (Pa), b, l, x, y, z (m); result Pa | `Double` | Double, Float; propagate, uncertain |
-| `primaryConsolidationSettlement` | h, e0, cc, cr, sigma0, dSigma, pc | h (m), stresses (Pa) | `Double` | Double, Float; propagate, uncertain |
-| `consolidationTimeFactor` | cv, t, hDr | cv (m^2/s), t (s), h_dr (m) | `Double` | Double, Float; propagate, uncertain |
-| `degreeOfConsolidation` | tv | tv (no unit) | `Double` | Double, Float; propagate, uncertain |
-| `timeFactorFromDegree` | u | u (no unit) | `Double` | Double, Float; propagate, uncertain |
-| `degreeOfConsolidationAtDepth` | zOverH, tv | z/H, tv (no unit) | `Double` | Double, Float; propagate, uncertain |
-| `degreeOfConsolidationHand` | tv | tv (no unit) | `Double` | Double, Float; propagate, uncertain |
-| `immediateElasticSettlement` | q, b, es, nu, influence | q (Pa), b (m), es (Pa) | `Double` | Double, Float; propagate, uncertain |
-| `cornerInfluenceFactor` | lOverB | m (no unit) | `Double` | Double, Float; propagate, uncertain |
-| `centreInfluenceFactor` | lOverB | m (no unit) | `Double` | Double, Float; propagate, uncertain |
-| `secondaryCompressionSettlement` | cAlpha, eP, h, t1, t2 | h (m), t1, t2 (same unit) | `Double` | Double, Float; propagate, uncertain |
-| `infiniteSlopeSafety` | beta, h, gamma, c, phi | dimensionless; beta, phi in rad, h in m, gamma in N/m^3, c in Pa | `Double` | Double, Float; propagate, uncertain |
-| `infiniteSlopeSafetyWater` | beta, h, gamma, gammaSat, gammaW, c, phi, m | dimensionless; beta, phi in rad, h in m, unit weights in N/m^3, c in Pa, m dimensionless | `Double` | Double, Float; propagate, uncertain |
-| `pileAlphaSide` | alpha, cu, p, l | N; cu in Pa, p and l in m | `Double` | Double, Float; propagate, uncertain |
-| `pileBeta` | k, delta | dimensionless; delta in rad | `Double` | Double, Float; propagate, uncertain |
-| `pileBetaSide` | beta, sigmaVEff, p, l | N; sigma_v_eff in Pa, p and l in m | `Double` | Double, Float; propagate, uncertain |
-| `pileTip` | area, c, nc, sigmaVEff, nq | N; area in m^2, stresses in Pa | `Double` | Double, Float; propagate, uncertain |
-| `pileAllowableLoad` | qUlt, fs | N | `Double` | Double, Float; propagate, uncertain |
-| `pileAlphaTransition` | su, pa, coefficient, exponent | dimensionless; su, pa in the same unit | `Double` | Double, Float; propagate, uncertain |
-| `pileBlockCapacity` | b, l, z, sideShear, baseResistance | N; lengths in m, stresses in Pa | `Double` | Double, Float; propagate, uncertain |
-| `pileGroupCapacity` | n, single, efficiency, block | N | `Double` | Double, Float; propagate, uncertain |
-| `cyclicStressRatio` | aMaxOverG, sigmaV, sigmaVEff, rD | dimensionless; stresses in Pa | `Double` | Double, Float; propagate, uncertain |
-| `magnitudeScalingFactor` | m, n | dimensionless | `Double` | Double, Float; propagate, uncertain |
-| `liquefactionSafety` | crr75, msf, csr | dimensionless | `Double` | Double, Float; propagate, uncertain |
+| `voidRatioFromPorosityBatch` | porosity | e (-), n (-) | `[Double]` | `Double`, batch call: arrays in and out |
+| `effectiveVerticalStressBatch` | totalStress, porePressure | Pa | `[Double]` | `Double`, batch call: arrays in and out |
+| `darcyVelocityBatch` | permeability, gradient | m/s | `[Double]` | `Double`, batch call: arrays in and out |
+| `criticalHydraulicGradientBatch` | specificGravity, voidRatio | - | `[Double]` | `Double`, batch call: arrays in and out |
+| `unitWeightDryBatch` | specificGravity, voidRatio | N/m^3 | `[Double]` | `Double`, batch call: arrays in and out |
+| `unitWeightSaturatedBatch` | specificGravity, voidRatio | N/m^3 | `[Double]` | `Double`, batch call: arrays in and out |
+| `mohrCoulombShearStrengthBatch` | cohesion, effectiveStress, frictionAngle | Pa, rad | `[Double]` | `Double`, batch call: arrays in and out |
+| `layeredVerticalStress` | thickness, unitWeight, waterDepth, z | m, N/m^3, Pa | `StressProfile` | `Double` |
+| `equivalentPermeability` | thickness, k | m, m/s | `EquivalentPermeabilityResult` | `Double` |
+| `rankineLateralForce` | k, gamma, h, c, surcharge, active | Pa, N/m, m | `LateralForce` | `Double` |
+| `retainingWallStability` | forces, b, baseFriction, adhesion, passive | N/m, N m/m, Pa | `WallStability` | `Double` |
+| `terzaghiBearingCapacity` | c, q, gamma, b, phi, shape, localShear | Pa, N/m^3, m, rad | `Bearing` | `Double`, uncertain (`U`), correlation (`Propagate`) |
+| `terzaghiBearingCapacityTable` | setKey, c, q, gamma, b, phi, shape, localShear | see docs/pages/functions.md | `Bearing` | `Double` |
+| `felleniusSlices` | slices | dimensionless; W in N/m, b in m, a and phi in rad, u and c in Pa | `Double` | `Double` |
+| `bishopSimplifiedSlices` | slices, maxIterations, tolerance | dimensionless; as fellenius_slices | `BishopOutcome` | `Double` |
+| `circleSlices` | height, beta, xc, yc, radius, xLeft, xRight, gamma, c, phi, ru, n | lengths in m, gamma in N/m^3, c in Pa, angles in rad | `[SlipSlice]` | `Double` |
+| `pileTotalCapacity` | side, tip | N | `Double` | `Double` |
+| `magnitudeScalingFactorSet` | m, setKey | see docs/pages/functions.md | `Double` | `Double` |
+| `voidRatioFromPorosity` | porosity | e (-), n (-) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `porosityFromVoidRatio` | voidRatio | n (-), e (-) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `voidRatioFromVolumes` | voidVolume, solidVolume | Vv, Vs (m^3) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `porosityFromVolumes` | voidVolume, totalVolume | Vv, V (m^3) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `degreeOfSaturation` | waterVolume, voidVolume | Vw, Vv (m^3) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `waterContent` | waterMass, solidMass | mw, ms (kg) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `saturationFromWaterContent` | waterContent, specificGravity, voidRatio | all (-) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `unitWeightDry` | specificGravity, voidRatio | N/m^3 | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `unitWeightMoist` | specificGravity, voidRatio, saturation | N/m^3 | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `unitWeightSaturated` | specificGravity, voidRatio | N/m^3 | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `unitWeightBuoyant` | specificGravity, voidRatio | N/m^3 | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `unitWeights` | gs, e, s | N/m^3 | `UnitWeightsResult` | `Double` |
+| `relativeDensityValue` | voidRatio, eMax, eMin | see docs/pages/functions.md | `Double` | `Double`, `Float` |
+| `relativeDensity` | e, eMax, eMin | e (-) | `RelativeDensityResult` | `Double`, uncertain (`U`), correlation (`Propagate`) |
+| `effectiveVerticalStress` | totalStress, porePressure | Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `darcyVelocity` | permeability, gradient | m/s | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `darcyFlow` | permeability, gradient, area | m^3/s | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `seepageVelocity` | permeability, gradient, porosity | m/s | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `darcySeepage` | k, i, area, porosity | m/s, m^3/s | `Seepage` | `Double` |
+| `criticalHydraulicGradient` | specificGravity, voidRatio | - | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `exitGradientSafety` | criticalGradient, exitGradient | - | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `mohrCoulombShearStrength` | cohesion, effectiveStress, frictionAngle | Pa, rad | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `mohrCoulombSafety` | majorStress, minorStress, cohesion, frictionAngle | Pa, rad | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `rankineKa` | phi, beta | dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `rankineKp` | phi, beta | dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `rankineCoefficients` | phi, beta | dimensionless | `EarthPressureCoefficients` | `Double` |
+| `rankineTensionCrackDepth` | c, gamma, ka | m | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `coulombKa` | phi, delta, beta, theta | dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `coulombKp` | phi, delta, beta, theta | dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `coulombCoefficients` | phi, delta, beta, theta | dimensionless | `EarthPressureCoefficients` | `Double` |
+| `atRestCoefficient` | phi, ocr | dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `mononobeOkabeKa` | phi, delta, beta, theta, kh, kv | dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `mononobeOkabeKp` | phi, delta, beta, theta, kh, kv | dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `mononobeOkabeForce` | phi, delta, beta, theta, kh, kv, gamma, h | N/m | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `overturningSafetyFactor` | resistingMoment, overturningMoment | dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `slidingSafetyFactor` | vertical, baseFriction, adhesion, b, passive, horizontal | dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `eccentricity` | b, resistingMoment, overturningMoment, vertical | m | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `basePressureMax` | vertical, b, e | Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `basePressureMin` | vertical, b, e | Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `meyerhofBearingCapacity` | c, q, gamma, b, l, df, phi, theta | Pa, N/m^3, m, rad | `Bearing` | `Double`, uncertain (`U`), correlation (`Propagate`) |
+| `hansenBearingCapacity` | c, q, gamma, b, l, df, phi, v, h, ca, eta, beta | Pa, N/m^3, m, N, rad | `Bearing` | `Double`, uncertain (`U`), correlation (`Propagate`) |
+| `generalBearingCapacity` | c, q, gamma, b, nc, nq, ng, pc, pq, pg | Pa, N/m^3, m | `Bearing` | `Double`, uncertain (`U`), correlation (`Propagate`) |
+| `groundwaterBearingCorrection` | gamma, gammaSat, df, b, dw | N/m^3, m, Pa | `GroundwaterCorrection` | `Double` |
+| `effectiveFooting` | b, l, eB, eL | m | `EffectiveFootingResult` | `Double` |
+| `grossFactorOfSafety` | qUlt, qApplied | Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `netFactorOfSafety` | qUlt, qApplied, q0 | Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `pointLoadStress` | load, r, z | load (N), r, z (m); result Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `lineLoadStress` | load, x, z | load (N/m), x, z (m); result Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `stripLoadStress` | q, x, z, b | q (Pa), x, z, b (m); result Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `circularLoadStress` | q, z, a | q (Pa), z, a (m); result Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `circularLoadStressAt` | q, z, r, a | q (Pa), z, r, a (m); result Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `rectangularCornerStress` | q, b, l, z | q (Pa), b, l, z (m); result Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `rectangularLoadStress` | q, b, l, x, y, z | q (Pa), b, l, x, y, z (m); result Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `primaryConsolidationSettlement` | h, e0, cc, cr, sigma0, dSigma, pc | h (m), stresses (Pa) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `consolidationTimeFactor` | cv, t, hDr | cv (m^2/s), t (s), h_dr (m) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `degreeOfConsolidation` | tv | tv (no unit) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `timeFactorFromDegree` | u | u (no unit) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `degreeOfConsolidationAtDepth` | zOverH, tv | z/H, tv (no unit) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `degreeOfConsolidationHand` | tv | tv (no unit) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `immediateElasticSettlement` | q, b, es, nu, influence | q (Pa), b (m), es (Pa) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `cornerInfluenceFactor` | lOverB | m (no unit) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `centreInfluenceFactor` | lOverB | m (no unit) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `secondaryCompressionSettlement` | cAlpha, eP, h, t1, t2 | h (m), t1, t2 (same unit) | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `infiniteSlopeSafety` | beta, h, gamma, c, phi | dimensionless; beta, phi in rad, h in m, gamma in N/m^3, c in Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `infiniteSlopeSafetyWater` | beta, h, gamma, gammaSat, gammaW, c, phi, m | dimensionless; beta, phi in rad, h in m, unit weights in N/m^3, c in Pa, m dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `pileAlphaSide` | alpha, cu, p, l | N; cu in Pa, p and l in m | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `pileBeta` | k, delta | dimensionless; delta in rad | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `pileBetaSide` | beta, sigmaVEff, p, l | N; sigma_v_eff in Pa, p and l in m | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `pileTip` | area, c, nc, sigmaVEff, nq | N; area in m^2, stresses in Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `pileAllowableLoad` | qUlt, fs | N | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `pileAlphaTransition` | su, pa, coefficient, exponent | dimensionless; su, pa in the same unit | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `pileBlockCapacity` | b, l, z, sideShear, baseResistance | N; lengths in m, stresses in Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `pileGroupCapacity` | n, single, efficiency, block | N | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `cyclicStressRatio` | aMaxOverG, sigmaV, sigmaVEff, rD | dimensionless; stresses in Pa | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `magnitudeScalingFactor` | m, n | dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
+| `liquefactionSafety` | crr75, msf, csr | dimensionless | `Double` | `Double`, `Float`, uncertain (`U`), correlation (`Propagate`) |
 <!-- /functions -->
 
 ## Release notes

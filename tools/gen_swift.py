@@ -50,10 +50,7 @@ SWIFT_WORDS = frozenset(
     ]
 )
 FORMS = ("batch", "u", "propagate")
-FORM_LABEL = {
-    "u": "uncertain: `Measured` in, `Uncertain` out",
-    "propagate": "propagate: arrays and a correlation matrix in, `Propagated` out",
-}
+FORM_LABEL = {"u": "uncertain (`U`)", "propagate": "correlation (`Propagate`)"}
 
 
 def camel(name: str) -> str:
@@ -418,6 +415,15 @@ def units_of(stem: str) -> str:
     return m.group(1).replace("|", "/") if m else "see docs/pages/functions.md"
 
 
+def form_names(names: list[str], *, has_float: bool) -> list[str]:
+    """Return the words of the Forms column of one line."""
+    out = ["`Double`"] if "plain" in names or "batch" in names else []
+    if has_float:
+        out.append("`Float`")
+    out += [FORM_LABEL[f] for f in ("u", "propagate") if f in names]
+    return out + (["batch call: arrays in and out"] if "batch" in names else [])
+
+
 def function_table(done: list[tuple[Func, Body]]) -> str:
     """Return the table of the page: one line for each function and each batch call."""
     forms: dict[str, set[str]] = {}
@@ -433,9 +439,7 @@ def function_table(done: list[tuple[Func, Body]]) -> str:
         names = sorted(forms[key])
         inputs = ", ".join(label.strip("`") for label, _ in b.params) or "none"
         units = units_of(fn.stem)
-        extra = ", ".join(FORM_LABEL.get(f, f).split(":")[0] for f in names if f != "plain")
-        flt = "Double, Float" if float_form(fn, b) else "Double"
-        row_forms = f"{flt}; {extra}" if extra else flt
+        row_forms = ", ".join(form_names(names, has_float=bool(float_form(fn, b))))
         rows.append(f"| `{fn.swift_name}` | {inputs} | {units} | `{b.result}` | {row_forms} |")
     return "\n".join(rows)
 
