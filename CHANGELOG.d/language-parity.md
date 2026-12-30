@@ -1,0 +1,1 @@
+- The gate compares the functions of each language with the C header, the header with the C library, and runs the C program of docs/c-api.md.
