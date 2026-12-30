@@ -4,10 +4,15 @@
 //! if the slope from the left, the slope from the right and two step widths agree. At a corner, a step or an
 //! infinite slope there is no result: a wrong number never comes out.
 
+use crate::exact::ratio;
 use crate::uncertain::{Unavailable, UncertainError, Warning, WarningKind};
 
 /// Largest step as a part of the input (or of its standard deviation, if that is larger).
-const STEP: f64 = 1e-3;
+const STEP: f64 = ratio(1, 1000);
+/// Share of the slopes of the two sides that the two sides may differ by.
+const SIDE_TOLERANCE: f64 = ratio(1, 10_000);
+/// Share of the bend and of the narrow slope that the slopes may differ by.
+const BEND_TOLERANCE: f64 = ratio(1, 1000);
 /// Number of step widths, each a quarter of the one before.
 const TRIES: usize = 8;
 
@@ -31,7 +36,7 @@ fn both_sides(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64) -> Optio
     let narrow = (right2 - left2) / h;
     let slope = (4.0 * narrow - wide) / 3.0;
     let bend = (right1 - 2.0 * f0 + left1).abs() / h;
-    let limit = 1e-4 * (right.abs() + left.abs()) + 1e-3 * bend + noise(h, [f0, right1, left1]);
+    let limit = SIDE_TOLERANCE * (right.abs() + left.abs()) + BEND_TOLERANCE * bend + noise(h, [f0, right1, left1]);
     let agree = (right - left).abs() <= limit && (slope - narrow).abs() <= limit;
     (agree && slope.is_finite()).then_some(slope)
 }
@@ -46,7 +51,7 @@ fn one_side(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64, side: f64)
     let wide = (4.0 * b - 3.0 * f0 - a) / h;
     let narrow = (4.0 * c - 3.0 * f0 - b) / (0.5 * h);
     let slope = side * (4.0 * narrow - wide) / 3.0;
-    let limit = 1e-3 * narrow.abs() + noise(h, [f0, a, b]);
+    let limit = BEND_TOLERANCE * narrow.abs() + noise(h, [f0, a, b]);
     ((wide - narrow).abs() <= limit && slope.is_finite()).then_some(slope)
 }
 
