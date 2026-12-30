@@ -22,7 +22,32 @@ RENAME = {"slice": "SlipSlice"}
 BOOL_NAMES = ("active", "local_shear")
 BOOL_FIELDS = ("converged", "low_m_a", "outside_limits")
 SWIFT_WORDS = frozenset(
-    ["in", "is", "as", "default", "case", "class", "func", "let", "var", "repeat", "where", "for", "if", "else", "do", "try", "throw", "init", "self", "internal", "public", "private", "open", "static"],
+    [
+        "in",
+        "is",
+        "as",
+        "default",
+        "case",
+        "class",
+        "func",
+        "let",
+        "var",
+        "repeat",
+        "where",
+        "for",
+        "if",
+        "else",
+        "do",
+        "try",
+        "throw",
+        "init",
+        "self",
+        "internal",
+        "public",
+        "private",
+        "open",
+        "static",
+    ]
 )
 FORMS = ("batch", "u", "propagate")
 FORM_LABEL = {
@@ -169,7 +194,8 @@ def struct_file(structs: dict[str, list[tuple[str, str, int]]]) -> str:
         if not any(count for _, _, count in rows):
             sets = "\n".join(f"        self.{camel(r[1])} = {camel(r[1])}" for r in rows)
             out += [
-                f"    /// Make the value from its fields.\n    public init({', '.join(args)}) {{\n{sets}\n    }}",
+                "    /// Make the value from its fields.",
+                f"    public init({', '.join(args)}) {{\n{sets}\n    }}",
                 "",
             ]
             out += [
@@ -249,10 +275,10 @@ def map_param(fn: Func, b: Body, ctype: str, name: str, nxt: str) -> bool:
     if base == "size_t" and name in ("len", "n"):
         b.cargs.append("rmLen")
         return False
-    return map_input(b, base, name, label, ctype.startswith("const"))
+    return map_input(b, base, name, label, const=ctype.startswith("const"))
 
 
-def map_input(b: Body, base: str, name: str, label: str, const: bool) -> bool:
+def map_input(b: Body, base: str, name: str, label: str, *, const: bool) -> bool:
     """Map a value or an array that goes into C."""
     simple = {
         "double": "Double",
@@ -346,7 +372,7 @@ def float_form(fn: Func, b: Body) -> list[str]:
     decl = ", ".join(f"{n}: {'Float' if t == 'Double' else t}" for n, t in b.params)
     call = ", ".join(f"{n}: Double({n})" if t == "Double" else f"{n}: {n}" for n, t in b.params)
     return [
-        f"    /// The `Float` form of `{fn.swift_name}`: it computes in `Double` and rounds the result.",
+        f"    /// The `Float` form of `{fn.swift_name}`: it computes in `Double`.",
         f"    public static func {fn.swift_name}({decl}) throws -> Float {{",
         f"        Float(try {fn.swift_name}({call}))",
         "    }",

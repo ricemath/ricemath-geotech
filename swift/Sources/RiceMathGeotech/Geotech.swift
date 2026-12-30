@@ -236,7 +236,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `voidRatioFromPorosity`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `voidRatioFromPorosity`: it computes in `Double`.
     public static func voidRatioFromPorosity(porosity: Float) throws -> Float {
         Float(try voidRatioFromPorosity(porosity: Double(porosity)))
     }
@@ -250,7 +250,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `porosityFromVoidRatio`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `porosityFromVoidRatio`: it computes in `Double`.
     public static func porosityFromVoidRatio(voidRatio: Float) throws -> Float {
         Float(try porosityFromVoidRatio(voidRatio: Double(voidRatio)))
     }
@@ -264,7 +264,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `voidRatioFromVolumes`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `voidRatioFromVolumes`: it computes in `Double`.
     public static func voidRatioFromVolumes(voidVolume: Float, solidVolume: Float) throws -> Float {
         Float(try voidRatioFromVolumes(voidVolume: Double(voidVolume), solidVolume: Double(solidVolume)))
     }
@@ -278,7 +278,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `porosityFromVolumes`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `porosityFromVolumes`: it computes in `Double`.
     public static func porosityFromVolumes(voidVolume: Float, totalVolume: Float) throws -> Float {
         Float(try porosityFromVolumes(voidVolume: Double(voidVolume), totalVolume: Double(totalVolume)))
     }
@@ -292,7 +292,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `degreeOfSaturation`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `degreeOfSaturation`: it computes in `Double`.
     public static func degreeOfSaturation(waterVolume: Float, voidVolume: Float) throws -> Float {
         Float(try degreeOfSaturation(waterVolume: Double(waterVolume), voidVolume: Double(voidVolume)))
     }
@@ -306,7 +306,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `waterContent`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `waterContent`: it computes in `Double`.
     public static func waterContent(waterMass: Float, solidMass: Float) throws -> Float {
         Float(try waterContent(waterMass: Double(waterMass), solidMass: Double(solidMass)))
     }
@@ -320,7 +320,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `saturationFromWaterContent`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `saturationFromWaterContent`: it computes in `Double`.
     public static func saturationFromWaterContent(waterContent: Float, specificGravity: Float, voidRatio: Float) throws -> Float {
         Float(try saturationFromWaterContent(waterContent: Double(waterContent), specificGravity: Double(specificGravity), voidRatio: Double(voidRatio)))
     }
@@ -334,7 +334,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `unitWeightDry`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `unitWeightDry`: it computes in `Double`.
     public static func unitWeightDry(specificGravity: Float, voidRatio: Float) throws -> Float {
         Float(try unitWeightDry(specificGravity: Double(specificGravity), voidRatio: Double(voidRatio)))
     }
@@ -348,7 +348,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `unitWeightMoist`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `unitWeightMoist`: it computes in `Double`.
     public static func unitWeightMoist(specificGravity: Float, voidRatio: Float, saturation: Float) throws -> Float {
         Float(try unitWeightMoist(specificGravity: Double(specificGravity), voidRatio: Double(voidRatio), saturation: Double(saturation)))
     }
@@ -362,7 +362,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `unitWeightSaturated`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `unitWeightSaturated`: it computes in `Double`.
     public static func unitWeightSaturated(specificGravity: Float, voidRatio: Float) throws -> Float {
         Float(try unitWeightSaturated(specificGravity: Double(specificGravity), voidRatio: Double(voidRatio)))
     }
@@ -376,7 +376,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `unitWeightBuoyant`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `unitWeightBuoyant`: it computes in `Double`.
     public static func unitWeightBuoyant(specificGravity: Float, voidRatio: Float) throws -> Float {
         Float(try unitWeightBuoyant(specificGravity: Double(specificGravity), voidRatio: Double(voidRatio)))
     }
@@ -399,7 +399,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `relativeDensityValue`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `relativeDensityValue`: it computes in `Double`.
     public static func relativeDensityValue(voidRatio: Float, eMax: Float, eMin: Float) throws -> Float {
         Float(try relativeDensityValue(voidRatio: Double(voidRatio), eMax: Double(eMax), eMin: Double(eMin)))
     }
@@ -422,7 +422,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `effectiveVerticalStress`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `effectiveVerticalStress`: it computes in `Double`.
     public static func effectiveVerticalStress(totalStress: Float, porePressure: Float) throws -> Float {
         Float(try effectiveVerticalStress(totalStress: Double(totalStress), porePressure: Double(porePressure)))
     }
@@ -436,7 +436,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `darcyVelocity`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `darcyVelocity`: it computes in `Double`.
     public static func darcyVelocity(permeability: Float, gradient: Float) throws -> Float {
         Float(try darcyVelocity(permeability: Double(permeability), gradient: Double(gradient)))
     }
@@ -450,7 +450,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `darcyFlow`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `darcyFlow`: it computes in `Double`.
     public static func darcyFlow(permeability: Float, gradient: Float, area: Float) throws -> Float {
         Float(try darcyFlow(permeability: Double(permeability), gradient: Double(gradient), area: Double(area)))
     }
@@ -464,7 +464,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `seepageVelocity`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `seepageVelocity`: it computes in `Double`.
     public static func seepageVelocity(permeability: Float, gradient: Float, porosity: Float) throws -> Float {
         Float(try seepageVelocity(permeability: Double(permeability), gradient: Double(gradient), porosity: Double(porosity)))
     }
@@ -487,7 +487,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `criticalHydraulicGradient`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `criticalHydraulicGradient`: it computes in `Double`.
     public static func criticalHydraulicGradient(specificGravity: Float, voidRatio: Float) throws -> Float {
         Float(try criticalHydraulicGradient(specificGravity: Double(specificGravity), voidRatio: Double(voidRatio)))
     }
@@ -501,7 +501,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `exitGradientSafety`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `exitGradientSafety`: it computes in `Double`.
     public static func exitGradientSafety(criticalGradient: Float, exitGradient: Float) throws -> Float {
         Float(try exitGradientSafety(criticalGradient: Double(criticalGradient), exitGradient: Double(exitGradient)))
     }
@@ -515,7 +515,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `mohrCoulombShearStrength`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `mohrCoulombShearStrength`: it computes in `Double`.
     public static func mohrCoulombShearStrength(cohesion: Float, effectiveStress: Float, frictionAngle: Float) throws -> Float {
         Float(try mohrCoulombShearStrength(cohesion: Double(cohesion), effectiveStress: Double(effectiveStress), frictionAngle: Double(frictionAngle)))
     }
@@ -529,7 +529,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `mohrCoulombSafety`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `mohrCoulombSafety`: it computes in `Double`.
     public static func mohrCoulombSafety(majorStress: Float, minorStress: Float, cohesion: Float, frictionAngle: Float) throws -> Float {
         Float(try mohrCoulombSafety(majorStress: Double(majorStress), minorStress: Double(minorStress), cohesion: Double(cohesion), frictionAngle: Double(frictionAngle)))
     }
@@ -543,7 +543,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `rankineKa`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `rankineKa`: it computes in `Double`.
     public static func rankineKa(phi: Float, beta: Float) throws -> Float {
         Float(try rankineKa(phi: Double(phi), beta: Double(beta)))
     }
@@ -557,7 +557,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `rankineKp`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `rankineKp`: it computes in `Double`.
     public static func rankineKp(phi: Float, beta: Float) throws -> Float {
         Float(try rankineKp(phi: Double(phi), beta: Double(beta)))
     }
@@ -580,7 +580,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `rankineTensionCrackDepth`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `rankineTensionCrackDepth`: it computes in `Double`.
     public static func rankineTensionCrackDepth(c: Float, gamma: Float, ka: Float) throws -> Float {
         Float(try rankineTensionCrackDepth(c: Double(c), gamma: Double(gamma), ka: Double(ka)))
     }
@@ -594,7 +594,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `coulombKa`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `coulombKa`: it computes in `Double`.
     public static func coulombKa(phi: Float, delta: Float, beta: Float, theta: Float) throws -> Float {
         Float(try coulombKa(phi: Double(phi), delta: Double(delta), beta: Double(beta), theta: Double(theta)))
     }
@@ -608,7 +608,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `coulombKp`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `coulombKp`: it computes in `Double`.
     public static func coulombKp(phi: Float, delta: Float, beta: Float, theta: Float) throws -> Float {
         Float(try coulombKp(phi: Double(phi), delta: Double(delta), beta: Double(beta), theta: Double(theta)))
     }
@@ -631,7 +631,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `atRestCoefficient`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `atRestCoefficient`: it computes in `Double`.
     public static func atRestCoefficient(phi: Float, ocr: Float) throws -> Float {
         Float(try atRestCoefficient(phi: Double(phi), ocr: Double(ocr)))
     }
@@ -645,7 +645,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `mononobeOkabeKa`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `mononobeOkabeKa`: it computes in `Double`.
     public static func mononobeOkabeKa(phi: Float, delta: Float, beta: Float, theta: Float, kh: Float, kv: Float) throws -> Float {
         Float(try mononobeOkabeKa(phi: Double(phi), delta: Double(delta), beta: Double(beta), theta: Double(theta), kh: Double(kh), kv: Double(kv)))
     }
@@ -659,7 +659,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `mononobeOkabeKp`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `mononobeOkabeKp`: it computes in `Double`.
     public static func mononobeOkabeKp(phi: Float, delta: Float, beta: Float, theta: Float, kh: Float, kv: Float) throws -> Float {
         Float(try mononobeOkabeKp(phi: Double(phi), delta: Double(delta), beta: Double(beta), theta: Double(theta), kh: Double(kh), kv: Double(kv)))
     }
@@ -673,7 +673,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `mononobeOkabeForce`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `mononobeOkabeForce`: it computes in `Double`.
     public static func mononobeOkabeForce(phi: Float, delta: Float, beta: Float, theta: Float, kh: Float, kv: Float, gamma: Float, h: Float) throws -> Float {
         Float(try mononobeOkabeForce(phi: Double(phi), delta: Double(delta), beta: Double(beta), theta: Double(theta), kh: Double(kh), kv: Double(kv), gamma: Double(gamma), h: Double(h)))
     }
@@ -687,7 +687,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `overturningSafetyFactor`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `overturningSafetyFactor`: it computes in `Double`.
     public static func overturningSafetyFactor(resistingMoment: Float, overturningMoment: Float) throws -> Float {
         Float(try overturningSafetyFactor(resistingMoment: Double(resistingMoment), overturningMoment: Double(overturningMoment)))
     }
@@ -701,7 +701,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `slidingSafetyFactor`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `slidingSafetyFactor`: it computes in `Double`.
     public static func slidingSafetyFactor(vertical: Float, baseFriction: Float, adhesion: Float, b: Float, passive: Float, horizontal: Float) throws -> Float {
         Float(try slidingSafetyFactor(vertical: Double(vertical), baseFriction: Double(baseFriction), adhesion: Double(adhesion), b: Double(b), passive: Double(passive), horizontal: Double(horizontal)))
     }
@@ -715,7 +715,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `eccentricity`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `eccentricity`: it computes in `Double`.
     public static func eccentricity(b: Float, resistingMoment: Float, overturningMoment: Float, vertical: Float) throws -> Float {
         Float(try eccentricity(b: Double(b), resistingMoment: Double(resistingMoment), overturningMoment: Double(overturningMoment), vertical: Double(vertical)))
     }
@@ -729,7 +729,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `basePressureMax`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `basePressureMax`: it computes in `Double`.
     public static func basePressureMax(vertical: Float, b: Float, e: Float) throws -> Float {
         Float(try basePressureMax(vertical: Double(vertical), b: Double(b), e: Double(e)))
     }
@@ -743,7 +743,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `basePressureMin`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `basePressureMin`: it computes in `Double`.
     public static func basePressureMin(vertical: Float, b: Float, e: Float) throws -> Float {
         Float(try basePressureMin(vertical: Double(vertical), b: Double(b), e: Double(e)))
     }
@@ -802,7 +802,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `grossFactorOfSafety`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `grossFactorOfSafety`: it computes in `Double`.
     public static func grossFactorOfSafety(qUlt: Float, qApplied: Float) throws -> Float {
         Float(try grossFactorOfSafety(qUlt: Double(qUlt), qApplied: Double(qApplied)))
     }
@@ -816,7 +816,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `netFactorOfSafety`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `netFactorOfSafety`: it computes in `Double`.
     public static func netFactorOfSafety(qUlt: Float, qApplied: Float, q0: Float) throws -> Float {
         Float(try netFactorOfSafety(qUlt: Double(qUlt), qApplied: Double(qApplied), q0: Double(q0)))
     }
@@ -830,7 +830,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `pointLoadStress`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `pointLoadStress`: it computes in `Double`.
     public static func pointLoadStress(load: Float, r: Float, z: Float) throws -> Float {
         Float(try pointLoadStress(load: Double(load), r: Double(r), z: Double(z)))
     }
@@ -844,7 +844,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `lineLoadStress`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `lineLoadStress`: it computes in `Double`.
     public static func lineLoadStress(load: Float, x: Float, z: Float) throws -> Float {
         Float(try lineLoadStress(load: Double(load), x: Double(x), z: Double(z)))
     }
@@ -858,7 +858,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `stripLoadStress`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `stripLoadStress`: it computes in `Double`.
     public static func stripLoadStress(q: Float, x: Float, z: Float, b: Float) throws -> Float {
         Float(try stripLoadStress(q: Double(q), x: Double(x), z: Double(z), b: Double(b)))
     }
@@ -872,7 +872,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `circularLoadStress`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `circularLoadStress`: it computes in `Double`.
     public static func circularLoadStress(q: Float, z: Float, a: Float) throws -> Float {
         Float(try circularLoadStress(q: Double(q), z: Double(z), a: Double(a)))
     }
@@ -886,7 +886,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `circularLoadStressAt`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `circularLoadStressAt`: it computes in `Double`.
     public static func circularLoadStressAt(q: Float, z: Float, r: Float, a: Float) throws -> Float {
         Float(try circularLoadStressAt(q: Double(q), z: Double(z), r: Double(r), a: Double(a)))
     }
@@ -900,7 +900,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `rectangularCornerStress`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `rectangularCornerStress`: it computes in `Double`.
     public static func rectangularCornerStress(q: Float, b: Float, l: Float, z: Float) throws -> Float {
         Float(try rectangularCornerStress(q: Double(q), b: Double(b), l: Double(l), z: Double(z)))
     }
@@ -914,7 +914,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `rectangularLoadStress`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `rectangularLoadStress`: it computes in `Double`.
     public static func rectangularLoadStress(q: Float, b: Float, l: Float, x: Float, y: Float, z: Float) throws -> Float {
         Float(try rectangularLoadStress(q: Double(q), b: Double(b), l: Double(l), x: Double(x), y: Double(y), z: Double(z)))
     }
@@ -928,7 +928,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `primaryConsolidationSettlement`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `primaryConsolidationSettlement`: it computes in `Double`.
     public static func primaryConsolidationSettlement(h: Float, e0: Float, cc: Float, cr: Float, sigma0: Float, dSigma: Float, pc: Float) throws -> Float {
         Float(try primaryConsolidationSettlement(h: Double(h), e0: Double(e0), cc: Double(cc), cr: Double(cr), sigma0: Double(sigma0), dSigma: Double(dSigma), pc: Double(pc)))
     }
@@ -942,7 +942,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `consolidationTimeFactor`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `consolidationTimeFactor`: it computes in `Double`.
     public static func consolidationTimeFactor(cv: Float, t: Float, hDr: Float) throws -> Float {
         Float(try consolidationTimeFactor(cv: Double(cv), t: Double(t), hDr: Double(hDr)))
     }
@@ -956,7 +956,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `degreeOfConsolidation`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `degreeOfConsolidation`: it computes in `Double`.
     public static func degreeOfConsolidation(tv: Float) throws -> Float {
         Float(try degreeOfConsolidation(tv: Double(tv)))
     }
@@ -970,7 +970,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `timeFactorFromDegree`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `timeFactorFromDegree`: it computes in `Double`.
     public static func timeFactorFromDegree(u: Float) throws -> Float {
         Float(try timeFactorFromDegree(u: Double(u)))
     }
@@ -984,7 +984,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `degreeOfConsolidationAtDepth`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `degreeOfConsolidationAtDepth`: it computes in `Double`.
     public static func degreeOfConsolidationAtDepth(zOverH: Float, tv: Float) throws -> Float {
         Float(try degreeOfConsolidationAtDepth(zOverH: Double(zOverH), tv: Double(tv)))
     }
@@ -998,7 +998,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `degreeOfConsolidationHand`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `degreeOfConsolidationHand`: it computes in `Double`.
     public static func degreeOfConsolidationHand(tv: Float) throws -> Float {
         Float(try degreeOfConsolidationHand(tv: Double(tv)))
     }
@@ -1012,7 +1012,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `immediateElasticSettlement`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `immediateElasticSettlement`: it computes in `Double`.
     public static func immediateElasticSettlement(q: Float, b: Float, es: Float, nu: Float, influence: Float) throws -> Float {
         Float(try immediateElasticSettlement(q: Double(q), b: Double(b), es: Double(es), nu: Double(nu), influence: Double(influence)))
     }
@@ -1026,7 +1026,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `cornerInfluenceFactor`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `cornerInfluenceFactor`: it computes in `Double`.
     public static func cornerInfluenceFactor(lOverB: Float) throws -> Float {
         Float(try cornerInfluenceFactor(lOverB: Double(lOverB)))
     }
@@ -1040,7 +1040,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `centreInfluenceFactor`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `centreInfluenceFactor`: it computes in `Double`.
     public static func centreInfluenceFactor(lOverB: Float) throws -> Float {
         Float(try centreInfluenceFactor(lOverB: Double(lOverB)))
     }
@@ -1054,7 +1054,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `secondaryCompressionSettlement`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `secondaryCompressionSettlement`: it computes in `Double`.
     public static func secondaryCompressionSettlement(cAlpha: Float, eP: Float, h: Float, t1: Float, t2: Float) throws -> Float {
         Float(try secondaryCompressionSettlement(cAlpha: Double(cAlpha), eP: Double(eP), h: Double(h), t1: Double(t1), t2: Double(t2)))
     }
@@ -1068,7 +1068,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `infiniteSlopeSafety`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `infiniteSlopeSafety`: it computes in `Double`.
     public static func infiniteSlopeSafety(beta: Float, h: Float, gamma: Float, c: Float, phi: Float) throws -> Float {
         Float(try infiniteSlopeSafety(beta: Double(beta), h: Double(h), gamma: Double(gamma), c: Double(c), phi: Double(phi)))
     }
@@ -1082,7 +1082,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `infiniteSlopeSafetyWater`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `infiniteSlopeSafetyWater`: it computes in `Double`.
     public static func infiniteSlopeSafetyWater(beta: Float, h: Float, gamma: Float, gammaSat: Float, gammaW: Float, c: Float, phi: Float, m: Float) throws -> Float {
         Float(try infiniteSlopeSafetyWater(beta: Double(beta), h: Double(h), gamma: Double(gamma), gammaSat: Double(gammaSat), gammaW: Double(gammaW), c: Double(c), phi: Double(phi), m: Double(m)))
     }
@@ -1096,7 +1096,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `pileAlphaSide`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `pileAlphaSide`: it computes in `Double`.
     public static func pileAlphaSide(alpha: Float, cu: Float, p: Float, l: Float) throws -> Float {
         Float(try pileAlphaSide(alpha: Double(alpha), cu: Double(cu), p: Double(p), l: Double(l)))
     }
@@ -1110,7 +1110,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `pileBeta`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `pileBeta`: it computes in `Double`.
     public static func pileBeta(k: Float, delta: Float) throws -> Float {
         Float(try pileBeta(k: Double(k), delta: Double(delta)))
     }
@@ -1124,7 +1124,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `pileBetaSide`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `pileBetaSide`: it computes in `Double`.
     public static func pileBetaSide(beta: Float, sigmaVEff: Float, p: Float, l: Float) throws -> Float {
         Float(try pileBetaSide(beta: Double(beta), sigmaVEff: Double(sigmaVEff), p: Double(p), l: Double(l)))
     }
@@ -1138,7 +1138,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `pileTip`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `pileTip`: it computes in `Double`.
     public static func pileTip(area: Float, c: Float, nc: Float, sigmaVEff: Float, nq: Float) throws -> Float {
         Float(try pileTip(area: Double(area), c: Double(c), nc: Double(nc), sigmaVEff: Double(sigmaVEff), nq: Double(nq)))
     }
@@ -1152,7 +1152,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `pileAllowableLoad`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `pileAllowableLoad`: it computes in `Double`.
     public static func pileAllowableLoad(qUlt: Float, fs: Float) throws -> Float {
         Float(try pileAllowableLoad(qUlt: Double(qUlt), fs: Double(fs)))
     }
@@ -1166,7 +1166,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `pileAlphaTransition`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `pileAlphaTransition`: it computes in `Double`.
     public static func pileAlphaTransition(su: Float, pa: Float, coefficient: Float, exponent: Float) throws -> Float {
         Float(try pileAlphaTransition(su: Double(su), pa: Double(pa), coefficient: Double(coefficient), exponent: Double(exponent)))
     }
@@ -1180,7 +1180,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `pileBlockCapacity`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `pileBlockCapacity`: it computes in `Double`.
     public static func pileBlockCapacity(b: Float, l: Float, z: Float, sideShear: Float, baseResistance: Float) throws -> Float {
         Float(try pileBlockCapacity(b: Double(b), l: Double(l), z: Double(z), sideShear: Double(sideShear), baseResistance: Double(baseResistance)))
     }
@@ -1194,7 +1194,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `pileGroupCapacity`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `pileGroupCapacity`: it computes in `Double`.
     public static func pileGroupCapacity(n: Float, single: Float, efficiency: Float, block: Float) throws -> Float {
         Float(try pileGroupCapacity(n: Double(n), single: Double(single), efficiency: Double(efficiency), block: Double(block)))
     }
@@ -1208,7 +1208,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `cyclicStressRatio`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `cyclicStressRatio`: it computes in `Double`.
     public static func cyclicStressRatio(aMaxOverG: Float, sigmaV: Float, sigmaVEff: Float, rD: Float) throws -> Float {
         Float(try cyclicStressRatio(aMaxOverG: Double(aMaxOverG), sigmaV: Double(sigmaV), sigmaVEff: Double(sigmaVEff), rD: Double(rD)))
     }
@@ -1222,7 +1222,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `magnitudeScalingFactor`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `magnitudeScalingFactor`: it computes in `Double`.
     public static func magnitudeScalingFactor(m: Float, n: Float) throws -> Float {
         Float(try magnitudeScalingFactor(m: Double(m), n: Double(n)))
     }
@@ -1236,7 +1236,7 @@ public enum Geotech {
         return rmOut
     }
 
-    /// The `Float` form of `liquefactionSafety`: it computes in `Double` and rounds the result.
+    /// The `Float` form of `liquefactionSafety`: it computes in `Double`.
     public static func liquefactionSafety(crr75: Float, msf: Float, csr: Float) throws -> Float {
         Float(try liquefactionSafety(crr75: Double(crr75), msf: Double(msf), csr: Double(csr)))
     }
