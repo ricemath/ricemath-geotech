@@ -6,7 +6,8 @@ import sys
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-BASE = ROOT / "tools/lint/baseline.txt"
+BASE = ROOT / "tools/lint/baseline.d/_frame.txt"
+PARTS = ROOT / "tools/lint/baseline.d"
 SKIP = {"target", ".git", "node_modules", "vendor"}
 ALL = {"level": "deny", "priority": -1}
 RUST = """missing_docs missing_debug_implementations unreachable_pub trivial_casts
@@ -65,10 +66,10 @@ def main() -> None:
     text += "".join(f"{name} {n}\n" for name, n in sorted(counts.items()))
     if "--write" in sys.argv:
         BASE.write_text(text, encoding="utf-8")
-    old = BASE.read_text(encoding="utf-8") if BASE.is_file() else ""
+    old = "\n".join(p.read_text(encoding="utf-8") for p in sorted(PARTS.glob("*.txt")))
     lines = [x for x in old.splitlines() if x and x[0] != "#"]
     if sorted(lines) != sorted(text.splitlines()[1:]):
-        bad.append("tools/lint/baseline.txt: does not agree with the expect attributes")
+        bad.append("tools/lint/baseline.d: does not agree with the expect attributes")
     if bad:
         sys.exit("\n".join(bad))
     print(f"lint standard v1: ok, {sum(counts.values())} exceptions")
