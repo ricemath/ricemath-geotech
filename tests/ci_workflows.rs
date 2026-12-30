@@ -87,12 +87,25 @@ fn package_names_match_cargo_files() {
     assert!(w.contains(&format!("python-package: {py}")));
     assert!(w.contains(&format!("library-stem: {}", capi.replace('-', "_"))));
     assert!(w.contains("package-kind: ctypes") && w.contains("c-library-dir: capi"));
-    assert!(w.contains("tags: ['py-v*']"), "wheels.yml must start on py-v tags");
-    assert!(!w.contains("tags: ['v*']"), "wheels.yml must not start on v tags");
-    assert_eq!(w.matches("id-token: write").count(), 1, "one id-token in wheels.yml");
+    assert!(
+        w.contains("tags: ['py-v*']"),
+        "wheels.yml must start on py-v tags"
+    );
+    assert!(
+        !w.contains("tags: ['v*']"),
+        "wheels.yml must not start on v tags"
+    );
+    assert_eq!(
+        w.matches("id-token: write").count(),
+        1,
+        "one id-token in wheels.yml"
+    );
     assert!(w.contains("environment: pypi") && w.contains("needs: wheels"));
     assert!(w.contains("if: startsWith(github.ref, 'refs/tags/py-v')"));
-    assert!(w.contains("pattern: wheels-*") && w.contains("pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e"));
+    assert!(
+        w.contains("pattern: wheels-*")
+            && w.contains("pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e")
+    );
     let c = read("c-release.yml");
     assert!(c.contains(&format!("LIB_CAPI_PACKAGE: {capi}")));
     assert!(c.contains(&format!("LIB_CAPI_FILE: {}", capi.replace('-', "_"))));
