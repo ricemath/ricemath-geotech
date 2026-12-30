@@ -76,7 +76,7 @@ private fun findDoubleMethod(name: String, count: Int): Method? =
             m.parameterTypes.all { it == Double::class.javaPrimitiveType }
     }
 
-/** Replay tests/data/*.tsv, the data of the Java tests, at the tolerance of the Java test. */
+/** Replay the .tsv files of tests/data, the data of the Java tests, at the tolerance of the Java test. */
 private fun replay() {
     val dir = root().resolve("tests/data")
     val files = Files.list(dir).use { s -> s.filter { it.toString().endsWith(".tsv") }.sorted().toList() }
