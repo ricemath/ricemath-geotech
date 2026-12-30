@@ -37,11 +37,13 @@ fn table_form_value_is_the_plain_value_and_slopes_match_the_analytic_form() {
         let r = terzaghi_bearing_capacity_table_u(
             s,
             t,
-            m(5e3, 1e3),
-            m(18e3, 1e3),
-            m(17e3, 5e2),
-            m(2.0, 0.1),
-            m(phi, 0.02),
+            [
+                m(5e3, 1e3),
+                m(18e3, 1e3),
+                m(17e3, 5e2),
+                m(2.0, 0.1),
+                m(phi, 0.02),
+            ],
             shape,
             false,
         )
@@ -69,11 +71,13 @@ fn table_form_warns_outside_the_table_and_has_no_slope_at_a_corner() {
     let r = terzaghi_bearing_capacity_table_u(
         s,
         t,
-        m(0.0, 0.0),
-        m(18e3, 0.0),
-        m(18e3, 0.0),
-        m(2.0, 0.0),
-        m(0.5, 0.0),
+        [
+            m(0.0, 0.0),
+            m(18e3, 0.0),
+            m(18e3, 0.0),
+            m(2.0, 0.0),
+            m(0.5, 0.0),
+        ],
         TerzaghiShape::Continuous,
         false,
     )
@@ -82,11 +86,13 @@ fn table_form_warns_outside_the_table_and_has_no_slope_at_a_corner() {
     let bad = terzaghi_bearing_capacity_table_u(
         s,
         t,
-        m(0.0, 0.0),
-        m(-1.0, 0.0),
-        m(18e3, 0.0),
-        m(2.0, 0.0),
-        m(0.5, 0.0),
+        [
+            m(0.0, 0.0),
+            m(-1.0, 0.0),
+            m(18e3, 0.0),
+            m(2.0, 0.0),
+            m(0.5, 0.0),
+        ],
         TerzaghiShape::Continuous,
         false,
     );
@@ -94,11 +100,13 @@ fn table_form_warns_outside_the_table_and_has_no_slope_at_a_corner() {
     let w = terzaghi_bearing_capacity_table_u(
         s,
         t,
-        m(0.0, 0.0),
-        m(18e3, 1e3),
-        m(18e3, 0.0),
-        m(2.0, 0.0),
-        m(0.5, 0.0),
+        [
+            m(0.0, 0.0),
+            m(18e3, 1e3),
+            m(18e3, 0.0),
+            m(2.0, 0.0),
+            m(0.5, 0.0),
+        ],
         TerzaghiShape::Continuous,
         false,
     )

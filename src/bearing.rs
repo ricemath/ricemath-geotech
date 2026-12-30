@@ -590,7 +590,8 @@ pub fn terzaghi_bearing_capacity_table(
     )?))
 }
 
-/// The same as [`terzaghi_bearing_capacity_table`] with a standard deviation for each of the five inputs.
+/// The same as [`terzaghi_bearing_capacity_table`] with a standard deviation for each of the five inputs
+/// `inputs = [c, q, gamma, b, phi]`.
 ///
 /// The ten results are in the order of the fields of [`Bearing`]: `q_ult`, `term_c`, `term_q`, `term_g`,
 /// `nc`, `nq`, `ng`, `pc`, `pq`, `pg`. Each value is the plain result bit for bit. The inputs are independent;
@@ -609,27 +610,19 @@ pub fn terzaghi_bearing_capacity_table(
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = terzaghi_bearing_capacity_table_u(
 ///     &Settings::DEFAULT, &UfcTable52::UFC_TABLE_5_2,
-///     m(0.0, 0.0), m(18.0e3, 1.0e3), m(18.0e3, 0.0), m(2.0, 0.1), m(0.5, 0.0),
+///     [m(0.0, 0.0), m(18.0e3, 1.0e3), m(18.0e3, 0.0), m(2.0, 0.1), m(0.5, 0.0)],
 ///     TerzaghiShape::Continuous, false,
 /// ).unwrap();
 /// assert!(r[0].std_dev > 0.0);
 /// ```
-#[expect(
-    clippy::too_many_arguments,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
 pub fn terzaghi_bearing_capacity_table_u(
     settings: &Settings,
     table: &UfcTable52,
-    c: Measured<f64>,
-    q: Measured<f64>,
-    gamma: Measured<f64>,
-    b: Measured<f64>,
-    phi: Measured<f64>,
+    inputs: [Measured<f64>; 5],
     shape: TerzaghiShape,
     local_shear: bool,
 ) -> Result<[Uncertain<f64>; 10], UncertainError> {
-    let a = [c, q, gamma, b, phi];
+    let a = inputs;
     let x = a.map(|m| m.value());
     let u = a.map(|m| m.std_dev());
     let plain_value = terzaghi_bearing_capacity_table(
