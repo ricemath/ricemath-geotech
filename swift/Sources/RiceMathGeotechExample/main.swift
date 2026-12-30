@@ -14,7 +14,7 @@ print("q_ult = \(Int(u.value.rounded())) Pa, standard deviation \(Int(u.stdDev.r
 
 // An error: a porosity of 2 is not valid.
 do {
-    _ = try Geotech.voidRatioFromPorosity(porosity: 2)
+    _ = try Geotech.voidRatioFromPorosity(porosity: 2.0)
 } catch let error as GeotechError {
     print("error \(error.kind) in \(error.argument)")
 }

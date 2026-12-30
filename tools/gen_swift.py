@@ -220,7 +220,7 @@ def map_param(fn: Func, b: Body, ctype: str, name: str, nxt: str) -> bool:
         if name == "bad_index":
             b.pre.append("var rmBad = 0")
         return False
-    if name in ("out", "gradient") and not ctype.startswith("const"):
+    if name in ("out", "gradient") and "*" in ctype and not ctype.startswith("const"):
         return map_out(fn, b, base, nxt, name)
     if base == "char*":
         b.params.append((label, "String"))

@@ -428,48 +428,45 @@ public enum Geotech {
     }
 
     /// Darcy velocity, m/s.
-    public static func darcyVelocity(permeability: Double) throws -> Double {
-        var rmGradient = [Double](repeating: 0, count: 0)
+    public static func darcyVelocity(permeability: Double, gradient: Double) throws -> Double {
         var rmOut = 0.0
         var rmDetail = rm_geotech_detail()
-        let rmStatus = rm_geotech_darcy_velocity(permeability, &rmGradient, &rmOut, &rmDetail)
+        let rmStatus = rm_geotech_darcy_velocity(permeability, gradient, &rmOut, &rmDetail)
         try Support.check(rmStatus, rmDetail)
         return rmOut
     }
 
     /// The `Float` form of `darcyVelocity`: it computes in `Double` and rounds the result.
-    public static func darcyVelocity(permeability: Float) throws -> Float {
-        Float(try darcyVelocity(permeability: Double(permeability)))
+    public static func darcyVelocity(permeability: Float, gradient: Float) throws -> Float {
+        Float(try darcyVelocity(permeability: Double(permeability), gradient: Double(gradient)))
     }
 
     /// Darcy flow, m3/s.
-    public static func darcyFlow(permeability: Double, area: Double) throws -> Double {
-        var rmGradient = [Double](repeating: 0, count: 0)
+    public static func darcyFlow(permeability: Double, gradient: Double, area: Double) throws -> Double {
         var rmOut = 0.0
         var rmDetail = rm_geotech_detail()
-        let rmStatus = rm_geotech_darcy_flow(permeability, &rmGradient, area, &rmOut, &rmDetail)
+        let rmStatus = rm_geotech_darcy_flow(permeability, gradient, area, &rmOut, &rmDetail)
         try Support.check(rmStatus, rmDetail)
         return rmOut
     }
 
     /// The `Float` form of `darcyFlow`: it computes in `Double` and rounds the result.
-    public static func darcyFlow(permeability: Float, area: Float) throws -> Float {
-        Float(try darcyFlow(permeability: Double(permeability), area: Double(area)))
+    public static func darcyFlow(permeability: Float, gradient: Float, area: Float) throws -> Float {
+        Float(try darcyFlow(permeability: Double(permeability), gradient: Double(gradient), area: Double(area)))
     }
 
     /// Seepage velocity, m/s.
-    public static func seepageVelocity(permeability: Double, porosity: Double) throws -> Double {
-        var rmGradient = [Double](repeating: 0, count: 0)
+    public static func seepageVelocity(permeability: Double, gradient: Double, porosity: Double) throws -> Double {
         var rmOut = 0.0
         var rmDetail = rm_geotech_detail()
-        let rmStatus = rm_geotech_seepage_velocity(permeability, &rmGradient, porosity, &rmOut, &rmDetail)
+        let rmStatus = rm_geotech_seepage_velocity(permeability, gradient, porosity, &rmOut, &rmDetail)
         try Support.check(rmStatus, rmDetail)
         return rmOut
     }
 
     /// The `Float` form of `seepageVelocity`: it computes in `Double` and rounds the result.
-    public static func seepageVelocity(permeability: Float, porosity: Float) throws -> Float {
-        Float(try seepageVelocity(permeability: Double(permeability), porosity: Double(porosity)))
+    public static func seepageVelocity(permeability: Float, gradient: Float, porosity: Float) throws -> Float {
+        Float(try seepageVelocity(permeability: Double(permeability), gradient: Double(gradient), porosity: Double(porosity)))
     }
 
     /// Darcy velocity, flow and seepage velocity.
@@ -1443,11 +1440,10 @@ public enum Geotech {
     }
 
     /// `_u` form of `soil::darcy_velocity_u`: a value and a standard deviation for each input.
-    public static func darcyVelocityU(permeability: Measured) throws -> Uncertain {
-        var rmGradient = [Double](repeating: 0, count: 0)
+    public static func darcyVelocityU(permeability: Measured, gradient: Measured) throws -> Uncertain {
         var rmOut = rm_geotech_uncertain()
         var rmDetail = rm_geotech_detail()
-        let rmStatus = rm_geotech_darcy_velocity_u(permeability.c, &rmGradient, &rmOut, &rmDetail)
+        let rmStatus = rm_geotech_darcy_velocity_u(permeability.c, gradient.c, &rmOut, &rmDetail)
         try Support.check(rmStatus, rmDetail)
         return Uncertain(rmOut)
     }
@@ -1466,11 +1462,10 @@ public enum Geotech {
     }
 
     /// `_u` form of `soil::darcy_flow_u`: a value and a standard deviation for each input.
-    public static func darcyFlowU(permeability: Measured, area: Measured) throws -> Uncertain {
-        var rmGradient = [Double](repeating: 0, count: 0)
+    public static func darcyFlowU(permeability: Measured, gradient: Measured, area: Measured) throws -> Uncertain {
         var rmOut = rm_geotech_uncertain()
         var rmDetail = rm_geotech_detail()
-        let rmStatus = rm_geotech_darcy_flow_u(permeability.c, &rmGradient, area.c, &rmOut, &rmDetail)
+        let rmStatus = rm_geotech_darcy_flow_u(permeability.c, gradient.c, area.c, &rmOut, &rmDetail)
         try Support.check(rmStatus, rmDetail)
         return Uncertain(rmOut)
     }
@@ -1489,11 +1484,10 @@ public enum Geotech {
     }
 
     /// `_u` form of `soil::seepage_velocity_u`: a value and a standard deviation for each input.
-    public static func seepageVelocityU(permeability: Measured, porosity: Measured) throws -> Uncertain {
-        var rmGradient = [Double](repeating: 0, count: 0)
+    public static func seepageVelocityU(permeability: Measured, gradient: Measured, porosity: Measured) throws -> Uncertain {
         var rmOut = rm_geotech_uncertain()
         var rmDetail = rm_geotech_detail()
-        let rmStatus = rm_geotech_seepage_velocity_u(permeability.c, &rmGradient, porosity.c, &rmOut, &rmDetail)
+        let rmStatus = rm_geotech_seepage_velocity_u(permeability.c, gradient.c, porosity.c, &rmOut, &rmDetail)
         try Support.check(rmStatus, rmDetail)
         return Uncertain(rmOut)
     }
