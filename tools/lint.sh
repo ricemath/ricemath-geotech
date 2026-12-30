@@ -98,8 +98,10 @@ lint_cobol() {
 lint_perl() {
     perlcritic --profile perl/.perlcriticrc --quiet perl/lib perl/Makefile.PL || return 1
     perlcritic --profile perl/.perlcriticrc --quiet --severity 5 perl/t || return 1
-    # shellcheck disable=SC2046
-    podchecker $(files perl 'lib/*.pm')
+    # podchecker answers an error for a file with no pod: it checks only the files that have some.
+    pod=$(files perl 'lib/*.pm' | xargs grep -l '^=[a-z]' || true)
+    # shellcheck disable=SC2086
+    [ -z "$pod" ] || podchecker $pod
 }
 
 lint_matlab() {
