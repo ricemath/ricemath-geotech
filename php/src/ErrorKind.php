@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace RiceMath\Geotech;
 
-/** The kind of an error. The numbers are the codes of the C library. */
+/** The kind of an error: the codes of the C library. */
 enum ErrorKind: int
 {
     case NullPointer = 1;

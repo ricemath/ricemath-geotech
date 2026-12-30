@@ -115,7 +115,8 @@ def results_file(structs: dict[str, list[tuple[str, str, int]]]) -> str:
         args = ",\n".join(f"        public {php_type(*f)} ${camel(f[1])}" for f in fields)
         reads = ",\n".join(f"            {read_expr(*f)}" for f in fields)
         out += [f"/** The result {name} of the C library. */",
-                f"final readonly class {pascal(name)}", "{", "    public function __construct(", args + ",", "    ) {", "    }", "",
+                f"final readonly class {pascal(name)}", "{", "    public function __construct(",
+                args + ",", "    ) {", "    }", "",
                 "    /** Read the result from C memory. */",
                 "    public static function fromC(CData $c): self", "    {",
                 "        return new self(", reads + ",", "        );", "    }", "}", ""]
@@ -127,7 +128,7 @@ def error_kind_file(kinds: list[tuple[str, int]]) -> str:
     cases = "\n".join(f"    case {n} = {c};" for n, c in kinds)
     return "\n".join(["<?php", FIRST + "declare(strict_types=1);", "",
                       "namespace RiceMath\\Geotech;", "",
-                      "/** The kind of an error. The numbers are the codes of the C library. */",
+                      "/** The kind of an error: the codes of the C library. */",
                       "enum ErrorKind: int", "{", cases, "    case Unknown = -1;",
                       "    case LibraryNotFound = -2;", "}", ""])
 

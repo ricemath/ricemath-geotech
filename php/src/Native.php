@@ -60,7 +60,7 @@ final class Native
     /** A new error detail. */
     public static function detail(): CData
     {
-        return self::ffi()->new('rm_geotech_detail');
+        return self::ffi()->new('rm_geotech_detail[1]');
     }
 
     /** Read a text of a C struct up to its final zero byte. */
@@ -79,11 +79,11 @@ final class Native
         }
         throw new GeotechException(
             ErrorKind::tryFrom($status) ?? ErrorKind::Unknown,
-            self::text($detail->argument),
-            self::text($detail->reason),
-            (int) $detail->line,
-            (int) $detail->start,
-            (int) $detail->end,
+            self::text($detail[0]->argument),
+            self::text($detail[0]->reason),
+            (int) $detail[0]->line,
+            (int) $detail[0]->start,
+            (int) $detail[0]->end,
             $badIndex,
         );
     }
