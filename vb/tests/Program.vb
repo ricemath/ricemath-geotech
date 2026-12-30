@@ -46,8 +46,8 @@ Module Program
     ' The rows of the reference files for one function: inputs, value, gradient.
     Function Rows(root As String, name As String) As List(Of String())
         Dim result As New List(Of String())
-        For Each file As String In Directory.GetFiles(Path.Combine(root, "tests", "data"), "*.tsv")
-            For Each line As String In File.ReadAllLines(file)
+        For Each path1 As String In Directory.GetFiles(Path.Combine(root, "tests", "data"), "*.tsv")
+            For Each line As String In File.ReadAllLines(path1)
                 Dim f As String() = line.Split(vbTab(0))
                 If f.Length >= 3 AndAlso f(0) = name Then result.Add(f)
             Next
@@ -106,7 +106,7 @@ Module Program
         Dim u As Uncertain = Geotech.VoidRatioFromPorosityU(New Measured(0.375, 0.01))
         Check(Close(u.Value, 0.6), "U value")
         Check(Math.Abs(u.StdDev - 2.56 * 0.01) < 1.0E-12, "U std dev")
-        Check(u.Warning = Warning.None, "U warning")
+        Check(u.Warning = WarningKind.None, "U warning")
 
         ' Form 6, rejected input: the exception has the kind and the field.
         Dim ex As GeotechException = Fail(Of GeotechException)(Sub() Geotech.VoidRatioFromPorosity(2.0))
