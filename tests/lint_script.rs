@@ -34,7 +34,14 @@ fn setup(root: &Path) -> Option<(PathBuf, String)> {
     // A fake linter fails when the file `fail-<name>` exists in the repository root.
     for tool in ["gofmt", "go", "golangci-lint", "perlcritic", "podchecker"] {
         let file = bin.join(tool);
-        fs::write(&file, format!("#!/bin/sh\n[ ! -e {}/fail-{tool} ] || exit 1\nexit 0\n", work.display())).ok()?;
+        fs::write(
+            &file,
+            format!(
+                "#!/bin/sh\n[ ! -e {}/fail-{tool} ] || exit 1\nexit 0\n",
+                work.display()
+            ),
+        )
+        .ok()?;
         let mode = Command::new("chmod").arg("+x").arg(&file).status().ok()?;
         mode.success().then_some(())?;
     }
@@ -59,13 +66,20 @@ fn lint_script_selects_and_reports_languages() {
         eprintln!("tools/ is not here (crate package): test passes");
         return;
     }
-    assert!(root.join("tools/lint.sh").is_file(), "tools/lint.sh is missing");
+    assert!(
+        root.join("tools/lint.sh").is_file(),
+        "tools/lint.sh is missing"
+    );
     let Some((work, path)) = setup(root) else {
         eprintln!("git or sh is not usable here: test passes");
         return;
     };
     let text = |o: &Output| {
-        format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr))
+        format!(
+            "{}{}",
+            String::from_utf8_lossy(&o.stdout),
+            String::from_utf8_lossy(&o.stderr)
+        )
     };
 
     // A clean branch: no language.
@@ -84,7 +98,11 @@ fn lint_script_selects_and_reports_languages() {
     fs::write(work.join("fail-golangci-lint"), "").unwrap();
     let out = run(&work, "sh", &["tools/lint.sh"], &path);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out));
-    assert!(text(&out).contains("lint: go has findings"), "{}", text(&out));
+    assert!(
+        text(&out).contains("lint: go has findings"),
+        "{}",
+        text(&out)
+    );
 
     // A tool that is missing is an error, never a skip.
     fs::remove_file(work.join("fail-golangci-lint")).unwrap();
