@@ -111,8 +111,18 @@ fn bearing_calls() -> Vec<(&'static str, String)> {
 
 fn wall_calls() -> Vec<(&'static str, String)> {
     let forces = [
-        WallForce { vertical: 137_310.0, horizontal: 0.0, arm_x: 0.713, arm_y: 0.0 },
-        WallForce { vertical: 0.0, horizontal: 41_730.0, arm_x: 0.0, arm_y: 1.371 },
+        WallForce {
+            vertical: 137_310.0,
+            horizontal: 0.0,
+            arm_x: 0.713,
+            arm_y: 0.0,
+        },
+        WallForce {
+            vertical: 0.0,
+            horizontal: 41_730.0,
+            arm_x: 0.0,
+            arm_y: 1.371,
+        },
     ];
     pins! {
         rankine_coefficients(0.5237, 0.1037);
@@ -164,9 +174,30 @@ fn settlement_calls() -> Vec<(&'static str, String)> {
 
 fn slope_calls() -> Vec<(&'static str, String)> {
     let slices = [
-        Slice { weight: 21_370.0, width: 1.37, alpha: -0.1731, u: 3_170.0, c: 4_370.0, phi: 0.4713 },
-        Slice { weight: 41_730.0, width: 1.37, alpha: 0.0731, u: 5_310.0, c: 4_370.0, phi: 0.4713 },
-        Slice { weight: 31_370.0, width: 1.37, alpha: 0.3137, u: 2_130.0, c: 4_370.0, phi: 0.4713 },
+        Slice {
+            weight: 21_370.0,
+            width: 1.37,
+            alpha: -0.1731,
+            u: 3_170.0,
+            c: 4_370.0,
+            phi: 0.4713,
+        },
+        Slice {
+            weight: 41_730.0,
+            width: 1.37,
+            alpha: 0.0731,
+            u: 5_310.0,
+            c: 4_370.0,
+            phi: 0.4713,
+        },
+        Slice {
+            weight: 31_370.0,
+            width: 1.37,
+            alpha: 0.3137,
+            u: 2_130.0,
+            c: 4_370.0,
+            phi: 0.4713,
+        },
     ];
     pins! {
         fellenius_slices(&slices);

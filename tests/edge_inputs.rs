@@ -191,8 +191,22 @@ fn settlement_and_stress() {
 }
 
 fn slice_list(a: [f64; 6]) -> [Slice; 3] {
-    let good = Slice { weight: 21_370.0, width: 1.37, alpha: 0.07, u: 3_170.0, c: 4_370.0, phi: 0.47 };
-    let bad = Slice { weight: a[0], width: a[1], alpha: a[2], u: a[3], c: a[4], phi: a[5] };
+    let good = Slice {
+        weight: 21_370.0,
+        width: 1.37,
+        alpha: 0.07,
+        u: 3_170.0,
+        c: 4_370.0,
+        phi: 0.47,
+    };
+    let bad = Slice {
+        weight: a[0],
+        width: a[1],
+        alpha: a[2],
+        u: a[3],
+        c: a[4],
+        phi: a[5],
+    };
     [good, bad, good]
 }
 
@@ -260,7 +274,8 @@ fn whole_numbers() {
             assert!(r.is_none_or(|x| !x.is_nan()), "{name} gave NaN");
             let r = catch_unwind(|| {
                 let mut s = Settings::DEFAULT;
-                s.set_fraction("unit_weight_water", num, den).map(|()| s.get("unit_weight_water"))
+                s.set_fraction("unit_weight_water", num, den)
+                    .map(|()| s.get("unit_weight_water"))
             });
             let r = r.unwrap_or_else(|_| panic!("panic in set_fraction({num}, {den})"));
             if let Ok(Some(m)) = r {
@@ -280,17 +295,61 @@ fn empty_lists_and_wrong_lengths() {
     let s = &Settings::DEFAULT;
     let some = [1.0, 2.0];
     let calls: [(&str, bool); 11] = [
-        ("layered_vertical_stress empty", layered_vertical_stress(&[], &[], 1.0, 1.0).is_ok()),
-        ("layered_vertical_stress short", layered_vertical_stress(&some, &some[..1], 1.0, 1.0).is_ok()),
-        ("layered_vertical_stress long", layered_vertical_stress(&some[..1], &some, 1.0, 1.0).is_ok()),
-        ("layered_vertical_stress_with empty", layered_vertical_stress_with(s, &[], &[], 1.0, 1.0).is_ok()),
-        ("equivalent_permeability empty", equivalent_permeability(&[], &[]).is_ok()),
-        ("equivalent_permeability short", equivalent_permeability(&some, &some[..1]).is_ok()),
-        ("equivalent_permeability long", equivalent_permeability(&some[..1], &some).is_ok()),
+        (
+            "layered_vertical_stress empty",
+            layered_vertical_stress(&[], &[], 1.0, 1.0).is_ok(),
+        ),
+        (
+            "layered_vertical_stress short",
+            layered_vertical_stress(&some, &some[..1], 1.0, 1.0).is_ok(),
+        ),
+        (
+            "layered_vertical_stress long",
+            layered_vertical_stress(&some[..1], &some, 1.0, 1.0).is_ok(),
+        ),
+        (
+            "layered_vertical_stress_with empty",
+            layered_vertical_stress_with(s, &[], &[], 1.0, 1.0).is_ok(),
+        ),
+        (
+            "equivalent_permeability empty",
+            equivalent_permeability(&[], &[]).is_ok(),
+        ),
+        (
+            "equivalent_permeability short",
+            equivalent_permeability(&some, &some[..1]).is_ok(),
+        ),
+        (
+            "equivalent_permeability long",
+            equivalent_permeability(&some[..1], &some).is_ok(),
+        ),
         ("fellenius_slices empty", fellenius_slices(&[]).is_ok()),
-        ("bishop_simplified_slices empty", bishop_simplified_slices(&[], 10, 1e-9).is_ok()),
-        ("retaining_wall_stability empty", retaining_wall_stability(&[], 1.0, 0.5, 0.0, 0.0).is_ok()),
-        ("circle_slices empty", circle_slices(5.0, 0.6, 3.0, 9.0, 9.5, -1.0, 7.0, 18e3, 5e3, 0.5, 0.0, &mut []).is_ok()),
+        (
+            "bishop_simplified_slices empty",
+            bishop_simplified_slices(&[], 10, 1e-9).is_ok(),
+        ),
+        (
+            "retaining_wall_stability empty",
+            retaining_wall_stability(&[], 1.0, 0.5, 0.0, 0.0).is_ok(),
+        ),
+        (
+            "circle_slices empty",
+            circle_slices(
+                5.0,
+                0.6,
+                3.0,
+                9.0,
+                9.5,
+                -1.0,
+                7.0,
+                18e3,
+                5e3,
+                0.5,
+                0.0,
+                &mut [],
+            )
+            .is_ok(),
+        ),
     ];
     for (name, ok) in calls {
         assert!(!ok, "{name}: no error");
