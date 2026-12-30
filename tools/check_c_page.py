@@ -31,8 +31,8 @@ def run(code: str, library: str, folder: Path) -> str:
     source.write_text(code, encoding="utf-8")
     command = ["cc", *FLAGS, f"-I{ROOT / 'capi/include'}", str(source), library]
     command += ["-lpthread", "-ldl", "-lm", "-o", str(binary)]
-    subprocess.run(command, check=True)  # noqa: S603
-    return subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout  # noqa: S603
+    subprocess.run(command, check=True)
+    return subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout
 
 
 def main() -> None:
