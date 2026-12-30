@@ -310,7 +310,7 @@ def map_input(b: Body, base: str, name: str, label: str, *, const: bool) -> bool
         b.cargs.append(f"{label} ? 1 : 0" if is_bool else label)
     elif base in simple:
         b.params.append((label, simple[base]))
-        b.cargs.append({"size_t": str(label), "rm_geotech_measured": f"{label}.c"}.get(base, label))
+        b.cargs.append({"size_t": label,"rm_geotech_measured": f"{label}.c"}.get(base, label))
     else:
         message = f"gen_swift: cannot map {base} {name}"
         raise SystemExit(message)
