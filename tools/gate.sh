@@ -26,6 +26,8 @@ python3 -I tools/gen_python.py --check
 python3 -I tools/third_party_notices.py --check
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 step "Python: public types are complete"
 if ! command -v pyright >/dev/null 2>&1; then
   echo "GATE STOP: pyright is not installed; the Python type completeness check cannot run"
@@ -96,7 +98,7 @@ import tempfile
 root = os.getcwd()
 for old in glob.glob(os.path.join(root, "target", "package", "ricemath-geotech-*.crate")):
     os.remove(old)
-run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+run = subprocess.run(["cargo", "package", "--locked", "--no-verify", "--allow-dirty", "--offline"],
                      capture_output=True, text=True)
 if run.returncode != 0:
     sys.exit("package test: cargo package failed:\n" + run.stdout + run.stderr)
@@ -126,7 +128,7 @@ try:
     env = dict(os.environ)
     env["PATH"] = bindir
     env["CARGO_TARGET_DIR"] = os.path.join(root, "target", "package-test")
-    test = subprocess.run(["cargo", "test", "--offline"], cwd=unpacked[0], env=env,
+    test = subprocess.run(["cargo", "test", "--offline", "--locked"], cwd=unpacked[0], env=env,
                           capture_output=True, text=True)
     if test.returncode != 0:
         print(test.stdout)
@@ -165,6 +167,18 @@ step "C library: smoke test"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech-capi
 smoke_dir="$(mktemp -d)"
 cc -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -Icapi/include capi/tests/smoke.c target/debug/libricemath_geotech_capi.a -lpthread -ldl -lm -o "$smoke_dir/smoke"
+step "C library and crate: parts list, pkg-config file"
+python3 -I tools/make_sbom.py ricemath-geotech-capi "$smoke_dir/capi.cdx.json"
+nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech-capi --release
+pc_dir="$smoke_dir/pkg"
+mkdir -p "$pc_dir/include" "$pc_dir/lib"
+cp capi/include/ricemath_geotech.h "$pc_dir/include/"
+cp target/release/libricemath_geotech_capi.so "$pc_dir/lib/" 2>/dev/null || cp target/release/libricemath_geotech_capi.dylib "$pc_dir/lib/"
+python3 -I tools/c_pkg_config.py "$pc_dir" ricemath_geotech_capi
+flags=$(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_geotech_capi)
+# shellcheck disable=SC2086
+cc -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L capi/examples/batch.c $flags -Wl,-rpath,"$pc_dir/lib" -o "$smoke_dir/batch-pc"
+"$smoke_dir/batch-pc" | diff - capi/examples/batch.expected
 step "Python: user page, function list and examples compared with their output"
 python3 -I tools/python_readme.py --check
 step "C library: example output compared with capi/examples/batch.expected"

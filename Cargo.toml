@@ -6,6 +6,7 @@ rust-version = "1.85"
 description = "Formulas for soil mechanics: bearing capacity, earth pressure, settlement, slopes and piles with uncertainty."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
+repository = "https://github.com/ricemath/ricemath-geotech"
 keywords = ["geotechnical", "soil", "foundation", "settlement", "civil"]
 categories = ["science", "mathematics", "no-std"]
 include = [
@@ -16,7 +17,7 @@ include = [
     "!/tests/settings_data.rs", "!/tests/python_package.rs", "!/tests/python_functions.rs",
     "!/tests/python_describe_batch.rs", "!/tests/python_wheel.rs", "!/tests/r_package.rs",
     "!/tests/ci_workflows.rs", "!/tests/repo_exact_numbers.rs", "!/tests/excel_xll_coverage.rs",
-    "!/tests/lint_standard.rs", "!/tests/third_party_notices.rs", "!/tests/user_pages.rs",
+    "!/tests/python_gil.rs", "!/tests/lint_standard.rs", "!/tests/third_party_notices.rs", "!/tests/user_pages.rs",
 ]
 publish = false
 
