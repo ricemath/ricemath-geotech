@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, publish to PyPI only for a `py-v` tag) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- Forms with a standard deviation for functions with a struct or a list: `terzaghi_bearing_capacity_table_u` (central-difference slopes of `numeric_slope`), `magnitude_scaling_factor_set_u`, `pile_total_capacity_u`, `rankine_coefficients_u`, `coulomb_coefficients_u`; the functions with a written reason are in `docs/number-forms-reasons.tsv`. No plain result changed.
 - Kotlin package `com.ricemath.geotech.kotlin` over the Java package: named and default arguments, `tools/gen_kotlin.py`, tests (coverage, replay, errors, page) in `kotlin/gate.sh`, and the page `kotlin/README.md`.
 - PHP package `ricemath/geotech` (not published) over the C library with FFI: `tools/gen_php.py` writes the declarations, the wrapper class, the result classes and the function table; tests in `php/tests/`, gate `php/gate.sh`, and the page `php/README.md` with a checked example.
 - Swift package in swift/ (Swift 6, Linux) over the C library: wrappers written by `tools/gen_swift.py`, XCTest tests (coverage, replay, errors, four threads), the example of the page and `swift/gate.sh`.

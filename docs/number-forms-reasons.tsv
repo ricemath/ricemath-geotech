@@ -1,0 +1,5 @@
+function	reason
+soil::layered_vertical_stress	uncertain: list input, use Monte Carlo of the caller
+soil::layered_vertical_stress_with	uncertain: list input, use Monte Carlo of the caller
+wall::retaining_wall_stability	uncertain: list input, use Monte Carlo of the caller
+uncertain::log10_from_linear	uncertain: the standard deviation is an input and the result is a Measured; the function is itself the first-order propagation to log10
