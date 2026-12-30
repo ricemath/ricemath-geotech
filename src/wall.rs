@@ -446,6 +446,37 @@ pub fn rankine_coefficients(phi: f64, beta: f64) -> Result<RankineCoefficients, 
     })
 }
 
+/// The Rankine coefficients with their standard deviations (each from its own `_u` form).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RankineCoefficientsU {
+    /// Active coefficient.
+    pub ka: Uncertain<f64>,
+    /// Passive coefficient.
+    pub kp: Uncertain<f64>,
+}
+
+/// The same as [`rankine_coefficients`] with a standard deviation for `phi` and `beta`. The two results share
+/// their inputs: use the `_propagate` form of one coefficient when the correlation matters.
+///
+/// # Errors
+/// As [`rankine_ka_u`] and [`rankine_kp_u`].
+///
+/// ```
+/// use ricemath_geotech::{wall::rankine_coefficients_u, uncertain::Measured};
+/// let phi = Measured::new(30.0_f64.to_radians(), 0.02).unwrap();
+/// let k = rankine_coefficients_u(phi, Measured::exact(0.0)).unwrap();
+/// assert!(k.ka.std_dev > 0.0 && k.kp.std_dev > 0.0);
+/// ```
+pub fn rankine_coefficients_u(
+    phi: Measured<f64>,
+    beta: Measured<f64>,
+) -> Result<RankineCoefficientsU, UncertainError> {
+    Ok(RankineCoefficientsU {
+        ka: rankine_ka_u(phi, beta)?,
+        kp: rankine_kp_u(phi, beta)?,
+    })
+}
+
 fn eval_crack(x: &[D<3>; 3]) -> Result<D<3>, Error> {
     nonneg(x[0].v, "c")?;
     positive(x[1].v, "gamma")?;
@@ -798,6 +829,39 @@ pub fn coulomb_coefficients(
     Ok(CoulombCoefficients {
         ka: coulomb_ka(phi, delta, beta, theta)?,
         kp: coulomb_kp(phi, delta, beta, theta)?,
+    })
+}
+
+/// The Coulomb coefficients with their standard deviations (each from its own `_u` form).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CoulombCoefficientsU {
+    /// Active coefficient.
+    pub ka: Uncertain<f64>,
+    /// Passive coefficient.
+    pub kp: Uncertain<f64>,
+}
+
+/// The same as [`coulomb_coefficients`] with a standard deviation for each angle. The two results share
+/// their inputs: use the `_propagate` form of one coefficient when the correlation matters.
+///
+/// # Errors
+/// As [`coulomb_ka_u`] and [`coulomb_kp_u`].
+///
+/// ```
+/// use ricemath_geotech::{wall::coulomb_coefficients_u, uncertain::Measured};
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let k = coulomb_coefficients_u(m(0.5, 0.02), m(0.2, 0.0), m(0.0, 0.0), m(0.0, 0.0)).unwrap();
+/// assert!(k.ka.std_dev > 0.0);
+/// ```
+pub fn coulomb_coefficients_u(
+    phi: Measured<f64>,
+    delta: Measured<f64>,
+    beta: Measured<f64>,
+    theta: Measured<f64>,
+) -> Result<CoulombCoefficientsU, UncertainError> {
+    Ok(CoulombCoefficientsU {
+        ka: coulomb_ka_u(phi, delta, beta, theta)?,
+        kp: coulomb_kp_u(phi, delta, beta, theta)?,
     })
 }
 
