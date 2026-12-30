@@ -51,8 +51,8 @@ Owner decision of 2026-12-25. Use only public academic papers, government public
 
 The crate has lint standard v1 (tools/lint/: clippy.toml, ruff.toml, check_lints.py, baseline.txt).
 New code has no `[i]` index, unwrap, panic or `#[allow]` in src/.
-An exception is an `expect` with a reason, and its line is in tools/lint/baseline.txt
-(`python3 -I tools/lint/check_lints.py --write` makes it).
+An exception is an `expect` with a reason, and its line is in your file of tools/lint/baseline.d/
+(`python3 -I tools/lint/check_lints.py --write` shows the joined list in tools/lint/baseline.txt).
 A new Python file has no ruff finding (tools/lint/ruff-baseline.toml lists the old findings).
 
 ## The C library (capi/)
@@ -134,5 +134,6 @@ A function cites only works of its own WRITER, of `seed` or of the frame. When a
 own file with the same KEY; the join keeps one. src/lib.rs, Cargo.toml, Cargo.lock, README.md, the pages in docs/ and this file have no part: only a
 task whose text names the file changes it, and two such tasks never run at the same time. A task for a new module needs a task
 before it that adds the empty module to src/lib.rs.
+A Rust test that reads a joined file gets the text at run time from `python3 -I tools/parts.py --show NAME` (std::process::Command, current_dir CARGO_MANIFEST_DIR); no `include_str!` and no read_to_string of a joined file, because `cargo test --offline` must pass in a fresh clone where `tools/parts.py --write` never ran.
 After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
