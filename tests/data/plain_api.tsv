@@ -60,7 +60,7 @@ sliding_safety_factor(137_310.0, 0.4713, 3_170.0, 2.31, 21_370.0, 41_730.0)	Ok(2
 eccentricity(2.31, 371_300.0, 137_700.0, 137_310.0)	Ok(-0.5462599228024179)
 base_pressure_max(137_310.0, 2.31, 0.371)	Ok(116721.60566706021)
 base_pressure_min(137_310.0, 2.31, 0.371)	Ok(2161.5112160566714)
-retaining_wall_stability(&forces, 2.31, 0.4713, 3_170.0, 21_370.0)	Err(OutOfRange { argument: "overturning_moment" })
+retaining_wall_stability(&forces, 2.31, 0.4713, 3_170.0, 21_370.0)	Ok(WallStability { vertical: 137310.0, horizontal: 41730.0, resisting_moment: 97902.03, overturning_moment: 57211.83, overturning: 1.7112200396316635, sliding: 2.364395108218554, eccentricity: 0.8586617871968538, q_max: 308903.79993217037, q_min: 0.0 })
 point_load_stress(371_300.0, 1.73, 2.37)	Ok(10849.974453500277)
 line_load_stress(37_130.0, 1.73, 2.37)	Ok(4244.865986807796)
 strip_load_stress(137_300.0, 1.73, 2.37, 3.13)	Ok(56049.94280033315)
@@ -81,7 +81,7 @@ centre_influence_factor(2.317)	Ok(1.6223213997440737)
 secondary_compression_settlement(0.0137, 0.8173, 4.37, 3.7, 31.9)	Ok(0.03082197512011416)
 fellenius_slices(&slices)	Ok(6.409707247236189)
 bishop_simplified_slices(&slices, 50, 1e-9)	Ok(BishopOutcome { factor: 6.584980215821108, iterations: 5, converged: true, low_m_a: false })
-with(&[Slice::default(); 6], |out| circle_slices(5.37, 0.5237, 2.13, 9.37, 9.91, -1.3, 11.7, 18_970.0, 7_310.0, 0.4713, 0.213, out))	(Err(OutOfRange { argument: "x_right" }), [Slice { weight: 231326.30924829876, width: 2.1666666666666665, alpha: 0.23906862884884042, u: 22741.155632255835, c: 7310.0, phi: 0.4713 }, Slice { weight: 196559.22342976264, width: 2.1666666666666665, alpha: 0.018164470113045172, u: 19323.28365717205, c: 7310.0, phi: 0.4713 }, Slice { weight: 136930.58649803486, width: 2.1666666666666665, alpha: -0.20183855959565872, u: 13461.32996496066, c: 7310.0, phi: 0.4713 }, Slice { weight: 56273.51524465472, width: 2.1666666666666665, alpha: -0.4324596545026717, u: 5532.11942174375, c: 7310.0, phi: 0.4713 }, Slice { weight: 0.0, width: 0.0, alpha: 0.0, u: 0.0, c: 0.0, phi: 0.0 }, Slice { weight: 0.0, width: 0.0, alpha: 0.0, u: 0.0, c: 0.0, phi: 0.0 }])
+with(&[Slice::default(); 6], |out| circle_slices(5.37, 0.6137, 3.13, 9.17, 9.53, -1.0, 7.1, 18_970.0, 7_310.0, 0.4713, 0.213, out))	(Ok(()), [Slice { weight: 130138.75828196704, width: 1.3499999999999999, alpha: 0.37099117036783574, u: 20533.004084488137, c: 7310.0, phi: 0.4713 }, Slice { weight: 122222.97242478764, width: 1.3499999999999999, alpha: 0.22271812722018428, u: 19284.06898257761, c: 7310.0, phi: 0.4713 }, Slice { weight: 103129.4487465488, width: 1.3499999999999999, alpha: 0.0793066122506604, u: 16271.5352466777, c: 7310.0, phi: 0.4713 }, Slice { weight: 79065.91235324816, width: 1.3499999999999999, alpha: -0.06247505109312376, u: 12474.843949068043, c: 7310.0, phi: 0.4713 }, Slice { weight: 50050.521727068844, width: 1.3499999999999999, alpha: -0.2055364419561061, u: 7896.860094715308, c: 7310.0, phi: 0.4713 }, Slice { weight: 15781.12621235932, width: 1.3499999999999999, alpha: -0.35303824228140884, u: 2489.9110246166933, c: 7310.0, phi: 0.4713 }])
 infinite_slope_safety(0.3731, 3.17, 18_970.0, 4_370.0, 0.4713)	Ok(1.5159826495964257)
 infinite_slope_safety_water(0.3731, 3.17, 18_970.0, 19_430.0, 9_810.0, 4_370.0, 0.4713, 0.531)	Ok(1.1603111227794358)
 pile_alpha_side(0.713, 53_700.0, 1.27, 13.7)	Ok(666174.6519)
@@ -103,10 +103,10 @@ fraction(22, 7)	Some(3.142857142857143)
 fraction(1, 0)	None
 linear_from_log10(Measured::new(-5.4317, 0.0731).unwrap())	(3.7008373629231566e-6, 3.1275193114079798e-6, 4.379252635419259e-6)
 log10_from_linear(3.7e-6, 1.3e-7)	Ok(Measured { value: -5.431798275933005, std_dev: 0.015258995310114251 })
-named_set_value("codata2022", "gravity")	None
+named_set_value("codata2022", "speed_of_light")	Some(Measured { value: 299792458.0, std_dev: 0.0 })
 Settings::DEFAULT.fingerprint()	13041690426664532852
 Settings::DEFAULT.validate()	Ok(())
-Settings::DEFAULT.get("constants.gravity")	None
+Settings::DEFAULT.get("unit_weight_water")	Some(Measured { value: 9806.65, std_dev: 0.0 })
 Settings::DEFAULT.yaml().to_string()	"geotech:\n  constants:\n    set: codata2022  # codata2022\n    gravitational_constant: 0.000000000066743  # CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct\n    gravitational_constant_sd: 0.0000000000000015  # CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct\n    speed_of_light: 299792458  # CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct\n    planck_constant: 0.000000000000000000000000000000000662607015  # CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct\n    boltzmann_constant: 0.00000000000000000000001380649  # CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct\n    elementary_charge: 0.0000000000000000001602176634  # CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct\n    stefan_boltzmann_constant: 0.000000056703744191844294  # CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct\n  equivalent_stress_fraction: 0.65  # NIST GCR 99-777 (PB99117897), Eq. 2.1 (Seed and Idriss, 1971): the average equivalent uniform shear stress is assumed to be 0.65 of the maximum induced stress; read: direct\n  local_shear_fraction: 0.6666666666666666  # UFC 3-220-20 (16 January 2025), Table 5-4 prints 0.67 for the constant reduction of Terzaghi (1943); this library uses the fraction 2/3; read: direct\n  unit_weight_water: 9806.65  # Choice of this library: 1000 kg/m^3 times standard gravity 9.80665 m/s^2 (CGPM 1901); read: none\n"
 Settings::from_yaml("geotech:\n").is_ok()	true
 Settings::info().len()	4

@@ -112,7 +112,7 @@ fn bearing_calls() -> Vec<(&'static str, String)> {
 fn wall_calls() -> Vec<(&'static str, String)> {
     let forces = [
         WallForce { vertical: 137_310.0, horizontal: 0.0, arm_x: 0.713, arm_y: 0.0 },
-        WallForce { vertical: 0.0, horizontal: -41_730.0, arm_x: 0.0, arm_y: 1.371 },
+        WallForce { vertical: 0.0, horizontal: 41_730.0, arm_x: 0.0, arm_y: 1.371 },
     ];
     pins! {
         rankine_coefficients(0.5237, 0.1037);
@@ -171,7 +171,7 @@ fn slope_calls() -> Vec<(&'static str, String)> {
     pins! {
         fellenius_slices(&slices);
         bishop_simplified_slices(&slices, 50, 1e-9);
-        with(&[Slice::default(); 6], |out| circle_slices(5.37, 0.5237, 2.13, 9.37, 9.91, -1.3, 11.7, 18_970.0, 7_310.0, 0.4713, 0.213, out));
+        with(&[Slice::default(); 6], |out| circle_slices(5.37, 0.6137, 3.13, 9.17, 9.53, -1.0, 7.1, 18_970.0, 7_310.0, 0.4713, 0.213, out));
         infinite_slope_safety(0.3731, 3.17, 18_970.0, 4_370.0, 0.4713);
         infinite_slope_safety_water(0.3731, 3.17, 18_970.0, 19_430.0, 9_810.0, 4_370.0, 0.4713, 0.531);
     }
@@ -194,9 +194,6 @@ fn pile_calls() -> Vec<(&'static str, String)> {
 }
 
 fn other_calls() -> Vec<(&'static str, String)> {
-    let mut s = Settings::DEFAULT;
-    let set = s.set("constants", Measured::exact(1.0)).is_err();
-    let _ = set;
     pins! {
         cyclic_stress_ratio(0.2137, 183_417.0, 91_373.0, 0.9173);
         cyclic_stress_ratio_with(&Settings::DEFAULT, 0.2137, 183_417.0, 91_373.0, 0.9173);
@@ -208,10 +205,10 @@ fn other_calls() -> Vec<(&'static str, String)> {
         fraction(1, 0);
         linear_from_log10(Measured::new(-5.4317, 0.0731).unwrap());
         log10_from_linear(3.7e-6, 1.3e-7);
-        named_set_value("codata2022", "gravity");
+        named_set_value("codata2022", "speed_of_light");
         Settings::DEFAULT.fingerprint();
         Settings::DEFAULT.validate();
-        Settings::DEFAULT.get("constants.gravity");
+        Settings::DEFAULT.get("unit_weight_water");
         Settings::DEFAULT.yaml().to_string();
         Settings::from_yaml("geotech:\n").is_ok();
         Settings::info().len();
