@@ -33,7 +33,7 @@ import sys
 
 root, exe = pathlib.Path(sys.argv[1]), sys.argv[2]
 page = (root / "swift" / "README.md").read_text(encoding="utf-8")
-code = re.search(r"```swift\n(.*?)```", page, re.DOTALL)
+code = re.search(r"```swift\n(import RiceMathGeotech\n.*?)```", page, re.DOTALL)
 want = re.search(r"It prints:\n\n```text\n(.*?)```", page, re.DOTALL)
 if code is None or want is None:
     sys.exit("swift/gate.sh: the page has no example or no output")
