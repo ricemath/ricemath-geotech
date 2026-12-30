@@ -87,6 +87,11 @@ const OPEN: &[&str] = &[
     "bishop_simplified_slices_propagate",
     "unit_weights_u",
     "darcy_seepage_u",
+    "terzaghi_bearing_capacity_table_u",
+    "magnitude_scaling_factor_set_u",
+    "pile_total_capacity_u",
+    "rankine_coefficients_u",
+    "coulomb_coefficients_u",
 ];
 
 /// Rows written by hand or by a single `export_*!` line (not in the table), which the table test adds.
