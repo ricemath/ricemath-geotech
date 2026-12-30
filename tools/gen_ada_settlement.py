@@ -79,6 +79,19 @@ def spec_and_body():
     return "\n".join(sp) + "\n", "\n".join(bd) + "\n"
 
 
+_RULES = ("Raising_Predefined_Exceptions", "Metrics_Cyclomatic_Complexity")
+_REASON = "test helper: a table of names; an unknown name stops the test"
+EXEMPT_ON = [
+    line
+    for rule in _RULES
+    for line in (
+        f'   pragma Annotate (Gnatcheck, Exempt_On, "{rule}",',
+        f'                    "{_REASON}");',
+    )
+]
+EXEMPT_OFF = [f'   pragma Annotate (Gnatcheck, Exempt_Off, "{rule}");' for rule in _RULES]
+
+
 def dispatch():
     sp = [FIRST, "with Ricemath_Geotech; use Ricemath_Geotech;", "",
           "--  Calls a function of the module settlement by its name in tests/data/settlement.tsv.",
@@ -89,7 +102,7 @@ def dispatch():
           "   function Measured_Form (Name : String; X, Std_Dev : Real_Array) return Uncertain_Result;", "",
           "end Settlement_Dispatch;"]
     bd = [FIRST, "with Ricemath_Geotech.Settlement;", "",
-          "package body Settlement_Dispatch is", "   use Ricemath_Geotech.Settlement;", "   pragma Annotate (Gnatcheck, Exempt_On, \"Raising_Predefined_Exceptions\",", "                    \"test helper: a table of names; an unknown name stops the test\");", "   pragma Annotate (Gnatcheck, Exempt_On, \"Metrics_Cyclomatic_Complexity\",", "                    \"test helper: a table of names; an unknown name stops the test\");", "",
+          "package body Settlement_Dispatch is", "   use Ricemath_Geotech.Settlement;", *EXEMPT_ON, "",
           "   function Plain (Name : String; X : Real_Array) return Result is", "   begin"]
     pr = ["   function Propagated (Name : String; X, Std_Dev : Real_Array) return Uncertain_Result is",
           "   begin"]
@@ -104,7 +117,7 @@ def dispatch():
         mf += [f'      if Name = "{name}" then', f"         return {n}_U ({meas});", "      end if;"]
     tail = ['      raise Program_Error with "unknown function " & Name;']
     bd += tail + ["   end Plain;", ""] + pr + tail + ["   end Propagated;", ""] + mf + tail
-    bd += ["   end Measured_Form;", "", "   pragma Annotate (Gnatcheck, Exempt_Off, \"Raising_Predefined_Exceptions\");", "   pragma Annotate (Gnatcheck, Exempt_Off, \"Metrics_Cyclomatic_Complexity\");", "end Settlement_Dispatch;"]
+    bd += ["   end Measured_Form;", "", *EXEMPT_OFF, "end Settlement_Dispatch;"]
     return "\n".join(sp) + "\n", "\n".join(bd) + "\n"
 
 
