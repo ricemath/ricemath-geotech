@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, publish to PyPI only for a `py-v` tag) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- Pages for Kotlin, PHP, Swift and Visual Basic (in preparation), their entries in the Languages line, a self-test of `tools/check_pages.py` and a gate step for each language.
 - The wheels workflow publishes pyrmathgeotech to PyPI from a `py-v` tag, with trusted publishing and a check that each wheel has the tag's version.
 - The GitHub check runs in the shared tool image.
 - A small external crate with `ricemath-geotech` as a path dependency and `default-features = false` built for `thumbv7em-none-eabihf`. After `cargo generate-lockfile --offline`, ran `nice -n 10 cargo build -j 2 --offline --locked --target thumbv7em-none-eabihf` in that crate.

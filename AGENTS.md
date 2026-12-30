@@ -107,3 +107,7 @@ library. The gate builds with `-std=f2018 -Wall -Wextra -Werror` and runs the te
 ## The Excel XLL add-in (excel-xll/)
 
 `excel-xll/` is a native Excel add-in over the C library. `tools/gen_excel_xll.py` writes `excel-xll/src/udf_list.h`, `udf_u_list.h` and `generated.c` from the C header: run it after each change of an export; never edit these files. The gate builds the add-in with mingw, checks the exports and runs `excel-xll/tests/host_test.c`; a missing tool is an error.
+
+## The Kotlin, PHP, Swift and Visual Basic packages (kotlin/, php/, swift/, vb/)
+
+Each folder has its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in tools/. `tools/gate.sh` runs the `gate.sh` of a folder when it exists.

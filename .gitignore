@@ -28,3 +28,7 @@ r/src/*.so
 
 # Copy of the root NOTICE for the wheel: made by the workflows, never tracked
 /python/NOTICE
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

@@ -22,8 +22,15 @@ FOLDERS = {
     "matlab": ("matlab/README.md", "docs/matlab.md"),
     "excel": ("excel/README.md", "docs/excel.md"),
     "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
+    "kotlin": ("kotlin/README.md",),
+    "php": ("php/README.md",),
+    "swift": ("swift/README.md",),
+    "vb": ("vb/README.md",),
 }
+NEW_LANGUAGES = ("kotlin", "php", "swift", "vb")
+PREPARATION = "<!-- package: in preparation -->"
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
+FULL = ("<!-- functions -->", "```")
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 
 
@@ -33,7 +40,20 @@ def faults(label: str, text: str) -> list[str]:
     out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
     if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
         out.append(f"{label}: missing: ## Release notes")
+    if label.split("/", maxsplit=1)[0] in NEW_LANGUAGES and PREPARATION not in text:
+        out += [f"{label}: missing: {part}" for part in FULL if part not in text]
     return out
+
+
+def self_test() -> None:
+    """Check the rule for a language page that is no longer in preparation."""
+    head = f"{MARK}\n# X\n\n**Languages:** a\n\n"
+    foot = "\n## Release notes\n\njustanyone.com LICENSE-MIT LICENSE-APACHE\n"
+    ready = faults("kotlin/README.md", head + "Text.\n" + foot)
+    assert any("<!-- functions -->" in f for f in ready), ready
+    wait = faults("kotlin/README.md", head + PREPARATION + "\nText.\n" + foot)
+    assert not wait, wait
+    print("check_pages self-test: ok")
 
 
 def main() -> None:
@@ -57,4 +77,7 @@ def main() -> None:
     print(f"user pages: ok, {len(pages)} pages")
 
 
-main()
+if "--self-test" in sys.argv[1:]:
+    self_test()
+else:
+    main()
