@@ -2,7 +2,7 @@
 /// The kind of an error. The names are the names of the C library.
 public enum GeotechErrorKind: Int32, Sendable {
     case nullPointer = 1
-    case internal = 2
+    case `internal` = 2
     case outOfRange = 3
     case notFinite = 4
     case badStdDev = 5

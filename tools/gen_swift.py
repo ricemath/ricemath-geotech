@@ -22,7 +22,7 @@ RENAME = {"slice": "SlipSlice"}
 BOOL_NAMES = ("active", "local_shear")
 BOOL_FIELDS = ("converged", "low_m_a", "outside_limits")
 SWIFT_WORDS = frozenset(
-    "in is as default case class func let var repeat where for if else do try throw init self".split(),
+    "in is as default case class func let var repeat where for if else do try throw init self internal public private open static".split(),
 )
 FORMS = ("batch", "u", "propagate")
 FORM_LABEL = {
@@ -151,7 +151,7 @@ def struct_file(structs: dict[str, list[tuple[str, str, int]]]) -> str:
             sw = "String" if count else field_type(fname, ctype)
             decl.append(f"    /// The field `{fname}` of the C struct.\n    public var {camel(fname)}: {sw}")
             args.append(f"{camel(fname)}: {sw}")
-            from_c = f"Support.text(c.{fname})" if count else f"c.{fname}"
+            from_c = f"Support.text(raw.{fname})" if count else f"raw.{fname}"
             from_c = f"{from_c} != 0" if sw == "Bool" else from_c
             init.append(f"        {camel(fname)} = {from_c}")
             if not count:
@@ -162,15 +162,15 @@ def struct_file(structs: dict[str, list[tuple[str, str, int]]]) -> str:
         if not any(count for _, _, count in rows):
             sets = "\n".join(f"        self.{camel(r[1])} = {camel(r[1])}" for r in rows)
             out += [f"    /// Make the value from its fields.\n    public init({', '.join(args)}) {{\n{sets}\n    }}", ""]
-            out += [f"    var c: rm_geotech_{name} {{ rm_geotech_{name}({', '.join(back)}) }}", ""]
-        out += [f"    init(_ c: rm_geotech_{name}) {{", *init, "    }", "}", ""]
+            out += [f"    var cValue: rm_geotech_{name} {{ rm_geotech_{name}({', '.join(back)}) }}", ""]
+        out += [f"    init(_ raw: rm_geotech_{name}) {{", *init, "    }", "}", ""]
     return "\n".join(out)
 
 
 def kinds_file(text: str) -> str:
     """Return the text of Kinds.swift."""
     rows = re.findall(r"#define RM_GEOTECH_ERR_(\w+) (\d+)", text)
-    cases = [f"    case {camel(n.lower())} = {v}" for n, v in rows]
+    cases = [f"    case {ident(n.lower())} = {v}" for n, v in rows]
     return "\n".join([
         FIRST + "/// The kind of an error. The names are the names of the C library.",
         "public enum GeotechErrorKind: Int32, Sendable {",
@@ -246,7 +246,7 @@ def map_input(b: Body, base: str, name: str, label: str, const: bool) -> bool:
         b.arrays.append(label)
     elif base.startswith("rm_geotech_") and base.endswith("*") and const:
         b.params.append((label, f"[{pascal(base[11:-1])}]"))
-        b.pre.append(f"let rm{pascal(name)} = {label}.map(\\.c)")
+        b.pre.append(f"let rm{pascal(name)} = {label}.map(\\.cValue)")
         b.cargs.append(f"rm{pascal(name)}")
         b.arrays.append(label)
     elif base == "int32_t":

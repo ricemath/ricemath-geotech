@@ -38,19 +38,19 @@ public struct Bearing: Sendable, Equatable {
         self.pg = pg
     }
 
-    var c: rm_geotech_bearing { rm_geotech_bearing(q_ult: qUlt, term_c: termC, term_q: termQ, term_g: termG, nc: nc, nq: nq, ng: ng, pc: pc, pq: pq, pg: pg) }
+    var cValue: rm_geotech_bearing { rm_geotech_bearing(q_ult: qUlt, term_c: termC, term_q: termQ, term_g: termG, nc: nc, nq: nq, ng: ng, pc: pc, pq: pq, pg: pg) }
 
-    init(_ c: rm_geotech_bearing) {
-        qUlt = c.q_ult
-        termC = c.term_c
-        termQ = c.term_q
-        termG = c.term_g
-        nc = c.nc
-        nq = c.nq
-        ng = c.ng
-        pc = c.pc
-        pq = c.pq
-        pg = c.pg
+    init(_ raw: rm_geotech_bearing) {
+        qUlt = raw.q_ult
+        termC = raw.term_c
+        termQ = raw.term_q
+        termG = raw.term_g
+        nc = raw.nc
+        nq = raw.nq
+        ng = raw.ng
+        pc = raw.pc
+        pq = raw.pq
+        pg = raw.pg
     }
 }
 
@@ -73,13 +73,13 @@ public struct BishopOutcome: Sendable, Equatable {
         self.lowMA = lowMA
     }
 
-    var c: rm_geotech_bishop_outcome { rm_geotech_bishop_outcome(factor: factor, iterations: iterations, converged: converged ? 1 : 0, low_m_a: lowMA ? 1 : 0) }
+    var cValue: rm_geotech_bishop_outcome { rm_geotech_bishop_outcome(factor: factor, iterations: iterations, converged: converged ? 1 : 0, low_m_a: lowMA ? 1 : 0) }
 
-    init(_ c: rm_geotech_bishop_outcome) {
-        factor = c.factor
-        iterations = c.iterations
-        converged = c.converged != 0
-        lowMA = c.low_m_a != 0
+    init(_ raw: rm_geotech_bishop_outcome) {
+        factor = raw.factor
+        iterations = raw.iterations
+        converged = raw.converged != 0
+        lowMA = raw.low_m_a != 0
     }
 }
 
@@ -100,14 +100,14 @@ public struct Budget: Sendable, Equatable {
     /// The field `warning_input` of the C struct.
     public var warningInput: String
 
-    init(_ c: rm_geotech_budget) {
-        value = c.value
-        fromInputs = c.from_inputs
-        fromSettings = c.from_settings
-        scatter = c.scatter
-        total = c.total
-        warningKind = c.warning_kind
-        warningInput = Support.text(c.warning_input)
+    init(_ raw: rm_geotech_budget) {
+        value = raw.value
+        fromInputs = raw.from_inputs
+        fromSettings = raw.from_settings
+        scatter = raw.scatter
+        total = raw.total
+        warningKind = raw.warning_kind
+        warningInput = Support.text(raw.warning_input)
     }
 }
 
@@ -124,11 +124,11 @@ public struct EarthPressureCoefficients: Sendable, Equatable {
         self.kp = kp
     }
 
-    var c: rm_geotech_earth_pressure_coefficients { rm_geotech_earth_pressure_coefficients(ka: ka, kp: kp) }
+    var cValue: rm_geotech_earth_pressure_coefficients { rm_geotech_earth_pressure_coefficients(ka: ka, kp: kp) }
 
-    init(_ c: rm_geotech_earth_pressure_coefficients) {
-        ka = c.ka
-        kp = c.kp
+    init(_ raw: rm_geotech_earth_pressure_coefficients) {
+        ka = raw.ka
+        kp = raw.kp
     }
 }
 
@@ -145,11 +145,11 @@ public struct EffectiveFootingResult: Sendable, Equatable {
         self.l = l
     }
 
-    var c: rm_geotech_effective_footing_result { rm_geotech_effective_footing_result(b: b, l: l) }
+    var cValue: rm_geotech_effective_footing_result { rm_geotech_effective_footing_result(b: b, l: l) }
 
-    init(_ c: rm_geotech_effective_footing_result) {
-        b = c.b
-        l = c.l
+    init(_ raw: rm_geotech_effective_footing_result) {
+        b = raw.b
+        l = raw.l
     }
 }
 
@@ -166,11 +166,11 @@ public struct EquivalentPermeabilityResult: Sendable, Equatable {
         self.across = across
     }
 
-    var c: rm_geotech_equivalent_permeability_result { rm_geotech_equivalent_permeability_result(along: along, across: across) }
+    var cValue: rm_geotech_equivalent_permeability_result { rm_geotech_equivalent_permeability_result(along: along, across: across) }
 
-    init(_ c: rm_geotech_equivalent_permeability_result) {
-        along = c.along
-        across = c.across
+    init(_ raw: rm_geotech_equivalent_permeability_result) {
+        along = raw.along
+        across = raw.across
     }
 }
 
@@ -187,11 +187,11 @@ public struct GroundwaterCorrection: Sendable, Equatable {
         self.weight = weight
     }
 
-    var c: rm_geotech_groundwater_correction { rm_geotech_groundwater_correction(surcharge: surcharge, weight: weight) }
+    var cValue: rm_geotech_groundwater_correction { rm_geotech_groundwater_correction(surcharge: surcharge, weight: weight) }
 
-    init(_ c: rm_geotech_groundwater_correction) {
-        surcharge = c.surcharge
-        weight = c.weight
+    init(_ raw: rm_geotech_groundwater_correction) {
+        surcharge = raw.surcharge
+        weight = raw.weight
     }
 }
 
@@ -226,17 +226,17 @@ public struct LateralForce: Sendable, Equatable {
         self.armCut = armCut
     }
 
-    var c: rm_geotech_lateral_force { rm_geotech_lateral_force(top_pressure: topPressure, bottom_pressure: bottomPressure, force_kept: forceKept, has_arm_kept: hasArmKept ? 1 : 0, arm_kept: armKept, force_cut: forceCut, has_arm_cut: hasArmCut ? 1 : 0, arm_cut: armCut) }
+    var cValue: rm_geotech_lateral_force { rm_geotech_lateral_force(top_pressure: topPressure, bottom_pressure: bottomPressure, force_kept: forceKept, has_arm_kept: hasArmKept ? 1 : 0, arm_kept: armKept, force_cut: forceCut, has_arm_cut: hasArmCut ? 1 : 0, arm_cut: armCut) }
 
-    init(_ c: rm_geotech_lateral_force) {
-        topPressure = c.top_pressure
-        bottomPressure = c.bottom_pressure
-        forceKept = c.force_kept
-        hasArmKept = c.has_arm_kept != 0
-        armKept = c.arm_kept
-        forceCut = c.force_cut
-        hasArmCut = c.has_arm_cut != 0
-        armCut = c.arm_cut
+    init(_ raw: rm_geotech_lateral_force) {
+        topPressure = raw.top_pressure
+        bottomPressure = raw.bottom_pressure
+        forceKept = raw.force_kept
+        hasArmKept = raw.has_arm_kept != 0
+        armKept = raw.arm_kept
+        forceCut = raw.force_cut
+        hasArmCut = raw.has_arm_cut != 0
+        armCut = raw.arm_cut
     }
 }
 
@@ -253,11 +253,11 @@ public struct RelativeDensityResult: Sendable, Equatable {
         self.outsideLimits = outsideLimits
     }
 
-    var c: rm_geotech_relative_density_result { rm_geotech_relative_density_result(value: value, outside_limits: outsideLimits ? 1 : 0) }
+    var cValue: rm_geotech_relative_density_result { rm_geotech_relative_density_result(value: value, outside_limits: outsideLimits ? 1 : 0) }
 
-    init(_ c: rm_geotech_relative_density_result) {
-        value = c.value
-        outsideLimits = c.outside_limits != 0
+    init(_ raw: rm_geotech_relative_density_result) {
+        value = raw.value
+        outsideLimits = raw.outside_limits != 0
     }
 }
 
@@ -277,12 +277,12 @@ public struct Seepage: Sendable, Equatable {
         self.seepageVelocity = seepageVelocity
     }
 
-    var c: rm_geotech_seepage { rm_geotech_seepage(velocity: velocity, flow: flow, seepage_velocity: seepageVelocity) }
+    var cValue: rm_geotech_seepage { rm_geotech_seepage(velocity: velocity, flow: flow, seepage_velocity: seepageVelocity) }
 
-    init(_ c: rm_geotech_seepage) {
-        velocity = c.velocity
-        flow = c.flow
-        seepageVelocity = c.seepage_velocity
+    init(_ raw: rm_geotech_seepage) {
+        velocity = raw.velocity
+        flow = raw.flow
+        seepageVelocity = raw.seepage_velocity
     }
 }
 
@@ -311,15 +311,15 @@ public struct SlipSlice: Sendable, Equatable {
         self.phi = phi
     }
 
-    var c: rm_geotech_slice { rm_geotech_slice(weight: weight, width: width, alpha: alpha, u: u, c: c, phi: phi) }
+    var cValue: rm_geotech_slice { rm_geotech_slice(weight: weight, width: width, alpha: alpha, u: u, c: c, phi: phi) }
 
-    init(_ c: rm_geotech_slice) {
-        weight = c.weight
-        width = c.width
-        alpha = c.alpha
-        u = c.u
-        c = c.c
-        phi = c.phi
+    init(_ raw: rm_geotech_slice) {
+        weight = raw.weight
+        width = raw.width
+        alpha = raw.alpha
+        u = raw.u
+        c = raw.c
+        phi = raw.phi
     }
 }
 
@@ -339,12 +339,12 @@ public struct StressProfile: Sendable, Equatable {
         self.effective = effective
     }
 
-    var c: rm_geotech_stress_profile { rm_geotech_stress_profile(total: total, pore: pore, effective: effective) }
+    var cValue: rm_geotech_stress_profile { rm_geotech_stress_profile(total: total, pore: pore, effective: effective) }
 
-    init(_ c: rm_geotech_stress_profile) {
-        total = c.total
-        pore = c.pore
-        effective = c.effective
+    init(_ raw: rm_geotech_stress_profile) {
+        total = raw.total
+        pore = raw.pore
+        effective = raw.effective
     }
 }
 
@@ -367,13 +367,13 @@ public struct UnitWeightsResult: Sendable, Equatable {
         self.buoyant = buoyant
     }
 
-    var c: rm_geotech_unit_weights_result { rm_geotech_unit_weights_result(dry: dry, moist: moist, saturated: saturated, buoyant: buoyant) }
+    var cValue: rm_geotech_unit_weights_result { rm_geotech_unit_weights_result(dry: dry, moist: moist, saturated: saturated, buoyant: buoyant) }
 
-    init(_ c: rm_geotech_unit_weights_result) {
-        dry = c.dry
-        moist = c.moist
-        saturated = c.saturated
-        buoyant = c.buoyant
+    init(_ raw: rm_geotech_unit_weights_result) {
+        dry = raw.dry
+        moist = raw.moist
+        saturated = raw.saturated
+        buoyant = raw.buoyant
     }
 }
 
@@ -396,13 +396,13 @@ public struct WallForce: Sendable, Equatable {
         self.armY = armY
     }
 
-    var c: rm_geotech_wall_force { rm_geotech_wall_force(vertical: vertical, horizontal: horizontal, arm_x: armX, arm_y: armY) }
+    var cValue: rm_geotech_wall_force { rm_geotech_wall_force(vertical: vertical, horizontal: horizontal, arm_x: armX, arm_y: armY) }
 
-    init(_ c: rm_geotech_wall_force) {
-        vertical = c.vertical
-        horizontal = c.horizontal
-        armX = c.arm_x
-        armY = c.arm_y
+    init(_ raw: rm_geotech_wall_force) {
+        vertical = raw.vertical
+        horizontal = raw.horizontal
+        armX = raw.arm_x
+        armY = raw.arm_y
     }
 }
 
@@ -440,17 +440,17 @@ public struct WallStability: Sendable, Equatable {
         self.qMin = qMin
     }
 
-    var c: rm_geotech_wall_stability { rm_geotech_wall_stability(vertical: vertical, horizontal: horizontal, resisting_moment: resistingMoment, overturning_moment: overturningMoment, overturning: overturning, sliding: sliding, eccentricity: eccentricity, q_max: qMax, q_min: qMin) }
+    var cValue: rm_geotech_wall_stability { rm_geotech_wall_stability(vertical: vertical, horizontal: horizontal, resisting_moment: resistingMoment, overturning_moment: overturningMoment, overturning: overturning, sliding: sliding, eccentricity: eccentricity, q_max: qMax, q_min: qMin) }
 
-    init(_ c: rm_geotech_wall_stability) {
-        vertical = c.vertical
-        horizontal = c.horizontal
-        resistingMoment = c.resisting_moment
-        overturningMoment = c.overturning_moment
-        overturning = c.overturning
-        sliding = c.sliding
-        eccentricity = c.eccentricity
-        qMax = c.q_max
-        qMin = c.q_min
+    init(_ raw: rm_geotech_wall_stability) {
+        vertical = raw.vertical
+        horizontal = raw.horizontal
+        resistingMoment = raw.resisting_moment
+        overturningMoment = raw.overturning_moment
+        overturning = raw.overturning
+        sliding = raw.sliding
+        eccentricity = raw.eccentricity
+        qMax = raw.q_max
+        qMin = raw.q_min
     }
 }

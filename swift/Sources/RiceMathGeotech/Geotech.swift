@@ -127,7 +127,7 @@ public enum Geotech {
     /// Stability of a retaining wall from `n` forces, the base width `b` (m), the base friction, the adhesion and the passive force.
     public static func retainingWallStability(forces: [WallForce], b: Double, baseFriction: Double, adhesion: Double, passive: Double) throws -> WallStability {
         let rmLen = forces.count
-        let rmForces = forces.map(\.c)
+        let rmForces = forces.map(\.cValue)
         var rmOut = rm_geotech_wall_stability()
         var rmDetail = rm_geotech_detail()
         let rmStatus = rm_geotech_retaining_wall_stability(rmForces, rmLen, b, baseFriction, adhesion, passive, &rmOut, &rmDetail)
@@ -157,7 +157,7 @@ public enum Geotech {
     /// Safety factor of the ordinary method of slices (Fellenius) for `n` slices.
     public static func felleniusSlices(slices: [SlipSlice]) throws -> Double {
         let rmLen = slices.count
-        let rmSlices = slices.map(\.c)
+        let rmSlices = slices.map(\.cValue)
         var rmOut = 0.0
         var rmDetail = rm_geotech_detail()
         let rmStatus = rm_geotech_fellenius_slices(rmSlices, rmLen, &rmOut, &rmDetail)
@@ -168,7 +168,7 @@ public enum Geotech {
     /// Safety factor of the simplified Bishop method for `n` slices (iteration limit and tolerance).
     public static func bishopSimplifiedSlices(slices: [SlipSlice], maxIterations: UInt32, tolerance: Double) throws -> BishopOutcome {
         let rmLen = slices.count
-        let rmSlices = slices.map(\.c)
+        let rmSlices = slices.map(\.cValue)
         var rmOut = rm_geotech_bishop_outcome()
         var rmDetail = rm_geotech_detail()
         let rmStatus = rm_geotech_bishop_simplified_slices(rmSlices, rmLen, maxIterations, tolerance, &rmOut, &rmDetail)
