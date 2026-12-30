@@ -625,7 +625,15 @@ pub fn rankine_lateral_force(
     for i in 0..5 {
         x[i] = D::var(v[i], i);
     }
-    let get = |o| eval_lateral(o, active, &x).map(|r| r.v);
+    let get = |o| {
+        eval_lateral(o, active, &x).map(|r| r.v).and_then(|v| {
+            if v.is_finite() {
+                Ok(v)
+            } else {
+                Err(Error::NotFinite { argument: "result" })
+            }
+        })
+    };
     let arm = |o| match get(o) {
         Ok(a) => Ok(Some(a)),
         Err(Error::OutOfRange {

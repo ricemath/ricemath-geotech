@@ -330,8 +330,17 @@ package body Ricemath_Geotech.Slope.Slices is
             Item := Bad ("x_right");
             return;
          end if;
-         Slices (I) := (Weight => Gamma * H * Width, Width => Width, Alpha => Arcsin (Dx / Radius),
-                        U => Ru * Gamma * H, C => C, Phi => Phi);
+         declare
+            S : constant Slice :=
+              (Weight => Gamma * H * Width, Width => Width, Alpha => Arcsin (Dx / Radius),
+               U => Ru * Gamma * H, C => C, Phi => Phi);
+         begin
+            if not (Is_Finite (S.Weight) and then Is_Finite (S.Alpha) and then Is_Finite (S.U)) then
+               Item := (Status => Not_Finite, Argument => Names.To_Bounded_String ("result"), Value => 0.0);
+               return;
+            end if;
+            Slices (I) := S;
+         end;
       end loop;
    end Circle_Slices;
 
