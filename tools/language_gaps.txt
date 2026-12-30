@@ -1,0 +1,170 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+at_rest_coefficient_propagate: cobol matlab perl r
+at_rest_coefficient_u: cobol matlab perl
+base_pressure_max_propagate: cobol matlab perl r
+base_pressure_max_u: cobol matlab perl
+base_pressure_min_propagate: cobol matlab perl r
+base_pressure_min_u: cobol matlab perl
+centre_influence_factor_propagate: cobol matlab perl r
+centre_influence_factor_u: cobol matlab perl
+circular_load_stress_at_propagate: cobol matlab perl r
+circular_load_stress_at_u: cobol matlab perl
+circular_load_stress_propagate: cobol matlab perl r
+circular_load_stress_u: cobol matlab perl
+consolidation_time_factor_propagate: cobol matlab perl r
+consolidation_time_factor_u: cobol matlab perl
+corner_influence_factor_propagate: cobol matlab perl r
+corner_influence_factor_u: cobol matlab perl
+coulomb_ka_propagate: cobol matlab perl r
+coulomb_ka_u: cobol matlab perl
+coulomb_kp_propagate: cobol matlab perl r
+coulomb_kp_u: cobol matlab perl
+critical_hydraulic_gradient_batch: ada cobol excel-xll go matlab perl python r
+critical_hydraulic_gradient_propagate: cobol matlab perl r
+critical_hydraulic_gradient_u: cobol matlab perl
+cyclic_stress_ratio_propagate: cobol matlab perl python r
+cyclic_stress_ratio_u: cobol matlab perl r
+cyclic_stress_ratio_with: cobol matlab perl
+cyclic_stress_ratio_with_u: cobol matlab perl
+darcy_flow_propagate: cobol matlab perl r
+darcy_flow_u: cobol matlab perl
+darcy_velocity_batch: ada cobol excel-xll go matlab perl python r
+darcy_velocity_propagate: cobol matlab perl r
+darcy_velocity_u: cobol matlab perl
+degree_of_consolidation_at_depth_propagate: cobol matlab perl r
+degree_of_consolidation_at_depth_u: cobol matlab perl
+degree_of_consolidation_hand_propagate: cobol matlab perl r
+degree_of_consolidation_hand_u: cobol matlab perl
+degree_of_consolidation_propagate: cobol matlab perl r
+degree_of_consolidation_u: cobol matlab perl
+degree_of_saturation_propagate: cobol matlab perl r
+degree_of_saturation_u: cobol matlab perl
+eccentricity_propagate: cobol matlab perl r
+eccentricity_u: cobol matlab perl
+effective_vertical_stress_batch: ada cobol excel-xll go matlab perl python r
+effective_vertical_stress_propagate: cobol matlab perl r
+effective_vertical_stress_u: cobol matlab perl
+exit_gradient_safety_propagate: cobol matlab perl r
+exit_gradient_safety_u: cobol matlab perl
+general_bearing_capacity_propagate: cobol matlab perl r
+general_bearing_capacity_u: cobol matlab perl
+gross_factor_of_safety_propagate: cobol matlab perl r
+gross_factor_of_safety_u: cobol matlab perl
+groundwater_bearing_correction_with: cobol excel matlab perl
+hansen_bearing_capacity_propagate: cobol matlab perl r
+hansen_bearing_capacity_u: cobol matlab perl
+immediate_elastic_settlement_propagate: cobol matlab perl r
+immediate_elastic_settlement_u: cobol matlab perl
+infinite_slope_safety_propagate: cobol matlab perl r
+infinite_slope_safety_u: cobol matlab perl
+infinite_slope_safety_water_propagate: cobol matlab perl r
+infinite_slope_safety_water_u: cobol matlab perl
+layered_vertical_stress_with: cobol excel matlab
+line_load_stress_propagate: cobol matlab perl r
+line_load_stress_u: cobol matlab perl
+liquefaction_safety_propagate: cobol matlab perl r
+liquefaction_safety_u: cobol matlab perl
+magnitude_scaling_factor_propagate: cobol matlab perl r
+magnitude_scaling_factor_u: cobol matlab perl
+meyerhof_bearing_capacity_propagate: cobol matlab perl r
+meyerhof_bearing_capacity_u: cobol matlab perl
+mohr_coulomb_safety_propagate: cobol matlab perl r
+mohr_coulomb_safety_u: cobol matlab perl
+mohr_coulomb_shear_strength_batch: ada cobol excel-xll go matlab perl python r
+mohr_coulomb_shear_strength_propagate: cobol matlab perl r
+mohr_coulomb_shear_strength_u: cobol matlab perl
+mononobe_okabe_force_propagate: cobol matlab perl r
+mononobe_okabe_force_u: cobol matlab perl
+mononobe_okabe_ka_propagate: cobol matlab perl r
+mononobe_okabe_ka_u: cobol matlab perl
+mononobe_okabe_kp_propagate: cobol matlab perl r
+mononobe_okabe_kp_u: cobol matlab perl
+net_factor_of_safety_propagate: cobol matlab perl r
+net_factor_of_safety_u: cobol matlab perl
+overturning_safety_factor_propagate: cobol matlab perl r
+overturning_safety_factor_u: cobol matlab perl
+pile_allowable_load_propagate: cobol matlab perl r
+pile_allowable_load_u: cobol matlab perl
+pile_alpha_side_propagate: cobol matlab perl r
+pile_alpha_side_u: cobol matlab perl
+pile_alpha_transition_propagate: cobol matlab perl r
+pile_alpha_transition_u: cobol matlab perl
+pile_beta_propagate: cobol matlab perl r
+pile_beta_side_propagate: cobol matlab perl r
+pile_beta_side_u: cobol matlab perl
+pile_beta_u: cobol matlab perl
+pile_block_capacity_propagate: cobol matlab perl r
+pile_block_capacity_u: cobol matlab perl
+pile_group_capacity_propagate: cobol matlab perl r
+pile_group_capacity_u: cobol matlab perl
+pile_tip_propagate: cobol matlab perl r
+pile_tip_u: cobol matlab perl
+point_load_stress_propagate: cobol matlab perl r
+point_load_stress_u: cobol matlab perl
+porosity_from_void_ratio_propagate: cobol matlab perl r
+porosity_from_void_ratio_u: cobol matlab perl
+porosity_from_volumes_propagate: cobol matlab perl r
+porosity_from_volumes_u: cobol matlab perl
+primary_consolidation_settlement_propagate: cobol matlab perl r
+primary_consolidation_settlement_u: cobol matlab perl
+rankine_ka_propagate: cobol matlab perl r
+rankine_ka_u: cobol matlab perl
+rankine_kp_propagate: cobol matlab perl r
+rankine_kp_u: cobol matlab perl
+rankine_tension_crack_depth_propagate: cobol matlab perl r
+rankine_tension_crack_depth_u: cobol matlab perl
+rectangular_corner_stress_propagate: cobol matlab perl r
+rectangular_corner_stress_u: cobol matlab perl
+rectangular_load_stress_propagate: cobol matlab perl r
+rectangular_load_stress_u: cobol matlab perl
+relative_density_propagate: ada cobol matlab perl r
+relative_density_u: ada cobol matlab perl
+saturation_from_water_content_propagate: cobol matlab perl r
+saturation_from_water_content_u: cobol matlab perl
+secondary_compression_settlement_propagate: cobol matlab perl r
+secondary_compression_settlement_u: cobol matlab perl
+seepage_velocity_propagate: cobol matlab perl r
+seepage_velocity_u: cobol matlab perl
+settings_apply_yaml: ada excel go
+settings_default: ada go
+settings_fingerprint: ada cobol excel go r
+settings_get: ada excel go
+settings_info: ada excel go wasm
+settings_info_count: ada excel go wasm
+settings_set: ada excel go
+settings_set_fraction: ada cobol excel go java matlab r wasm
+settings_set_named: ada cobol excel go
+settings_validate: ada cobol excel go perl python r
+settings_yaml: ada go
+sliding_safety_factor_propagate: cobol matlab perl r
+sliding_safety_factor_u: cobol matlab perl
+strip_load_stress_propagate: cobol matlab perl r
+strip_load_stress_u: cobol matlab perl
+terzaghi_bearing_capacity_propagate: cobol matlab
+terzaghi_bearing_capacity_table: matlab
+terzaghi_bearing_capacity_u: cobol matlab perl r
+terzaghi_bearing_capacity_with: cobol excel matlab
+time_factor_from_degree_propagate: cobol matlab perl r
+time_factor_from_degree_u: cobol matlab perl
+unit_weight_buoyant_propagate: cobol matlab perl r
+unit_weight_buoyant_u: cobol matlab perl
+unit_weight_buoyant_with: cobol excel matlab perl
+unit_weight_dry_batch: ada cobol excel-xll go matlab perl python r
+unit_weight_dry_propagate: cobol matlab perl r
+unit_weight_dry_u: cobol matlab perl
+unit_weight_dry_with: excel matlab perl
+unit_weight_moist_propagate: cobol matlab perl r
+unit_weight_moist_u: cobol matlab perl
+unit_weight_moist_with: cobol excel matlab perl
+unit_weight_saturated_batch: ada cobol excel-xll go matlab perl python r
+unit_weight_saturated_propagate: cobol matlab perl r
+unit_weight_saturated_u: cobol matlab perl
+unit_weight_saturated_with: cobol excel matlab perl
+unit_weights_with: cobol excel matlab perl
+void_ratio_from_porosity_batch: ada cobol excel-xll go matlab perl python r
+void_ratio_from_porosity_propagate: cobol matlab perl r
+void_ratio_from_porosity_u: matlab perl
+void_ratio_from_volumes_propagate: cobol matlab perl r
+void_ratio_from_volumes_u: cobol matlab perl
+water_content_propagate: cobol matlab perl r
+water_content_u: cobol matlab perl
