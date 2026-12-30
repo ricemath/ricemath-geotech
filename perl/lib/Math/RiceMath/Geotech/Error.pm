@@ -2,7 +2,6 @@ package Math::RiceMath::Geotech::Error;
 use strict;
 use warnings;
 use overload '""' => \&message, 'bool' => sub { 1 }, fallback => 1;
-
 our $VERSION = '0.001';
 
 my %KINDS = (
