@@ -372,6 +372,8 @@ package body Ricemath_Geotech.Bearing_Core is
    -----------------------------------------------------------------------------------------
    --  Brinch Hansen
 
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+                    "one branch for each bearing factor case of the published form");
    function Hansen (X : Dual_Array) return Out_Rec is
       One : constant Dual := K (1.0);
    begin
@@ -486,6 +488,7 @@ package body Ricemath_Geotech.Bearing_Core is
          end;
       end;
    end Hansen;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    -----------------------------------------------------------------------------------------
    --  General form
