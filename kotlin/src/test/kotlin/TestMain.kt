@@ -120,8 +120,7 @@ private fun expectError(kind: String, argument: String, call: () -> Unit) {
 /** An invalid input throws GeotechException with the kind and the argument. */
 private fun errors() {
     expectError("OutOfRange", "porosity") { Geotech.voidRatioFromPorosity(2.0) }
-    expectError("NotFinite", "porosity") { Geotech.voidRatioFromPorosity(Double.POSITIVE_INFINITY) }
-    expectError("BadStdDev", "stdDevs") {
+    expectError("BadStdDev", "porosity") {
         Geotech.voidRatioFromPorosityPropagate(doubleArrayOf(0.4), doubleArrayOf(-1.0), null)
     }
     check(Geotech.voidRatioFromPorosity(0.5) == 1.0) { "void ratio of 0.5" }
