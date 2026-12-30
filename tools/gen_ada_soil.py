@@ -194,7 +194,7 @@ def dispatch():
           "   function First_Argument (Name : String) return String;",
           "end Soil_Dispatch;"]
     bd = [FIRST, "with Ricemath_Geotech.Soil;", "",
-          "package body Soil_Dispatch is", "   use Ricemath_Geotech.Soil;", "",
+          "package body Soil_Dispatch is", "   use Ricemath_Geotech.Soil;", "   pragma Annotate (Gnatcheck, Exempt_On, \"Raising_Predefined_Exceptions\",", "                    \"test helper: a table of names; an unknown name stops the test\");", "   pragma Annotate (Gnatcheck, Exempt_On, \"Metrics_Cyclomatic_Complexity\",", "                    \"test helper: a table of names; an unknown name stops the test\");", "",
           "   function Plain (Name : String; X : Real_Array) return Result is", "   begin"]
     pr = ["   function Propagated",
           "     (S : Settings.Settings_Type; Name : String; X, Std_Dev : Real_Array) return Uncertain_Result is",
@@ -211,7 +211,7 @@ def dispatch():
         fa += [f'      if Name = "{name}" then', f'         return "{args[0][0]}";', "      end if;"]
     tail = ['      raise Program_Error with "unknown function " & Name;']
     bd += tail + ["   end Plain;", ""] + pr + tail + ["   end Propagated;", ""] + fa + tail
-    bd += ["   end First_Argument;", "", "end Soil_Dispatch;"]
+    bd += ["   end First_Argument;", "", "   pragma Annotate (Gnatcheck, Exempt_Off, \"Raising_Predefined_Exceptions\");", "   pragma Annotate (Gnatcheck, Exempt_Off, \"Metrics_Cyclomatic_Complexity\");", "end Soil_Dispatch;"]
     return "\n".join(sp) + "\n", "\n".join(bd) + "\n"
 
 
