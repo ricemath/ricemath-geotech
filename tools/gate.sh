@@ -2,9 +2,21 @@
 # All checks are offline. Run from any directory.
 set -eu
 cd "$(dirname "$0")/.."
+# A review names the base commit of the change: the steps of the languages that the change does not
+# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
+if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
+  mkdir -p target
+  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
+    SCOPED=$(cat target/gate-scoped.sh)
+    if env -u SKYBUILD_REVIEW_BASE sh -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
+    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
+  fi
+  unset SKYBUILD_REVIEW_BASE
+fi
 export CARGO_NET_OFFLINE=true
 export RUSTUP_AUTO_INSTALL=0
 export PATH="$HOME/.cargo/bin:$PATH"
+step() { printf '\n== %s\n' "$1"; }
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 python3 -I tools/check_spec_functions.py
@@ -14,17 +26,19 @@ python3 -I tools/gen_python.py --check
 python3 -I tools/third_party_notices.py --check
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
-echo "== python: public types are complete"
+step "Python: public types are complete"
 if ! command -v pyright >/dev/null 2>&1; then
   echo "GATE STOP: pyright is not installed; the Python type completeness check cannot run"
   exit 1
 fi
 PYTHONPATH=python pyright --verifytypes pyrmathgeotech --ignoreexternal
+step "C#: generated file check"
 python3 -I tools/gen_csharp.py --check
-echo "== ada: build, AUnit tests, example"
+step "Ada: build, AUnit tests, example"
 sh ada/gate.sh
+step "MATLAB: generated file check"
 python3 -I tools/gen_matlab.py --check
-echo "== crates.io package: file list and size"
+step "crate package: file list and size"
 python3 -I - <<'EOF'
 """crates.io package: only the crate files, the required files, and a small archive."""
 import os
@@ -67,7 +81,7 @@ if size > LIMIT:
     sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, {size} bytes")
 EOF
-echo "== crates.io package: tests run in the unpacked package, with no python3, node or git"
+step "crate package: tests run in the unpacked package, with no python3, node or git"
 python3 -I - <<'PYEOF'
 """Package test: unpack the .crate in a new folder outside the repository and run cargo test there."""
 import glob
@@ -125,6 +139,7 @@ try:
 finally:
     shutil.rmtree(work, ignore_errors=True)
 PYEOF
+step "Go: generated files, gofmt, vet, golangci-lint, tests"
 python3 tools/gen_go_settings.py --check
 python3 tools/gen_go_soil_forms.py --check
 python3 tools/gen_go_geo_forms.py --check
@@ -133,27 +148,30 @@ python3 tools/gen_go_bearing_table.py --check
 python3 tools/gen_go_wall_forms.py --check
 test -z "$(gofmt -l go)"
 (cd go && go vet ./... && golangci-lint run --config .golangci.yml ./... && go test -race ./...)
+step "cargo fmt"
 nice -n 10 cargo fmt --all --check
-echo "== lint standard v1: tables, exceptions, ruff"
+step "Lint: tables, exceptions, ruff"
 python3 -I tools/lint/check_lints.py
 if ! command -v ruff >/dev/null 2>&1; then
     echo "gate: missing tool: ruff" >&2
     exit 1
 fi
 ruff check --no-cache --config tools/lint/ruff-baseline.toml tools tests
+step "cargo clippy"
 nice -n 10 cargo clippy --offline --locked -j 2 --workspace --all-targets -- -D warnings
+step "cargo test"
 nice -n 10 cargo test --offline --locked -j 2 --workspace
-echo "== C smoke test"
+step "C library: smoke test"
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech-capi
 smoke_dir="$(mktemp -d)"
 cc -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -Icapi/include capi/tests/smoke.c target/debug/libricemath_geotech_capi.a -lpthread -ldl -lm -o "$smoke_dir/smoke"
-echo "== Python user page: function list and examples compared with their output"
+step "Python: user page, function list and examples compared with their output"
 python3 -I tools/python_readme.py --check
-echo "== C example: output compared with capi/examples/batch.expected"
+step "C library: example output compared with capi/examples/batch.expected"
 cc -std=c99 -Wall -Wextra -Werror -D_POSIX_C_SOURCE=200809L -Icapi/include capi/examples/batch.c target/debug/libricemath_geotech_capi.a -lpthread -ldl -lm -o "$smoke_dir/batch"
 "$smoke_dir/batch" | diff - capi/examples/batch.expected
 "$smoke_dir/smoke"
-echo "== WebAssembly: build the file and replay the reference files and spec/config_cases.tsv"
+step "WebAssembly: build the file and replay the reference files and spec/config_cases.tsv"
 for tool in node rustup; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool (WebAssembly)" >&2
@@ -163,7 +181,7 @@ done
 sh wasm/build.sh
 nice -n 10 cargo test --offline --locked -j 2 -p ricemath-geotech-wasm --test native_bits
 node wasm/tests/replay.mjs wasm/ricemath_geotech.wasm
-echo "== JavaScript package @ricemath/geotech: generated files, types (tsc strict), Node tests, user page"
+step "WebAssembly: JavaScript package @ricemath/geotech, generated files, types, Node tests, user page"
 python3 tools/gen_wasm_js.py --check
 if ! command -v tsc >/dev/null 2>&1; then
     echo "gate: missing tool: tsc (TypeScript)" >&2
@@ -172,7 +190,7 @@ fi
 tsc -p wasm/js/tsconfig.json
 node wasm/js/tests/api.test.mjs
 node wasm/js/tests/readme.test.mjs
-echo "== Excel (Office.js) package: generated files, types (tsc strict), eslint, Node tests, user page"
+step "Excel: Office.js package, generated files, types, eslint, Node tests, user page"
 python3 tools/gen_excel.py --check
 PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
 export ESLINT_USE_FLAT_CONFIG=false
@@ -187,7 +205,7 @@ node --no-warnings excel/tests/readme.test.mjs
 
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export PATH="$HOME/perl5/bin:$PATH"
-echo "== Perl package Math::RiceMath::Geotech: generated file, perltidy, perlcritic, prove"
+step "Perl: package Math::RiceMath::Geotech, generated file, perltidy, perlcritic, prove"
 python3 -I tools/gen_perl.py --check
 for tool in perl prove perlcritic perltidy; do
     if ! command -v "$tool" >/dev/null 2>&1; then
@@ -206,7 +224,7 @@ done
 perlcritic --profile perl/.perlcriticrc --quiet perl/lib perl/Makefile.PL
 perlcritic --profile perl/.perlcriticrc --quiet --severity 5 perl/t
 prove -I perl/lib perl/t
-echo "== C#: format, build with warnings as errors, replay, header coverage, errors, threads, user page"
+step "C#: format, build with warnings as errors, replay, header coverage, errors, threads, user page"
 if ! command -v dotnet >/dev/null 2>&1; then
     echo "gate: missing tool: dotnet (.NET SDK)" >&2
     exit 1
@@ -216,13 +234,13 @@ dotnet format --verify-no-changes csharp/Ricemath.Geotech.csproj
 dotnet format --verify-no-changes csharp/tests/Ricemath.Geotech.Tests.csproj
 dotnet build csharp/Ricemath.Geotech.csproj -c Release --nologo
 dotnet run --project csharp/tests --nologo
-echo "== R package ricemathgeotech: generated files, install into a temporary library, testthat"
+step "R: package ricemathgeotech, generated files, install into a temporary library, testthat"
 python3 tools/gen_r.py --check
 sh tools/r_gate.sh
-echo "== Java package com.ricemath.geotech: generated files, javac -Werror, javadoc, tests, user page"
+step "Java: package com.ricemath.geotech, generated files, javac -Werror, javadoc, tests, user page"
 python3 -I tools/gen_java.py --check
 sh java/build.sh
-echo "== Fortran package: generated files, build (-std=f2018 -Wall -Wextra -Werror), tests, example"
+step "Fortran: package, generated files, build, tests, example"
 python3 -I tools/gen_fortran.py --check
 for tool in gfortran fpm; do
     if ! command -v "$tool" >/dev/null 2>&1; then
@@ -235,9 +253,9 @@ cp target/debug/libricemath_geotech_capi.a "$fortran_lib/"
 (cd fortran && nice -n 10 fpm test --flag "-std=f2018 -Wall -Wextra -Werror" --link-flag "-L$fortran_lib")
 fortran_example="$(find fortran/build -type f -path '*/example/example' | head -n 1)"
 "$fortran_example" | diff - fortran/example/example.expected
-echo "== COBOL package: generated files, cobc -Wall, replay, invalid inputs, coverage, settings, example"
+step "COBOL: package, generated files, cobc -Wall, replay, invalid inputs, coverage, settings, example"
 sh cobol/build.sh
-echo "== Go library: gofmt, vet, golangci-lint, tests with -race"
+step "Go: library, gofmt, vet, golangci-lint, tests with -race"
 for tool in go golangci-lint gofmt; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool" >&2
@@ -247,7 +265,7 @@ done
 test -z "$(gofmt -l go)"
 (cd go && go vet ./... && golangci-lint run -c .golangci.yml ./... && go test -race -count=1 ./...)
 
-echo "== MATLAB / Octave package: build the MEX file, replay the reference data and spec/config_cases.tsv, check the user page"
+step "MATLAB: package, build the MEX file, replay the reference data, check the user page"
 for tool in octave-cli mkoctfile; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "gate: missing tool: $tool (GNU Octave)" >&2
@@ -257,7 +275,7 @@ done
 sh matlab/build.sh "$smoke_dir/matlab"
 octave-cli --no-gui matlab/tests/run_tests.m "$smoke_dir/matlab"
 octave-cli --no-gui matlab/tests/readme_check.m "$smoke_dir/matlab"
-echo "== Excel XLL add-in: generated files, mingw build, exports, registration text, host test, user page"
+step "XLL: Excel add-in, generated files, mingw build, exports, registration text, host test, user page"
 python3 -I tools/gen_excel_xll.py --check
 xll_dir="$(mktemp -d)"
 sh excel-xll/build.sh "$xll_dir"
@@ -268,7 +286,7 @@ done
 "$xll_dir/host_test" .
 "$xll_dir/host_test" --example | diff - excel-xll/tests/example.expected
 grep -q "$(cat excel-xll/tests/example.expected)" excel-xll/README.md
-echo "== microcontroller: the library builds without the standard library"
+step "no_std: the library builds without the standard library"
 if ! rustup target list --installed | grep -qx thumbv7em-none-eabihf; then
     echo "gate: missing Rust target: thumbv7em-none-eabihf" >&2
     exit 1
@@ -276,21 +294,22 @@ fi
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech --no-default-features --target thumbv7em-none-eabihf
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech --no-default-features --features simd --target thumbv7em-none-eabihf
 nice -n 10 cargo build --offline --locked -j 2 --no-default-features
+step "cargo doc"
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
 # A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
 for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
-echo "== user pages: mark, language line, footer, release notes"
+step "user pages: mark, language line, footer, release notes"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
-echo "== Kotlin package tests"
+step "Kotlin: package tests"
 if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
-echo "== PHP package tests"
+step "PHP: package tests"
 if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
-echo "== Swift package tests"
+step "Swift: package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
-echo "== Visual Basic package tests"
+step "Visual Basic: package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 printf '\nGATE GREEN\n'
