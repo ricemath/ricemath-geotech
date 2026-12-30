@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 def main() -> None:
     """Run the probe, then the compare function with good and wrong pairs."""
     command = [sys.executable, "-I", str(HERE / "gil_probe.py"), str(HERE.parent.parent)]
-    done = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603
+    done = subprocess.run(command, capture_output=True, text=True, check=False)
     if done.returncode != 0 or not done.stdout.startswith("GIL before="):
         sys.exit(f"gil probe failed: {done.stdout} {done.stderr}")
     sys.path.insert(0, str(HERE))

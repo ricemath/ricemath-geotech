@@ -12,7 +12,7 @@ from pathlib import Path
 def compare(*, before: bool, after: bool, free_threaded: bool) -> bool:
     """With a lock the two values are the same. A free-threaded Python has both False."""
     if free_threaded:
-        return before is False and after is False
+        return not before and not after
     return before == after
 
 
