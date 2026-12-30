@@ -61,6 +61,9 @@ def read_funcs(text: str) -> dict[str, tuple[str, list[Param]]]:
         params = []
         for raw in m.group(3).split(","):
             pm = re.fullmatch(r"(.+?)\s*(\w+)", raw.strip())
+            if pm is None:
+                message = f"cannot read parameter: {raw!r}"
+                raise ValueError(message)
             params.append((pm.group(1).strip(), pm.group(2)))
         out[m.group(2)] = (m.group(1) or "", params)
     return out
