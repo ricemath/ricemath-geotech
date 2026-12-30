@@ -1,22 +1,34 @@
-"""Test of python/tests/gil_probe.py: runs it in a fresh process and tests the compare function."""
-import os
+"""Test of gil_probe.py: run it in a fresh process and test the compare function."""
+
+import importlib
 import subprocess
 import sys
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import gil_probe
+HERE = Path(__file__).resolve().parent
 
-root = os.path.dirname(os.path.dirname(HERE))
-done = subprocess.run(
-    [sys.executable, "-I", os.path.join(HERE, "gil_probe.py"), root],
-    capture_output=True, text=True,
-)
-assert done.returncode == 0, (done.stdout, done.stderr)
-assert done.stdout.startswith("GIL before="), done.stdout
-assert gil_probe.compare(True, True, False)
-assert gil_probe.compare(False, False, True)
-assert not gil_probe.compare(True, False, False)  # a wrong pair
-assert not gil_probe.compare(False, True, True)  # a wrong pair
-assert not gil_probe.compare(True, True, True)  # a lock on a free-threaded Python
-print("GIL-PROBE-OK")
+
+def main() -> None:
+    """Run the probe, then the compare function with good and wrong pairs."""
+    command = [sys.executable, "-I", str(HERE / "gil_probe.py"), str(HERE.parent.parent)]
+    done = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603
+    if done.returncode != 0 or not done.stdout.startswith("GIL before="):
+        sys.exit(f"gil probe failed: {done.stdout} {done.stderr}")
+    sys.path.insert(0, str(HERE))
+    compare = importlib.import_module("gil_probe").compare
+    pairs = {  # (before, after, free-threaded): the answer
+        (True, True, False): True,
+        (False, False, False): True,
+        (False, False, True): True,
+        (True, False, False): False,
+        (False, True, True): False,
+        (True, True, True): False,
+    }
+    for (before, after, free), answer in pairs.items():
+        if compare(before=before, after=after, free_threaded=free) is not answer:
+            sys.exit(f"compare: wrong answer for {before} {after} {free}")
+    print("GIL-PROBE-OK")
+
+
+if __name__ == "__main__":
+    main()
