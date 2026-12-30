@@ -1,6 +1,6 @@
 # Shared workflow: builds the Python wheels of a library on every platform and tests each wheel with
-# the replay of the fixtures. It builds with maturin. It does not publish and does not tag.
-# The caller keeps the publish job, because PyPI checks the file that starts the upload.
+# the replay of the fixtures. It builds with maturin. It does not publish and does not tag: the caller's publish job
+# (only for a py-v tag, with id-token: write) is the one that uploads, because PyPI checks the file that starts the upload.
 # Each wheel is one artifact named wheels-<platform>.
 name: platform-wheels
 
