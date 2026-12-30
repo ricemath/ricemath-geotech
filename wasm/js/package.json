@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Formulas for soil mechanics with settings and uncertain numbers, for JavaScript and TypeScript (WebAssembly).",
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-geotech.git",
+    "directory": "wasm/js"
+  },
   "type": "module",
   "main": "./index.mjs",
   "types": "./index.d.ts",
