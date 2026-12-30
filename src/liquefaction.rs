@@ -191,6 +191,30 @@ pub fn magnitude_scaling_factor_set(m: f64, set: &MsfSet) -> Result<f64, Error> 
     magnitude_scaling_factor(m, set.n)
 }
 
+/// The same as [`magnitude_scaling_factor_set`] with a standard deviation for the magnitude.
+///
+/// The exponent of the set is a constant of the set and has no standard deviation here. The value is the plain
+/// result bit for bit.
+///
+/// # Errors
+/// As the plain call; `BadStdDev` for a bad standard deviation.
+///
+/// ```
+/// use ricemath_geotech::{liquefaction::magnitude_scaling_factor_set_u, settings::MsfSet, uncertain::Measured};
+/// let m = Measured::new(6.0, 0.1).unwrap();
+/// let f = magnitude_scaling_factor_set_u(m, &MsfSet::NCEER_UPPER).unwrap();
+/// assert!(f.std_dev > 0.0);
+/// ```
+pub fn magnitude_scaling_factor_set_u(
+    m: Measured<f64>,
+    set: &MsfSet,
+) -> Result<Uncertain<f64>, UncertainError> {
+    let value = magnitude_scaling_factor_set(m.value(), set)?;
+    let mut r = magnitude_scaling_factor_u(m, Measured::exact(set.n))?;
+    r.value = value;
+    Ok(r)
+}
+
 fn eval_safety(x: &[D<3>; 3]) -> Result<D<3>, Error> {
     // crr75, msf, csr
     nonneg(x[0].v, "crr75")?;
