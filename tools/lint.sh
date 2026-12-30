@@ -65,9 +65,9 @@ lint_r() {
 
 lint_java() {
     # shellcheck disable=SC2046
-    javac --release 22 -proc:none -Xlint:all -Werror -d "$OUT/java" $(files java 'src/main/*.java') || return 1
+    javac --release 22 -proc:none -Xlint:all -Werror -d "$OUT/java" $(files java 'src/*.java' 'generated/*.java') || return 1
     # shellcheck disable=SC2046
-    javac --release 22 -proc:none -Xlint:all -Werror -cp "$OUT/java" -d "$OUT/java-test" $(files java 'src/test/*.java')
+    javac --release 22 -proc:none -Xlint:all -Werror -cp "$OUT/java" -d "$OUT/java-test" $(files java 'tests/*.java' 'examples/*.java')
 }
 
 lint_csharp() {

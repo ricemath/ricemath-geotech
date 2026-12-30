@@ -108,7 +108,6 @@ retaining_wall_stability <- function(vertical, horizontal, arm_x, arm_y, b, base
 #' @export
 terzaghi_bearing_capacity <- function(c, q, gamma, b, phi, shape = "continuous", local_shear = FALSE,
                                       settings = NULL, calibration = NULL, std_dev = NULL, correlation = NULL) {
-  nm <- c("c", "q", "gamma", "b", "phi")
   num <- unname(c(.is_num1(c, "c"), .is_num1(q, "q"), .is_num1(gamma, "gamma"), .is_num1(b, "b"),
                   .is_num1(phi, "phi")))
   shapes <- c(continuous = 0L, square = 1L, circular = 2L)

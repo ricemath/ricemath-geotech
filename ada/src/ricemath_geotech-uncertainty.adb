@@ -101,6 +101,8 @@ package body Ricemath_Geotech.Uncertainty is
       return List (First .. List'Last);
    end Name_At;
 
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+                    "one case for each function name: a split would hide the table");
    function Core
      (S           : Settings.Settings_Type;
       Values      : Real_Array;
@@ -223,6 +225,7 @@ package body Ricemath_Geotech.Uncertainty is
       end loop;
       return Res;
    end Core;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
    function Propagate
      (S       : Settings.Settings_Type;
