@@ -110,7 +110,7 @@ def results_file(structs: dict[str, list[tuple[str, str, int]]]) -> str:
     out = ["<?php", FIRST + "declare(strict_types=1);", "", "namespace RiceMath\\Geotech;", "",
            "use FFI\\CData;", ""]
     for name, fields in structs.items():
-        if name in ("measured", "uncertain", "detail", "budget", "slice", "wall_force"):
+        if name in ("measured", "uncertain", "detail", "slice", "wall_force"):
             continue
         args = ",\n".join(f"        public {php_type(*f)} ${camel(f[1])}" for f in fields)
         reads = ",\n".join(f"            {read_expr(*f)}" for f in fields)
