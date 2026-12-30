@@ -2,8 +2,8 @@
 # Build and test the Kotlin package over the Java package. Usage: bash kotlin/gate.sh
 # A missing kotlinc is the only reason to skip. Every other fault is an error.
 set -euo pipefail
-cd "$(dirname "$0")/.."
 command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+cd "$(dirname "$0")/.."
 for tool in javac java python3; do
     command -v "$tool" >/dev/null 2>&1 || { echo "kotlin/gate.sh: missing tool: $tool" >&2; exit 1; }
 done

@@ -103,13 +103,13 @@ the result.
 <!-- functions -->
 | Function | Forms | Arguments | Units | Result |
 | --- | --- | --- | --- | --- |
-| `voidRatioFromPorosityBatch` | plain | porosity | see docs/pages/functions.md | `DoubleArray` |
-| `effectiveVerticalStressBatch` | plain | totalStress, porePressure | see docs/pages/functions.md | `DoubleArray` |
-| `darcyVelocityBatch` | plain | permeability, gradient | see docs/pages/functions.md | `DoubleArray` |
-| `criticalHydraulicGradientBatch` | plain | specificGravity, voidRatio | see docs/pages/functions.md | `DoubleArray` |
-| `unitWeightDryBatch` | plain | specificGravity, voidRatio | see docs/pages/functions.md | `DoubleArray` |
-| `unitWeightSaturatedBatch` | plain | specificGravity, voidRatio | see docs/pages/functions.md | `DoubleArray` |
-| `mohrCoulombShearStrengthBatch` | plain | cohesion, effectiveStress, frictionAngle | see docs/pages/functions.md | `DoubleArray` |
+| `voidRatioFromPorosityBatch` | plain | porosity | e (-), n (-) | `DoubleArray` |
+| `effectiveVerticalStressBatch` | plain | totalStress, porePressure | Pa | `DoubleArray` |
+| `darcyVelocityBatch` | plain | permeability, gradient | m/s | `DoubleArray` |
+| `criticalHydraulicGradientBatch` | plain | specificGravity, voidRatio | - | `DoubleArray` |
+| `unitWeightDryBatch` | plain | specificGravity, voidRatio | N/m^3 | `DoubleArray` |
+| `unitWeightSaturatedBatch` | plain | specificGravity, voidRatio | N/m^3 | `DoubleArray` |
+| `mohrCoulombShearStrengthBatch` | plain | cohesion, effectiveStress, frictionAngle | Pa, rad | `DoubleArray` |
 | `layeredVerticalStress` | plain | thickness, unitWeight, waterDepth, z | m, N/m^3, Pa | `StressProfile` |
 | `equivalentPermeability` | plain | thickness, k | m, m/s | `EquivalentPermeabilityResult` |
 | `rankineLateralForce` | plain | k, gamma, h, c, surcharge, active | Pa, N/m, m | `LateralForce` |

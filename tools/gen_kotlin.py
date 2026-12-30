@@ -184,7 +184,7 @@ def table(merged: list[tuple[Func, bool]]) -> str:
             continue
         forms = [s for s in ("U", "Propagate") if base + s in names]
         args = ", ".join(n for n, _ in (f.params[1:] if joined else f.params))
-        unit = units.get(base, (args, NO_UNIT))[1]
+        unit = units.get(base.removesuffix("Batch"), (args, NO_UNIT))[1]
         label = "plain" + "".join(f", {x}" for x in forms)
         lines.append(f"| `{base}` | {label} | {args} | {unit} | `{kotlin_type(f.ret)}` |")
     return "\n".join(lines)

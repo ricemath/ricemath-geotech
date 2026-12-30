@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, publish to PyPI only for a `py-v` tag) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- Kotlin package `com.ricemath.geotech.kotlin` over the Java package: named and default arguments, `tools/gen_kotlin.py`, tests (coverage, replay, errors, page) in `kotlin/gate.sh`, and the page `kotlin/README.md`.
 - Pages for Kotlin, PHP, Swift and Visual Basic (in preparation), their entries in the Languages line, a self-test of `tools/check_pages.py` and a gate step for each language.
 - The wheels workflow publishes pyrmathgeotech to PyPI from a `py-v` tag, with trusted publishing and a check that each wheel has the tag's version.
 - The GitHub check runs in the shared tool image.
