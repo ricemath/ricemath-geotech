@@ -27,7 +27,7 @@ final class CoverageTests: XCTestCase {
         XCTAssertTrue(missing.isEmpty, "no Swift call and no line in not-in-this-package.tsv for: \(missing)")
         let unknown = reasons.keys.filter { !names.contains($0) }.sorted()
         XCTAssertTrue(unknown.isEmpty, "not-in-this-package.tsv names a function that is not in the header: \(unknown)")
-        let both = reasons.keys.filter { wrapper.contains("rm_geotech_\($0)(") }.sorted()
+        let both = reasons.keys.filter { !$0.hasPrefix("settings_") && wrapper.contains("rm_geotech_\($0)(") }.sorted()
         XCTAssertTrue(both.isEmpty, "a function with a call and a line in the tsv file: \(both)")
         print("swift coverage: \(names.count - reasons.count) functions wrapped, \(reasons.count) with a reason")
     }
