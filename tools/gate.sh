@@ -318,6 +318,8 @@ done
 step "user pages: mark, language line, footer, release notes"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+step "plain words: each function page has a text"
+python3 -I tools/check_plain_words.py
 step "Kotlin: package tests"
 if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
 step "PHP: package tests"
