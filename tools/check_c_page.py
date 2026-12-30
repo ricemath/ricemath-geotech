@@ -4,8 +4,8 @@ Usage: check_c_page.py LIBRARY.a
 A complete program is a ```c block with `int main`; the block after it is its output.
 """
 
+import asyncio
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -25,14 +25,28 @@ def programs(text: str) -> list[tuple[str, str]]:
     ]
 
 
+def execute(command: list[str]) -> str:
+    """Run a program, return its output and fail when its status is not 0."""
+
+    async def go() -> str:
+        pipe = asyncio.subprocess.PIPE
+        child = await asyncio.create_subprocess_exec(*command, stdout=pipe)
+        out, _ = await child.communicate()
+        if child.returncode:
+            sys.exit(f"{command[0]} exit status {child.returncode}")
+        return out.decode()
+
+    return asyncio.run(go())
+
+
 def run(code: str, library: str, folder: Path) -> str:
     """Compile a program, link it with the C library and return its output."""
     source, binary = folder / "page.c", folder / "page"
     source.write_text(code, encoding="utf-8")
     command = ["cc", *FLAGS, f"-I{ROOT / 'capi/include'}", str(source), library]
     command += ["-lpthread", "-ldl", "-lm", "-o", str(binary)]
-    subprocess.run(command, check=True)
-    return subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout
+    execute(command)
+    return execute([str(binary)])
 
 
 def main() -> None:
