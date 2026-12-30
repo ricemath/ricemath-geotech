@@ -131,7 +131,11 @@ def parse_structs(text: str) -> dict[str, list[tuple[str, str, int]]]:
         rows = []
         for line in m.group(1).split(";"):
             if line.strip():
-                ctype, name, count = re.fullmatch(r"\s*(\w+) (\w+)(?:\[(\d+)\])?\s*", line).groups()
+                hit = re.fullmatch(r"\s*(\w+) (\w+)(?:\[(\d+)\])?\s*", line)
+                if hit is None:
+                    message = f"gen_swift: cannot read struct field {line.strip()}"
+                    raise SystemExit(message)
+                ctype, name, count = hit.groups()
                 rows.append((ctype, name, int(count or 0)))
         out[m.group(2)] = rows
     return out
@@ -143,9 +147,13 @@ def read_funcs(text: str) -> list[Func]:
     pattern = r"(?:/\* (.*?) \*/\n)?(?:int32_t|size_t) rm_geotech_(\w+)\((.*?)\);"
     for m in re.finditer(pattern, text):
         doc, name, args = m.groups()
-        params = [
-            tuple(re.fullmatch(r"(.+?)\s*(\w+)", p.strip()).groups()) for p in args.split(",")
-        ]
+        params = []
+        for raw in args.split(","):
+            hit = re.fullmatch(r"(.+?)\s*(\w+)", raw.strip())
+            if hit is None:
+                message = f"gen_swift: cannot read parameter {raw.strip()}"
+                raise SystemExit(message)
+            params.append((hit.group(1), hit.group(2)))
         funcs.append(Func(name, doc or "", params))
     by_name = {f.cname: f for f in funcs}
     for f in funcs:
@@ -302,7 +310,7 @@ def map_input(b: Body, base: str, name: str, label: str, *, const: bool) -> bool
         b.cargs.append(f"{label} ? 1 : 0" if is_bool else label)
     elif base in simple:
         b.params.append((label, simple[base]))
-        b.cargs.append({"size_t": f"{label}", "rm_geotech_measured": f"{label}.c"}.get(base, label))
+        b.cargs.append({"size_t": str(label), "rm_geotech_measured": f"{label}.c"}.get(base, label))
     else:
         message = f"gen_swift: cannot map {base} {name}"
         raise SystemExit(message)
