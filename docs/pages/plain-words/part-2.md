@@ -153,7 +153,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### sliding_safety_factor
 
-**In plain words:** Tells you how many times the forces that hold a wall in place are larger than the sideways force that pushes it. The holding forces come from friction under the base, soil glue and soil in front. Use it to check that a wall does not slide.
+**In plain words:** Tells you how many times the forces that hold a wall in place are larger than the sideways force that pushes it. They come from base friction, soil glue and soil in front. Use it to check that a wall does not slide.
 
 ### eccentricity
 
@@ -165,7 +165,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### base_pressure_min
 
-**In plain words:** Gives the lowest pressure that a wall base puts on the ground, at the edge that carries less load. It is the same at both edges when the load is centred. Use it to check that the back edge of a wall does not lift off.
+**In plain words:** Gives the lowest pressure that a wall base puts on the ground, at the edge that carries less load. Both edges match when the load is centred. Use it to check that the back edge of a wall does not lift off.
 
 ### retaining_wall_stability
 
