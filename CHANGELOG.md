@@ -1,8 +1,9 @@
 # Changelog
 
-- Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, no publish) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
+- Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, publish to PyPI only for a `py-v` tag) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- The wheels workflow publishes pyrmathgeotech to PyPI from a `py-v` tag, with trusted publishing and a check that each wheel has the tag's version.
 - The GitHub check runs in the shared tool image.
 - A small external crate with `ricemath-geotech` as a path dependency and `default-features = false` built for `thumbv7em-none-eabihf`. After `cargo generate-lockfile --offline`, ran `nice -n 10 cargo build -j 2 --offline --locked --target thumbv7em-none-eabihf` in that crate.
 - Package test: the gate and the platform run (`platform-tests.yml`, called by `release-ci.yml`) unpack the crate package and run `cargo test` in it; tests of the repository (`ci_workflows`, `repo_exact_numbers`, `excel_xll_coverage`, `lint_standard`, `third_party_notices`, `user_pages`, and the older `settings_data` and `python_*`, `r_package`) are left out of the package and still run in the gate.
