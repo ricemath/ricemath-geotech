@@ -114,8 +114,8 @@ def results_file(structs: dict[str, list[tuple[str, str, int]]]) -> str:
             continue
         args = ",\n".join(f"        public {php_type(*f)} ${camel(f[1])}" for f in fields)
         reads = ",\n".join(f"            {read_expr(*f)}" for f in fields)
-        out += [f"/** The result {name} of the C library. */", f"final readonly class {pascal(name)}",
-                "{", "    public function __construct(", args + ",", "    ) {", "    }", "",
+        out += [f"/** The result {name} of the C library. */",
+                f"final readonly class {pascal(name)}", "{", "    public function __construct(", args + ",", "    ) {", "    }", "",
                 "    /** Read the result from C memory. */",
                 "    public static function fromC(CData $c): self", "    {",
                 "        return new self(", reads + ",", "        );", "    }", "}", ""]
@@ -125,8 +125,9 @@ def results_file(structs: dict[str, list[tuple[str, str, int]]]) -> str:
 def error_kind_file(kinds: list[tuple[str, int]]) -> str:
     """Return php/src/ErrorKind.php."""
     cases = "\n".join(f"    case {n} = {c};" for n, c in kinds)
-    return "\n".join(["<?php", FIRST + "declare(strict_types=1);", "", "namespace RiceMath\\Geotech;",
-                      "", "/** The kind of an error. The numbers are the codes of the C library. */",
+    return "\n".join(["<?php", FIRST + "declare(strict_types=1);", "",
+                      "namespace RiceMath\\Geotech;", "",
+                      "/** The kind of an error. The numbers are the codes of the C library. */",
                       "enum ErrorKind: int", "{", cases, "    case Unknown = -1;",
                       "    case LibraryNotFound = -2;", "}", ""])
 
@@ -202,7 +203,8 @@ def plan_u(p: Plan) -> None:
     p.code = ["        $ffi = Native::ffi();", "        $detail = Native::detail();",
               "        $out = $ffi->new('rm_geotech_uncertain[1]');",
               f"        $status = $ffi->{PREFIX}{p.sym}({conv}, $out, $detail);",
-              "        Native::check($status, $detail);", "        return Uncertain::fromC($out[0]);"]
+              "        Native::check($status, $detail);",
+              "        return Uncertain::fromC($out[0]);"]
 
 
 def plan_propagate(p: Plan) -> None:
@@ -223,7 +225,8 @@ def plan_propagate(p: Plan) -> None:
               f"        $grad = $ffi->new('double[{n}]');",
               f"        $status = $ffi->{PREFIX}{p.sym}($v, $s, $r, $out, $grad, $detail);",
               "        Native::check($status, $detail);",
-              f"        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, {n}));"]
+              "        return new Propagated(Uncertain::fromC($out[0]),",
+              f"            Native::list($grad, {n}));"]
 
 
 def plan_batch(p: Plan) -> None:
@@ -241,7 +244,7 @@ def plan_batch(p: Plan) -> None:
               f"        $len = Native::sameLength([{', '.join(f'${var(n)}' for n in ins)}]);",
               "        if ($len === 0) {", "            return [];", "        }",
               *[f"        ${var(n)}C = Native::doubles(${var(n)});" for n in ins],
-              "        $out = $ffi->new(\"double[$len]\");",
+              '        $out = $ffi->new("double[$len]");',
               "        $bad = $ffi->new('size_t[1]');",
               f"        $status = $ffi->{PREFIX}{p.sym}({cols}, $len, $out, $bad, $detail);",
               "        Native::check($status, $detail, (int) $bad[0]);",
@@ -270,13 +273,14 @@ def make_plan(sym: str, doc: str, params: list[Param],
 def geotech_file(plans: list[Plan]) -> str:
     """Return php/src/Geotech.php."""
     out = ["<?php", FIRST + "declare(strict_types=1);", "", "namespace RiceMath\\Geotech;", "",
-           "/** One static method for each function of the C library. */", "final class Geotech", "{",
+           "/** One static method for each function of the C library. */",
+           "final class Geotech", "{",
            "    private function __construct()", "    {", "    }", ""]
     for p in plans:
         if p.reason:
             continue
-        out += [*p.php_doc(), f"    public static function {p.method}({', '.join(p.args)}): "
-                f"{p.result}", "    {", *p.code, "    }", ""]
+        head = f"    public static function {p.method}({', '.join(p.args)}): {p.result}"
+        out += [*p.php_doc(), head, "    {", *p.code, "    }", ""]
     return "\n".join(out).rstrip("\n") + "\n}\n"
 
 
@@ -323,7 +327,8 @@ def table_text(plans: list[Plan], names: list[str]) -> str:
         ins = ", ".join(n for t, n in plain.params[:-1] if t != "size_t") if plain else ""
         methods = [f"`{by_sym[m].method}`" for m in members if m in by_sym and not by_sym[m].reason]
         text = ", ".join(methods) if methods else "not in this package"
-        rows.append(f"| `{base}` | {ins or 'see docs/pages/functions.md'} | {units_of(base)} | {text} |")
+        ins = ins or "see docs/pages/functions.md"
+        rows.append(f"| `{base}` | {ins} | {units_of(base)} | {text} |")
     return "\n".join(rows)
 
 

@@ -79,7 +79,7 @@ OUTPUT
 
 An invalid input throws `GeotechException`. It has these fields: `kind` is a value of the enum `ErrorKind`
 (`OutOfRange`, `NotFinite`, `BadStdDev`, `BadCorrelation`, `Length` and others), `argument` is the name of the
-invalid argument, `reason` is a short text, and `line`, `start` and `end` give the place in a settings text. A
+invalid argument, `reason` is a short text, and `textLine`, `start` and `end` give the place in a settings text. A
 batch call has `badIndex`, the index of the first invalid element. A result is never a wrong number: the call
 throws and gives no value. When the library file is not found, `kind` is `LibraryNotFound`.
 

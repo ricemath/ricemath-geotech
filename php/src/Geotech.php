@@ -1020,7 +1020,8 @@ final class Geotech
         $grad = $ffi->new('double[1]');
         $status = $ffi->rm_geotech_void_ratio_from_porosity_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 1));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 1));
     }
 
     /** `_u` form of `soil::porosity_from_void_ratio_u`: a value and a standard deviation for each input. */
@@ -1046,7 +1047,8 @@ final class Geotech
         $grad = $ffi->new('double[1]');
         $status = $ffi->rm_geotech_porosity_from_void_ratio_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 1));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 1));
     }
 
     /** `_u` form of `soil::void_ratio_from_volumes_u`: a value and a standard deviation for each input. */
@@ -1072,7 +1074,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_void_ratio_from_volumes_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `soil::porosity_from_volumes_u`: a value and a standard deviation for each input. */
@@ -1098,7 +1101,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_porosity_from_volumes_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `soil::degree_of_saturation_u`: a value and a standard deviation for each input. */
@@ -1124,7 +1128,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_degree_of_saturation_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `soil::water_content_u`: a value and a standard deviation for each input. */
@@ -1150,7 +1155,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_water_content_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `soil::saturation_from_water_content_u`: a value and a standard deviation for each input. */
@@ -1176,7 +1182,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_saturation_from_water_content_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `soil::relative_density_u`: a value and a standard deviation for each input. */
@@ -1202,7 +1209,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_relative_density_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `soil::effective_vertical_stress_u`: a value and a standard deviation for each input. */
@@ -1228,7 +1236,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_effective_vertical_stress_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `soil::darcy_velocity_u`: a value and a standard deviation for each input. */
@@ -1254,7 +1263,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_darcy_velocity_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `soil::darcy_flow_u`: a value and a standard deviation for each input. */
@@ -1280,7 +1290,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_darcy_flow_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `soil::seepage_velocity_u`: a value and a standard deviation for each input. */
@@ -1306,7 +1317,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_seepage_velocity_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `soil::critical_hydraulic_gradient_u`: a value and a standard deviation for each input. */
@@ -1332,7 +1344,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_critical_hydraulic_gradient_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `soil::exit_gradient_safety_u`: a value and a standard deviation for each input. */
@@ -1358,7 +1371,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_exit_gradient_safety_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `soil::mohr_coulomb_shear_strength_u`: a value and a standard deviation for each input. */
@@ -1384,7 +1398,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_mohr_coulomb_shear_strength_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `soil::mohr_coulomb_safety_u`: a value and a standard deviation for each input. */
@@ -1410,7 +1425,8 @@ final class Geotech
         $grad = $ffi->new('double[4]');
         $status = $ffi->rm_geotech_mohr_coulomb_safety_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 4));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 4));
     }
 
     /** `_u` form of `wall::rankine_ka_u`: a value and a standard deviation for each input. */
@@ -1436,7 +1452,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_rankine_ka_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `wall::rankine_kp_u`: a value and a standard deviation for each input. */
@@ -1462,7 +1479,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_rankine_kp_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `wall::rankine_tension_crack_depth_u`: a value and a standard deviation for each input. */
@@ -1488,7 +1506,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_rankine_tension_crack_depth_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `wall::coulomb_ka_u`: a value and a standard deviation for each input. */
@@ -1514,7 +1533,8 @@ final class Geotech
         $grad = $ffi->new('double[4]');
         $status = $ffi->rm_geotech_coulomb_ka_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 4));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 4));
     }
 
     /** `_u` form of `wall::coulomb_kp_u`: a value and a standard deviation for each input. */
@@ -1540,7 +1560,8 @@ final class Geotech
         $grad = $ffi->new('double[4]');
         $status = $ffi->rm_geotech_coulomb_kp_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 4));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 4));
     }
 
     /** `_u` form of `wall::at_rest_coefficient_u`: a value and a standard deviation for each input. */
@@ -1566,7 +1587,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_at_rest_coefficient_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `wall::mononobe_okabe_ka_u`: a value and a standard deviation for each input. */
@@ -1592,7 +1614,8 @@ final class Geotech
         $grad = $ffi->new('double[6]');
         $status = $ffi->rm_geotech_mononobe_okabe_ka_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 6));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 6));
     }
 
     /** `_u` form of `wall::mononobe_okabe_kp_u`: a value and a standard deviation for each input. */
@@ -1618,7 +1641,8 @@ final class Geotech
         $grad = $ffi->new('double[6]');
         $status = $ffi->rm_geotech_mononobe_okabe_kp_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 6));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 6));
     }
 
     /** `_u` form of `wall::mononobe_okabe_force_u`: a value and a standard deviation for each input. */
@@ -1644,7 +1668,8 @@ final class Geotech
         $grad = $ffi->new('double[8]');
         $status = $ffi->rm_geotech_mononobe_okabe_force_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 8));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 8));
     }
 
     /** `_u` form of `wall::overturning_safety_factor_u`: a value and a standard deviation for each input. */
@@ -1670,7 +1695,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_overturning_safety_factor_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `wall::sliding_safety_factor_u`: a value and a standard deviation for each input. */
@@ -1696,7 +1722,8 @@ final class Geotech
         $grad = $ffi->new('double[6]');
         $status = $ffi->rm_geotech_sliding_safety_factor_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 6));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 6));
     }
 
     /** `_u` form of `wall::eccentricity_u`: a value and a standard deviation for each input. */
@@ -1722,7 +1749,8 @@ final class Geotech
         $grad = $ffi->new('double[4]');
         $status = $ffi->rm_geotech_eccentricity_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 4));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 4));
     }
 
     /** `_u` form of `wall::base_pressure_max_u`: a value and a standard deviation for each input. */
@@ -1748,7 +1776,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_base_pressure_max_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `wall::base_pressure_min_u`: a value and a standard deviation for each input. */
@@ -1774,7 +1803,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_base_pressure_min_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `settlement::point_load_stress_u`: a value and a standard deviation for each input. */
@@ -1800,7 +1830,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_point_load_stress_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `settlement::line_load_stress_u`: a value and a standard deviation for each input. */
@@ -1826,7 +1857,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_line_load_stress_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `settlement::strip_load_stress_u`: a value and a standard deviation for each input. */
@@ -1852,7 +1884,8 @@ final class Geotech
         $grad = $ffi->new('double[4]');
         $status = $ffi->rm_geotech_strip_load_stress_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 4));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 4));
     }
 
     /** `_u` form of `settlement::circular_load_stress_u`: a value and a standard deviation for each input. */
@@ -1878,7 +1911,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_circular_load_stress_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `settlement::circular_load_stress_at_u`: a value and a standard deviation for each input. */
@@ -1904,7 +1938,8 @@ final class Geotech
         $grad = $ffi->new('double[4]');
         $status = $ffi->rm_geotech_circular_load_stress_at_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 4));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 4));
     }
 
     /** `_u` form of `settlement::rectangular_corner_stress_u`: a value and a standard deviation for each input. */
@@ -1930,7 +1965,8 @@ final class Geotech
         $grad = $ffi->new('double[4]');
         $status = $ffi->rm_geotech_rectangular_corner_stress_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 4));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 4));
     }
 
     /** `_u` form of `settlement::rectangular_load_stress_u`: a value and a standard deviation for each input. */
@@ -1956,7 +1992,8 @@ final class Geotech
         $grad = $ffi->new('double[6]');
         $status = $ffi->rm_geotech_rectangular_load_stress_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 6));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 6));
     }
 
     /** `_u` form of `settlement::primary_consolidation_settlement_u`: a value and a standard deviation for each input. */
@@ -1982,7 +2019,8 @@ final class Geotech
         $grad = $ffi->new('double[7]');
         $status = $ffi->rm_geotech_primary_consolidation_settlement_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 7));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 7));
     }
 
     /** `_u` form of `settlement::consolidation_time_factor_u`: a value and a standard deviation for each input. */
@@ -2008,7 +2046,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_consolidation_time_factor_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `settlement::degree_of_consolidation_u`: a value and a standard deviation for each input. */
@@ -2034,7 +2073,8 @@ final class Geotech
         $grad = $ffi->new('double[1]');
         $status = $ffi->rm_geotech_degree_of_consolidation_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 1));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 1));
     }
 
     /** `_u` form of `settlement::time_factor_from_degree_u`: a value and a standard deviation for each input. */
@@ -2060,7 +2100,8 @@ final class Geotech
         $grad = $ffi->new('double[1]');
         $status = $ffi->rm_geotech_time_factor_from_degree_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 1));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 1));
     }
 
     /** `_u` form of `settlement::degree_of_consolidation_at_depth_u`: a value and a standard deviation for each input. */
@@ -2086,7 +2127,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_degree_of_consolidation_at_depth_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `settlement::degree_of_consolidation_hand_u`: a value and a standard deviation for each input. */
@@ -2112,7 +2154,8 @@ final class Geotech
         $grad = $ffi->new('double[1]');
         $status = $ffi->rm_geotech_degree_of_consolidation_hand_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 1));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 1));
     }
 
     /** `_u` form of `settlement::immediate_elastic_settlement_u`: a value and a standard deviation for each input. */
@@ -2138,7 +2181,8 @@ final class Geotech
         $grad = $ffi->new('double[5]');
         $status = $ffi->rm_geotech_immediate_elastic_settlement_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 5));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 5));
     }
 
     /** `_u` form of `settlement::corner_influence_factor_u`: a value and a standard deviation for each input. */
@@ -2164,7 +2208,8 @@ final class Geotech
         $grad = $ffi->new('double[1]');
         $status = $ffi->rm_geotech_corner_influence_factor_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 1));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 1));
     }
 
     /** `_u` form of `settlement::centre_influence_factor_u`: a value and a standard deviation for each input. */
@@ -2190,7 +2235,8 @@ final class Geotech
         $grad = $ffi->new('double[1]');
         $status = $ffi->rm_geotech_centre_influence_factor_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 1));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 1));
     }
 
     /** `_u` form of `settlement::secondary_compression_settlement_u`: a value and a standard deviation for each input. */
@@ -2216,7 +2262,8 @@ final class Geotech
         $grad = $ffi->new('double[5]');
         $status = $ffi->rm_geotech_secondary_compression_settlement_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 5));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 5));
     }
 
     /** `_u` form of `slope::infinite_slope_safety_u`: a value and a standard deviation for each input. */
@@ -2242,7 +2289,8 @@ final class Geotech
         $grad = $ffi->new('double[5]');
         $status = $ffi->rm_geotech_infinite_slope_safety_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 5));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 5));
     }
 
     /** `_u` form of `slope::infinite_slope_safety_water_u`: a value and a standard deviation for each input. */
@@ -2268,7 +2316,8 @@ final class Geotech
         $grad = $ffi->new('double[8]');
         $status = $ffi->rm_geotech_infinite_slope_safety_water_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 8));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 8));
     }
 
     /** `_u` form of `pile::pile_alpha_side_u`: a value and a standard deviation for each input. */
@@ -2294,7 +2343,8 @@ final class Geotech
         $grad = $ffi->new('double[4]');
         $status = $ffi->rm_geotech_pile_alpha_side_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 4));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 4));
     }
 
     /** `_u` form of `pile::pile_beta_u`: a value and a standard deviation for each input. */
@@ -2320,7 +2370,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_pile_beta_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `pile::pile_beta_side_u`: a value and a standard deviation for each input. */
@@ -2346,7 +2397,8 @@ final class Geotech
         $grad = $ffi->new('double[4]');
         $status = $ffi->rm_geotech_pile_beta_side_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 4));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 4));
     }
 
     /** `_u` form of `pile::pile_tip_u`: a value and a standard deviation for each input. */
@@ -2372,7 +2424,8 @@ final class Geotech
         $grad = $ffi->new('double[5]');
         $status = $ffi->rm_geotech_pile_tip_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 5));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 5));
     }
 
     /** `_u` form of `pile::pile_allowable_load_u`: a value and a standard deviation for each input. */
@@ -2398,7 +2451,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_pile_allowable_load_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `pile::pile_alpha_transition_u`: a value and a standard deviation for each input. */
@@ -2424,7 +2478,8 @@ final class Geotech
         $grad = $ffi->new('double[4]');
         $status = $ffi->rm_geotech_pile_alpha_transition_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 4));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 4));
     }
 
     /** `_u` form of `pile::pile_block_capacity_u`: a value and a standard deviation for each input. */
@@ -2450,7 +2505,8 @@ final class Geotech
         $grad = $ffi->new('double[5]');
         $status = $ffi->rm_geotech_pile_block_capacity_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 5));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 5));
     }
 
     /** `_u` form of `pile::pile_group_capacity_u`: a value and a standard deviation for each input. */
@@ -2476,7 +2532,8 @@ final class Geotech
         $grad = $ffi->new('double[4]');
         $status = $ffi->rm_geotech_pile_group_capacity_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 4));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 4));
     }
 
     /** `_u` form of `liquefaction::magnitude_scaling_factor_u`: a value and a standard deviation for each input. */
@@ -2502,7 +2559,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_magnitude_scaling_factor_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `liquefaction::liquefaction_safety_u`: a value and a standard deviation for each input. */
@@ -2528,7 +2586,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_liquefaction_safety_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `bearing::meyerhof_bearing_capacity_u`: a value and a standard deviation for each input. */
@@ -2554,7 +2613,8 @@ final class Geotech
         $grad = $ffi->new('double[8]');
         $status = $ffi->rm_geotech_meyerhof_bearing_capacity_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 8));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 8));
     }
 
     /** `_propagate` form of `bearing::hansen_bearing_capacity_propagate`: 12 inputs; `correlation` has 12x12 numbers row by row or is null; `gradient` has 12 numbers or is null. */
@@ -2569,7 +2629,8 @@ final class Geotech
         $grad = $ffi->new('double[12]');
         $status = $ffi->rm_geotech_hansen_bearing_capacity_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 12));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 12));
     }
 
     /** `_propagate` form of `bearing::general_bearing_capacity_propagate`: 10 inputs; `correlation` has 10x10 numbers row by row or is null; `gradient` has 10 numbers or is null. */
@@ -2584,7 +2645,8 @@ final class Geotech
         $grad = $ffi->new('double[10]');
         $status = $ffi->rm_geotech_general_bearing_capacity_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 10));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 10));
     }
 
     /** `_u` form of `bearing::gross_factor_of_safety_u`: a value and a standard deviation for each input. */
@@ -2610,7 +2672,8 @@ final class Geotech
         $grad = $ffi->new('double[2]');
         $status = $ffi->rm_geotech_gross_factor_of_safety_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 2));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 2));
     }
 
     /** `_u` form of `bearing::net_factor_of_safety_u`: a value and a standard deviation for each input. */
@@ -2636,7 +2699,8 @@ final class Geotech
         $grad = $ffi->new('double[3]');
         $status = $ffi->rm_geotech_net_factor_of_safety_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 3));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 3));
     }
 
     /** `_u` form of `cyclic_stress_ratio` with the default setting. */
@@ -2662,6 +2726,7 @@ final class Geotech
         $grad = $ffi->new('double[5]');
         $status = $ffi->rm_geotech_cyclic_stress_ratio_propagate($v, $s, $r, $out, $grad, $detail);
         Native::check($status, $detail);
-        return new Propagated(Uncertain::fromC($out[0]), Native::list($grad, 5));
+        return new Propagated(Uncertain::fromC($out[0]),
+            Native::list($grad, 5));
     }
 }

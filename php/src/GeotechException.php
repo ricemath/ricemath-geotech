@@ -11,7 +11,7 @@ final class GeotechException extends \RuntimeException
         public readonly ErrorKind $kind,
         public readonly string $argument = '',
         public readonly string $reason = '',
-        public readonly int $line = 0,
+        public readonly int $textLine = 0,
         public readonly int $start = 0,
         public readonly int $end = 0,
         public readonly ?int $badIndex = null,
