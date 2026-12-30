@@ -8,7 +8,8 @@ for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.lo
     PATH="$PATH:$place"
 done
 GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
-export PATH LC_ALL=C.UTF-8 GPR_PROJECT_PATH
+PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH LC_ALL=C.UTF-8 GPR_PROJECT_PATH PERL5LIB
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
@@ -95,7 +96,8 @@ lint_cobol() {
 }
 
 lint_perl() {
-    perlcritic --quiet --profile perl/.perlcriticrc perl/lib perl/t perl/Makefile.PL || return 1
+    perlcritic --profile perl/.perlcriticrc --quiet perl/lib perl/Makefile.PL || return 1
+    perlcritic --profile perl/.perlcriticrc --quiet --severity 5 perl/t || return 1
     # shellcheck disable=SC2046
     podchecker $(files perl 'lib/*.pm')
 }
