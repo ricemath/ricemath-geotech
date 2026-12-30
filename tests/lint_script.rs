@@ -34,7 +34,7 @@ fn setup(root: &Path) -> Option<(PathBuf, String)> {
     // A fake linter fails when the file `fail-<name>` exists in the repository root.
     for tool in ["gofmt", "go", "golangci-lint", "perlcritic", "podchecker"] {
         let file = bin.join(tool);
-        fs::write(&file, format!("#!/bin/sh\n[ ! -e fail-{tool} ] || exit 1\nexit 0\n")).ok()?;
+        fs::write(&file, format!("#!/bin/sh\n[ ! -e {}/fail-{tool} ] || exit 1\nexit 0\n", work.display())).ok()?;
         let mode = Command::new("chmod").arg("+x").arg(&file).status().ok()?;
         mode.success().then_some(())?;
     }
