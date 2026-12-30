@@ -22,7 +22,7 @@ RENAME = {"slice": "SlipSlice"}
 BOOL_NAMES = ("active", "local_shear")
 BOOL_FIELDS = ("converged", "low_m_a", "outside_limits")
 SWIFT_WORDS = frozenset(
-    "in is as default case class func let var repeat where for if else do try throw init self internal public private open static".split(),
+    ["in", "is", "as", "default", "case", "class", "func", "let", "var", "repeat", "where", "for", "if", "else", "do", "try", "throw", "init", "self", "internal", "public", "private", "open", "static"],
 )
 FORMS = ("batch", "u", "propagate")
 FORM_LABEL = {
@@ -121,7 +121,9 @@ def read_funcs(text: str) -> list[Func]:
     pattern = r"(?:/\* (.*?) \*/\n)?(?:int32_t|size_t) rm_geotech_(\w+)\((.*?)\);"
     for m in re.finditer(pattern, text):
         doc, name, args = m.groups()
-        params = [tuple(re.fullmatch(r"(.+?)\s*(\w+)", p.strip()).groups()) for p in args.split(",")]
+        params = [
+            tuple(re.fullmatch(r"(.+?)\s*(\w+)", p.strip()).groups()) for p in args.split(",")
+        ]
         funcs.append(Func(name, doc or "", params))
     by_name = {f.cname: f for f in funcs}
     for f in funcs:
@@ -149,7 +151,9 @@ def struct_file(structs: dict[str, list[tuple[str, str, int]]]) -> str:
         decl, init, args, back = [], [], [], []
         for ctype, fname, count in rows:
             sw = "String" if count else field_type(fname, ctype)
-            decl.append(f"    /// The field `{fname}` of the C struct.\n    public var {camel(fname)}: {sw}")
+            decl.append(
+                f"    /// The field `{fname}` of the C struct.\n    public var {camel(fname)}: {sw}"
+            )
             args.append(f"{camel(fname)}: {sw}")
             from_c = f"Support.text(raw.{fname})" if count else f"raw.{fname}"
             from_c = f"{from_c} != 0" if sw == "Bool" else from_c
@@ -157,12 +161,21 @@ def struct_file(structs: dict[str, list[tuple[str, str, int]]]) -> str:
             if not count:
                 to_c = f"{camel(fname)} ? 1 : 0" if sw == "Bool" else camel(fname)
                 back.append(f"{fname}: {to_c}")
-        out += [f"/// The result `{name}` of the library.", f"public struct {pascal(name)}: Sendable, Equatable {{"]
+        out += [
+            f"/// The result `{name}` of the library.",
+            f"public struct {pascal(name)}: Sendable, Equatable {{",
+        ]
         out += ["\n".join(decl), ""]
         if not any(count for _, _, count in rows):
             sets = "\n".join(f"        self.{camel(r[1])} = {camel(r[1])}" for r in rows)
-            out += [f"    /// Make the value from its fields.\n    public init({', '.join(args)}) {{\n{sets}\n    }}", ""]
-            out += [f"    var cValue: rm_geotech_{name} {{ rm_geotech_{name}({', '.join(back)}) }}", ""]
+            out += [
+                f"    /// Make the value from its fields.\n    public init({', '.join(args)}) {{\n{sets}\n    }}",
+                "",
+            ]
+            out += [
+                f"    var cValue: rm_geotech_{name} {{ rm_geotech_{name}({', '.join(back)}) }}",
+                "",
+            ]
         out += [f"    init(_ raw: rm_geotech_{name}) {{", *init, "    }", "}", ""]
     return "\n".join(out)
 
@@ -171,19 +184,21 @@ def kinds_file(text: str) -> str:
     """Return the text of Kinds.swift."""
     rows = re.findall(r"#define RM_GEOTECH_ERR_(\w+) (\d+)", text)
     cases = [f"    case {ident(n.lower())} = {v}" for n, v in rows]
-    return "\n".join([
-        FIRST + "/// The kind of an error. The names are the names of the C library.",
-        "public enum GeotechErrorKind: Int32, Sendable {",
-        *cases,
-        "    /// A status that this package does not know.",
-        "    case unknown = -1",
-        "",
-        "    init(status: Int32) {",
-        "        self = GeotechErrorKind(rawValue: status) ?? .unknown",
-        "    }",
-        "}",
-        "",
-    ])
+    return "\n".join(
+        [
+            FIRST + "/// The kind of an error. The names are the names of the C library.",
+            "public enum GeotechErrorKind: Int32, Sendable {",
+            *cases,
+            "    /// A status that this package does not know.",
+            "    case unknown = -1",
+            "",
+            "    init(status: Int32) {",
+            "        self = GeotechErrorKind(rawValue: status) ?? .unknown",
+            "    }",
+            "}",
+            "",
+        ]
+    )
 
 
 def build(fn: Func, structs: dict[str, list[tuple[str, str, int]]]) -> Body:
@@ -213,7 +228,11 @@ def map_param(fn: Func, b: Body, ctype: str, name: str, nxt: str) -> bool:
     """Map one C parameter into the body; return True when it uses the next parameter."""
     base = ctype.replace("const ", "").strip()
     label = ident(name)
-    fixed = {"detail": "&rmDetail", "settings": "DefaultSettings.shared.pointer", "bad_index": "&rmBad"}
+    fixed = {
+        "detail": "&rmDetail",
+        "settings": "DefaultSettings.shared.pointer",
+        "bad_index": "&rmBad",
+    }
     if name in fixed:
         b.cargs.append(fixed[name])
         b.bad_index |= name == "bad_index"
@@ -235,7 +254,12 @@ def map_param(fn: Func, b: Body, ctype: str, name: str, nxt: str) -> bool:
 
 def map_input(b: Body, base: str, name: str, label: str, const: bool) -> bool:
     """Map a value or an array that goes into C."""
-    simple = {"double": "Double", "uint32_t": "UInt32", "size_t": "Int", "rm_geotech_measured": "Measured"}
+    simple = {
+        "double": "Double",
+        "uint32_t": "UInt32",
+        "size_t": "Int",
+        "rm_geotech_measured": "Measured",
+    }
     if base == "double*" and const and name == "correlation":
         b.params.append((label, "[[Double]]? = nil"))
         b.pre.append("let rmCorrelation = try Support.flatten(correlation, values.count)")
@@ -298,11 +322,19 @@ def render(fn: Func, b: Body) -> list[str]:
         b.result, b.ret = "Propagated", "Propagated(result: Uncertain(rmOut), gradient: rmGradient)"
     decl = ", ".join(f"{label}: {t}" for label, t in b.params)
     badge = ", badIndex: rmBad" if b.bad_index else ""
-    lines = [swift_doc(fn.doc), f"    public static func {fn.swift_name}({decl}) throws -> {b.result} {{"]
+    lines = [
+        swift_doc(fn.doc),
+        f"    public static func {fn.swift_name}({decl}) throws -> {b.result} {{",
+    ]
     lines += [f"        {p}" for p in b.pre]
     lines += ["        var rmDetail = rm_geotech_detail()"]
     lines += [f"        let rmStatus = rm_geotech_{fn.cname}({', '.join(b.cargs)})"]
-    lines += [f"        try Support.check(rmStatus, rmDetail{badge})", f"        return {b.ret}", "    }", ""]
+    lines += [
+        f"        try Support.check(rmStatus, rmDetail{badge})",
+        f"        return {b.ret}",
+        "    }",
+        "",
+    ]
     return lines
 
 
@@ -322,7 +354,9 @@ def float_form(fn: Func, b: Body) -> list[str]:
     ]
 
 
-def geotech_file(funcs: list[Func], structs: dict[str, list[tuple[str, str, int]]]) -> tuple[str, list[tuple[Func, Body]]]:
+def geotech_file(
+    funcs: list[Func], structs: dict[str, list[tuple[str, str, int]]]
+) -> tuple[str, list[tuple[Func, Body]]]:
     """Return the text of Geotech.swift and the wrapped functions."""
     out = [
         FIRST + "import CRiceMathGeotech",
@@ -350,7 +384,11 @@ def geotech_file(funcs: list[Func], structs: dict[str, list[tuple[str, str, int]
 def units_of(stem: str) -> str:
     """Return the units of a function from its spec file."""
     path = ROOT / "spec" / "functions" / f"{stem}.yaml"
-    m = re.search(r'^units: "?(.*?)"?$', path.read_text(encoding="utf-8"), re.MULTILINE) if path.is_file() else None
+    m = (
+        re.search(r'^units: "?(.*?)"?$', path.read_text(encoding="utf-8"), re.MULTILINE)
+        if path.is_file()
+        else None
+    )
     return m.group(1).replace("|", "/") if m else "see docs/pages/functions.md"
 
 
@@ -369,7 +407,7 @@ def function_table(done: list[tuple[Func, Body]]) -> str:
         names = sorted(forms[key])
         inputs = ", ".join(label.strip("`") for label, _ in b.params) or "none"
         units = units_of(fn.stem)
-        extra = ", ".join(FORM_LABEL.get(f, f) .split(":")[0] for f in names if f != "plain")
+        extra = ", ".join(FORM_LABEL.get(f, f).split(":")[0] for f in names if f != "plain")
         flt = "Double, Float" if float_form(fn, b) else "Double"
         row_forms = f"{flt}; {extra}" if extra else flt
         rows.append(f"| `{fn.swift_name}` | {inputs} | {units} | `{b.result}` | {row_forms} |")
@@ -385,20 +423,24 @@ def replay_file(done: list[tuple[Func, Body]]) -> str:
         n = len(b.params)
         d = ", ".join(f"{label}: v[{i}]" for i, (label, _) in enumerate(b.params))
         f = ", ".join(f"{label}: Float(v[{i}])" for i, (label, _) in enumerate(b.params))
-        rows.append(f'    "{fn.cname}": ({n}, {{ v in try Geotech.{fn.swift_name}({d}) }}, '
-                    f"{{ v in Double(try Geotech.{fn.swift_name}({f})) }}),")
-    return "\n".join([
-        FIRST + "import RiceMathGeotech",
-        "",
-        "typealias ReplayRow = (count: Int, double: @Sendable ([Double]) throws -> Double,",
-        "                       float: @Sendable ([Double]) throws -> Double)",
-        "",
-        "/// The functions of numbers in and one number out, by C name.",
-        "let replayTable: [String: ReplayRow] = [",
-        *rows,
-        "]",
-        "",
-    ])
+        rows.append(
+            f'    "{fn.cname}": ({n}, {{ v in try Geotech.{fn.swift_name}({d}) }}, '
+            f"{{ v in Double(try Geotech.{fn.swift_name}({f})) }}),"
+        )
+    return "\n".join(
+        [
+            FIRST + "import RiceMathGeotech",
+            "",
+            "typealias ReplayRow = (count: Int, double: @Sendable ([Double]) throws -> Double,",
+            "                       float: @Sendable ([Double]) throws -> Double)",
+            "",
+            "/// The functions of numbers in and one number out, by C name.",
+            "let replayTable: [String: ReplayRow] = [",
+            *rows,
+            "]",
+            "",
+        ]
+    )
 
 
 def tsv_file(funcs: list[Func]) -> str:
@@ -434,7 +476,11 @@ def main() -> None:
     if page is not None:
         outputs[PAGE] = page
     if "--check" in sys.argv:
-        bad = [str(p.relative_to(ROOT)) for p, t in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != t]
+        bad = [
+            str(p.relative_to(ROOT))
+            for p, t in outputs.items()
+            if not p.exists() or p.read_text(encoding="utf-8") != t
+        ]
         if bad:
             message = "gen_swift: committed file differs: " + ", ".join(bad)
             sys.exit(message)
