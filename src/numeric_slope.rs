@@ -36,7 +36,9 @@ fn both_sides(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64) -> Optio
     let narrow = (right2 - left2) / h;
     let slope = (4.0 * narrow - wide) / 3.0;
     let bend = (right1 - 2.0 * f0 + left1).abs() / h;
-    let limit = SIDE_TOLERANCE * (right.abs() + left.abs()) + BEND_TOLERANCE * bend + noise(h, [f0, right1, left1]);
+    let limit = SIDE_TOLERANCE * (right.abs() + left.abs())
+        + BEND_TOLERANCE * bend
+        + noise(h, [f0, right1, left1]);
     let agree = (right - left).abs() <= limit && (slope - narrow).abs() <= limit;
     (agree && slope.is_finite()).then_some(slope)
 }

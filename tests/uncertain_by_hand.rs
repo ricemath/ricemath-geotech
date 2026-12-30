@@ -4,7 +4,9 @@ use ricemath_geotech::bearing::{
     TerzaghiShape, terzaghi_bearing_capacity_table, terzaghi_bearing_capacity_table_u,
     terzaghi_bearing_capacity_u,
 };
-use ricemath_geotech::liquefaction::{magnitude_scaling_factor_set, magnitude_scaling_factor_set_u};
+use ricemath_geotech::liquefaction::{
+    magnitude_scaling_factor_set, magnitude_scaling_factor_set_u,
+};
 use ricemath_geotech::pile::{pile_total_capacity, pile_total_capacity_u};
 use ricemath_geotech::settings::{MsfSet, Settings, UfcTable52};
 use ricemath_geotech::uncertain::{Measured, WarningKind};
@@ -30,8 +32,8 @@ fn table_form_value_is_the_plain_value_and_slopes_match_the_analytic_form() {
         TerzaghiShape::Square,
         TerzaghiShape::Circular,
     ] {
-        let plain = terzaghi_bearing_capacity_table(s, t, 5e3, 18e3, 17e3, 2.0, phi, shape, false)
-            .unwrap();
+        let plain =
+            terzaghi_bearing_capacity_table(s, t, 5e3, 18e3, 17e3, 2.0, phi, shape, false).unwrap();
         let r = terzaghi_bearing_capacity_table_u(
             s,
             t,
@@ -126,10 +128,15 @@ fn pile_total_capacity_adds_the_variances() {
     let r = pile_total_capacity_u(&side, m(25.0, 4.0)).unwrap();
     assert_eq!(
         r.value.to_bits(),
-        pile_total_capacity(&[100.0, 50.0, 10.0], 25.0).unwrap().to_bits()
+        pile_total_capacity(&[100.0, 50.0, 10.0], 25.0)
+            .unwrap()
+            .to_bits()
     );
     near(r.std_dev, (9.0_f64 + 16.0 + 144.0).sqrt());
-    assert_eq!(pile_total_capacity_u(&[], m(1.0, 0.5)).unwrap().std_dev, 0.5);
+    assert_eq!(
+        pile_total_capacity_u(&[], m(1.0, 0.5)).unwrap().std_dev,
+        0.5
+    );
     assert!(pile_total_capacity_u(&[m(-1.0, 0.0)], m(1.0, 0.0)).is_err());
     assert!(pile_total_capacity_u(&[], m(-1.0, 0.0)).is_err());
 }
@@ -139,13 +146,19 @@ fn coefficient_forms_have_the_plain_values_and_the_single_forms() {
     let (phi, beta) = (m(0.5, 0.02), m(0.1, 0.01));
     let r = rankine_coefficients_u(phi, beta).unwrap();
     let p = rankine_coefficients(0.5, 0.1).unwrap();
-    assert_eq!((r.ka.value.to_bits(), r.kp.value.to_bits()), (p.ka.to_bits(), p.kp.to_bits()));
+    assert_eq!(
+        (r.ka.value.to_bits(), r.kp.value.to_bits()),
+        (p.ka.to_bits(), p.kp.to_bits())
+    );
     assert_eq!(r.ka, rankine_ka_u(phi, beta).unwrap());
     assert_eq!(r.kp, rankine_kp_u(phi, beta).unwrap());
     let (delta, theta) = (m(0.2, 0.01), m(0.0, 0.0));
     let c = coulomb_coefficients_u(phi, delta, beta, theta).unwrap();
     let q = coulomb_coefficients(0.5, 0.2, 0.1, 0.0).unwrap();
-    assert_eq!((c.ka.value.to_bits(), c.kp.value.to_bits()), (q.ka.to_bits(), q.kp.to_bits()));
+    assert_eq!(
+        (c.ka.value.to_bits(), c.kp.value.to_bits()),
+        (q.ka.to_bits(), q.kp.to_bits())
+    );
     assert_eq!(c.ka, coulomb_ka_u(phi, delta, beta, theta).unwrap());
     assert_eq!(c.kp, coulomb_kp_u(phi, delta, beta, theta).unwrap());
     assert!(rankine_coefficients_u(m(-1.0, 0.0), beta).is_err());

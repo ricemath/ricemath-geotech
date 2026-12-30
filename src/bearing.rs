@@ -633,7 +633,15 @@ pub fn terzaghi_bearing_capacity_table_u(
     let x = a.map(|m| m.value());
     let u = a.map(|m| m.std_dev());
     let plain_value = terzaghi_bearing_capacity_table(
-        settings, table, x[0], x[1], x[2], x[3], x[4], shape, local_shear,
+        settings,
+        table,
+        x[0],
+        x[1],
+        x[2],
+        x[3],
+        x[4],
+        shape,
+        local_shear,
     )?;
     let fields = |r: &Bearing| {
         [
