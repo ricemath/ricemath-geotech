@@ -3,6 +3,7 @@
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, publish to PyPI only for a `py-v` tag) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
 ## Unreleased
+- PHP package `ricemath/geotech` (not published) over the C library with FFI: `tools/gen_php.py` writes the declarations, the wrapper class, the result classes and the function table; tests in `php/tests/`, gate `php/gate.sh`, and the page `php/README.md` with a checked example.
 - Pages for Kotlin, PHP, Swift and Visual Basic (in preparation), their entries in the Languages line, a self-test of `tools/check_pages.py` and a gate step for each language.
 - The wheels workflow publishes pyrmathgeotech to PyPI from a `py-v` tag, with trusted publishing and a check that each wheel has the tag's version.
 - The GitHub check runs in the shared tool image.
