@@ -7,7 +7,8 @@ cd "$(dirname "$0")/.." || exit 1
 for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.local/rlang/bin" "$HOME/perl5/bin"; do
     PATH="$PATH:$place"
 done
-export PATH LC_ALL=C.UTF-8
+GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+export PATH LC_ALL=C.UTF-8 GPR_PROJECT_PATH
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
