@@ -1,0 +1,25 @@
+settings_size	the settings object is not in this package; the calls use the default settings
+settings_align	the settings object is not in this package; the calls use the default settings
+settings_default	the settings object is not in this package; the calls use the default settings
+settings_get	the settings object is not in this package; the calls use the default settings
+settings_set	the settings object is not in this package; the calls use the default settings
+settings_set_fraction	the settings object is not in this package; the calls use the default settings
+settings_set_named	the settings object is not in this package; the calls use the default settings
+settings_apply_yaml	the settings object is not in this package; the calls use the default settings
+settings_apply_env_text	the settings object is not in this package; the calls use the default settings
+settings_apply_env_var	the settings object is not in this package; the calls use the default settings
+settings_yaml	the settings object is not in this package; the calls use the default settings
+settings_fingerprint	the settings object is not in this package; the calls use the default settings
+settings_validate	the settings object is not in this package; the calls use the default settings
+settings_info_count	the settings object is not in this package; the calls use the default settings
+settings_info	the settings object is not in this package; the calls use the default settings
+layered_vertical_stress_with	takes a settings object; the call with the default settings is wrapped
+terzaghi_bearing_capacity_with	takes a settings object; the call with the default settings is wrapped
+unit_weight_dry_with	takes a settings object; the call with the default settings is wrapped
+unit_weight_moist_with	takes a settings object; the call with the default settings is wrapped
+unit_weight_saturated_with	takes a settings object; the call with the default settings is wrapped
+unit_weight_buoyant_with	takes a settings object; the call with the default settings is wrapped
+unit_weights_with	takes a settings object; the call with the default settings is wrapped
+groundwater_bearing_correction_with	takes a settings object; the call with the default settings is wrapped
+cyclic_stress_ratio_with	takes a settings object; the call with the default settings is wrapped
+cyclic_stress_ratio_with_u	takes a settings object; the call with the default settings is wrapped
