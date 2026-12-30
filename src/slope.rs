@@ -893,7 +893,7 @@ pub fn circle_slices(
         if !(h > 0.0) {
             return Err(bad("x_right"));
         }
-        *slot = Slice {
+        let slice = Slice {
             weight: gamma * h * width,
             width,
             alpha: libm::asin(dx / radius),
@@ -901,6 +901,10 @@ pub fn circle_slices(
             c,
             phi,
         };
+        if !slice.array().iter().all(|v| v.is_finite()) {
+            return Err(Error::NotFinite { argument: "result" });
+        }
+        *slot = slice;
     }
     Ok(())
 }

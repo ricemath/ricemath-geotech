@@ -258,6 +258,8 @@ pub struct Budget<T> {
 
 /// Value, lower bound and upper bound (at one standard deviation) of a quantity from its log10.
 ///
+/// This function has no error: it does not check the value of the measured number, so a NaN value gives NaN.
+///
 /// ```
 /// use ricemath_geotech::uncertain::{linear_from_log10, Measured};
 /// let (v, lo, hi) = linear_from_log10(Measured::new(2.0, 0.0).unwrap());

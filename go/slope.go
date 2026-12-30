@@ -325,7 +325,11 @@ func CircleSlices(height, beta, xc, yc, radius, xLeft, xRight, gamma, c, phi, ru
 		if !(h > 0) {
 			return outOfRange("x_right")
 		}
-		out[i] = Slice{Weight: gamma * h * width, Width: width, Alpha: math.Asin(dx / radius), U: ru * gamma * h, C: c, Phi: phi}
+		s := Slice{Weight: gamma * h * width, Width: width, Alpha: math.Asin(dx / radius), U: ru * gamma * h, C: c, Phi: phi}
+		if !isFinite(s.Weight) || !isFinite(s.Alpha) || !isFinite(s.U) {
+			return &Error{Kind: KindNotFinite, Argument: "result"}
+		}
+		out[i] = s
 	}
 	return nil
 }

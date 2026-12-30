@@ -1,0 +1,112 @@
+# function	reason (a fact). No validation report exists yet, so each plain function has the test file that checks it.
+at_rest_coefficient	no validation report yet: compared with hand values in tests/wall.rs
+base_pressure_max	no validation report yet: compared with hand values in tests/wall.rs
+base_pressure_min	no validation report yet: compared with hand values in tests/wall.rs
+bishop_simplified_slices	no validation report yet: compared with hand values in tests/slope.rs
+centre_influence_factor	no validation report yet: compared with hand values in tests/settlement.rs
+circle_slices	no validation report yet: compared with hand values in tests/slope.rs
+circular_load_stress	no validation report yet: compared with hand values in tests/settlement.rs
+circular_load_stress_at	no validation report yet: compared with hand values in tests/settlement.rs
+consolidation_time_factor	no validation report yet: compared with hand values in tests/settlement.rs
+corner_influence_factor	no validation report yet: compared with hand values in tests/settlement.rs
+coulomb_coefficients	no validation report yet: compared with hand values in tests/wall.rs
+coulomb_ka	no validation report yet: compared with hand values in tests/wall.rs
+coulomb_kp	no validation report yet: compared with hand values in tests/wall.rs
+critical_hydraulic_gradient	no validation report yet: compared with hand values in tests/soil.rs
+cyclic_stress_ratio	no validation report yet: compared with hand values in tests/liquefaction.rs
+cyclic_stress_ratio_with	no validation report yet: compared with hand values in tests/liquefaction.rs
+darcy_flow	no validation report yet: compared with hand values in tests/soil.rs
+darcy_seepage	no validation report yet: compared with hand values in tests/soil.rs
+darcy_velocity	no validation report yet: compared with hand values in tests/soil.rs
+degree_of_consolidation	no validation report yet: compared with hand values in tests/settlement.rs
+degree_of_consolidation_at_depth	no validation report yet: compared with hand values in tests/settlement.rs
+degree_of_consolidation_hand	no validation report yet: compared with hand values in tests/settlement.rs
+degree_of_saturation	no validation report yet: compared with hand values in tests/soil.rs
+eccentricity	no validation report yet: compared with hand values in tests/wall.rs
+effective_footing	no validation report yet: compared with hand values in tests/bearing.rs
+effective_vertical_stress	no validation report yet: compared with hand values in tests/soil.rs
+equivalent_permeability	no validation report yet: compared with hand values in tests/soil.rs
+exit_gradient_safety	no validation report yet: compared with hand values in tests/soil.rs
+fellenius_slices	no validation report yet: compared with hand values in tests/slope.rs
+general_bearing_capacity	no validation report yet: compared with hand values in tests/bearing.rs
+gross_factor_of_safety	no validation report yet: compared with hand values in tests/bearing.rs
+groundwater_bearing_correction	no validation report yet: compared with hand values in tests/bearing.rs
+groundwater_bearing_correction_with	no validation report yet: compared with hand values in tests/bearing.rs
+hansen_bearing_capacity	no validation report yet: compared with hand values in tests/bearing.rs
+immediate_elastic_settlement	no validation report yet: compared with hand values in tests/settlement.rs
+infinite_slope_safety	no validation report yet: compared with hand values in tests/slope.rs
+infinite_slope_safety_water	no validation report yet: compared with hand values in tests/slope.rs
+layered_vertical_stress	no validation report yet: compared with hand values in tests/soil.rs
+layered_vertical_stress_with	no validation report yet: compared with hand values in tests/soil.rs
+line_load_stress	no validation report yet: compared with hand values in tests/settlement.rs
+liquefaction_safety	no validation report yet: compared with hand values in tests/liquefaction.rs
+magnitude_scaling_factor	no validation report yet: compared with hand values in tests/liquefaction.rs
+magnitude_scaling_factor_set	no validation report yet: compared with hand values in tests/liquefaction.rs
+meyerhof_bearing_capacity	no validation report yet: compared with hand values in tests/bearing.rs
+mohr_coulomb_safety	no validation report yet: compared with hand values in tests/soil.rs
+mohr_coulomb_shear_strength	no validation report yet: compared with hand values in tests/soil.rs
+mononobe_okabe_force	no validation report yet: compared with hand values in tests/wall.rs
+mononobe_okabe_ka	no validation report yet: compared with hand values in tests/wall.rs
+mononobe_okabe_kp	no validation report yet: compared with hand values in tests/wall.rs
+net_factor_of_safety	no validation report yet: compared with hand values in tests/bearing.rs
+overturning_safety_factor	no validation report yet: compared with hand values in tests/wall.rs
+pile_allowable_load	no validation report yet: compared with hand values in tests/pile.rs
+pile_alpha_side	no validation report yet: compared with hand values in tests/pile.rs
+pile_alpha_transition	no validation report yet: compared with hand values in tests/pile.rs
+pile_beta	no validation report yet: compared with hand values in tests/pile.rs
+pile_beta_side	no validation report yet: compared with hand values in tests/pile.rs
+pile_block_capacity	no validation report yet: compared with hand values in tests/pile.rs
+pile_group_capacity	no validation report yet: compared with hand values in tests/pile.rs
+pile_tip	no validation report yet: compared with hand values in tests/pile.rs
+pile_total_capacity	no validation report yet: compared with hand values in tests/pile.rs
+point_load_stress	no validation report yet: compared with hand values in tests/settlement.rs
+porosity_from_void_ratio	no validation report yet: compared with hand values in tests/soil.rs
+porosity_from_volumes	no validation report yet: compared with hand values in tests/soil.rs
+primary_consolidation_settlement	no validation report yet: compared with hand values in tests/settlement.rs
+rankine_coefficients	no validation report yet: compared with hand values in tests/wall.rs
+rankine_ka	no validation report yet: compared with hand values in tests/wall.rs
+rankine_kp	no validation report yet: compared with hand values in tests/wall.rs
+rankine_lateral_force	no validation report yet: compared with hand values in tests/wall.rs
+rankine_tension_crack_depth	no validation report yet: compared with hand values in tests/wall.rs
+rectangular_corner_stress	no validation report yet: compared with hand values in tests/settlement.rs
+rectangular_load_stress	no validation report yet: compared with hand values in tests/settlement.rs
+relative_density	no validation report yet: compared with hand values in tests/soil.rs
+relative_density_value	no validation report yet: compared with hand values in tests/soil.rs
+retaining_wall_stability	no validation report yet: compared with hand values in tests/wall.rs
+saturation_from_water_content	no validation report yet: compared with hand values in tests/soil.rs
+secondary_compression_settlement	no validation report yet: compared with hand values in tests/settlement.rs
+seepage_velocity	no validation report yet: compared with hand values in tests/soil.rs
+settings_align	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_apply_env_text	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_apply_env_var	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_apply_yaml	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_default	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_fingerprint	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_get	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_info	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_info_count	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_set	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_set_fraction	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_set_named	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_size	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_validate	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+settings_yaml	no validation report yet: compared with hand values in tests/settings_data.rs and tests/settings_rules.rs
+sliding_safety_factor	no validation report yet: compared with hand values in tests/wall.rs
+strip_load_stress	no validation report yet: compared with hand values in tests/settlement.rs
+terzaghi_bearing_capacity	no validation report yet: compared with hand values in tests/bearing.rs
+terzaghi_bearing_capacity_table	no validation report yet: compared with hand values in tests/bearing.rs
+terzaghi_bearing_capacity_with	no validation report yet: compared with hand values in tests/bearing.rs
+time_factor_from_degree	no validation report yet: compared with hand values in tests/settlement.rs
+unit_weight_buoyant	no validation report yet: compared with hand values in tests/soil.rs
+unit_weight_dry	no validation report yet: compared with hand values in tests/soil.rs
+unit_weight_moist	no validation report yet: compared with hand values in tests/soil.rs
+unit_weight_saturated	no validation report yet: compared with hand values in tests/soil.rs
+unit_weights	no validation report yet: compared with hand values in tests/soil.rs
+unit_weights_with	no validation report yet: compared with hand values in tests/soil.rs
+void_ratio_from_porosity	no validation report yet: compared with hand values in tests/soil.rs
+void_ratio_from_volumes	no validation report yet: compared with hand values in tests/soil.rs
+water_content	no validation report yet: compared with hand values in tests/soil.rs
+unit_weight_buoyant_with	no validation report yet: compared with hand values in tests/soil.rs
+unit_weight_dry_with	no validation report yet: compared with hand values in tests/soil.rs
+unit_weight_moist_with	no validation report yet: compared with hand values in tests/soil.rs
+unit_weight_saturated_with	no validation report yet: compared with hand values in tests/soil.rs
