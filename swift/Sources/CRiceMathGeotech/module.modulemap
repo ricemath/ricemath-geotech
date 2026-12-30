@@ -1,0 +1,5 @@
+module CRiceMathGeotech [system] {
+    header "../../../capi/include/ricemath_geotech.h"
+    link "ricemath_geotech_capi"
+    export *
+}
