@@ -10,7 +10,6 @@ require __DIR__ . '/bootstrap.php';
 
 // Run in a child process: the loader keeps the first library it loads.
 $lib = getenv('RICEMATH_GEOTECH_LIB');
-check($lib !== false && is_file($lib), 'RICEMATH_GEOTECH_LIB must name the built library');
 
 if (($argv[1] ?? '') === 'child') {
     try {
@@ -24,6 +23,7 @@ if (($argv[1] ?? '') === 'child') {
     exit(0);
 }
 
+check($lib !== false && is_file($lib), 'RICEMATH_GEOTECH_LIB must name the built library');
 $run = static function (array $env) use ($argv): string {
     $cmd = escapeshellarg(PHP_BINARY) . ' -d ffi.enable=1 ' . escapeshellarg($argv[0]) . ' child';
 

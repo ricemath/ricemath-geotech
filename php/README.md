@@ -72,7 +72,11 @@ try {
 ```
 
 ```text
-OUTPUT
+velocity 5.000e-6 m/s
+velocity 5.000e-6 +- 7.071e-7 m/s
+gradient 2.7778
+batch 0.2500 0.6667
+error OutOfRange in porosity
 ```
 
 ## How to read an error
