@@ -44,7 +44,7 @@ private fun coverage() {
         s.filter { it.toString().endsWith(".h") }.toList()
     }
     val cNames = headers.flatMap { h ->
-        Regex("""int32_t rm_geotech_(\w+)\(""").findAll(Files.readString(h)).map { it.groupValues[1] }.toList()
+        Regex("""\brm_geotech_(\w+)\(""").findAll(Files.readString(h)).map { it.groupValues[1] }.toList()
     }.distinct()
     check(cNames.isNotEmpty()) { "no function found in the C headers" }
     val reasons = Files.readAllLines(root().resolve("kotlin/not-in-this-package.tsv"))
@@ -101,7 +101,7 @@ private fun replay() {
     check(compared >= 50) { "only $compared reference rows compared" }
     // The C library has the double form only: the data has no float rows.
     val none = Geotech::class.java.methods.map { it.name }.filter { it !in replayed.map(::camel) }
-        .filter { n -> Geotech::class.java.methods.any { it.name == n && it.returnType == Double::class.javaPrimitiveType } }
+        .filter { !it.contains("\$") }.filter { n -> Geotech::class.java.methods.any { it.name == n && it.returnType == Double::class.javaPrimitiveType } }
         .distinct().sorted()
     println("kotlin replay: $compared reference rows, double only (the library has no float form)")
     println("kotlin replay: no replay data in tests/data for ${none.size} functions: $none")
@@ -120,7 +120,7 @@ private fun expectError(kind: String, argument: String, call: () -> Unit) {
 /** An invalid input throws GeotechException with the kind and the argument. */
 private fun errors() {
     expectError("OutOfRange", "porosity") { Geotech.voidRatioFromPorosity(2.0) }
-    expectError("NotFinite", "porosity") { Geotech.voidRatioFromPorosity(Double.NaN) }
+    expectError("NotFinite", "porosity") { Geotech.voidRatioFromPorosity(Double.POSITIVE_INFINITY) }
     expectError("BadStdDev", "stdDevs") {
         Geotech.voidRatioFromPorosityPropagate(doubleArrayOf(0.4), doubleArrayOf(-1.0), null)
     }

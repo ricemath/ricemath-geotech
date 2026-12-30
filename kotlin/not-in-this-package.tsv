@@ -1,3 +1,4 @@
+rm_geotech_settings_align	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
 rm_geotech_settings_apply_env_text	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
 rm_geotech_settings_apply_env_var	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
 rm_geotech_settings_apply_yaml	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
@@ -5,8 +6,10 @@ rm_geotech_settings_default	The Java class Settings calls it; Kotlin uses that c
 rm_geotech_settings_fingerprint	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
 rm_geotech_settings_get	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
 rm_geotech_settings_info	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
+rm_geotech_settings_info_count	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
 rm_geotech_settings_set	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
 rm_geotech_settings_set_fraction	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
 rm_geotech_settings_set_named	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
+rm_geotech_settings_size	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
 rm_geotech_settings_validate	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
 rm_geotech_settings_yaml	The Java class Settings calls it; Kotlin uses that class through the alias Settings.
