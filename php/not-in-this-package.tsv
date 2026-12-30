@@ -1,0 +1,45 @@
+rm_geotech_settings_size	the function gives a size and no status
+rm_geotech_settings_align	the function gives a size and no status
+rm_geotech_settings_default	the settings object is not in this package
+rm_geotech_settings_get	the settings object is not in this package
+rm_geotech_settings_set	the settings object is not in this package
+rm_geotech_settings_set_fraction	the settings object is not in this package
+rm_geotech_settings_set_named	the settings object is not in this package
+rm_geotech_settings_apply_yaml	the settings object is not in this package
+rm_geotech_settings_apply_env_text	the settings object is not in this package
+rm_geotech_settings_apply_env_var	the settings object is not in this package
+rm_geotech_settings_yaml	the settings object is not in this package
+rm_geotech_settings_fingerprint	the settings object is not in this package
+rm_geotech_settings_validate	the settings object is not in this package
+rm_geotech_settings_info_count	the function gives a size and no status
+rm_geotech_settings_info	the settings object is not in this package
+rm_geotech_unit_weight_dry_batch	the form has an argument that is not a column of numbers
+rm_geotech_unit_weight_saturated_batch	the form has an argument that is not a column of numbers
+rm_geotech_layered_vertical_stress_with	the form needs a settings object, which is not in this package
+rm_geotech_retaining_wall_stability	the argument forces has the type const rm_geotech_wall_force*, which is not in this package
+rm_geotech_terzaghi_bearing_capacity_with	the form needs a settings object, which is not in this package
+rm_geotech_terzaghi_bearing_capacity_table	the argument settings has the type const void*, which is not in this package
+rm_geotech_fellenius_slices	the argument slices has the type const rm_geotech_slice*, which is not in this package
+rm_geotech_bishop_simplified_slices	the argument slices has the type const rm_geotech_slice*, which is not in this package
+rm_geotech_circle_slices	the argument out has the type rm_geotech_slice*, which is not in this package
+rm_geotech_magnitude_scaling_factor_set	the argument set_key has the type const char*, which is not in this package
+rm_geotech_terzaghi_bearing_capacity_u	the form has no measured inputs
+rm_geotech_terzaghi_bearing_capacity_propagate	the form needs a settings object or has no input count
+rm_geotech_unit_weight_dry_with	the form needs a settings object, which is not in this package
+rm_geotech_unit_weight_moist_with	the form needs a settings object, which is not in this package
+rm_geotech_unit_weight_saturated_with	the form needs a settings object, which is not in this package
+rm_geotech_unit_weight_buoyant_with	the form needs a settings object, which is not in this package
+rm_geotech_unit_weights_with	the form needs a settings object, which is not in this package
+rm_geotech_groundwater_bearing_correction_with	the form needs a settings object, which is not in this package
+rm_geotech_cyclic_stress_ratio_with	the form needs a settings object, which is not in this package
+rm_geotech_hansen_bearing_capacity_u	the form has no measured inputs
+rm_geotech_general_bearing_capacity_u	the form has no measured inputs
+rm_geotech_unit_weight_dry_u	the form has no measured inputs
+rm_geotech_unit_weight_dry_propagate	the form needs a settings object or has no input count
+rm_geotech_unit_weight_moist_u	the form has no measured inputs
+rm_geotech_unit_weight_moist_propagate	the form needs a settings object or has no input count
+rm_geotech_unit_weight_saturated_u	the form has no measured inputs
+rm_geotech_unit_weight_saturated_propagate	the form needs a settings object or has no input count
+rm_geotech_unit_weight_buoyant_u	the form has no measured inputs
+rm_geotech_unit_weight_buoyant_propagate	the form needs a settings object or has no input count
+rm_geotech_cyclic_stress_ratio_with_u	the form has no measured inputs
