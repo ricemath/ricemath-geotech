@@ -1,4 +1,4 @@
-//! The self-test of tools/gate_scope.py (the shorter gate of a review).
+//! The self-test of `tools/gate_scope.py` (the shorter gate of a review).
 
 use std::path::Path;
 use std::process::Command;
@@ -10,17 +10,14 @@ fn gate_scope_self_test_passes() {
         eprintln!("tools/gate_scope.py is not here (crate package): test passes");
         return;
     }
-    let run = match Command::new("python3")
+    let Ok(run) = Command::new("python3")
         .arg("-I")
         .arg(&script)
         .arg("--self-test")
         .output()
-    {
-        Ok(run) => run,
-        Err(_) => {
-            eprintln!("python3 is not here: test passes");
-            return;
-        }
+    else {
+        eprintln!("python3 is not here: test passes");
+        return;
     };
     assert!(
         run.status.success(),
