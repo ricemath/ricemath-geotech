@@ -12,6 +12,8 @@ python3 -I tools/check_no_compiled_files.py
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_python.py --check
 python3 -I tools/third_party_notices.py --check
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
 echo "== python: public types are complete"
 if ! command -v pyright >/dev/null 2>&1; then
   echo "GATE STOP: pyright is not installed; the Python type completeness check cannot run"
@@ -275,6 +277,11 @@ nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech --no-default-
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech --no-default-features --features simd --target thumbv7em-none-eabihf
 nice -n 10 cargo build --offline --locked -j 2 --no-default-features
 RUSTDOCFLAGS="-D warnings" nice -n 10 cargo doc --offline --locked -j 2 --no-deps
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
 echo "== user pages: mark, language line, footer, release notes"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

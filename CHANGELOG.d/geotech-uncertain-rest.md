@@ -1,0 +1,1 @@
+- Forms with a standard deviation for functions with a struct or a list: `terzaghi_bearing_capacity_table_u` (central-difference slopes of `numeric_slope`), `magnitude_scaling_factor_set_u`, `pile_total_capacity_u`, `rankine_coefficients_u`, `coulomb_coefficients_u`; the functions with a written reason are in `docs/number-forms-reasons.tsv`. No plain result changed.
