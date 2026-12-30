@@ -5,12 +5,12 @@ Usage: gen_kotlin.py [--check]   (--check fails when a committed file differs)
 
 import re
 import sys
+from itertools import starmap
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java" / "generated" / "com" / "ricemath" / "geotech"
-JAVA_SRC = ROOT / "java" / "src" / "com" / "ricemath" / "geotech"
 JAVA_PAGE = ROOT / "java" / "README.md"
 KOTLIN = ROOT / "kotlin" / "src" / "main" / "kotlin" / "com" / "ricemath" / "geotech" / "kotlin"
 PAGE = ROOT / "kotlin" / "README.md"
@@ -114,7 +114,7 @@ def kt_param(name: str, kind: str) -> str:
 def kt_function(func: Func, *, joined: bool) -> str:
     """Return the Kotlin wrapper of one function, with its KDoc."""
     params = func.params[1:] if joined else func.params
-    sig = [kt_param(n, k) for n, k in params]
+    sig = list(starmap(kt_param, params))
     names = [n for n, _ in func.params]
     if joined:
         sig.append("settings: Settings = Settings.getDefault()")
@@ -125,9 +125,13 @@ def kt_function(func: Func, *, joined: bool) -> str:
     docs += [f"     * @param {n} {func.docs.get(n, 'an input of the function')}" for n, _ in params]
     if joined:
         docs.append("     * @param settings the settings of the constants of the papers")
-    docs.append("     * @return the result")
-    docs.append("     * @throws GeotechException when an input is invalid")
-    docs.append("     */")
+    docs.extend(
+        (
+            "     * @return the result",
+            "     * @throws GeotechException when an input is invalid",
+            "     */",
+        )
+    )
     head = f"    fun {func.name}({', '.join(sig)}): {kotlin_type(func.ret)} ="
     body = f"        {JAVA_NAME}.Geotech.{func.name}({', '.join(names)})"
     over = ["    @JvmOverloads"] if joined else []
