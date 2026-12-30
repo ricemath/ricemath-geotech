@@ -10,7 +10,12 @@ fn gate_scope_self_test_passes() {
         eprintln!("tools/gate_scope.py is not here (crate package): test passes");
         return;
     }
-    let run = match Command::new("python3").arg("-I").arg(&script).arg("--self-test").output() {
+    let run = match Command::new("python3")
+        .arg("-I")
+        .arg(&script)
+        .arg("--self-test")
+        .output()
+    {
         Ok(run) => run,
         Err(_) => {
             eprintln!("python3 is not here: test passes");
