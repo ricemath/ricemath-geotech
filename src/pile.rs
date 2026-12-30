@@ -139,8 +139,7 @@ forms! {
 
 /// The nominal capacity of a pile: the sum of the resistances of the segments (side) and of the tip.
 ///
-/// The result is exact for the sum; for the standard deviation of a sum of independent segments add the
-/// variances yourself (the derivative of each term is 1), so this function has no `_u` form.
+/// The form with a standard deviation is [`pile_total_capacity_u`] (the derivative of each term is 1).
 ///
 /// Units: N. Range: each value finite and `>= 0`.
 ///
@@ -162,6 +161,43 @@ pub fn pile_total_capacity(side: &[f64], tip: f64) -> Result<f64, Error> {
         Ok(sum)
     } else {
         Err(Error::NotFinite { argument: "result" })
+    }
+}
+
+/// The same as [`pile_total_capacity`] with a standard deviation for each segment and for the tip.
+///
+/// The terms are independent and the derivative of each is 1, so the variances add. The value is the plain
+/// result bit for bit.
+///
+/// # Errors
+/// As the plain call.
+///
+/// ```
+/// use ricemath_geotech::{pile::pile_total_capacity_u, uncertain::Measured};
+/// let side = [Measured::new(100.0, 3.0).unwrap(), Measured::new(50.0, 0.0).unwrap()];
+/// let r = pile_total_capacity_u(&side, Measured::new(25.0, 4.0).unwrap()).unwrap();
+/// assert_eq!((r.value, r.std_dev), (175.0, 5.0));
+/// ```
+pub fn pile_total_capacity_u(
+    side: &[Measured<f64>],
+    tip: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    nonneg(tip.value(), "tip")?;
+    let mut sum = tip.value();
+    let mut std_dev = tip.std_dev();
+    for s in side {
+        nonneg(s.value(), "side")?;
+        sum += s.value();
+        std_dev = libm::hypot(std_dev, s.std_dev());
+    }
+    if sum.is_finite() && std_dev.is_finite() {
+        Ok(Uncertain {
+            value: sum,
+            std_dev,
+            warning: None,
+        })
+    } else {
+        Err(Error::NotFinite { argument: "result" }.into())
     }
 }
 
