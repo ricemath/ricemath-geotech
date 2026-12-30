@@ -6,6 +6,7 @@ rust-version = "1.85"
 description = "Formulas for soil mechanics: bearing capacity, earth pressure, settlement, slopes and piles with uncertainty."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
+repository = "https://github.com/ricemath/ricemath-geotech"
 keywords = ["geotechnical", "soil", "foundation", "settlement", "civil"]
 categories = ["science", "mathematics", "no-std"]
 include = [

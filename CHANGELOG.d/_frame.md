@@ -2,7 +2,7 @@
 
 - Workflow files for platform tests (`release-ci.yml`), Python wheels (`wheels.yml`, publish to PyPI only for a `py-v` tag) and C archives (`c-release.yml`, tag only); `tests/ci_workflows.rs` checks them.
 
-## Unreleased
+## Unreleased (0.1.0)
 <!-- parts -->
 - Kotlin package `com.ricemath.geotech.kotlin` over the Java package: named and default arguments, `tools/gen_kotlin.py`, tests (coverage, replay, errors, page) in `kotlin/gate.sh`, and the page `kotlin/README.md`.
 - PHP package `ricemath/geotech` (not published) over the C library with FFI: `tools/gen_php.py` writes the declarations, the wrapper class, the result classes and the function table; tests in `php/tests/`, gate `php/gate.sh`, and the page `php/README.md` with a checked example.
