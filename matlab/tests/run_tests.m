@@ -7,17 +7,10 @@ if isempty(args)
     error('usage: run_tests.m <folder of the MEX file>');
 end
 addpath(args{1});
+addpath(here);
 addpath(fullfile(root, 'matlab'));
 checks = 0;
 
-function id = error_id(f)
-    id = '';
-    try
-        f();
-    catch err
-        id = err.identifier;
-    end
-end
 
 % --- 1. coverage: every function of the C header is in the package, or the test stops and names it
 header = fileread(fullfile(root, 'capi', 'include', 'ricemath_geotech.h'));
@@ -145,9 +138,6 @@ rowmap = {
     'circle_fellenius', 12, @(a) fld_call(@ricemath.geotech.fellenius_slices, cs(a))
     'circle_bishop', 12, @(a) fld(fld_call(@ricemath.geotech.bishop_simplified_slices, cs(a)), 'factor')
 };
-function r = fld_call(f, s)
-    r = f(s.weight, s.width, s.alpha, s.u, s.c, s.phi);
-end
 for state = {'active', 'passive'}
     for part = {{'top', 'top_pressure'}, {'bottom', 'bottom_pressure'}, {'kept', 'force_kept'}, {'cut', 'force_cut'}, ...
             {'arm_kept', 'arm_kept'}, {'arm_cut', 'arm_cut'}}

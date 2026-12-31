@@ -305,6 +305,19 @@ end Ricemath_Geotech.Wall;"""]
     return "\n".join(sp) + "\n", "\n".join(bd) + "\n"
 
 
+_RULES = ("Raising_Predefined_Exceptions", "Metrics_Cyclomatic_Complexity")
+_REASON = "test helper: a table of names; an unknown name stops the test"
+EXEMPT_ON = [
+    line
+    for rule in _RULES
+    for line in (
+        f'   pragma Annotate (Gnatcheck, Exempt_On, "{rule}",',
+        f'                    "{_REASON}");',
+    )
+]
+EXEMPT_OFF = [f'   pragma Annotate (Gnatcheck, Exempt_Off, "{rule}");' for rule in _RULES]
+
+
 def dispatch():
     """The test helper: call a function of the table by its name."""
     sp = [FIRST, "with Ricemath_Geotech; use Ricemath_Geotech;", "", 
@@ -315,7 +328,7 @@ def dispatch():
           "   function First_Argument (Name : String) return String;",
           "end Wall_Dispatch;"]
     bd = [FIRST, "with Ricemath_Geotech.Wall;", "",
-          "package body Wall_Dispatch is", "   use Ricemath_Geotech.Wall;", "",
+          "package body Wall_Dispatch is", "   use Ricemath_Geotech.Wall;", *EXEMPT_ON, "",
           "   function Plain (Name : String; X : Real_Array) return Result is", "   begin"]
     pr = ["   function Propagated (Name : String; X, Std_Dev : Real_Array) return Uncertain_Result is",
           "   begin"]
@@ -327,7 +340,7 @@ def dispatch():
         pr += [f'      if Name = "{name}" then', f"         return {n}_Propagate (X, Std_Dev);", "      end if;"]
         fa += [f'      if Name = "{name}" then', f'         return "{args[0][0]}";', "      end if;"]
     bd = [FIRST, "with Ricemath_Geotech.Wall;", "",
-          "package body Wall_Dispatch is", "   use Ricemath_Geotech.Wall;", "",
+          "package body Wall_Dispatch is", "   use Ricemath_Geotech.Wall;", *EXEMPT_ON, "",
           "   function Lateral_Value (Name : String; X : Real_Array) return Result is",
           "      Active : constant Boolean := Name (Name'Last - 5 .. Name'Last) = \"active\";",
           "      R : constant Lateral_Force_Result := Rankine_Lateral_Force (X (1), X (2), X (3), X (4), X (5), Active);",
@@ -371,7 +384,7 @@ def dispatch():
         fa += [f'      if Name = "{name}" then', f'         return "{args[0][0]}";', "      end if;"]
     tail = ['      raise Program_Error with "unknown function " & Name;']
     bd += tail + ["   end Plain;", ""] + pr + tail + ["   end Propagated;", ""] + fa + tail
-    bd += ["   end First_Argument;", "", "end Wall_Dispatch;"]
+    bd += ["   end First_Argument;", "", *EXEMPT_OFF, "end Wall_Dispatch;"]
     return "\n".join(sp) + "\n", "\n".join(bd) + "\n"
 
 

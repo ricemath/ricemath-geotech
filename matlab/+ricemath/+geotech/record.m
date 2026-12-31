@@ -98,15 +98,15 @@ function varargout = record(name, defaults, choices, extra, varargin)
             s(i) = sds{i}(1);
         end
         [value, sd, wk, wi, grad] = ricemath_geotech_mex('propagate', name, settings, v, s, corr, ext{:});
-        more = {'gradient', grad};
+        tail_items = {'gradient', grad};
     else
         pairs = [vals; sds];
         [value, sd, wk, wi] = ricemath_geotech_mex('uncertain', name, settings, pairs{:}, ext{:});
-        more = {};
+        tail_items = {};
     end
     varargout{1} = value;
     if nargout > 1
         kinds = {'', 'near_limit', 'outside_calibration'};
-        varargout{2} = struct('std_dev', sd, 'warning', kinds{max(wk(:)) + 1}, 'warning_input', wi, more{:});
+        varargout{2} = struct('std_dev', sd, 'warning', kinds{max(wk(:)) + 1}, 'warning_input', wi, tail_items{:});
     end
 end

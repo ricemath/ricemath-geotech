@@ -282,6 +282,8 @@ package body Ricemath_Geotech.Slope.Slices is
       return Item;
    end Bishop_Simplified_Slices_U;
 
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+                    "one branch for each slice case of the published form");
    procedure Circle_Slices
      (Height, Beta, Xc, Yc, Radius, X_Left, X_Right, Gamma, C, Phi, Ru : Real;
       Slices : in out Slice_Array; Item : out Result)
@@ -343,5 +345,6 @@ package body Ricemath_Geotech.Slope.Slices is
          end;
       end loop;
    end Circle_Slices;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 
 end Ricemath_Geotech.Slope.Slices;

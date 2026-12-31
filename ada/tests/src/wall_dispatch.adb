@@ -3,6 +3,10 @@ with Ricemath_Geotech.Wall;
 
 package body Wall_Dispatch is
    use Ricemath_Geotech.Wall;
+   pragma Annotate (Gnatcheck, Exempt_On, "Raising_Predefined_Exceptions",
+                    "test helper: a table of names; an unknown name stops the test");
+   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+                    "test helper: a table of names; an unknown name stops the test");
 
    function Lateral_Value (Name : String; X : Real_Array) return Result is
       Active : constant Boolean := Name (Name'Last - 5 .. Name'Last) = "active";
@@ -286,4 +290,6 @@ package body Wall_Dispatch is
       raise Program_Error with "unknown function " & Name;
    end First_Argument;
 
+   pragma Annotate (Gnatcheck, Exempt_Off, "Raising_Predefined_Exceptions");
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 end Wall_Dispatch;
