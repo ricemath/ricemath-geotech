@@ -81,7 +81,7 @@ package body Language_Gaps_Tests is
          Assert (Item.Status = Ok and then Bad = 0, "empty batch");
          S.Unit_Weight_Water.Value := -1.0;
          Soil.Unit_Weight_Dry_Batch (S, [1.0], [1.0], Output (7 .. 7), Item, Bad);
-         Assert (Item.Status = Bad_Setting and then Bad = 1, "invalid setting");
+         Assert (Item.Status = Out_Of_Range and then Bad = 1, "invalid setting");
       end;
    end Batches;
 
