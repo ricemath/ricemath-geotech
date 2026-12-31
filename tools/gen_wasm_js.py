@@ -198,8 +198,10 @@ export interface Propagated extends Uncertain { gradient: number[] }
 
 /** The source of the WebAssembly file: bytes, a compiled module or a response. */
 export type WasmSource = BufferSource | WebAssembly.Module | Response | Promise<Response>;
-/** Load the file `ricemath_geotech.wasm` of the package. The package reads no file itself. */
-export function init(source: WasmSource): Promise<void>;
+/** Load the bundled module, or bytes, a compiled module or a response supplied by the caller. */
+export function load(source?: WasmSource): Promise<void>;
+/** Backwards-compatible name for load. */
+export const init: typeof load;
 /** The version of the package. */
 export const version: string;
 

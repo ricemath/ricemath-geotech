@@ -3,13 +3,14 @@
 
 use std::fs;
 
-const FILES: [&str; 6] = [
+const FILES: [&str; 7] = [
     "ci.yml",
     "release-ci.yml",
     "wheels.yml",
     "platform-tests.yml",
     "platform-wheels.yml",
     "c-release.yml",
+    "npm.yml",
 ];
 
 fn read(name: &str) -> String {

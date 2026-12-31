@@ -10,14 +10,21 @@ The same functions are in Python (`python/`) and in Excel (Office.js, `excel/`, 
 
 ## Start
 
-The package reads no file and no environment. Give it the bytes of `ricemath_geotech.wasm` once:
+Install with Node 22 or later:
+
+```sh
+npm install @ricemath/geotech
+```
+
+The archive includes the WebAssembly module; no build step is needed. Call `load()` once.
+In Node it reads the module next to the wrapper; in a browser it fetches that URL.
+Serve the wrapper and its module together when using browser modules.
 
 <!-- example -->
 ```js
-import { readFileSync } from "node:fs";
-import { init, Settings, unitWeightSaturated, terzaghiBearingCapacity, GeotechError, Shape } from "@ricemath/geotech";
+import { load, Settings, unitWeightSaturated, terzaghiBearingCapacity, GeotechError, Shape } from "@ricemath/geotech";
 
-await init(readFileSync(new URL(import.meta.resolve("@ricemath/geotech/geotech.wasm"))));
+await load();
 
 // A plain call: an object with the Rust argument names, or plain arguments.
 console.log(unitWeightSaturated({ specific_gravity: 2.7, void_ratio: 0.6 }));
@@ -58,6 +65,9 @@ Output:
 true OutOfRange specific_gravity
 ```
 
+You can also pass bytes, a compiled `WebAssembly.Module`, or a `Response` to `load(source)`.
+The existing `init(source)` name remains available.
+
 ## Names
 
 - Each function has a camelCase name (`unitWeightSaturated`). The forms `_u`, `_with`, `_propagate` and `_batch` of
@@ -76,6 +86,8 @@ the last plain argument. Order of use: defaults, then the file, then the environ
 sets. In Node, the two lines for the file and the environment are:
 
 ```js
+import { readFileSync } from "node:fs";
+
 settings.applyYaml(readFileSync("geotech.yml", "utf8"));
 settings.applyEnvText(Object.entries(process.env).map(([k, v]) => `${k}=${v}`).join("\n"));
 ```
