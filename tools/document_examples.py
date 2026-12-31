@@ -57,7 +57,7 @@ def check(text: str) -> int:
             "nice", "-n", "10", "cargo", "generate-lockfile", "--offline",
             "--manifest-path", str(temp / "Cargo.toml"),
         ]
-        lock = subprocess.run(  # noqa: S603
+        lock = subprocess.run(
             lock_args, cwd=ROOT, capture_output=True, text=True, check=False
         )
         if lock.returncode != 0:
@@ -69,7 +69,7 @@ def check(text: str) -> int:
                 "nice", "-n", "10", "cargo", "run", "--offline", "--locked",
                 "-j", "2", "--quiet", "--manifest-path", str(temp / "Cargo.toml"),
             ]
-            rust_out = subprocess.run(  # noqa: S603
+            rust_out = subprocess.run(
                 run_args, cwd=ROOT, capture_output=True, text=True, check=False
             )
             if rust_out.returncode != 0:
