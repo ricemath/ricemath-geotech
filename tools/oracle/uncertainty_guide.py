@@ -26,7 +26,12 @@ def render() -> str:
     sd = sum(
         ((g * s) ** 2 for g, s in zip(gradient, (sd1, sd2), strict=True)), Decimal(0)
     ).sqrt()
-    tokens = {"T": f"{total:.1f}", "P": f"{pore:.1f}", "A": f"{sd1:.1f}", "B": f"{sd2:.1f}"}
+    tokens = {
+        "T": f"{total:.1f}",
+        "P": f"{pore:.1f}",
+        "A": f"{sd1:.1f}",
+        "B": f"{sd2:.1f}",
+    }
     snippets = {
         "rust": """use ricemath_geotech::soil::{
     effective_vertical_stress, effective_vertical_stress_u,
@@ -222,7 +227,9 @@ procedure division.
         if kind == "fortran":
             result = f"{value:.0f}. Pa\n{value:.0f}. +/- {sd:.0f}. Pa"
         if kind in {"excel", "xll"}:
-            result = f"{value:.0f}\n{value:.0f}\t{sd:.0f}\t" + ("0\t" if kind == "xll" else "")
+            result = f"{value:.0f}\n{value:.0f}\t{sd:.0f}\t" + (
+                "0\t" if kind == "xll" else ""
+            )
         label = {
             "js": "JavaScript",
             "c": "C",
