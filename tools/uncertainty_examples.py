@@ -323,8 +323,8 @@ def interpreted(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
             "RICEMATH_CAPI_INCLUDE": str(ROOT / "capi/include"),
             "R_LIBS": str(library),
         }
-        execute(["R", "CMD", "INSTALL", "--library=" + str(library), str(package)], renv, work)
         renv.pop("RICEMATH_GEOTECH_LIB", None)
+        execute(["R", "CMD", "INSTALL", "--library=" + str(library), str(package)], renv, work)
         command, final_env = ["Rscript", "-e", body], renv
     elif kind == "matlab":
         execute(["sh", str(ROOT / "matlab/build.sh"), str(work)], env, ROOT)

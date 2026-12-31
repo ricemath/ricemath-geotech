@@ -50,9 +50,11 @@ import (
 func main() {
     plain, err := g.EffectiveVerticalStress(@T@, @P@)
     if err != nil { panic(err) }
-    u, err := g.EffectiveVerticalStressU(
-        g.Measured{Value: @T@, StdDev: @A@},
-        g.Measured{Value: @P@, StdDev: @B@})
+    total, err := g.NewMeasured(@T@, @A@)
+    if err != nil { panic(err) }
+    pore, err := g.NewMeasured(@P@, @B@)
+    if err != nil { panic(err) }
+    u, err := g.EffectiveVerticalStressU(total, pore)
     if err != nil { panic(err) }
     fmt.Printf("%.0f Pa\\n%.0f +/- %.0f Pa\\n", plain, u.Value, u.StdDev)
 }""",
