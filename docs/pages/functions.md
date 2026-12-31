@@ -54,6 +54,7 @@ These links explain words; they are reading aids, not formula sources.
 - [Buoyant unit weight](https://en.wikipedia.org/wiki/Buoyancy) is the weight per volume remaining after water buoyancy is subtracted.
 - [Relative density of sand](https://en.wikipedia.org/wiki/Void_ratio) places its void ratio between its loose and dense limits.
 - [Stress](https://en.wikipedia.org/wiki/Stress_(mechanics)) is force per area inside a material.
+- [Total stress](https://en.wikipedia.org/wiki/Effective_stress) includes both the stress carried by soil grains and pore water pressure.
 - [Effective stress](https://en.wikipedia.org/wiki/Effective_stress) is the part of total stress carried by the soil skeleton.
 - [Pore pressure](https://en.wikipedia.org/wiki/Pore_water_pressure) is the pressure of water between soil grains.
 - [Seepage](https://en.wikipedia.org/wiki/Darcy%27s_law) is water flow through connected spaces in soil.
@@ -63,6 +64,7 @@ These links explain words; they are reading aids, not formula sources.
 - [Darcy velocity](https://en.wikipedia.org/wiki/Darcy%27s_law) is water flow per total cross-sectional area of soil.
 - [Seepage velocity](https://en.wikipedia.org/wiki/Darcy%27s_law) is water flow per area available to water.
 - [Shear strength](https://en.wikipedia.org/wiki/Shear_strength_(soil)) is the resistance of soil to sliding along a surface.
+- [Undrained strength](https://en.wikipedia.org/wiki/Shear_strength_(soil)) is shear resistance when water cannot drain during loading.
 - [Cohesion](https://en.wikipedia.org/wiki/Cohesion_(geology)) is the stress intercept of the soil strength line.
 - [Friction angle](https://en.wikipedia.org/wiki/Shear_strength_(soil)) describes how shear resistance grows with effective normal stress.
 - [Mohr-Coulomb line](https://en.wikipedia.org/wiki/Mohr%E2%80%93Coulomb_theory) relates shear strength to cohesion and effective normal stress.
@@ -82,6 +84,8 @@ These links explain words; they are reading aids, not formula sources.
 - [Active earth pressure](https://en.wikipedia.org/wiki/Lateral_earth_pressure) is the pressure state reached as a wall moves away from the soil.
 - [Passive earth pressure](https://en.wikipedia.org/wiki/Lateral_earth_pressure) is the pressure state reached as a wall pushes into the soil.
 - [At-rest earth pressure](https://en.wikipedia.org/wiki/Lateral_earth_pressure) is the sideways pressure without lateral soil strain.
+- [Gravity wall](https://en.wikipedia.org/wiki/Retaining_wall) uses its weight to resist the sideways soil load.
+- [Seismic load](https://en.wikipedia.org/wiki/Seismic_loading) is a force caused by earthquake shaking.
 - [Backfill](https://en.wikipedia.org/wiki/Retaining_wall) is the soil placed behind a wall.
 - [Tension crack](https://en.wikipedia.org/wiki/Lateral_earth_pressure) is an opening where the pressure model would otherwise require soil tension.
 - [Line of action](https://en.wikipedia.org/wiki/Line_of_action) is the line along which a force acts.
@@ -96,6 +100,9 @@ These links explain words; they are reading aids, not formula sources.
 - [Time factor](https://en.wikipedia.org/wiki/Consolidation_(soil)) combines time, drainage distance and the consolidation coefficient into a dimensionless input.
 - [Degree of consolidation](https://en.wikipedia.org/wiki/Consolidation_(soil)) is the fraction of primary consolidation completed.
 - [Elastic settlement](https://en.wikipedia.org/wiki/Elasticity_(physics)) is movement estimated by treating soil as an elastic material.
+- [Compression index](https://en.wikipedia.org/wiki/Consolidation_(soil)) describes the change in void ratio with logarithmic stress during loading beyond the previous maximum.
+- [Recompression index](https://en.wikipedia.org/wiki/Consolidation_(soil)) describes that change during reloading below the previous maximum stress.
+- [Consolidation coefficient](https://en.wikipedia.org/wiki/Consolidation_(soil)) describes how quickly excess pore water pressure dissipates.
 - [Elastic modulus](https://en.wikipedia.org/wiki/Young%27s_modulus) relates normal stress to elastic strain.
 - [Poisson ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio) relates sideways strain to lengthwise strain under loading.
 - [Influence factor](https://en.wikipedia.org/wiki/Elasticity_(physics)) accounts for load shape and position in a stress or settlement formula.
@@ -105,6 +112,8 @@ These links explain words; they are reading aids, not formula sources.
 - [Method of slices](https://en.wikipedia.org/wiki/Method_of_slices) divides a possible sliding mass into slices for a force balance.
 - [Convergence](https://en.wikipedia.org/wiki/Iterative_method) means that repeated calculation reaches the chosen stopping tolerance.
 - [Pile](https://en.wikipedia.org/wiki/Deep_foundation) is a long foundation member that transfers load into deeper ground.
+- [Axial capacity](https://en.wikipedia.org/wiki/Deep_foundation) is the load a pile can resist along its length.
+- [Adhesion factor](https://en.wikipedia.org/wiki/Deep_foundation) scales undrained soil strength to estimate pile shaft resistance.
 - [Shaft resistance](https://en.wikipedia.org/wiki/Deep_foundation) is the resistance along the side of a pile.
 - [Tip resistance](https://en.wikipedia.org/wiki/Deep_foundation) is the resistance at the bottom of a pile.
 - [Alpha method](https://en.wikipedia.org/wiki/Deep_foundation) estimates pile shaft resistance from undrained soil strength and an adhesion factor.
@@ -114,6 +123,7 @@ These links explain words; they are reading aids, not formula sources.
 - [Magnitude scaling factor](https://en.wikipedia.org/wiki/Soil_liquefaction) adjusts liquefaction resistance for earthquake magnitude.
 - [Uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty) is the spread assigned to a measured value or calculated result.
 - [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation) measures the spread assigned to a value.
+- [Correlation matrix](https://en.wikipedia.org/wiki/Correlation) lists the correlations between pairs of inputs.
 - [Correlation](https://en.wikipedia.org/wiki/Correlation) describes how uncertain inputs vary together.
 - [Gradient](https://en.wikipedia.org/wiki/Gradient) lists how an output changes with each input.
 - [Derivative](https://en.wikipedia.org/wiki/Derivative) is the local rate at which one quantity changes with another.
@@ -130,7 +140,7 @@ These links explain words; they are reading aids, not formula sources.
 ## How the parts fit together
 
 - **Soil inputs:** use [`void_ratio_from_porosity`](#soil) or its inverse to match the available measurements, then compute [`unit_weights`](#soil) and [`effective_vertical_stress`](#soil).
-- **Water flow:** use [`equivalent_permeability`](#soil) for layers, then [`darcy_flow`](#soil) for discharge or [`seepage_velocity`](#soil) for water speed; use [`exit_gradient_safety`](#soil) for an exit check.
+- **Water flow:** use [`equivalent_permeability`](#soil) for layers and select its along-layer or across-layer result, then [`darcy_flow`](#soil) for discharge or [`seepage_velocity`](#soil) for water speed; use [`exit_gradient_safety`](#soil) for an exit check.
 - **Footings:** use [`groundwater_bearing_correction`](#bearing) and [`effective_footing`](#bearing) where needed, choose one bearing method, then call [`gross_factor_of_safety`](#bearing) or [`net_factor_of_safety`](#bearing).
 - **Walls:** choose [`rankine_ka`](#wall) for its geometry or [`coulomb_ka`](#wall) for wall friction and tilt, then find the load and call [`retaining_wall_stability`](#wall); the earthquake case uses [`mononobe_okabe_force`](#wall).
 - **Settlement:** pass a stress increase from [`rectangular_load_stress`](#settlement) or another load shape to [`primary_consolidation_settlement`](#settlement), alongside the initial stress from [`effective_vertical_stress`](#soil); use [`consolidation_time_factor`](#settlement) before [`degree_of_consolidation`](#settlement).

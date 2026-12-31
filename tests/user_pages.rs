@@ -192,13 +192,21 @@ fn function_page_has_accessible_local_drawings() {
     for rest in text.split("![").skip(1) {
         let (alt, rest) = rest.split_once("](").expect("image alternative text");
         let (target, _) = rest.split_once(')').expect("image destination");
-        assert!(!alt.trim().is_empty());
-        assert!(target.starts_with("../images/") && target.ends_with(".svg"));
+        assert_ne!(alt.trim(), "");
+        assert!(
+            target.starts_with("../images/")
+                && std::path::Path::new(target)
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("svg"))
+        );
         let svg = fs::read_to_string(root().join("docs/pages").join(target))
             .expect("linked SVG is readable");
         assert!(svg.len() <= 40 * 1024);
         for required in ["<title", "<desc", "illustration, not to scale"] {
-            assert!(svg.contains(required), "missing {required}");
+            assert!(
+                svg.to_ascii_lowercase().contains(required),
+                "missing {required}"
+            );
         }
         let lower = svg.to_ascii_lowercase();
         for forbidden in [
@@ -220,7 +228,10 @@ fn function_page_has_accessible_local_drawings() {
             if attribute.0 == "font-size" {
                 let size = attribute
                     .1
-                    .trim_matches('"')
+                    .trim_start_matches('"')
+                    .split('"')
+                    .next()
+                    .expect("quoted font size")
                     .parse::<u32>()
                     .expect("font size in px");
                 assert!(size >= 12);
