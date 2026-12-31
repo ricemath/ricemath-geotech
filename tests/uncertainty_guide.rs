@@ -16,17 +16,40 @@ fn first_sections_explain_std_dev_and_preserve_the_plain_call() {
     let text = std::fs::read_to_string(folder.join("numbers-with-an-uncertainty.md"))
         .expect("the checkout must contain the uncertainty guide");
     let sections: Vec<_> = text.split("\n## ").collect();
-    assert!(sections[1].starts_with("Without uncertainty nothing changes\n"));
-    let opening = sections[..2].join("\n## ");
-    for phrase in ["effective_vertical_stress(", "std_dev", "standard deviation", "exact", "unchanged"] {
+    assert!(
+        sections
+            .get(1)
+            .expect("second section exists")
+            .starts_with("Without uncertainty nothing changes\n")
+    );
+    let opening = sections
+        .iter()
+        .take(2)
+        .copied()
+        .collect::<Vec<_>>()
+        .join("\n## ");
+    for phrase in [
+        "effective_vertical_stress(",
+        "std_dev",
+        "standard deviation",
+        "exact",
+        "unchanged",
+    ] {
         assert!(opening.contains(phrase), "opening must explain {phrase}");
     }
     for (file, link) in [
         ("README.md", "docs/guide/numbers-with-an-uncertainty.md"),
-        ("docs/pages/functions.md", "../guide/numbers-with-an-uncertainty.md"),
+        (
+            "docs/pages/functions.md",
+            "../guide/numbers-with-an-uncertainty.md",
+        ),
         ("docs/guide/index.md", "numbers-with-an-uncertainty.md"),
     ] {
-        assert!(std::fs::read_to_string(root().join(file)).expect("guide navigation exists").contains(link));
+        assert!(
+            std::fs::read_to_string(root().join(file))
+                .expect("guide navigation exists")
+                .contains(link)
+        );
     }
 }
 
@@ -41,5 +64,10 @@ fn guide_examples_match_displayed_outputs() {
         .current_dir(root())
         .output()
         .expect("run the repository example checker");
-    assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
