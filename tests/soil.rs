@@ -2,7 +2,6 @@
 //! the numbers of the task, errors, warnings and a Monte Carlo check with a fixed seed.
 
 #![expect(
-    clippy::many_single_char_names,
     clippy::float_cmp,
     clippy::cast_precision_loss,
     clippy::too_many_lines,

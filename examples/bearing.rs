@@ -4,7 +4,6 @@
     reason = "an example prints its result to the terminal"
 )]
 #![expect(
-    clippy::many_single_char_names,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 use ricemath_geotech::bearing::{

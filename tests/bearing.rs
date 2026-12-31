@@ -6,7 +6,6 @@
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
 #![expect(
-    clippy::many_single_char_names,
     clippy::cast_precision_loss,
     clippy::too_many_lines,
     reason = "kept from the earlier code: the lint fires and the result does not change"
