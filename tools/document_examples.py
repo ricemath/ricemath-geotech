@@ -4,7 +4,6 @@ import contextlib
 import io
 import os
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -12,6 +11,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "docs/pages/examples.md"
 BLOCKS = re.compile(r"```(rust|python|output)\n(.*?)```", re.DOTALL)
+
+
+def run_command(args: list[str]) -> tuple[int, str, str]:
+    """Run a fixed tool command and capture its output without a shell."""
+    with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+        actions = [
+            (os.POSIX_SPAWN_DUP2, stdout_file.fileno(), 1),
+            (os.POSIX_SPAWN_DUP2, stderr_file.fileno(), 2),
+        ]
+        pid = os.posix_spawnp(args[0], args, os.environ.copy(), file_actions=actions)
+        _, status = os.waitpid(pid, 0)
+        stdout_file.seek(0)
+        stderr_file.seek(0)
+        stdout = stdout_file.read().decode("utf-8")
+        stderr = stderr_file.read().decode("utf-8")
+    return os.waitstatus_to_exitcode(status), stdout, stderr
 
 
 def examples(text: str) -> list[tuple[str, str, str, str]]:
@@ -57,11 +72,9 @@ def check(text: str) -> int:
             "nice", "-n", "10", "cargo", "generate-lockfile", "--offline",
             "--manifest-path", str(temp / "Cargo.toml"),
         ]
-        lock = subprocess.run(
-            lock_args, cwd=ROOT, capture_output=True, text=True, check=False
-        )
-        if lock.returncode != 0:
-            message = f"cannot lock the worked examples project:\n{lock.stderr}"
+        lock_code, _, lock_stderr = run_command(lock_args)
+        if lock_code != 0:
+            message = f"cannot lock the worked examples project:\n{lock_stderr}"
             raise RuntimeError(message)
         for rust, python, expected, label in examples(text):
             (temp / "src/main.rs").write_text(f"fn main() {{\n{rust}\n}}\n", encoding="utf-8")
@@ -69,18 +82,16 @@ def check(text: str) -> int:
                 "nice", "-n", "10", "cargo", "run", "--offline", "--locked",
                 "-j", "2", "--quiet", "--manifest-path", str(temp / "Cargo.toml"),
             ]
-            rust_out = subprocess.run(
-                run_args, cwd=ROOT, capture_output=True, text=True, check=False
-            )
-            if rust_out.returncode != 0:
-                message = f"Rust example {label} failed:\n{rust_out.stderr}"
+            rust_code, rust_stdout, rust_stderr = run_command(run_args)
+            if rust_code != 0:
+                message = f"Rust example {label} failed:\n{rust_stderr}"
                 raise RuntimeError(message)
             namespace: dict[str, object] = {}
             buffer = io.StringIO()
             with contextlib.redirect_stdout(buffer):
                 exec(compile(python, f"worked example {label}", "exec"), namespace)  # noqa: S102
             actuals = (
-                ("Rust", rust_out.stdout.strip()),
+                ("Rust", rust_stdout.strip()),
                 ("Python", buffer.getvalue().strip()),
             )
             for kind, actual in actuals:
