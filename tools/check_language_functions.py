@@ -172,10 +172,11 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
     if path.exists():
         now &= old
     path.mkdir(parents=True, exist_ok=True)
-    for language in sorted({x for x, _ in old | now}):
+    languages = {x for x, _ in now} | {file.stem for file in path.iterdir()}
+    for language in sorted(languages):
         before = {n for x, n in old if x == language}
         after = {n for x, n in now if x == language}
-        if before == after:
+        if before == after and after:
             continue
         file = path / f"{language}.txt"
         if after:

@@ -65,6 +65,9 @@ with tempfile.TemporaryDirectory() as temporary:
     assert (untouched.read_bytes(), untouched.stat().st_mtime_ns) == before
     module.write_gaps(path, set(), [])
     assert not list(path.iterdir())
+    (path / 'java.txt').write_text(head)
+    module.write_gaps(path, set(), [])
+    assert not list(path.iterdir())
     module.write_gaps(path, original, [])
     assert not list(path.iterdir())
 ",
