@@ -50,8 +50,13 @@ fn rows(file: &str) -> Rows {
         .skip(1)
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            let x = f[1].split(';').map(str::parse).collect::<Result<_, _>>()?;
-            Ok((f[0].to_string(), x))
+            let x = f
+                .get(1)
+                .ok_or("missing arguments")?
+                .split(';')
+                .map(str::parse)
+                .collect::<Result<_, _>>()?;
+            Ok((f.first().ok_or("missing name")?.to_string(), x))
         })
         .collect()
 }
@@ -162,8 +167,7 @@ fn reference_files_replay_with_rust_bits() -> Result<(), Box<dyn core::error::Er
         for (name, inputs) in rows(file)? {
             let pname = format!("{name}_propagate");
             let sds: Vec<f64> = inputs.iter().map(|v| v.abs() * 0.01).collect();
-            let Some(reference) = ricemath_geotech_capi::rust_reference(&pname, &inputs, &sds)
-            else {
+            let Some(reference) = rust_reference(&pname, &inputs, &sds) else {
                 continue;
             };
             let mut out = blank_u();
@@ -391,28 +395,32 @@ fn correlation_row_by_row_changes_the_deviation() -> Result<(), Box<dyn core::er
     let c = [1.0, 0.8, 0.8, 1.0];
     // SAFETY: valid buffers.
     // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-    unsafe {
-        let s0 = rm_geotech_pile_beta_propagate(
+    {
+        let s0 = 
+// SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
+unsafe { rm_geotech_pile_beta_propagate(
             v.as_ptr(),
             sd.as_ptr(),
             core::ptr::null(),
             &raw mut a,
             core::ptr::null_mut(),
             &raw mut d,
-        );
-        let s1 = rm_geotech_pile_beta_propagate(
+        ) };
+        let s1 = 
+// SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
+unsafe { rm_geotech_pile_beta_propagate(
             v.as_ptr(),
             sd.as_ptr(),
             c.as_ptr(),
             &raw mut b,
             core::ptr::null_mut(),
             &raw mut d,
-        );
+        ) };
         assert_eq!((s0, s1), (0, 0));
     }
     let r = pile::pile_beta_propagate(&v, &sd, Some(&[[1.0, 0.8], [0.8, 1.0]]))?;
     same(b.std_dev, r.output.std_dev, "correlated");
-    assert!(a.std_dev != b.std_dev);
+    assert_ne!(a.std_dev.to_bits(), b.std_dev.to_bits());
     Ok(())
 }
 #[test]
@@ -440,7 +448,7 @@ fn exact_input_gives_the_value_of_the_plain_call() -> Result<(), Box<dyn core::e
         pile::pile_tip(0.1, 50e3, 9.0, 10e3, 5.0)?,
         "pile_tip",
     );
-    assert_eq!(out.std_dev, 0.0);
+    assert_eq!(out.std_dev.to_bits(), 0.0_f64.to_bits());
     assert_eq!(out.warning_kind, RM_GEOTECH_WARN_NONE);
     // With settings.
     let settings = Settings::DEFAULT;
@@ -519,7 +527,7 @@ fn cyclic_stress_ratio_forms_match_rust() -> Result<(), Box<dyn core::error::Err
         liquefaction::cyclic_stress_ratio_with(&settings, 0.2, 100e3, 60e3, 0.9)?,
         "csr",
     );
-    assert_eq!(out.std_dev, 0.0);
+    assert_eq!(out.std_dev.to_bits(), 0.0_f64.to_bits());
     let v = [0.65, 0.2, 100e3, 60e3, 0.9];
     let sd = [0.0, 0.02, 1e3, 1e3, 0.05];
     let mut g = [0.0; 5];

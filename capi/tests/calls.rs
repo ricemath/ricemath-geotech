@@ -35,8 +35,17 @@ fn rows(file: &str) -> Rows {
         .skip(usize::from(file == "soil" || file == "wall"))
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            let x = f[1].split(';').map(str::parse).collect::<Result<_, _>>()?;
-            Ok((f[0].to_string(), x, f[2].parse()?))
+            let x = f
+                .get(1)
+                .ok_or("missing arguments")?
+                .split(';')
+                .map(str::parse)
+                .collect::<Result<_, _>>()?;
+            Ok((
+                f.first().ok_or("missing name")?.to_string(),
+                x,
+                f.get(2).ok_or("missing result")?.parse()?,
+            ))
         })
         .collect()
 }
@@ -54,8 +63,8 @@ macro_rules! both {
         let mut out = f64::NAN;
         let mut d = blank();
         // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-        let st = unsafe { $c($($x[$i],)+ &raw mut out, &raw mut d) };
-        let want = $r($($x[$i]),+).unwrap();
+        let st = unsafe { $c($(*$x.get($i).ok_or("missing argument")?,)+ &raw mut out, &raw mut d) };
+        let want = $r($(*$x.get($i).ok_or("missing argument")?),+).unwrap();
         assert_eq!(st, RM_GEOTECH_OK, "{} {:?}", stringify!($c), $x);
         same(out, want, stringify!($c));
         want
@@ -590,7 +599,14 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                 };
                 assert_eq!(st, 0);
                 // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-                let (a, b) = unsafe { (o.assume_init(), o2.assume_init()) };
+                let (a, b) = {
+                    (
+                        // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
+                        unsafe { o.assume_init() },
+                        // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
+                        unsafe { o2.assume_init() },
+                    )
+                };
                 same(a.q_ult, b.q_ult, "table form equals default set");
                 bearing::terzaghi_bearing_capacity(x[0], x[1], x[2], x[3], x[4], shape, local)?
             }
