@@ -34,7 +34,7 @@ test("installed npm archive loads without an argument and keeps explicit sources
     for (const name of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
       assert.equal(readFileSync(join(wrapper, name), "utf8"), readFileSync(join(root, name), "utf8"));
     }
-    const packed = JSON.parse(run("npm", ["pack", "--offline", "--ignore-scripts", "--json", "--pack-destination", work], wrapper));
+    const packed = JSON.parse(run("npm", ["pack", "--cache", join(work, "npm-cache"), "--offline", "--ignore-scripts", "--json", "--pack-destination", work], wrapper));
     assert.equal(packed.length, 1);
     const archive = join(work, packed[0].filename);
     const expected = [...pkg.files, "package.json"].sort();

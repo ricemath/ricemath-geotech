@@ -1,5 +1,5 @@
 // Type check (tsc, strict): the calls give the types of index.d.ts. Not run.
-import { GeotechError, Settings, init, unitWeightSaturated, terzaghiBearingCapacity, mohrCoulombShearStrengthBatch } from "../index.js";
+import { GeotechError, Settings, load, init, unitWeightSaturated, terzaghiBearingCapacity, mohrCoulombShearStrengthBatch } from "../index.js";
 import type { Uncertain } from "../index.js";
 
 const plain: number = unitWeightSaturated({ specific_gravity: 2.7, void_ratio: 0.6 });
@@ -29,5 +29,5 @@ try {
 void [plain, same, u, withSettings, q, batch, fp, m, yaml];
 
 // Both loader names accept the bundled module without a source.
-void g.load();
-void g.init();
+void load();
+void init();

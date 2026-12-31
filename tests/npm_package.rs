@@ -32,7 +32,9 @@ fn npm_manual_workflow_only_dry_runs() {
     assert!(workflow.contains("npm publish --dry-run --access public"));
     let (_, publish) = workflow.split_once("\n  publish:\n").expect("publish job");
     assert!(publish.contains("needs: build"));
-    assert!(publish.contains("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')"));
+    assert!(
+        publish.contains("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')")
+    );
     assert!(publish.contains("environment: npm"));
     assert!(publish.contains("id-token: write"));
     assert!(publish.contains("npm publish --provenance --access public"));
