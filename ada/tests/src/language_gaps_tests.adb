@@ -63,6 +63,13 @@ package body Language_Gaps_Tests is
          end;
       end loop;
       Assert (Natural (Seen.Length) = 7, "all seven batch functions replayed");
+   end Batches;
+
+   procedure Batch_Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Item : Result;
+      Bad : Natural;
+   begin
       declare
          Output : Real_Array (7 .. 9) := [others => -1.0];
          Empty : constant Real_Array (1 .. 0) := [];
@@ -83,7 +90,7 @@ package body Language_Gaps_Tests is
          Soil.Unit_Weight_Dry_Batch (S, [1.0], [1.0], Output (7 .. 7), Item, Bad);
          Assert (Item.Status = Out_Of_Range and then Bad = 1, "invalid setting");
       end;
-   end Batches;
+   end Batch_Errors;
 
    function Decode (Text : String) return String is
       Result : String (1 .. Text'Length);
@@ -233,7 +240,8 @@ package body Language_Gaps_Tests is
    overriding procedure Register_Tests (T : in out Test) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Batches'Access, "batch oracle replay and errors");
+      Register_Routine (T, Batches'Access, "batch oracle replay");
+      Register_Routine (T, Batch_Errors'Access, "batch errors and empty arrays");
       Register_Routine (T, Config_Replay'Access, "settings YAML case replay");
       Register_Routine (T, Settings_API'Access, "settings metadata and operations");
    end Register_Tests;
