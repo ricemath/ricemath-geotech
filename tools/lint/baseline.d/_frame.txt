@@ -30,7 +30,7 @@ tests/pile.rs 1
 tests/settlement.rs 1
 tests/slices.rs 3
 tests/slope.rs 1
-tests/soil.rs 4
+tests/soil.rs 3
 tests/wall.rs 3
 wasm/src/lib.rs 1
 wasm/tests/blocks.rs 1

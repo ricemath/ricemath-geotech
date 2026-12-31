@@ -412,7 +412,7 @@ fn monte_carlo_agrees_with_the_first_order_standard_deviation() {
         a.push(effective_vertical_stress(sigma, u).unwrap());
         // independent inputs
         let k = 1e-5 * (1.0 + 0.02 * rng.normal());
-        let i = 0.5 * (1.0 + 0.02 * rng.normal());
+        let i = f64::midpoint(1.0, 0.02 * rng.normal());
         let area = 2.0 * (1.0 + 0.02 * rng.normal());
         b.push(darcy_flow(k, i, area).unwrap());
         let phi = 0.52 + 0.01 * rng.normal();
