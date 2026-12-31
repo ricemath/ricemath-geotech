@@ -4,19 +4,6 @@
 //! takes the settings block as its first argument. A slice is a pointer and a length. After an error the
 //! outputs are unchanged. `tools/gen_capi.py` reads the macro lines of this file for the header.
 
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::wildcard_imports,
-        reason = "kept to keep the result bits and the C boundary as they are"
-    )
-)]
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::multiple_unsafe_ops_per_block,
-    missing_docs,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
 use super::*;
 use ricemath_geotech::soil;
 
@@ -25,26 +12,41 @@ macro_rules! export_scalar {
     ($name:ident, $doc:literal, $f:path, [$($a:ident),+]) => {
         #[doc = $doc]
         #[unsafe(no_mangle)]
+        /// # Safety
+        /// Non-null input pointers must be aligned and readable for their stated lengths; settings
+        /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
         pub unsafe extern "C" fn $name(
             $($a: f64,)+
             out: *mut f64,
             detail: *mut rm_geotech_detail,
         ) -> i32 {
             // SAFETY: the contract of this export is in the header.
-            unsafe {
-                guard(detail, || {
-                    let o = tri!(out_ptr(out), detail);
+            {
+                {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { guard(detail, || {
+                    let o = tri!({
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { out_ptr(out) }
+}, detail);
                     match $f($($a),+) {
                         Ok(v) => {
-                            o.write(v);
+                            {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { o.write(v) }
+};
                             RM_GEOTECH_OK
                         }
                         Err(e) => {
                             let (s, d) = error_status(&e);
-                            finish(s, d, detail)
+                            {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { finish(s, d, detail) }
+}
                         }
                     }
-                })
+                }) }
+}
             }
         }
     };
@@ -55,6 +57,9 @@ macro_rules! export_scalar_with {
     ($name:ident, $doc:literal, $f:path, [$($a:ident),+]) => {
         #[doc = $doc]
         #[unsafe(no_mangle)]
+        /// # Safety
+        /// Non-null input pointers must be aligned and readable for their stated lengths; settings
+        /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
         pub unsafe extern "C" fn $name(
             settings: *const c_void,
             $($a: f64,)+
@@ -62,21 +67,36 @@ macro_rules! export_scalar_with {
             detail: *mut rm_geotech_detail,
         ) -> i32 {
             // SAFETY: the contract of this export is in the header.
-            unsafe {
-                guard(detail, || {
-                    let s = tri!(settings_ref(settings), detail);
-                    let o = tri!(out_ptr(out), detail);
+            {
+                {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { guard(detail, || {
+                    let s = tri!({
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { settings_ref(settings) }
+}, detail);
+                    let o = tri!({
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { out_ptr(out) }
+}, detail);
                     match $f(s, $($a),+) {
                         Ok(v) => {
-                            o.write(v);
+                            {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { o.write(v) }
+};
                             RM_GEOTECH_OK
                         }
                         Err(e) => {
                             let (st, d) = error_status(&e);
-                            finish(st, d, detail)
+                            {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { finish(st, d, detail) }
+}
                         }
                     }
-                })
+                }) }
+}
             }
         }
     };
@@ -87,26 +107,41 @@ macro_rules! export_record {
     ($name:ident, $doc:literal, $f:path, [$($a:ident),+], $rec:ident) => {
         #[doc = $doc]
         #[unsafe(no_mangle)]
+        /// # Safety
+        /// Non-null input pointers must be aligned and readable for their stated lengths; settings
+        /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
         pub unsafe extern "C" fn $name(
             $($a: f64,)+
             out: *mut $rec,
             detail: *mut rm_geotech_detail,
         ) -> i32 {
             // SAFETY: the contract of this export is in the header.
-            unsafe {
-                guard(detail, || {
-                    let o = tri!(out_ptr(out), detail);
+            {
+                {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { guard(detail, || {
+                    let o = tri!({
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { out_ptr(out) }
+}, detail);
                     match $f($($a),+) {
                         Ok(v) => {
-                            o.write($rec::from(v));
+                            {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { o.write($rec::from(v)) }
+};
                             RM_GEOTECH_OK
                         }
                         Err(e) => {
                             let (s, d) = error_status(&e);
-                            finish(s, d, detail)
+                            {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { finish(s, d, detail) }
+}
                         }
                     }
-                })
+                }) }
+}
             }
         }
     };
@@ -117,6 +152,9 @@ macro_rules! export_record_with {
     ($name:ident, $doc:literal, $f:path, [$($a:ident),+], $rec:ident) => {
         #[doc = $doc]
         #[unsafe(no_mangle)]
+        /// # Safety
+        /// Non-null input pointers must be aligned and readable for their stated lengths; settings
+        /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
         pub unsafe extern "C" fn $name(
             settings: *const c_void,
             $($a: f64,)+
@@ -124,21 +162,36 @@ macro_rules! export_record_with {
             detail: *mut rm_geotech_detail,
         ) -> i32 {
             // SAFETY: the contract of this export is in the header.
-            unsafe {
-                guard(detail, || {
-                    let s = tri!(settings_ref(settings), detail);
-                    let o = tri!(out_ptr(out), detail);
+            {
+                {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { guard(detail, || {
+                    let s = tri!({
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { settings_ref(settings) }
+}, detail);
+                    let o = tri!({
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { out_ptr(out) }
+}, detail);
                     match $f(s, $($a),+) {
                         Ok(v) => {
-                            o.write($rec::from(v));
+                            {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { o.write($rec::from(v)) }
+};
                             RM_GEOTECH_OK
                         }
                         Err(e) => {
                             let (st, d) = error_status(&e);
-                            finish(st, d, detail)
+                            {
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { finish(st, d, detail) }
+}
                         }
                     }
-                })
+                }) }
+}
             }
         }
     };
@@ -417,11 +470,25 @@ unsafe fn slice_pair<'a>(
         return Err(RM_GEOTECH_ERR_MISALIGNED);
     }
     // SAFETY: the caller gives `n` readable doubles at each pointer; they are aligned (checked).
-    unsafe { Ok((slice::from_raw_parts(a, n), slice::from_raw_parts(b, n))) }
+    {
+        Ok((
+            {
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { slice::from_raw_parts(a, n) }
+            },
+            {
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { slice::from_raw_parts(b, n) }
+            },
+        ))
+    }
 }
 
 /// Stresses at depth `z` in `n` layers (`thickness` m, `unit_weight` N/m3), water table at `water_depth` m.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_layered_vertical_stress(
     thickness: *const f64,
     unit_weight: *const f64,
@@ -432,26 +499,52 @@ pub unsafe extern "C" fn rm_geotech_layered_vertical_stress(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let (t, u) = tri!(slice_pair(thickness, unit_weight, n), detail);
-            let o = tri!(out_ptr(out), detail);
-            match soil::layered_vertical_stress(t, u, water_depth, z) {
-                Ok(v) => {
-                    o.write(v.into());
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (s, d) = error_status(&e);
-                    finish(s, d, detail)
-                }
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let (t, u) = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { slice_pair(thickness, unit_weight, n) }
+                        },
+                        detail
+                    );
+                    let o = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(out) }
+                        },
+                        detail
+                    );
+                    match soil::layered_vertical_stress(t, u, water_depth, z) {
+                        Ok(v) => {
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { o.write(v.into()) }
+                            };
+                            RM_GEOTECH_OK
+                        }
+                        Err(e) => {
+                            let (s, d) = error_status(&e);
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { finish(s, d, detail) }
+                            }
+                        }
+                    }
+                })
             }
-        })
+        }
     }
 }
 
 /// The same with the settings of the caller.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_layered_vertical_stress_with(
     settings: *const c_void,
     thickness: *const f64,
@@ -463,27 +556,59 @@ pub unsafe extern "C" fn rm_geotech_layered_vertical_stress_with(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let st = tri!(settings_ref(settings), detail);
-            let (t, u) = tri!(slice_pair(thickness, unit_weight, n), detail);
-            let o = tri!(out_ptr(out), detail);
-            match soil::layered_vertical_stress_with(st, t, u, water_depth, z) {
-                Ok(v) => {
-                    o.write(v.into());
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (s, d) = error_status(&e);
-                    finish(s, d, detail)
-                }
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let st = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_ref(settings) }
+                        },
+                        detail
+                    );
+                    let (t, u) = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { slice_pair(thickness, unit_weight, n) }
+                        },
+                        detail
+                    );
+                    let o = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(out) }
+                        },
+                        detail
+                    );
+                    match soil::layered_vertical_stress_with(st, t, u, water_depth, z) {
+                        Ok(v) => {
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { o.write(v.into()) }
+                            };
+                            RM_GEOTECH_OK
+                        }
+                        Err(e) => {
+                            let (s, d) = error_status(&e);
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { finish(s, d, detail) }
+                            }
+                        }
+                    }
+                })
             }
-        })
+        }
     }
 }
 
 /// Permeability along and across `n` layers (`thickness` m, `k` m/s).
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_equivalent_permeability(
     thickness: *const f64,
     k: *const f64,
@@ -492,24 +617,49 @@ pub unsafe extern "C" fn rm_geotech_equivalent_permeability(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let (t, kk) = tri!(slice_pair(thickness, k, n), detail);
-            let o = tri!(out_ptr(out), detail);
-            match soil::equivalent_permeability(t, kk) {
-                Ok(v) => {
-                    o.write(rm_geotech_equivalent_permeability_result {
-                        along: v.along,
-                        across: v.across,
-                    });
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (s, d) = error_status(&e);
-                    finish(s, d, detail)
-                }
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let (t, kk) = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { slice_pair(thickness, k, n) }
+                        },
+                        detail
+                    );
+                    let o = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(out) }
+                        },
+                        detail
+                    );
+                    match soil::equivalent_permeability(t, kk) {
+                        Ok(v) => {
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe {
+                                    o.write(rm_geotech_equivalent_permeability_result {
+                                        along: v.along,
+                                        across: v.across,
+                                    })
+                                }
+                            };
+                            RM_GEOTECH_OK
+                        }
+                        Err(e) => {
+                            let (s, d) = error_status(&e);
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { finish(s, d, detail) }
+                            }
+                        }
+                    }
+                })
             }
-        })
+        }
     }
 }
 
@@ -678,6 +828,9 @@ export_scalar!(
 
 /// Rankine lateral pressures and forces. `active` is 1 for the active state and 0 for the passive state.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_rankine_lateral_force(
     k: f64,
     gamma: f64,
@@ -689,34 +842,56 @@ pub unsafe extern "C" fn rm_geotech_rankine_lateral_force(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let o = tri!(out_ptr(out), detail);
-            match wall::rankine_lateral_force(k, gamma, h, c, surcharge, active != 0) {
-                Ok(v) => {
-                    o.write(rm_geotech_lateral_force {
-                        top_pressure: v.top_pressure,
-                        bottom_pressure: v.bottom_pressure,
-                        force_kept: v.force_kept,
-                        has_arm_kept: i32::from(v.arm_kept.is_some()),
-                        arm_kept: v.arm_kept.unwrap_or(0.0),
-                        force_cut: v.force_cut,
-                        has_arm_cut: i32::from(v.arm_cut.is_some()),
-                        arm_cut: v.arm_cut.unwrap_or(0.0),
-                    });
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (s, d) = error_status(&e);
-                    finish(s, d, detail)
-                }
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let o = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(out) }
+                        },
+                        detail
+                    );
+                    match wall::rankine_lateral_force(k, gamma, h, c, surcharge, active != 0) {
+                        Ok(v) => {
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe {
+                                    o.write(rm_geotech_lateral_force {
+                                        top_pressure: v.top_pressure,
+                                        bottom_pressure: v.bottom_pressure,
+                                        force_kept: v.force_kept,
+                                        has_arm_kept: i32::from(v.arm_kept.is_some()),
+                                        arm_kept: v.arm_kept.unwrap_or(0.0),
+                                        force_cut: v.force_cut,
+                                        has_arm_cut: i32::from(v.arm_cut.is_some()),
+                                        arm_cut: v.arm_cut.unwrap_or(0.0),
+                                    })
+                                }
+                            };
+                            RM_GEOTECH_OK
+                        }
+                        Err(e) => {
+                            let (s, d) = error_status(&e);
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { finish(s, d, detail) }
+                            }
+                        }
+                    }
+                })
             }
-        })
+        }
     }
 }
 
 /// Stability of a retaining wall from `n` forces, the base width `b` (m), the base friction, the adhesion and the passive force.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_retaining_wall_stability(
     forces: *const rm_geotech_wall_force,
     n: usize,
@@ -728,48 +903,76 @@ pub unsafe extern "C" fn rm_geotech_retaining_wall_stability(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            if forces.is_null() {
-                return fail(RM_GEOTECH_ERR_NULL_POINTER, detail);
-            }
-            if (forces as usize) % align_of::<rm_geotech_wall_force>() != 0 {
-                return fail(RM_GEOTECH_ERR_MISALIGNED, detail);
-            }
-            let o = tri!(out_ptr(out), detail);
-            // SAFETY: the caller gives `n` readable force records at `forces`; they are aligned (checked).
-            let raw = slice::from_raw_parts(forces, n);
-            // The record has the field order of the Rust struct; build the Rust values one by one.
-            let fs: Vec<wall::WallForce> = raw
-                .iter()
-                .map(|f| wall::WallForce {
-                    vertical: f.vertical,
-                    horizontal: f.horizontal,
-                    arm_x: f.arm_x,
-                    arm_y: f.arm_y,
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    if forces.is_null() {
+                        return {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) }
+                        };
+                    }
+                    if (forces as usize) % align_of::<rm_geotech_wall_force>() != 0 {
+                        return {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) }
+                        };
+                    }
+                    let o = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(out) }
+                        },
+                        detail
+                    );
+                    // SAFETY: the caller gives `n` readable force records at `forces`; they are aligned (checked).
+                    let raw = {
+                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                        unsafe { slice::from_raw_parts(forces, n) }
+                    };
+                    // The record has the field order of the Rust struct; build the Rust values one by one.
+                    let fs: Vec<wall::WallForce> = raw
+                        .iter()
+                        .map(|f| wall::WallForce {
+                            vertical: f.vertical,
+                            horizontal: f.horizontal,
+                            arm_x: f.arm_x,
+                            arm_y: f.arm_y,
+                        })
+                        .collect();
+                    match wall::retaining_wall_stability(&fs, b, base_friction, adhesion, passive) {
+                        Ok(v) => {
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe {
+                                    o.write(rm_geotech_wall_stability {
+                                        vertical: v.vertical,
+                                        horizontal: v.horizontal,
+                                        resisting_moment: v.resisting_moment,
+                                        overturning_moment: v.overturning_moment,
+                                        overturning: v.overturning,
+                                        sliding: v.sliding,
+                                        eccentricity: v.eccentricity,
+                                        q_max: v.q_max,
+                                        q_min: v.q_min,
+                                    })
+                                }
+                            };
+                            RM_GEOTECH_OK
+                        }
+                        Err(e) => {
+                            let (s, d) = error_status(&e);
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { finish(s, d, detail) }
+                            }
+                        }
+                    }
                 })
-                .collect();
-            match wall::retaining_wall_stability(&fs, b, base_friction, adhesion, passive) {
-                Ok(v) => {
-                    o.write(rm_geotech_wall_stability {
-                        vertical: v.vertical,
-                        horizontal: v.horizontal,
-                        resisting_moment: v.resisting_moment,
-                        overturning_moment: v.overturning_moment,
-                        overturning: v.overturning,
-                        sliding: v.sliding,
-                        eccentricity: v.eccentricity,
-                        q_max: v.q_max,
-                        q_min: v.q_min,
-                    });
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (s, d) = error_status(&e);
-                    finish(s, d, detail)
-                }
             }
-        })
+        }
     }
 }
 
@@ -923,6 +1126,9 @@ export_scalar!(
 
 /// Terzaghi bearing capacity. `shape` is `RM_GEOTECH_SHAPE_*`; `local_shear` is 0 or 1.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity(
     c: f64,
     q: f64,
@@ -935,28 +1141,59 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let o = tri!(out_ptr(out), detail);
-            let Some(sh) = shape_of(shape) else {
-                return bad_enum("shape", detail);
-            };
-            match bearing::terzaghi_bearing_capacity(c, q, gamma, b, phi, sh, local_shear != 0) {
-                Ok(v) => {
-                    o.write(v.into());
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (s, d) = error_status(&e);
-                    finish(s, d, detail)
-                }
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let o = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(out) }
+                        },
+                        detail
+                    );
+                    let Some(sh) = shape_of(shape) else {
+                        return {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { bad_enum("shape", detail) }
+                        };
+                    };
+                    match bearing::terzaghi_bearing_capacity(
+                        c,
+                        q,
+                        gamma,
+                        b,
+                        phi,
+                        sh,
+                        local_shear != 0,
+                    ) {
+                        Ok(v) => {
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { o.write(v.into()) }
+                            };
+                            RM_GEOTECH_OK
+                        }
+                        Err(e) => {
+                            let (s, d) = error_status(&e);
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { finish(s, d, detail) }
+                            }
+                        }
+                    }
+                })
             }
-        })
+        }
     }
 }
 
 /// Terzaghi bearing capacity with the settings (`local_shear_fraction`).
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_with(
     settings: *const c_void,
     c: f64,
@@ -970,39 +1207,68 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_with(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let st = tri!(settings_ref(settings), detail);
-            let o = tri!(out_ptr(out), detail);
-            let Some(sh) = shape_of(shape) else {
-                return bad_enum("shape", detail);
-            };
-            match bearing::terzaghi_bearing_capacity_with(
-                st,
-                c,
-                q,
-                gamma,
-                b,
-                phi,
-                sh,
-                local_shear != 0,
-            ) {
-                Ok(v) => {
-                    o.write(v.into());
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (s, d) = error_status(&e);
-                    finish(s, d, detail)
-                }
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let st = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_ref(settings) }
+                        },
+                        detail
+                    );
+                    let o = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(out) }
+                        },
+                        detail
+                    );
+                    let Some(sh) = shape_of(shape) else {
+                        return {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { bad_enum("shape", detail) }
+                        };
+                    };
+                    match bearing::terzaghi_bearing_capacity_with(
+                        st,
+                        c,
+                        q,
+                        gamma,
+                        b,
+                        phi,
+                        sh,
+                        local_shear != 0,
+                    ) {
+                        Ok(v) => {
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { o.write(v.into()) }
+                            };
+                            RM_GEOTECH_OK
+                        }
+                        Err(e) => {
+                            let (s, d) = error_status(&e);
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { finish(s, d, detail) }
+                            }
+                        }
+                    }
+                })
             }
-        })
+        }
     }
 }
 
 /// Terzaghi bearing capacity with the settings and a calibration set of Table 5-2 given by its key (a text).
 /// An unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_table(
     settings: *const c_void,
     set_key: *const c_char,
@@ -1018,45 +1284,77 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_table(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let st = tri!(settings_ref(settings), detail);
-            let key = tri!(text(set_key, set_key_len), detail);
-            let o = tri!(out_ptr(out), detail);
-            let Some(sh) = shape_of(shape) else {
-                return bad_enum("shape", detail);
-            };
-            let Some(table) = UfcTable52::by_key(key) else {
-                return cfg_status(
-                    &ConfigError {
-                        kind: ConfigErrorKind::UnknownSet,
-                        line: 0,
-                        start: 0,
-                        end: set_key_len as u32,
-                    },
-                    detail,
-                );
-            };
-            match bearing::terzaghi_bearing_capacity_table(
-                st,
-                &table,
-                c,
-                q,
-                gamma,
-                b,
-                phi,
-                sh,
-                local_shear != 0,
-            ) {
-                Ok(v) => {
-                    o.write(v.into());
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (s, d) = error_status(&e);
-                    finish(s, d, detail)
-                }
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let st = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_ref(settings) }
+                        },
+                        detail
+                    );
+                    let key = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { text(set_key, set_key_len) }
+                        },
+                        detail
+                    );
+                    let o = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(out) }
+                        },
+                        detail
+                    );
+                    let Some(sh) = shape_of(shape) else {
+                        return {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { bad_enum("shape", detail) }
+                        };
+                    };
+                    let Some(table) = UfcTable52::by_key(key) else {
+                        return cfg_status(
+                            &ConfigError {
+                                kind: ConfigErrorKind::UnknownSet,
+                                line: 0,
+                                start: 0,
+                                end: set_key_len as u32,
+                            },
+                            detail,
+                        );
+                    };
+                    match bearing::terzaghi_bearing_capacity_table(
+                        st,
+                        &table,
+                        c,
+                        q,
+                        gamma,
+                        b,
+                        phi,
+                        sh,
+                        local_shear != 0,
+                    ) {
+                        Ok(v) => {
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { o.write(v.into()) }
+                            };
+                            RM_GEOTECH_OK
+                        }
+                        Err(e) => {
+                            let (s, d) = error_status(&e);
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { finish(s, d, detail) }
+                            }
+                        }
+                    }
+                })
             }
-        })
+        }
     }
 }

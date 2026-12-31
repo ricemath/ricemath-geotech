@@ -4,26 +4,6 @@
 //! boundary and each use has a `// SAFETY:` comment. No allocation, no thread-local state and no panic
 //! through the boundary. After an error the outputs are unchanged.
 //! `tools/gen_capi.py` writes `capi/include/ricemath_geotech.h` from this file.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    missing_docs,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::missing_safety_doc,
-    reason = "Each exported C function takes raw pointers, and its pointer rules are in the safety text of the crate documentation."
-)]
 
 use core::ffi::{c_char, c_void};
 use core::fmt::Write;
@@ -327,27 +307,44 @@ pub extern "C" fn rm_geotech_settings_align() -> usize {
 
 /// Write the default settings into the block of the caller.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_default(
     settings: *mut c_void,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            if settings.is_null() {
-                return fail(RM_GEOTECH_ERR_NULL_POINTER, detail);
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    if settings.is_null() {
+                        return {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) }
+                        };
+                    }
+                    if (settings as usize) % align_of::<Settings>() != 0 {
+                        return {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) }
+                        };
+                    }
+                    settings.cast::<Settings>().write(Settings::DEFAULT);
+                    RM_GEOTECH_OK
+                })
             }
-            if (settings as usize) % align_of::<Settings>() != 0 {
-                return fail(RM_GEOTECH_ERR_MISALIGNED, detail);
-            }
-            settings.cast::<Settings>().write(Settings::DEFAULT);
-            RM_GEOTECH_OK
-        })
+        }
     }
 }
 
 /// Read a number by key (`name_sd` gives the standard deviation as the value).
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_get(
     settings: *const c_void,
     key: *const c_char,
@@ -356,35 +353,66 @@ pub unsafe extern "C" fn rm_geotech_settings_get(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_ref(settings), detail);
-            let k = tri!(text(key, key_len), detail);
-            let o = tri!(out_ptr(out), detail);
-            match s.get(k) {
-                Some(m) => {
-                    o.write(rm_geotech_measured {
-                        value: m.value(),
-                        std_dev: m.std_dev(),
-                    });
-                    RM_GEOTECH_OK
-                }
-                None => cfg_status(
-                    &ConfigError {
-                        kind: ConfigErrorKind::UnknownKey,
-                        line: 0,
-                        start: 0,
-                        end: key_len as u32,
-                    },
-                    detail,
-                ),
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let s = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_ref(settings) }
+                        },
+                        detail
+                    );
+                    let k = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { text(key, key_len) }
+                        },
+                        detail
+                    );
+                    let o = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(out) }
+                        },
+                        detail
+                    );
+                    match s.get(k) {
+                        Some(m) => {
+                            {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe {
+                                    o.write(rm_geotech_measured {
+                                        value: m.value(),
+                                        std_dev: m.std_dev(),
+                                    })
+                                }
+                            };
+                            RM_GEOTECH_OK
+                        }
+                        None => cfg_status(
+                            &ConfigError {
+                                kind: ConfigErrorKind::UnknownKey,
+                                line: 0,
+                                start: 0,
+                                end: key_len as u32,
+                            },
+                            detail,
+                        ),
+                    }
+                })
             }
-        })
+        }
     }
 }
 
 /// Set a number (value and standard deviation) by key.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_set(
     settings: *mut c_void,
     key: *const c_char,
@@ -394,31 +422,51 @@ pub unsafe extern "C" fn rm_geotech_settings_set(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_mut(settings), detail);
-            let k = tri!(text(key, key_len), detail);
-            let Ok(m) = Measured::new(value, std_dev) else {
-                return cfg_status(
-                    &ConfigError {
-                        kind: ConfigErrorKind::NegativeStdDev,
-                        line: 0,
-                        start: 0,
-                        end: 0,
-                    },
-                    detail,
-                );
-            };
-            match s.set(k, m) {
-                Ok(()) => RM_GEOTECH_OK,
-                Err(e) => cfg_status(&e, detail),
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let s = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_mut(settings) }
+                        },
+                        detail
+                    );
+                    let k = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { text(key, key_len) }
+                        },
+                        detail
+                    );
+                    let Ok(m) = Measured::new(value, std_dev) else {
+                        return cfg_status(
+                            &ConfigError {
+                                kind: ConfigErrorKind::NegativeStdDev,
+                                line: 0,
+                                start: 0,
+                                end: 0,
+                            },
+                            detail,
+                        );
+                    };
+                    match s.set(k, m) {
+                        Ok(()) => RM_GEOTECH_OK,
+                        Err(e) => cfg_status(&e, detail),
+                    }
+                })
             }
-        })
+        }
     }
 }
 
 /// Set an exact number by key from the fraction `num / den`.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_set_fraction(
     settings: *mut c_void,
     key: *const c_char,
@@ -428,20 +476,40 @@ pub unsafe extern "C" fn rm_geotech_settings_set_fraction(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_mut(settings), detail);
-            let k = tri!(text(key, key_len), detail);
-            match s.set_fraction(k, num, den) {
-                Ok(()) => RM_GEOTECH_OK,
-                Err(e) => cfg_status(&e, detail),
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let s = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_mut(settings) }
+                        },
+                        detail
+                    );
+                    let k = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { text(key, key_len) }
+                        },
+                        detail
+                    );
+                    match s.set_fraction(k, num, den) {
+                        Ok(()) => RM_GEOTECH_OK,
+                        Err(e) => cfg_status(&e, detail),
+                    }
+                })
             }
-        })
+        }
     }
 }
 
 /// Set a field from a named set (for example `constants` from `codata2022`).
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_set_named(
     settings: *mut c_void,
     key: *const c_char,
@@ -451,21 +519,47 @@ pub unsafe extern "C" fn rm_geotech_settings_set_named(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_mut(settings), detail);
-            let k = tri!(text(key, key_len), detail);
-            let n = tri!(text(set_key, set_key_len), detail);
-            match s.set_named(k, n) {
-                Ok(()) => RM_GEOTECH_OK,
-                Err(e) => cfg_status(&e, detail),
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let s = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_mut(settings) }
+                        },
+                        detail
+                    );
+                    let k = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { text(key, key_len) }
+                        },
+                        detail
+                    );
+                    let n = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { text(set_key, set_key_len) }
+                        },
+                        detail
+                    );
+                    match s.set_named(k, n) {
+                        Ok(()) => RM_GEOTECH_OK,
+                        Err(e) => cfg_status(&e, detail),
+                    }
+                })
             }
-        })
+        }
     }
 }
 
 /// Apply the section `geotech` of the text of a `.yml` file. `applied` (may be null) gets the line count.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_apply_yaml(
     settings: *mut c_void,
     text_in: *const c_char,
@@ -474,25 +568,48 @@ pub unsafe extern "C" fn rm_geotech_settings_apply_yaml(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_mut(settings), detail);
-            let t = tri!(text(text_in, text_len), detail);
-            match s.apply_yaml(t) {
-                Ok(n) => {
-                    if !applied.is_null() {
-                        applied.write(n);
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let s = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_mut(settings) }
+                        },
+                        detail
+                    );
+                    let t = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { text(text_in, text_len) }
+                        },
+                        detail
+                    );
+                    match s.apply_yaml(t) {
+                        Ok(n) => {
+                            if !applied.is_null() {
+                                {
+                                    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                    unsafe { applied.write(n) }
+                                };
+                            }
+                            RM_GEOTECH_OK
+                        }
+                        Err(e) => cfg_status(&e, detail),
                     }
-                    RM_GEOTECH_OK
-                }
-                Err(e) => cfg_status(&e, detail),
+                })
             }
-        })
+        }
     }
 }
 
 /// Apply the lines `RICEMATH_GEOTECH_*` of the text of a `.env` file. `applied` (may be null) gets the count.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_apply_env_text(
     settings: *mut c_void,
     text_in: *const c_char,
@@ -501,25 +618,48 @@ pub unsafe extern "C" fn rm_geotech_settings_apply_env_text(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_mut(settings), detail);
-            let t = tri!(text(text_in, text_len), detail);
-            match s.apply_env_text(t) {
-                Ok(n) => {
-                    if !applied.is_null() {
-                        applied.write(n);
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let s = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_mut(settings) }
+                        },
+                        detail
+                    );
+                    let t = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { text(text_in, text_len) }
+                        },
+                        detail
+                    );
+                    match s.apply_env_text(t) {
+                        Ok(n) => {
+                            if !applied.is_null() {
+                                {
+                                    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                    unsafe { applied.write(n) }
+                                };
+                            }
+                            RM_GEOTECH_OK
+                        }
+                        Err(e) => cfg_status(&e, detail),
                     }
-                    RM_GEOTECH_OK
-                }
-                Err(e) => cfg_status(&e, detail),
+                })
             }
-        })
+        }
     }
 }
 
 /// Apply one environment variable. `used` (may be null) gets 1, or 0 when the name is not for this library.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_apply_env_var(
     settings: *mut c_void,
     name: *const c_char,
@@ -530,21 +670,47 @@ pub unsafe extern "C" fn rm_geotech_settings_apply_env_var(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_mut(settings), detail);
-            let n = tri!(text(name, name_len), detail);
-            let v = tri!(text(value, value_len), detail);
-            match s.apply_env_var(n, v) {
-                Ok(u) => {
-                    if !used.is_null() {
-                        used.write(i32::from(u));
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let s = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_mut(settings) }
+                        },
+                        detail
+                    );
+                    let n = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { text(name, name_len) }
+                        },
+                        detail
+                    );
+                    let v = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { text(value, value_len) }
+                        },
+                        detail
+                    );
+                    match s.apply_env_var(n, v) {
+                        Ok(u) => {
+                            if !used.is_null() {
+                                {
+                                    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                    unsafe { used.write(i32::from(u)) }
+                                };
+                            }
+                            RM_GEOTECH_OK
+                        }
+                        Err(e) => cfg_status(&e, detail),
                     }
-                    RM_GEOTECH_OK
-                }
-                Err(e) => cfg_status(&e, detail),
+                })
             }
-        })
+        }
     }
 }
 
@@ -574,12 +740,21 @@ unsafe fn give_text(
 ) -> i32 {
     let total = s.len() + 1;
     // SAFETY: `needed` is checked by the caller; `buf` has `cap` writable bytes when it is not null.
-    unsafe {
-        needed.write(total);
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { needed.write(total) }
+        };
         if buf.is_null() || cap < total {
-            return fail(RM_GEOTECH_ERR_BUFFER_TOO_SMALL, detail);
+            return {
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { fail(RM_GEOTECH_ERR_BUFFER_TOO_SMALL, detail) }
+            };
         }
-        let dst = slice::from_raw_parts_mut(buf.cast::<u8>(), total);
+        let dst = {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { slice::from_raw_parts_mut(buf.cast::<u8>(), total) }
+        };
         dst[..s.len()].copy_from_slice(s.as_bytes());
         dst[s.len()] = 0;
     }
@@ -589,6 +764,9 @@ unsafe fn give_text(
 /// Write the settings as config text into a buffer. `needed` gets the size with the final zero byte.
 /// When the buffer is null or too small the status is the buffer error and the buffer is unchanged.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_yaml(
     settings: *const c_void,
     buf: *mut c_char,
@@ -597,67 +775,133 @@ pub unsafe extern "C" fn rm_geotech_settings_yaml(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_ref(settings), detail);
-            let n = tri!(out_ptr(needed), detail);
-            let mut counter = SliceWriter {
-                buf: &mut [],
-                pos: 0,
-            };
-            if write!(counter, "{}", s.yaml()).is_err() {
-                return fail(RM_GEOTECH_ERR_INTERNAL, detail);
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let s = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_ref(settings) }
+                        },
+                        detail
+                    );
+                    let n = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(needed) }
+                        },
+                        detail
+                    );
+                    let mut counter = SliceWriter {
+                        buf: &mut [],
+                        pos: 0,
+                    };
+                    if write!(counter, "{}", s.yaml()).is_err() {
+                        return {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { fail(RM_GEOTECH_ERR_INTERNAL, detail) }
+                        };
+                    }
+                    let total = counter.pos + 1;
+                    {
+                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                        unsafe { n.write(total) }
+                    };
+                    if buf.is_null() || cap < total {
+                        return {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { fail(RM_GEOTECH_ERR_BUFFER_TOO_SMALL, detail) }
+                        };
+                    }
+                    let dst = {
+                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                        unsafe { slice::from_raw_parts_mut(buf.cast::<u8>(), total) }
+                    };
+                    let mut w = SliceWriter {
+                        buf: &mut dst[..total - 1],
+                        pos: 0,
+                    };
+                    let _ = write!(w, "{}", s.yaml());
+                    dst[total - 1] = 0;
+                    RM_GEOTECH_OK
+                })
             }
-            let total = counter.pos + 1;
-            n.write(total);
-            if buf.is_null() || cap < total {
-                return fail(RM_GEOTECH_ERR_BUFFER_TOO_SMALL, detail);
-            }
-            let dst = slice::from_raw_parts_mut(buf.cast::<u8>(), total);
-            let mut w = SliceWriter {
-                buf: &mut dst[..total - 1],
-                pos: 0,
-            };
-            let _ = write!(w, "{}", s.yaml());
-            dst[total - 1] = 0;
-            RM_GEOTECH_OK
-        })
+        }
     }
 }
 
 /// The fingerprint (FNV-1a, 64 bit) of the config text of the settings.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_fingerprint(
     settings: *const c_void,
     out: *mut u64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_ref(settings), detail);
-            let o = tri!(out_ptr(out), detail);
-            o.write(s.fingerprint());
-            RM_GEOTECH_OK
-        })
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let s = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_ref(settings) }
+                        },
+                        detail
+                    );
+                    let o = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(out) }
+                        },
+                        detail
+                    );
+                    {
+                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                        unsafe { o.write(s.fingerprint()) }
+                    };
+                    RM_GEOTECH_OK
+                })
+            }
+        }
     }
 }
 
 /// Check that all settings are in their ranges.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_validate(
     settings: *const c_void,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_ref(settings), detail);
-            match s.validate() {
-                Ok(()) => RM_GEOTECH_OK,
-                Err(e) => cfg_status(&e, detail),
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let s = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { settings_ref(settings) }
+                        },
+                        detail
+                    );
+                    match s.validate() {
+                        Ok(()) => RM_GEOTECH_OK,
+                        Err(e) => cfg_status(&e, detail),
+                    }
+                })
             }
-        })
+        }
     }
 }
 
@@ -670,6 +914,9 @@ pub extern "C" fn rm_geotech_settings_info_count() -> usize {
 /// One text of the entry `index` of the settings description (`RM_GEOTECH_INFO_*`), with a final zero byte.
 /// `needed` gets the size; `exact` (may be null) gets 1 when the default has no standard deviation.
 #[unsafe(no_mangle)]
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 pub unsafe extern "C" fn rm_geotech_settings_info(
     index: usize,
     field: i32,
@@ -680,25 +927,50 @@ pub unsafe extern "C" fn rm_geotech_settings_info(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let n = tri!(out_ptr(needed), detail);
-            let Some(i) = Settings::info().get(index) else {
-                return fail(RM_GEOTECH_ERR_BAD_INDEX, detail);
-            };
-            let s = match field {
-                RM_GEOTECH_INFO_KEY => i.key,
-                RM_GEOTECH_INFO_UNIT => i.unit,
-                RM_GEOTECH_INFO_CITATION => i.citation,
-                RM_GEOTECH_INFO_LOCATOR => i.locator,
-                RM_GEOTECH_INFO_TEXT => i.text,
-                _ => return fail(RM_GEOTECH_ERR_BAD_INDEX, detail),
-            };
-            if !exact.is_null() {
-                exact.write(i32::from(i.exact));
+    {
+        {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe {
+                guard(detail, || {
+                    let n = tri!(
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { out_ptr(needed) }
+                        },
+                        detail
+                    );
+                    let Some(i) = Settings::info().get(index) else {
+                        return {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { fail(RM_GEOTECH_ERR_BAD_INDEX, detail) }
+                        };
+                    };
+                    let s = match field {
+                        RM_GEOTECH_INFO_KEY => i.key,
+                        RM_GEOTECH_INFO_UNIT => i.unit,
+                        RM_GEOTECH_INFO_CITATION => i.citation,
+                        RM_GEOTECH_INFO_LOCATOR => i.locator,
+                        RM_GEOTECH_INFO_TEXT => i.text,
+                        _ => {
+                            return {
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe { fail(RM_GEOTECH_ERR_BAD_INDEX, detail) }
+                            };
+                        }
+                    };
+                    if !exact.is_null() {
+                        {
+                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                            unsafe { exact.write(i32::from(i.exact)) }
+                        };
+                    }
+                    {
+                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                        unsafe { give_text(s, buf, cap, n, detail) }
+                    }
+                })
             }
-            give_text(s, buf, cap, n, detail)
-        })
+        }
     }
 }
 
