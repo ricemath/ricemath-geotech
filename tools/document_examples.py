@@ -35,7 +35,7 @@ def guide_pages(folder: Path) -> list[Path]:
         for section in ("# ", "## Inputs", "## Errors", "## Pitfalls", "## Related"):
             if section not in body:
                 sys.exit(f"{page.name}: missing {section}")
-    for page in [index, *pages]:
+    for page in (index, *pages):
         for link in LINKS.findall(page.read_text(encoding="utf-8")):
             if "://" not in link and not (page.parent / link).is_file():
                 sys.exit(f"{page.name}: broken link {link}")
