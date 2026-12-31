@@ -102,7 +102,7 @@ def check_pages(pages: list[Path], *, rust_only: bool) -> int:
                     source.write_text(body, encoding="utf-8")
                     binary = cwd / "example"
                     run([compiler, "--edition=2024", str(source), "--extern",
-                         f"ricemath_geotech={library}", *search, "-o", str(binary)], env, cwd)
+                         f"ricemath_geotech={library}", *search, "-o", str(binary)], env, ROOT)
                     actual = run([str(binary)], env, cwd)
                 elif rust_only:
                     continue

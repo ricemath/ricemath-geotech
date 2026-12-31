@@ -7,3 +7,5 @@ Initial acceptance tests fail: guide runner and pages do not exist yet. Implemen
 Generated all six examples from existing oracle tables; runner and gate part added. Running focused Rust checks.
 Checking generated blocks, local links and lint; next fix any focused-test failures before broader checks.
 Fixed isolated test links and support for separate Cargo dependency folders. Running all twelve guide programs next.
+Rust examples pass; direct page execution exposed toolchain selection outside the checkout. Compiler now runs from the repository; examples retain isolated working folders.
+Clippy passed for the workspace. Checking Python examples, page conventions, part joins and repository hygiene.
