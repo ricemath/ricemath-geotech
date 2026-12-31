@@ -3,11 +3,9 @@
 
 #![expect(
     clippy::cognitive_complexity,
-    clippy::std_instead_of_core,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
 #![expect(
-    clippy::unreadable_literal,
     clippy::many_single_char_names,
     clippy::cast_precision_loss,
     clippy::too_many_lines,
@@ -21,7 +19,7 @@ use ricemath_geotech::uncertain::{Measured, UncertainError, WarningKind};
 use std::fs;
 
 const S: Settings = Settings::DEFAULT;
-const DEG30: f64 = 30.0 * std::f64::consts::PI / 180.0;
+const DEG30: f64 = 30.0 * core::f64::consts::PI / 180.0;
 
 fn rel_ok(got: f64, want: f64, tol: f64) -> bool {
     (got - want).abs() <= tol * want.abs().max(1e-300) || (got == 0.0 && want == 0.0)
@@ -243,7 +241,7 @@ fn numbers_of_the_task_at_30_degrees() {
 
 #[test]
 fn nc_limit_for_small_phi_is_pi_plus_2() {
-    let want = std::f64::consts::PI + 2.0;
+    let want = core::f64::consts::PI + 2.0;
     for phi in [0.0, 1e-12, 1e-8, 1e-5, 1e-3] {
         let m = meyerhof_bearing_capacity(1.0, 0.0, 1.0, 1.0, 1.0, 0.0, phi, 0.0).unwrap();
         let h = hansen_bearing_capacity(1.0, 0.0, 1.0, 1.0, 1.0, 0.0, phi, 1.0, 0.0, 0.0, 0.0, 0.0)
@@ -255,7 +253,7 @@ fn nc_limit_for_small_phi_is_pi_plus_2() {
         }
     }
     // Terzaghi: 3 pi/2 + 1, continuous across 0.
-    let want_t = 1.5 * std::f64::consts::PI + 1.0;
+    let want_t = 1.5 * core::f64::consts::PI + 1.0;
     let t0 = terzaghi_bearing_capacity(1.0, 0.0, 1.0, 1.0, 0.0, TerzaghiShape::Continuous, false)
         .unwrap();
     let t1 = terzaghi_bearing_capacity(1.0, 0.0, 1.0, 1.0, 1e-9, TerzaghiShape::Continuous, false)
@@ -392,7 +390,7 @@ fn table_5_2_interpolation_in_ln_ng() {
 fn shape_and_inclination_rules() {
     // Meyerhof: no shape factor together with an inclined load.
     let a = meyerhof_bearing_capacity(0.0, 20.0e3, 18.0e3, 2.0, 4.0, 0.0, DEG30, 0.1).unwrap();
-    assert_eq!(a.pq, (1.0 - 2.0 * 0.1 / std::f64::consts::PI).powi(2));
+    assert_eq!(a.pq, (1.0 - 2.0 * 0.1 / core::f64::consts::PI).powi(2));
     let v = meyerhof_bearing_capacity(0.0, 20.0e3, 18.0e3, 2.0, 4.0, 0.0, DEG30, 0.0).unwrap();
     assert!(v.pq > 1.0);
     // Terzaghi shape factors of Table 5-5.
@@ -564,7 +562,7 @@ impl Rng {
         ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
     }
     fn normal(&mut self) -> f64 {
-        (-2.0 * self.uniform().ln()).sqrt() * (2.0 * std::f64::consts::PI * self.uniform()).cos()
+        (-2.0 * self.uniform().ln()).sqrt() * (2.0 * core::f64::consts::PI * self.uniform()).cos()
     }
 }
 
