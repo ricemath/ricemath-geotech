@@ -93,7 +93,7 @@ fn number_of_the_task_and_limits() {
     let (b, p) = (20.0_f64.to_radians(), 30.0_f64.to_radians());
     near(
         infinite_slope_safety(b, 5.0, 18e3, 5e3, p).unwrap(),
-        1.7591150307,
+        1.759_115_030_7,
         1e-10,
         "task",
     );
@@ -140,8 +140,8 @@ fn monte_carlo_with_fixed_seed() {
     let mut s = 12345_u64;
     let mut rnd = || {
         s = s
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         ((s >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
     };
     let (mut sum, mut sum2, n) = (0.0, 0.0, 20000);
