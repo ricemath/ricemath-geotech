@@ -139,7 +139,13 @@ fn nuget_workflow_builds_and_publishes_nothing() {
     assert!(n.contains("bash csharp/pack.sh target/csharp/native"));
     assert!(n.contains("permissions:\n  contents: read"));
     assert!(!n.contains("id-token") && !n.contains("nuget push") && !n.contains("NUGET_API_KEY"));
-    for rid in ["linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64"] {
+    for rid in [
+        "linux-x64",
+        "linux-arm64",
+        "osx-x64",
+        "osx-arm64",
+        "win-x64",
+    ] {
         assert!(n.contains(&format!("rid: {rid}")), "nuget.yml lacks {rid}");
     }
 }
