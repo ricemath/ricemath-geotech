@@ -189,7 +189,11 @@ them. The C library parses the text; the package opens the file. See matlab/READ
 
 In Ada, `Ricemath_Geotech.Settings.Settings_Type` has the fields `Unit_Weight_Water`, `Local_Shear_Fraction` and
 `Equivalent_Stress_Fraction`; `Settings.Default` has the defaults and a `_With` function takes the record first.
-Settings from text, from a file and from the variables `RICEMATH_GEOTECH_*` are not in Ada yet. See ada/README.md.
+`Settings.Get`, `Set`, `Set_Fraction`, `Set_Named` and `Validate` give named access and validation.
+`Settings.Apply_Yaml` reads caller-supplied YAML text; `Yaml` writes canonical text and `Fingerprint`
+gives its FNV-1a fingerprint. `Info_Count`, `Info` and `Info_Exact` describe the settings.
+The `Constants` array contains the CODATA 2022 physical constants. Metadata indices start at one.
+File and environment loaders are not provided. See ada/README.md.
 Excel XLL: the add-in gives the default settings, `SETTINGS_FROM_FILE`, `SETTINGS_FROM_ENV`, `SETTINGS_SET_DEFAULT`, `SETTINGS_YAML` and `SETTINGS_DESCRIBE`; it uses the parser of the C library.
 
 ## COBOL

@@ -16,5 +16,11 @@ begin
       end if;
    end if;
    Ada.Text_IO.Put_Line (Fingerprint (S)'Image);
-   Ada.Text_IO.Put (Yaml (S));
+   for C of Yaml (S) loop
+      if C = ASCII.LF then
+         Ada.Text_IO.New_Line;
+      else
+         Ada.Text_IO.Put (C);
+      end if;
+   end loop;
 end Settings_Probe;
