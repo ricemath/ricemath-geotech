@@ -1,14 +1,15 @@
 """Fail when the version of java/pom.xml differs from the version of Cargo.toml."""
+import re
 import sys
 import tempfile
 import tomllib
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
 def versions(pom: Path, cargo: Path) -> tuple[str | None, str]:
     """Return the version of the POM file and the version of the Cargo file."""
-    pom_version = ET.parse(pom).getroot().findtext("{*}version")
+    match = re.search(r"</artifactId>\s*<version>([^<]*)</version>", pom.read_text())
+    pom_version = match.group(1).strip() if match else None
     cargo_version = tomllib.loads(cargo.read_text())["package"]["version"]
     return pom_version, cargo_version
 
@@ -22,12 +23,12 @@ def check(pom: Path, cargo: Path) -> str | None:
 
 
 def self_test() -> None:
-    """A pom file with another version must fail."""
+    """Check that a pom file with another version fails."""
     with tempfile.TemporaryDirectory() as tmp:
         pom = Path(tmp) / "pom.xml"
         cargo = Path(tmp) / "Cargo.toml"
         cargo.write_text('[package]\nname = "x"\nversion = "1.2.3"\n')
-        text = '<project xmlns="http://maven.apache.org/POM/4.0.0"><version>{}</version></project>'
+        text = "<project><artifactId>x</artifactId><version>{}</version></project>"
         pom.write_text(text.format("1.2.3"))
         if check(pom, cargo) is not None:
             sys.exit("java version self-test: equal versions were rejected")
