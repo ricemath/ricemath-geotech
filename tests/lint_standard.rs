@@ -161,3 +161,11 @@ fn fixed_seed_integer_conversion_preserves_bits() -> Result<(), Box<dyn core::er
     }
     Ok(())
 }
+
+/// Given Rust pointer contracts, the generated C header retains its established descriptions.
+#[test]
+fn c_header_keeps_its_established_descriptions() -> Result<(), Box<dyn core::error::Error>> {
+    let header = fs::read_to_string(root().join("capi/include/ricemath_geotech.h"))?;
+    assert!(!header.contains("# Safety"));
+    Ok(())
+}
