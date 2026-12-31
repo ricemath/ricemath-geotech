@@ -40,28 +40,7 @@ fn ada_replay_and_canonical_settings_match_rust() {
         return;
     }
     // Given native Ada, when its replay suite runs, then oracle and error cases pass.
-    let build = Command::new("nice")
-        .args([
-            "-n",
-            "10",
-            "gprbuild",
-            "-q",
-            "-j2",
-            "-P",
-            "tests/ricemath_geotech_tests.gpr",
-            "tests.adb",
-            "settings_probe.adb",
-        ])
-        .current_dir(root.join("ada"))
-        .env("GPR_PROJECT_PATH", "/usr/share/gpr")
-        .output()
-        .expect("build native Ada tests");
-    assert!(
-        build.status.success(),
-        "{}{}",
-        String::from_utf8_lossy(&build.stdout),
-        String::from_utf8_lossy(&build.stderr)
-    );
+    build_ada_tests(root);
     let replay = Command::new("./tests/bin/tests")
         .current_dir(root.join("ada"))
         .output()
@@ -123,4 +102,29 @@ fn ada_replay_and_canonical_settings_match_rust() {
         assert_eq!(actual_yaml, yaml);
         assert_eq!(fingerprint.trim(), settings.fingerprint().to_string());
     }
+}
+
+fn build_ada_tests(root: &std::path::Path) {
+    let build = Command::new("nice")
+        .args([
+            "-n",
+            "10",
+            "gprbuild",
+            "-q",
+            "-j2",
+            "-P",
+            "tests/ricemath_geotech_tests.gpr",
+            "tests.adb",
+            "settings_probe.adb",
+        ])
+        .current_dir(root.join("ada"))
+        .env("GPR_PROJECT_PATH", "/usr/share/gpr")
+        .output()
+        .expect("build native Ada tests");
+    assert!(
+        build.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&build.stdout),
+        String::from_utf8_lossy(&build.stderr)
+    );
 }
