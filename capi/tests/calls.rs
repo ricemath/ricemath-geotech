@@ -127,6 +127,11 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
     );
     same(w.buoyant, r.buoyant, "buoyant with");
 
+    Ok(())
+}
+#[test]
+fn soil_density_and_seepage_records() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
     let mut rd = rm_geotech_relative_density_result {
         value: 0.0,
         outside_limits: 9,
@@ -161,6 +166,11 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
         "seepage velocity",
     );
 
+    Ok(())
+}
+#[test]
+fn soil_layer_and_permeability_records() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
     let (t, g) = ([2.0, 3.0], [18000.0, 20000.0]);
     let mut p = rm_geotech_stress_profile {
         total: 0.0,
@@ -317,6 +327,11 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
     same(k.ka, r.ka, "coulomb ka");
     same(k.kp, r.kp, "coulomb kp");
 
+    Ok(())
+}
+#[test]
+fn wall_force_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
     let f = [
         rm_geotech_wall_force {
             vertical: 100e3,
@@ -712,6 +727,14 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         w.buoyant.to_bits(),
         soil::unit_weights(2.7, 0.6, 0.5)?.buoyant.to_bits()
     );
+
+    Ok(())
+}
+#[test]
+fn changed_groundwater_settings_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
+    let mut s = Settings::DEFAULT;
+    set(&mut s, "unit_weight_water", 10_000.0);
     let (t, g) = ([2.0, 3.0], [18000.0, 20000.0]);
     let mut p = rm_geotech_stress_profile {
         total: 0.0,
@@ -770,6 +793,11 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     same(gw.surcharge, r.surcharge, "surcharge");
     same(gw.weight, r.weight, "weight");
 
+    Ok(())
+}
+#[test]
+fn changed_local_shear_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
     let mut s2 = Settings::DEFAULT;
     set(&mut s2, "local_shear_fraction", 0.5);
     let mut b = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
@@ -821,15 +849,12 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
 fn invalid_inputs_give_a_status_and_leave_the_output() {
     let nan = f64::NAN;
     let mut d = blank();
-    let mut out = 7.0;
     // One invalid input (NaN) for each scalar call: the status is not 0 and the output is unchanged.
     macro_rules! bad {
         ($c:path, [$($a:expr),+]) => {{
-            out = 7.0;
-            // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
             let st = unsafe { $c($($a,)+ &raw mut out, &raw mut d) };
-            assert_ne!(st, 0, "{}", stringify!($c));
-            assert_eq!(out, 7.0, "{}", stringify!($c));
+            invalid_scalar_status(st, out, stringify!($c));
         }};
     }
     bad!(rm_geotech_void_ratio_from_porosity, [nan]);
@@ -874,6 +899,12 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     bad!(rm_geotech_base_pressure_min, [nan, 2.0, 0.1]);
     bad!(rm_geotech_gross_factor_of_safety, [nan, 1.0]);
     bad!(rm_geotech_net_factor_of_safety, [nan, 1.0, 0.0]);
+}
+#[test]
+fn invalid_with_calls_keep_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
+    let mut out = 7.0;
     // settings in the with-calls
     // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
@@ -925,6 +956,11 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     let (t, g) = ([2.0, 3.0], [18000.0, 20000.0]);
+}
+#[test]
+fn invalid_stress_profiles_keep_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
     let mut p = rm_geotech_stress_profile {
         total: 1.0,
         pore: 1.0,
@@ -988,6 +1024,11 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         },
         0
     );
+}
+#[test]
+fn invalid_wall_records_keep_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
     let mut k = rm_geotech_earth_pressure_coefficients { ka: 1.0, kp: 1.0 };
     assert_ne!(
         // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
@@ -1070,6 +1111,11 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     assert_eq!(ws.vertical, 1.0);
 
     // bearing
+}
+#[test]
+fn invalid_bearing_records_keep_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
     let mut b = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
     let bp = b.as_mut_ptr();
     assert_ne!(
@@ -1217,6 +1263,11 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         },
         0
     );
+}
+#[test]
+fn invalid_footing_keeps_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
     let mut ef = rm_geotech_effective_footing_result { b: 1.0, l: 1.0 };
     assert_ne!(
         // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
@@ -1492,3 +1543,8 @@ const SCALAR_CASES_1: &[ScalarCase] = &[
         ))
     }),
 ];
+
+fn invalid_scalar_status(status: i32, output: f64, name: &str) {
+    assert_ne!(status, 0, "{name}");
+    assert_eq!(output.to_bits(), 7.0_f64.to_bits(), "{name}");
+}
