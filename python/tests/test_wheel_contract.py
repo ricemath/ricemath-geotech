@@ -70,5 +70,12 @@ call = subprocess.run([sys.executable, "-c", code, empty], capture_output=True, 
 assert call.returncode == 0, call.stdout + call.stderr
 assert abs(float(call.stdout.strip()) - 1 / 3) < 1e-12, call.stdout
 print("step 4 ok: function called from the unpacked wheel:", call.stdout.strip())
+code = ("import sys; sys.path.insert(0, sys.argv[1]); from importlib.resources import files; "
+        "sys.stdout.write(files('pyrmathgeotech').joinpath('assistant.json').read_text(encoding='utf-8'))")
+data = subprocess.run([sys.executable, "-c", code, empty], capture_output=True, text=True,
+                      cwd=cwd, env=env, check=False)
+assert data.returncode == 0, data.stdout + data.stderr
+assert data.stdout == Path(root, "docs", "assistant", "functions.json").read_text(encoding="utf-8")
+print("step 5 ok: assistant.json of the wheel equals docs/assistant/functions.json")
 shutil.rmtree(work, ignore_errors=True)
 print("WHEEL-CONTRACT-OK")

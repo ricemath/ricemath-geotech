@@ -19,7 +19,7 @@ Repository = "https://github.com/ricemath/ricemath-geotech"
 packages = ["pyrmathgeotech"]
 
 [tool.setuptools.package-data]
-pyrmathgeotech = ["py.typed", "_lib/*"]
+pyrmathgeotech = ["py.typed", "assistant.json", "_lib/*"]
 
 [tool.vulture]
 # Result fields and enum members are public API read by callers, not by this package.
