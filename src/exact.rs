@@ -1,9 +1,5 @@
 //! Exact numbers: a fraction of two integers is rounded to `f64` one time only (see `spec/exact.md`).
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
-)]
 /// The largest size of a numerator or a denominator: 2^53. An integer of this size is exact in `f64`.
 const LIMIT: i64 = 1 << 53;
 
@@ -20,8 +16,8 @@ const LIMIT: i64 = 1 << 53;
 #[must_use]
 #[expect(
     clippy::cast_precision_loss,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)] // both parts are at most 2^53 in size: the conversions are exact
+    reason = "Both integers are checked against 2^53 before conversion, so each f64 cast is exact."
+)]
 pub const fn fraction(num: i64, den: i64) -> Option<f64> {
     if den < 1 || den > LIMIT || num > LIMIT || num < -LIMIT {
         None
@@ -48,8 +44,8 @@ pub(crate) const fn ratio(num: i64, den: i64) -> f64 {
 pub(crate) fn parse_fraction(s: &str) -> Option<f64> {
     let (p, q) = s.split_once('/')?;
     let (neg, digits) = match p.as_bytes().first()? {
-        b'-' => (true, &p[1..]),
-        b'+' => (false, &p[1..]),
+        b'-' => (true, p.get(1..)?),
+        b'+' => (false, p.get(1..)?),
         _ => (false, p),
     };
     let num = digits_of(digits)?;
@@ -77,20 +73,18 @@ fn digits_of(s: &str) -> Option<i64> {
 /// The smallest `q` of at most 100000 for which a fraction `p/q` gives exactly `v`, when `v` is a number that
 /// the written text should show as a fraction (section 4 rule 5 of `spec/exact.md`).
 #[expect(
-    clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
-    clippy::float_cmp,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "The rounded numerator is integral and bounded by 1e14, within the i64 range, before conversion."
 )]
 // q is at most 100000 and |v| is at most 1e9, so p is below 2^53; the comparisons test exact values
 pub(crate) fn text_fraction(v: f64) -> Option<(i64, i64)> {
-    if !v.is_finite() || v == libm::trunc(v) || sig_digits(v) <= 15 || libm::fabs(v) > 1e9 {
+    if !v.is_finite() || v.to_bits() == libm::trunc(v).to_bits() || sig_digits(v) <= 15 || libm::fabs(v) > 1e9 {
         return None;
     }
-    for q in 2..=100_000_i64 {
-        let p = libm::round(v * q as f64) as i64;
-        if fraction(p, q) == Some(v) {
-            return Some((p, q));
+    for q in 2..=100_000_u32 {
+        let p = libm::round(v * f64::from(q)) as i64;
+        if fraction(p, i64::from(q)).is_some_and(|value| value.to_bits() == v.to_bits()) {
+            return Some((p, i64::from(q)));
         }
     }
     None
@@ -116,8 +110,9 @@ fn sig_digits(v: f64) -> usize {
     if write!(buf, "{v:e}").is_err() {
         return 0;
     }
-    buf.0[..buf.1]
+    buf.0
         .iter()
+        .take(buf.1)
         .take_while(|&&b| b != b'e')
         .filter(|b| b.is_ascii_digit())
         .count()

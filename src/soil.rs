@@ -376,7 +376,7 @@ pub fn saturation_from_water_content(
 ) -> Result<f64, Error> {
     Ok(eval_saturation_from_water_content(
         &Settings::DEFAULT,
-        &[water_content, specific_gravity, void_ratio],
+        [water_content, specific_gravity, void_ratio],
     )?
     .value)
 }
@@ -1030,7 +1030,7 @@ pub fn mohr_coulomb_shear_strength(
 ) -> Result<f64, Error> {
     Ok(eval_mohr_coulomb_shear_strength(
         &Settings::DEFAULT,
-        &[cohesion, effective_stress, friction_angle],
+        [cohesion, effective_stress, friction_angle],
     )?
     .value)
 }
@@ -1083,7 +1083,7 @@ pub fn mohr_coulomb_safety(
 ) -> Result<f64, Error> {
     Ok(eval_mohr_coulomb_safety(
         &Settings::DEFAULT,
-        &[major_stress, minor_stress, cohesion, friction_angle],
+        [major_stress, minor_stress, cohesion, friction_angle],
     )?
     .value)
 }
