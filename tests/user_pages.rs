@@ -137,8 +137,15 @@ fn page() -> String {
 #[test]
 fn function_page_explains_words_and_call_order() {
     let text = page();
-    for heading in ["In plain words", "Words to know", "How the parts fit together"] {
-        assert!(text.contains(&format!("\n## {heading}\n")), "missing {heading}");
+    for heading in [
+        "In plain words",
+        "Words to know",
+        "How the parts fit together",
+    ] {
+        assert!(
+            text.contains(&format!("\n## {heading}\n")),
+            "missing {heading}"
+        );
     }
     for label in ["What you can do with it", "Who uses it", "Main topics"] {
         assert!(text.contains(&format!("**{label}:**")), "missing {label}");
@@ -150,7 +157,10 @@ fn function_page_explains_words_and_call_order() {
             || section.starts_with("Liquefaction (")
             || section.starts_with("Batch calls\n")
     }) {
-        assert!(section.contains("**How it fits:**"), "missing guidance: {section}");
+        assert!(
+            section.contains("**How it fits:**"),
+            "missing guidance: {section}"
+        );
     }
     let (_, glossary) = text.split_once("\n## Words to know\n").expect("glossary");
     let glossary = glossary.split("\n## ").next().expect("glossary body");
@@ -165,7 +175,10 @@ fn function_page_local_links_resolve() {
     let mut count = 0;
     for rest in text.split("](#").skip(1) {
         let (anchor, _) = rest.split_once(')').expect("closed local link");
-        assert!(text.contains(&format!("<a id=\"{anchor}\"></a>")), "missing {anchor}");
+        assert!(
+            text.contains(&format!("<a id=\"{anchor}\"></a>")),
+            "missing {anchor}"
+        );
         count += 1;
     }
     assert!(count > 0, "page needs function links");
@@ -188,13 +201,28 @@ fn function_page_has_accessible_local_drawings() {
             assert!(svg.contains(required), "missing {required}");
         }
         let lower = svg.to_ascii_lowercase();
-        for forbidden in ["<script", "<foreignobject", "<!entity", "<!doctype", "href=", "url(", "@font-face"] {
+        for forbidden in [
+            "<script",
+            "<foreignobject",
+            "<!entity",
+            "<!doctype",
+            "href=",
+            "url(",
+            "@font-face",
+        ] {
             assert!(!lower.contains(forbidden), "unexpected {forbidden}");
         }
-        for attribute in svg.split_whitespace().filter_map(|word| word.split_once('=')) {
+        for attribute in svg
+            .split_whitespace()
+            .filter_map(|word| word.split_once('='))
+        {
             assert!(!attribute.0.to_ascii_lowercase().starts_with("on"));
             if attribute.0 == "font-size" {
-                let size = attribute.1.trim_matches('"').parse::<u32>().expect("font size in px");
+                let size = attribute
+                    .1
+                    .trim_matches('"')
+                    .parse::<u32>()
+                    .expect("font size in px");
                 assert!(size >= 12);
             }
         }

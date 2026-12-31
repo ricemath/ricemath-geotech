@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="650" viewBox="0 0 960 650" role="img" aria-labelledby="title desc">
+  <title id="title">Soil inputs and the calculations they support</title>
+  <desc id="desc">Soil properties lead to weights and stresses. These supply footing, wall, slope, pile and liquefaction checks. Footing loads also lead to stress increase and settlement. Arrows show input relationships, not an automatic design process. Illustration, not to scale.</desc>
+  <rect width="960" height="650" rx="16" fill="#ffffff"/>
+  <g fill="#172b3a" font-family="sans-serif" font-size="18">
+    <text x="32" y="38" font-size="24">From soil properties to checks</text>
+    <text x="32" y="67">Arrows show where calculated quantities can become inputs.</text>
+  </g>
+  <g fill="none" stroke="#36576b" stroke-width="3">
+    <path d="M480 140 V170 M472 160 L480 170 L488 160"/>
+    <path d="M480 250 V280 H130 V318 M122 308 L130 318 L138 308"/>
+    <path d="M480 280 H360 V318 M352 308 L360 318 L368 308"/>
+    <path d="M480 280 H600 V318 M592 308 L600 318 L608 308"/>
+    <path d="M480 280 H830 V318 M822 308 L830 318 L838 308"/>
+    <path d="M130 398 V448 M122 438 L130 448 L138 438"/>
+    <path d="M240 488 H310 M300 480 L310 488 L300 496"/>
+    <path d="M480 250 V448 M472 438 L480 448 L488 438"/>
+  </g>
+  <g fill="#edf5fa" stroke="#36576b" stroke-width="2">
+    <rect x="300" y="90" width="360" height="50" rx="8"/>
+    <rect x="300" y="170" width="360" height="80" rx="8"/>
+    <rect x="25" y="318" width="210" height="80" rx="8"/>
+    <rect x="255" y="318" width="210" height="80" rx="8"/>
+    <rect x="495" y="318" width="210" height="80" rx="8"/>
+    <rect x="725" y="318" width="210" height="80" rx="8"/>
+    <rect x="25" y="448" width="215" height="80" rx="8"/>
+    <rect x="310" y="448" width="345" height="80" rx="8"/>
+  </g>
+  <g fill="#172b3a" font-family="sans-serif" font-size="18" text-anchor="middle">
+    <text x="480" y="122">Soil properties and water level</text>
+    <text x="480" y="202">soil: unit weights</text>
+    <text x="480" y="229">total and effective stress</text>
+    <text x="130" y="350">bearing</text><text x="130" y="377">footing capacity</text>
+    <text x="360" y="350">wall</text><text x="360" y="377">lateral loads</text>
+    <text x="600" y="350">slope / pile</text><text x="600" y="377">resistance checks</text>
+    <text x="830" y="350">liquefaction</text><text x="830" y="377">cyclic stress ratio</text>
+    <text x="132" y="480">Footing load and shape</text><text x="132" y="507">added soil stress</text>
+    <text x="482" y="480">settlement</text><text x="482" y="507">compression and time to consolidate</text>
+  </g>
+  <g fill="#172b3a" font-family="sans-serif" font-size="16">
+    <text x="32" y="576">Choose a method and supply its other inputs before each check.</text>
+    <text x="32" y="603">These paths do not replace site measurements or engineering review.</text>
+    <text x="32" y="630">Illustration, not to scale.</text>
+  </g>
+</svg>
