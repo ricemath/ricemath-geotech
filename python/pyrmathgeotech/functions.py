@@ -768,7 +768,7 @@ def groundwater_bearing_correction(gamma: float, gamma_sat: float, df: float, b:
 
 
 def effective_footing(b: float, l: float, e_b: float, e_l: float, *, settings: Settings | None = None) -> EffectiveFootingResult:
-    """Effective footing dimensions B - 2 e_b and L - 2 e_l (m).
+    """Effective footing dimensions B - 2 `e_b` and L - 2 `e_l` (m).
 
     Units: m. Range: b, l > 0; e_b, e_l >= 0; B' > 0 and L' > 0.
     Source: UFC 3-220-20 (16 January 2025), Eq. 5-8 and 5-9 as named on printed page 293; the equations themselves are on pages that this task did not read; derived from the definition; read: none.
@@ -907,7 +907,7 @@ def rectangular_load_stress(q: float | Uncertain, b: float | Uncertain, l: float
 
 
 def primary_consolidation_settlement(h: float | Uncertain, e0: float | Uncertain, cc: float | Uncertain, cr: float | Uncertain, sigma0: float | Uncertain, d_sigma: float | Uncertain, pc: float | Uncertain, *, settings: Settings | None = None, correlation: Sequence[Sequence[float]] | None = None) -> float | Uncertain:
-    """Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa).
+    """Primary consolidation settlement, m (h in m; sigma0, `d_sigma` and pc in Pa).
 
     Units: h (m), stresses (Pa). Range: pc >= sigma0 > 0, sigma0 + d_sigma > 0, h, e0, cc, cr >= 0.
     Source: derived from the definition of Cc and Cr; read: none.
@@ -921,7 +921,7 @@ def primary_consolidation_settlement(h: float | Uncertain, e0: float | Uncertain
 
 
 def consolidation_time_factor(cv: float | Uncertain, t: float | Uncertain, h_dr: float | Uncertain, *, settings: Settings | None = None, correlation: Sequence[Sequence[float]] | None = None) -> float | Uncertain:
-    """Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m).
+    """Time factor cv t / `h_dr^2` (cv in m2/s, t in s, `h_dr` in m).
 
     Units: cv (m^2/s), t (s), h_dr (m). Range: cv, t >= 0, h_dr > 0.
     Source: derived from the definition of the time factor; read: none.
@@ -963,7 +963,7 @@ def time_factor_from_degree(u: float | Uncertain, *, settings: Settings | None =
 
 
 def degree_of_consolidation_at_depth(z_over_h: float | Uncertain, tv: float | Uncertain, *, settings: Settings | None = None, correlation: Sequence[Sequence[float]] | None = None) -> float | Uncertain:
-    """Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor.
+    """Degree of consolidation at the depth ratio `z_over_h` (0 to 2) and the time factor.
 
     Units: z/H, tv (no unit). Range: 0 <= z/H <= 2, tv > 0.
     Source: derived from the definition of the quantity and the Terzaghi series (the equations of the task text, derived again; no source text read); read: none.
@@ -1102,7 +1102,7 @@ def pile_beta(k: float | Uncertain, delta: float | Uncertain, *, settings: Setti
 
 
 def pile_beta_side(beta: float | Uncertain, sigma_v_eff: float | Uncertain, p: float | Uncertain, l: float | Uncertain, *, settings: Settings | None = None, correlation: Sequence[Sequence[float]] | None = None) -> float | Uncertain:
-    """Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m).
+    """Side resistance by the beta method, N (`sigma_v_eff` in Pa; p and l in m).
 
     Units: N; sigma_v_eff in Pa, p and l in m. Range: beta >= 0, sigma_v_eff >= 0, p > 0, l > 0.
     Source: UFC 3-220-20 (2025), Eq. 6-7, printed page 412; read: direct.
@@ -1116,7 +1116,7 @@ def pile_beta_side(beta: float | Uncertain, sigma_v_eff: float | Uncertain, p: f
 
 
 def pile_tip(area: float | Uncertain, c: float | Uncertain, nc: float | Uncertain, sigma_v_eff: float | Uncertain, nq: float | Uncertain, *, settings: Settings | None = None, correlation: Sequence[Sequence[float]] | None = None) -> float | Uncertain:
-    """Tip resistance, N (area in m2; c and sigma_v_eff in Pa).
+    """Tip resistance, N (area in m2; c and `sigma_v_eff` in Pa).
 
     Units: N; area in m^2, stresses in Pa. Range: area > 0, others >= 0.
     Source: UFC 3-220-20 (2025), section 6-5.4.3 and Eq. 6-27 (printed pages 420 and 423); read: direct.
@@ -1186,7 +1186,7 @@ def pile_group_capacity(n: float | Uncertain, single: float | Uncertain, efficie
 
 
 def cyclic_stress_ratio(a_max_over_g: float | Uncertain, sigma_v: float | Uncertain, sigma_v_eff: float | Uncertain, r_d: float | Uncertain, *, settings: Settings | None = None) -> float | Uncertain:
-    """Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction.
+    """Cyclic stress ratio (`sigma_v` and `sigma_v_eff` in Pa), the default `equivalent_stress_fraction`.
 
     Units: dimensionless; stresses in Pa. Range: a_max_over_g >= 0, sigma_v > 0, sigma_v_eff > 0, 0 <= r_d <= 1.
     Source: NIST GCR 99-777 (PB99117897) Eq. 2.1, section 2.1; read: direct.
