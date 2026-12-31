@@ -775,7 +775,7 @@
    }
   },
   {
-   "description": "Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m).",
+   "description": "Time factor cv t / `h_dr^2` (cv in m2/s, t in s, `h_dr` in m).",
    "id": "CONSOLIDATION_TIME_FACTOR",
    "name": "CONSOLIDATION_TIME_FACTOR",
    "options": {
@@ -808,7 +808,7 @@
    }
   },
   {
-   "description": "Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m).",
+   "description": "Time factor cv t / `h_dr^2` (cv in m2/s, t in s, `h_dr` in m).",
    "id": "CONSOLIDATION_TIME_FACTOR_U",
    "name": "CONSOLIDATION_TIME_FACTOR_U",
    "options": {
@@ -1396,7 +1396,7 @@
    }
   },
   {
-   "description": "Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction.",
+   "description": "Cyclic stress ratio (`sigma_v` and `sigma_v_eff` in Pa), the default `equivalent_stress_fraction`.",
    "id": "CYCLIC_STRESS_RATIO",
    "name": "CYCLIC_STRESS_RATIO",
    "options": {
@@ -1441,7 +1441,7 @@
    }
   },
   {
-   "description": "Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction.",
+   "description": "Cyclic stress ratio (`sigma_v` and `sigma_v_eff` in Pa), the default `equivalent_stress_fraction`.",
    "id": "CYCLIC_STRESS_RATIO_U",
    "name": "CYCLIC_STRESS_RATIO_U",
    "options": {
@@ -1928,7 +1928,7 @@
    }
   },
   {
-   "description": "Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor.",
+   "description": "Degree of consolidation at the depth ratio `z_over_h` (0 to 2) and the time factor.",
    "id": "DEGREE_OF_CONSOLIDATION_AT_DEPTH",
    "name": "DEGREE_OF_CONSOLIDATION_AT_DEPTH",
    "options": {
@@ -1955,7 +1955,7 @@
    }
   },
   {
-   "description": "Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor.",
+   "description": "Degree of consolidation at the depth ratio `z_over_h` (0 to 2) and the time factor.",
    "id": "DEGREE_OF_CONSOLIDATION_AT_DEPTH_U",
    "name": "DEGREE_OF_CONSOLIDATION_AT_DEPTH_U",
    "options": {
@@ -2365,7 +2365,7 @@
    }
   },
   {
-   "description": "Effective footing dimensions B - 2 e_b and L - 2 e_l (m).",
+   "description": "Effective footing dimensions B - 2 `e_b` and L - 2 `e_l` (m).",
    "id": "EFFECTIVE_FOOTING",
    "name": "EFFECTIVE_FOOTING",
    "options": {
@@ -5936,7 +5936,7 @@
    }
   },
   {
-   "description": "Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m).",
+   "description": "Side resistance by the beta method, N (`sigma_v_eff` in Pa; p and l in m).",
    "id": "PILE_BETA_SIDE",
    "name": "PILE_BETA_SIDE",
    "options": {
@@ -5975,7 +5975,7 @@
    }
   },
   {
-   "description": "Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m).",
+   "description": "Side resistance by the beta method, N (`sigma_v_eff` in Pa; p and l in m).",
    "id": "PILE_BETA_SIDE_U",
    "name": "PILE_BETA_SIDE_U",
    "options": {
@@ -6353,7 +6353,7 @@
    }
   },
   {
-   "description": "Tip resistance, N (area in m2; c and sigma_v_eff in Pa).",
+   "description": "Tip resistance, N (area in m2; c and `sigma_v_eff` in Pa).",
    "id": "PILE_TIP",
    "name": "PILE_TIP",
    "options": {
@@ -6398,7 +6398,7 @@
    }
   },
   {
-   "description": "Tip resistance, N (area in m2; c and sigma_v_eff in Pa).",
+   "description": "Tip resistance, N (area in m2; c and `sigma_v_eff` in Pa).",
    "id": "PILE_TIP_U",
    "name": "PILE_TIP_U",
    "options": {
@@ -6821,7 +6821,7 @@
    }
   },
   {
-   "description": "Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa).",
+   "description": "Primary consolidation settlement, m (h in m; sigma0, `d_sigma` and pc in Pa).",
    "id": "PRIMARY_CONSOLIDATION_SETTLEMENT",
    "name": "PRIMARY_CONSOLIDATION_SETTLEMENT",
    "options": {
@@ -6878,7 +6878,7 @@
    }
   },
   {
-   "description": "Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa).",
+   "description": "Primary consolidation settlement, m (h in m; sigma0, `d_sigma` and pc in Pa).",
    "id": "PRIMARY_CONSOLIDATION_SETTLEMENT_U",
    "name": "PRIMARY_CONSOLIDATION_SETTLEMENT_U",
    "options": {

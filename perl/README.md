@@ -136,7 +136,7 @@ text or a choice are in the second table below.
 | `hansen_bearing_capacity` | c, q, gamma, b, l, df, phi, v, h, ca, eta, beta | Pa, N/m^3, m, N, rad | yes | Hansen bearing capacity (angles in rad) |
 | `general_bearing_capacity` | c, q, gamma, b, nc, nq, ng, pc, pq, pg | Pa, N/m^3, m | yes | General bearing capacity from the factors nc, nq, ng and the shape terms pc, pq, pg |
 | `groundwater_bearing_correction` | gamma, gamma_sat, df, b, dw | N/m^3, m, Pa | no | Surcharge and unit weight for a water table at depth dw (m) |
-| `effective_footing` | b, l, e_b, e_l | m | no | Effective footing dimensions B - 2 e_b and L - 2 e_l (m) |
+| `effective_footing` | b, l, e_b, e_l | m | no | Effective footing dimensions B - 2 `e_b` and L - 2 `e_l` (m) |
 | `gross_factor_of_safety` | q_ult, q_applied | Pa | yes | Gross factor of safety |
 | `net_factor_of_safety` | q_ult, q_applied, q0 | Pa | yes | Net factor of safety |
 | `point_load_stress` | load, r, z | load (N), r, z (m); result Pa | yes | Stress under a point load, Pa (load in N; r and z in m) |
@@ -146,11 +146,11 @@ text or a choice are in the second table below.
 | `circular_load_stress_at` | q, z, r, a | q (Pa), z, r, a (m); result Pa | yes | Stress at the distance r from the centre of a circular load of radius a, Pa |
 | `rectangular_corner_stress` | q, b, l, z | q (Pa), b, l, z (m); result Pa | yes | Stress under the corner of a rectangular load b by l, Pa |
 | `rectangular_load_stress` | q, b, l, x, y, z | q (Pa), b, l, x, y, z (m); result Pa | yes | Stress under the point (x, y) of a rectangular load b by l, Pa |
-| `primary_consolidation_settlement` | h, e0, cc, cr, sigma0, d_sigma, pc | h (m), stresses (Pa) | yes | Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa) |
-| `consolidation_time_factor` | cv, t, h_dr | cv (m^2/s), t (s), h_dr (m) | yes | Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m) |
+| `primary_consolidation_settlement` | h, e0, cc, cr, sigma0, d_sigma, pc | h (m), stresses (Pa) | yes | Primary consolidation settlement, m (h in m; sigma0, `d_sigma` and pc in Pa) |
+| `consolidation_time_factor` | cv, t, h_dr | cv (m^2/s), t (s), h_dr (m) | yes | Time factor cv t / `h_dr^2` (cv in m2/s, t in s, `h_dr` in m) |
 | `degree_of_consolidation` | tv | tv (no unit) | yes | Average degree of consolidation from the time factor (Terzaghi series) |
 | `time_factor_from_degree` | u | u (no unit) | yes | Time factor from the average degree of consolidation |
-| `degree_of_consolidation_at_depth` | z_over_h, tv | z/H, tv (no unit) | yes | Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor |
+| `degree_of_consolidation_at_depth` | z_over_h, tv | z/H, tv (no unit) | yes | Degree of consolidation at the depth ratio `z_over_h` (0 to 2) and the time factor |
 | `degree_of_consolidation_hand` | tv | tv (no unit) | yes | Degree of consolidation by the two short hand forms |
 | `immediate_elastic_settlement` | q, b, es, nu, influence | q (Pa), b (m), es (Pa) | yes | Immediate elastic settlement, m (q and es in Pa; b in m) |
 | `corner_influence_factor` | l_over_b | m (no unit) | yes | Influence factor at the corner of a flexible rectangle on a deep layer |
@@ -160,13 +160,13 @@ text or a choice are in the second table below.
 | `infinite_slope_safety_water` | beta, h, gamma, gamma_sat, gamma_w, c, phi, m | dimensionless; beta, phi in rad, h in m, unit weights in N/m^3, c in Pa, m dimensionless | yes | Safety factor of an infinite slope with a water table at the part m of the depth |
 | `pile_alpha_side` | alpha, cu, p, l | N; cu in Pa, p and l in m | yes | Side resistance by the alpha method, N (cu in Pa; p and l in m) |
 | `pile_beta` | k, delta | dimensionless; delta in rad | yes | The beta factor from the earth pressure coefficient k and the friction angle delta (rad) |
-| `pile_beta_side` | beta, sigma_v_eff, p, l | N; sigma_v_eff in Pa, p and l in m | yes | Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m) |
-| `pile_tip` | area, c, nc, sigma_v_eff, nq | N; area in m^2, stresses in Pa | yes | Tip resistance, N (area in m2; c and sigma_v_eff in Pa) |
+| `pile_beta_side` | beta, sigma_v_eff, p, l | N; sigma_v_eff in Pa, p and l in m | yes | Side resistance by the beta method, N (`sigma_v_eff` in Pa; p and l in m) |
+| `pile_tip` | area, c, nc, sigma_v_eff, nq | N; area in m^2, stresses in Pa | yes | Tip resistance, N (area in m2; c and `sigma_v_eff` in Pa) |
 | `pile_allowable_load` | q_ult, fs | N | yes | Allowable load from the ultimate load and the factor of safety |
 | `pile_alpha_transition` | su, pa, coefficient, exponent | dimensionless; su, pa in the same unit | yes | The alpha factor from su and the atmospheric pressure pa (both in Pa), Eq. 6-9 |
 | `pile_block_capacity` | b, l, z, side_shear, base_resistance | N; lengths in m, stresses in Pa | yes | Capacity of the block of a pile group, N (b, l and z in m) |
 | `pile_group_capacity` | n, single, efficiency, block | N | yes | Capacity of a pile group of n piles, N (the smaller of the single piles and the block) |
-| `cyclic_stress_ratio` | a_max_over_g, sigma_v, sigma_v_eff, r_d | dimensionless; stresses in Pa | no | Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction |
+| `cyclic_stress_ratio` | a_max_over_g, sigma_v, sigma_v_eff, r_d | dimensionless; stresses in Pa | no | Cyclic stress ratio (`sigma_v` and `sigma_v_eff` in Pa), the default `equivalent_stress_fraction` |
 | `magnitude_scaling_factor` | m, n | dimensionless | yes | Magnitude scaling factor (M/7.5)^n |
 | `liquefaction_safety` | crr75, msf, csr | dimensionless | yes | Factor of safety against liquefaction crr75 msf / csr |
 <!-- /functions -->

@@ -52,3 +52,42 @@ fn check_fails_on_an_allow_attribute() {
     assert!(!out.status.success());
     assert!(String::from_utf8_lossy(&out.stderr).contains("src/extra.rs"));
 }
+
+/// Given baseline parts, overrides and removals apply and an incorrect count still fails.
+#[test]
+fn baseline_parts_override_and_remove_counts() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = std::env::temp_dir().join(format!("lint_parts_{}", std::process::id()));
+    fs::create_dir_all(dir.join("tools/lint/baseline.d"))?;
+    fs::create_dir_all(dir.join("src"))?;
+    for name in ["tools/lint/check_lints.py", "tools/parts.py", "Cargo.toml"] {
+        fs::copy(root().join(name), dir.join(name))?;
+    }
+    fs::write(
+        dir.join("src/lib.rs"),
+        "#![forbid(unsafe_code)]\n#[expect(dead_code, reason = \"test attribute\")]\nfn f() {}\n",
+    )?;
+    fs::write(
+        dir.join("tools/lint/baseline.d/_frame.txt"),
+        "src/lib.rs 2\nsrc/removed.rs 1\n",
+    )?;
+    let part = dir.join("tools/lint/baseline.d/lint-test.txt");
+    fs::write(&part, "src/lib.rs 1\n-src/removed.rs\n")?;
+    let check = || {
+        Command::new("python3")
+            .args(["-I", "tools/lint/check_lints.py"])
+            .current_dir(&dir)
+            .output()
+    };
+    let out = check()?;
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    fs::write(&part, "src/lib.rs 2\n-src/removed.rs\n")?;
+    let out = check()?;
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("does not agree"));
+    fs::remove_dir_all(dir)?;
+    Ok(())
+}
