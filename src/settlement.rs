@@ -8,11 +8,11 @@
 //! The elastic formulas follow from the Boussinesq point load on an elastic half space. The text of each
 //! function gives its range. See `docs/expansion/stress-under-loads-and-settlement-rs.md` for the accuracy.
 
-
 use crate::error::Error;
 use crate::exact::ratio;
-use crate::uncertain::{check_correlation, variance as input_variance,
+use crate::uncertain::{
     Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+    check_correlation, variance as input_variance,
 };
 use core::f64::consts::{LN_10, PI};
 
@@ -764,7 +764,10 @@ fn eval_time_factor_from_degree(v: [f64; 1]) -> Result<Eval<1>, Error> {
         let next = if next > lo && next < hi {
             next
         } else {
-            #[expect(clippy::manual_midpoint, reason = "The established inversion uses this bounded arithmetic order; midpoint can change rounding and result bits.")]
+            #[expect(
+                clippy::manual_midpoint,
+                reason = "The established inversion uses this bounded arithmetic order; midpoint can change rounding and result bits."
+            )]
             let midpoint = 0.5 * (lo + hi);
             midpoint
         };

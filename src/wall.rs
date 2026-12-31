@@ -13,10 +13,10 @@
 //! `_u` and `_propagate` give exact derivatives (forward-mode differentiation of the formula). A function with
 //! more than one result has one `_u` and `_propagate` form for each result, or takes an output selector.
 
-
 use crate::error::Error;
-use crate::uncertain::{check_correlation, variance as input_variance,
+use crate::uncertain::{
     Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+    check_correlation, variance as input_variance,
 };
 use core::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 use core::ops::{Add, Div, Mul, Neg, Sub};
@@ -225,9 +225,7 @@ fn propagate<const N: usize>(
     let var = input_variance(&r.d, std_devs, correlation);
     let std_dev = libm::sqrt(var.max(0.0));
     let mut warning = None;
-    for (((&value, &sd), &(lo, hi)), &name) in
-        values.iter().zip(std_devs).zip(limits).zip(names)
-    {
+    for (((&value, &sd), &(lo, hi)), &name) in values.iter().zip(std_devs).zip(limits).zip(names) {
         if value - 2.0 * sd < lo || value + 2.0 * sd > hi {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,

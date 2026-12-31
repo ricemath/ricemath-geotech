@@ -7,10 +7,12 @@
 //! `_u` and `_propagate`. A function with a slice input has the plain and `_with` forms only, because the
 //! length of its input is not known at compile time. The derivatives are exact formulas.
 
-
 use crate::error::Error;
 use crate::settings::Settings;
-use crate::uncertain::{check_correlation, variance as input_variance,Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind};
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind, check_correlation,
+    variance as input_variance,
+};
 use core::f64::consts::FRAC_PI_2;
 
 const NO_LIMIT: f64 = f64::INFINITY;
@@ -102,9 +104,7 @@ fn propagate<const N: usize>(
         return Err(Error::NotFinite { argument: "result" }.into());
     }
     let mut warning = None;
-    for (((&value, &sd), &(lo, hi)), &name) in
-        values.iter().zip(std_devs).zip(limits).zip(names)
-    {
+    for (((&value, &sd), &(lo, hi)), &name) in values.iter().zip(std_devs).zip(limits).zip(names) {
         if value - 2.0 * sd < lo || value + 2.0 * sd > hi {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
@@ -964,10 +964,7 @@ fn eval_critical_hydraulic_gradient(_: &Settings, v: [f64; 2]) -> Result<Eval<2>
 /// assert_eq!(critical_hydraulic_gradient(2.7, 0.6).unwrap(), 1.0625);
 /// ```
 pub fn critical_hydraulic_gradient(specific_gravity: f64, void_ratio: f64) -> Result<f64, Error> {
-    Ok(
-        eval_critical_hydraulic_gradient(&Settings::DEFAULT, [specific_gravity, void_ratio])?
-            .value,
-    )
+    Ok(eval_critical_hydraulic_gradient(&Settings::DEFAULT, [specific_gravity, void_ratio])?.value)
 }
 
 forms_plain! {

@@ -325,9 +325,9 @@ impl Settings {
     pub fn get(&self, key: &str) -> Option<Measured<f64>> {
         match resolve(key)? {
             Resolved::Num { index, sd: false } => NUMS.get(index).map(|entry| (entry.get)(self)),
-            Resolved::Num { index, sd: true } => {
-                NUMS.get(index).map(|entry| Measured::exact((entry.get)(self).std_dev()))
-            }
+            Resolved::Num { index, sd: true } => NUMS
+                .get(index)
+                .map(|entry| Measured::exact((entry.get)(self).std_dev())),
             Resolved::Set { .. } => None,
         }
     }
@@ -401,7 +401,11 @@ impl Settings {
     pub fn set_named(&mut self, key: &str, set_key: &str) -> Result<(), ConfigError> {
         match resolve(key) {
             Some(Resolved::Set { index }) => {
-                if (SETS.get(index).ok_or(err(ConfigErrorKind::UnknownKey))?.select)(self, set_key) {
+                if (SETS
+                    .get(index)
+                    .ok_or(err(ConfigErrorKind::UnknownKey))?
+                    .select)(self, set_key)
+                {
                     Ok(())
                 } else {
                     Err(err(ConfigErrorKind::UnknownSet))

@@ -106,3 +106,29 @@ fn bearing_exceptions_only_preserve_public_signatures() -> Result<(), Box<dyn co
     assert!(!source.contains("kept from the earlier code"));
     Ok(())
 }
+
+/// Given the completed core modules, when their lint reasons are read, then each retained reason states a specific constraint.
+#[test]
+fn completed_core_exceptions_have_specific_reasons() -> Result<(), Box<dyn core::error::Error>> {
+    for name in [
+        "bearing",
+        "config",
+        "exact",
+        "settings",
+        "settlement",
+        "slope",
+        "soil",
+        "uncertain",
+        "wall",
+    ] {
+        let source = fs::read_to_string(root().join(format!("src/{name}.rs")))?;
+        assert!(!source.contains("clippy::indexing_slicing"), "{name}");
+        assert!(!source.contains("kept from the earlier code"), "{name}");
+        assert!(!source.contains("kept to keep the result bits"), "{name}");
+        for line in source.lines().filter(|line| line.contains("reason =")) {
+            let reason = line.split('"').nth(1).ok_or("missing quoted reason")?;
+            assert!(reason.ends_with('.'), "{name}: {reason}");
+        }
+    }
+    Ok(())
+}

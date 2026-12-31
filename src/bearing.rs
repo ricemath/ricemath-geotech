@@ -11,7 +11,10 @@ use crate::error::Error;
 use crate::exact::ratio;
 use crate::numeric_slope;
 use crate::settings::{Settings, UfcTable52};
-use crate::uncertain::{check_correlation, variance, Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind};
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind, check_correlation,
+    variance,
+};
 use core::f64::consts::{FRAC_PI_2, PI};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
@@ -298,9 +301,7 @@ fn run<const N: usize, const K: usize>(
         return Err(Error::NotFinite { argument: "result" }.into());
     }
     let mut warning = None;
-    for (((&value, &sd), &(lo, hi)), &name) in
-        values.iter().zip(std_devs).zip(limits).zip(names)
-    {
+    for (((&value, &sd), &(lo, hi)), &name) in values.iter().zip(std_devs).zip(limits).zip(names) {
         if value - 2.0 * sd < lo || value + 2.0 * sd > hi {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
@@ -322,7 +323,6 @@ fn run<const N: usize, const K: usize>(
         gradient,
     })
 }
-
 
 const POS: (f64, f64) = (0.0, f64::INFINITY);
 const FRICTION: (f64, f64) = (0.0, FRAC_PI_2);
@@ -375,7 +375,9 @@ fn ng_terzaghi<const K: usize>(phi: D<K>, table: &UfcTable52) -> D<K> {
     let [first_g, second_g, ..] = table.ng_terzaghi;
     let mut bounds = (first, second, first_g.value(), second_g.value());
     for (degrees, coefficients) in nodes.windows(2).zip(table.ng_terzaghi.windows(2)).skip(1) {
-        let ([start, end], [g0, g1]) = (degrees, coefficients) else { continue };
+        let ([start, end], [g0, g1]) = (degrees, coefficients) else {
+            continue;
+        };
         if deg.v >= f64::from(*start) {
             bounds = (*start, *end, g0.value(), g1.value());
         } else {
@@ -900,7 +902,10 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
         // Table 5-7: Nc = pi + 2, Nq = 1; the lumped factor of the c term is additive (Eq. 5-21).
         let nc = k::<K>(PI + 2.0);
         let ic = if h.v > 0.0 {
-            if (area.v * ca.v).partial_cmp(&h.v).is_none_or(core::cmp::Ordering::is_lt) {
+            if (area.v * ca.v)
+                .partial_cmp(&h.v)
+                .is_none_or(core::cmp::Ordering::is_lt)
+            {
                 return Err(bad("h"));
             }
             half - half * sqrt(one - h / (area * ca))
@@ -1585,4 +1590,3 @@ fn fs_out<const K: usize>(q: D<K>) -> Out<K> {
         p: [z; 3],
     }
 }
-

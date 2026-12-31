@@ -246,56 +246,61 @@ struct YamlState<'a> {
 
 impl<'a> YamlState<'a> {
     fn section(&mut self, text: &str, content: &'a str, line_no: u32) -> Result<(), ConfigError> {
-            if content == "---" && !self.seen_content {
-                self.seen_content = true;
-                return Ok(());
-            }
+        if content == "---" && !self.seen_content {
             self.seen_content = true;
-            if self.place == Where::Ours {
-                self.flush(text)?;
-            }
-            let Some((name, rest)) = split_pair(content) else {
-                if content.starts_with("- ") || content == "-" {
-                    self.place = Where::Other;
-                    return Ok(());
-                }
-                if self.place == Where::Other {
-                    return Ok(());
-                }
-                return Err(fail(
-                    ConfigErrorKind::BadSyntax,
-                    line_no,
-                    span_of(text, content),
-                ));
-            };
-            if name != SECTION {
+            return Ok(());
+        }
+        self.seen_content = true;
+        if self.place == Where::Ours {
+            self.flush(text)?;
+        }
+        let Some((name, rest)) = split_pair(content) else {
+            if content.starts_with("- ") || content == "-" {
                 self.place = Where::Other;
                 return Ok(());
             }
-            if self.seen_section {
-                return Err(fail(
-                    ConfigErrorKind::DuplicateSection,
-                    line_no,
-                    span_of(text, name),
-                ));
+            if self.place == Where::Other {
+                return Ok(());
             }
-            self.seen_section = true;
-            self.place = Where::Ours;
-            self.i1 = None;
-            self.i2 = None;
-            if !reself.is_empty() {
-                let kind = if is_flow_or_marker(rest) {
-                    ConfigErrorKind::NotSupported
-                } else {
-                    ConfigErrorKind::BadSyntax
-                };
-                return Err(fail(kind, line_no, span_of(text, rest)));
-            }
+            return Err(fail(
+                ConfigErrorKind::BadSyntax,
+                line_no,
+                span_of(text, content),
+            ));
+        };
+        if name != SECTION {
+            self.place = Where::Other;
             return Ok(());
+        }
+        if self.seen_section {
+            return Err(fail(
+                ConfigErrorKind::DuplicateSection,
+                line_no,
+                span_of(text, name),
+            ));
+        }
+        self.seen_section = true;
+        self.place = Where::Ours;
+        self.i1 = None;
+        self.i2 = None;
+        if !rest.is_empty() {
+            let kind = if is_flow_or_marker(rest) {
+                ConfigErrorKind::NotSupported
+            } else {
+                ConfigErrorKind::BadSyntax
+            };
+            return Err(fail(kind, line_no, span_of(text, rest)));
+        }
         Ok(())
     }
 
-    fn level(&mut self, text: &str, indent: usize, line_no: u32, key_span: (u32, u32)) -> Result<bool, ConfigError> {
+    fn level(
+        &mut self,
+        text: &str,
+        indent: usize,
+        line_no: u32,
+        key_span: (u32, u32),
+    ) -> Result<bool, ConfigError> {
         let i1 = *self.i1.get_or_insert(indent);
         let level2 = if indent == i1 {
             false
@@ -317,9 +322,17 @@ impl<'a> YamlState<'a> {
         Ok(level2)
     }
 
-    fn item(&mut self, text: &str, key: &'a str, rest: &'a str, level2: bool, line_no: u32, sink: Sink<'_>) -> Result<(), ConfigError> {
+    fn item(
+        &mut self,
+        text: &str,
+        key: &'a str,
+        rest: &'a str,
+        level2: bool,
+        line_no: u32,
+        sink: Sink<'_>,
+    ) -> Result<(), ConfigError> {
         let key_span = span_of(text, key);
-        if reself.is_empty() {
+        if rest.is_empty() {
             // A header of a block (level 1), or a `set:` line without value (level 2: bad syntax at the next line).
             if level2 {
                 self.empty2 = Some((key, line_no));
@@ -385,7 +398,6 @@ impl<'a> YamlState<'a> {
         }
         Ok(())
     }
-
 
     /// A block header without lines below it, or a `set:` line without a value, is bad syntax.
     fn flush(&mut self, text: &str) -> Result<(), ConfigError> {
@@ -499,7 +511,9 @@ fn scan_env(text: &str, sink: Sink<'_>) -> Result<(), ConfigError> {
             ));
         }
         let value = match value.as_bytes() {
-            [q @ (b'"' | b'\''), .., last] if q == last => value.get(1..value.len() - 1).unwrap_or(value),
+            [q @ (b'"' | b'\''), .., last] if q == last => {
+                value.get(1..value.len() - 1).unwrap_or(value)
+            }
             _ => value,
         };
         let mut buf = [0u8; KEY_BUFFER];
@@ -542,7 +556,12 @@ fn parse_item<'a>(item: &Item<'a>) -> Result<Parsed<'a>, ConfigError> {
     let bad_number = fail(ConfigErrorKind::BadNumber, item.line, item.value_span);
     match resolved {
         Resolved::Set { index } => {
-            if SETS.get(index).ok_or_else(|| fail(ConfigErrorKind::UnknownKey, item.line, item.key_span))?.sets.contains(&item.value) {
+            if SETS
+                .get(index)
+                .ok_or_else(|| fail(ConfigErrorKind::UnknownKey, item.line, item.key_span))?
+                .sets
+                .contains(&item.value)
+            {
                 Ok(Parsed::Select(index, item.value))
             } else {
                 Err(fail(
@@ -554,7 +573,11 @@ fn parse_item<'a>(item: &Item<'a>) -> Result<Parsed<'a>, ConfigError> {
         }
         Resolved::Num { index, sd: false } => {
             let v = parse_number(item.value).ok_or(bad_number)?;
-            if NUMS.get(index).ok_or_else(|| fail(ConfigErrorKind::UnknownKey, item.line, item.key_span))?.in_range(v) {
+            if NUMS
+                .get(index)
+                .ok_or_else(|| fail(ConfigErrorKind::UnknownKey, item.line, item.key_span))?
+                .in_range(v)
+            {
                 Ok(Parsed::Value(index, v))
             } else {
                 Err(fail(
@@ -622,7 +645,9 @@ fn run(settings: &mut Settings, form: Form, text: &str) -> Result<usize, ConfigE
     scan(text, &mut |item| {
         let p = parse_item(item)?;
         if form == Form::Yaml {
-            let slot = seen.get_mut(seen_index(&p)).ok_or_else(|| fail(ConfigErrorKind::UnknownKey, item.line, item.key_span))?;
+            let slot = seen
+                .get_mut(seen_index(&p))
+                .ok_or_else(|| fail(ConfigErrorKind::UnknownKey, item.line, item.key_span))?;
             if *slot {
                 return Err(fail(
                     ConfigErrorKind::DuplicateKey,

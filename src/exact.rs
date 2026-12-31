@@ -30,7 +30,7 @@ pub const fn fraction(num: i64, den: i64) -> Option<f64> {
 // the first functions of the library use it in `const` items
 #[expect(
     clippy::panic,
-    reason = "a refused fraction in a `const` item stops the build: the call sites are fixed numbers"
+    reason = "A refused fraction must stop const evaluation at build time; the fixed call sites cannot return an error."
 )]
 pub(crate) const fn ratio(num: i64, den: i64) -> f64 {
     match fraction(num, den) {
@@ -78,7 +78,11 @@ fn digits_of(s: &str) -> Option<i64> {
 )]
 // q is at most 100000 and |v| is at most 1e9, so p is below 2^53; the comparisons test exact values
 pub(crate) fn text_fraction(v: f64) -> Option<(i64, i64)> {
-    if !v.is_finite() || v.to_bits() == libm::trunc(v).to_bits() || sig_digits(v) <= 15 || libm::fabs(v) > 1e9 {
+    if !v.is_finite()
+        || v.to_bits() == libm::trunc(v).to_bits()
+        || sig_digits(v) <= 15
+        || libm::fabs(v) > 1e9
+    {
         return None;
     }
     for q in 2..=100_000_u32 {
