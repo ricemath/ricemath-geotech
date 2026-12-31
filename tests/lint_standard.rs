@@ -142,3 +142,22 @@ fn c_regression_tests_have_no_lint_exceptions() -> Result<(), Box<dyn core::erro
     }
     Ok(())
 }
+
+#[path = "support/lint_integers.rs"]
+mod lint_integers;
+
+/// Given generated integer boundaries through 2^53, conversion preserves the correctly rounded bits.
+#[test]
+fn fixed_seed_integer_conversion_preserves_bits() -> Result<(), Box<dyn core::error::Error>> {
+    for exponent in 0..=53 {
+        let power = 1_u64 << exponent;
+        for value in [power.saturating_sub(1), power, (power + 1).min(1_u64 << 53)] {
+            let reference = value.to_string().parse::<f64>()?;
+            assert_eq!(
+                lint_integers::exact_u53(value).to_bits(),
+                reference.to_bits()
+            );
+        }
+    }
+    Ok(())
+}

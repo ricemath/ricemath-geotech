@@ -436,7 +436,7 @@ fn invalid_slice_inputs() {
     assert_eq!(o, 12345.0);
 }
 #[test]
-fn invalid_circle_inputs() -> Result<(), Box<dyn core::error::Error>> {
+fn invalid_circle_inputs() {
     let mut d = blank();
     let mut buf = [rm_geotech_slice::default(); 4];
     assert_ne!(

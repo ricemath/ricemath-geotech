@@ -1559,7 +1559,7 @@ fn bearing_case_5(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     }
 }
 
-fn bearing_case_6(name: &str, x: &[f64], value: f64) {
+fn bearing_case_6(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
     {
         let r = both!(
             rm_geotech_gross_factor_of_safety,
@@ -1569,9 +1569,10 @@ fn bearing_case_6(name: &str, x: &[f64], value: f64) {
         );
         close(r, value, name);
     }
+    Ok(())
 }
 
-fn bearing_case_7(name: &str, x: &[f64], value: f64) {
+fn bearing_case_7(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
     {
         let r = both!(
             rm_geotech_net_factor_of_safety,
@@ -1581,6 +1582,7 @@ fn bearing_case_7(name: &str, x: &[f64], value: f64) {
         );
         close(r, value, name);
     }
+    Ok(())
 }
 
 fn same_bearing(c: &rm_geotech_bearing, r: &bearing::Bearing, name: &str) {

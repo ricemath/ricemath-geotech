@@ -1,15 +1,15 @@
-capi/src/calls.rs 4
-capi/src/calls_more.rs 4
-capi/src/lib.rs 5
-capi/tests/batch.rs 2
-capi/tests/calls.rs 9
-capi/tests/calls_more.rs 6
-capi/tests/config_cases.rs 5
-capi/tests/uncertain.rs 6
-examples/bearing.rs 1
-examples/settlement.rs 1
-examples/soil.rs 1
-examples/wall.rs 1
+-capi/src/calls.rs
+-capi/src/calls_more.rs
+-capi/src/lib.rs
+-capi/tests/batch.rs
+-capi/tests/calls.rs
+-capi/tests/calls_more.rs
+-capi/tests/config_cases.rs
+-capi/tests/uncertain.rs
+-examples/bearing.rs
+-examples/settlement.rs
+-examples/soil.rs
+-examples/wall.rs
 src/bearing.rs 11
 src/settlement.rs 5
 src/slope.rs 7
@@ -17,13 +17,13 @@ src/soil.rs 4
 src/wall.rs 4
 -tests/batch.rs
 tests/bearing.rs 3
-tests/liquefaction.rs 1
-tests/pile.rs 1
-tests/settlement.rs 1
-tests/slices.rs 3
-tests/slope.rs 1
+-tests/liquefaction.rs
+-tests/pile.rs
+-tests/settlement.rs
+-tests/slices.rs
+-tests/slope.rs
 tests/soil.rs 3
 tests/wall.rs 3
 wasm/src/lib.rs 1
-wasm/tests/blocks.rs 1
+-wasm/tests/blocks.rs
 wasm/tests/native_bits.rs 3
