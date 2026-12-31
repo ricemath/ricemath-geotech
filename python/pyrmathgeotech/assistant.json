@@ -1420,9 +1420,9 @@
      "b": 2.0,
      "resisting_moment": 300000.0,
      "overturning_moment": 100000.0,
-     "vertical": 150000.0
+     "vertical": 300000.0
     },
-    "result": -0.33333333333333326
+    "result": 0.33333333333333337
    },
    "source": "derivation"
   },
@@ -2558,8 +2558,8 @@
    "summary": "Safety factor against liquefaction from soil resistance, magnitude factor and demand",
    "other_names": [
     "liquefaction factor of safety",
-    "FS liquefaction",
-    "earthquake liquefaction check",
+    "sand turns to liquid in an earthquake",
+    "likely liquefaction of sand",
     "soil liquefaction"
    ],
    "group": "quake",
@@ -3933,7 +3933,7 @@
    "summary": "Share of the soil volume that is voids, from the void ratio",
    "other_names": [
     "porosity",
-    "n",
+    "how much of the soil volume is empty space",
     "convert void ratio to porosity",
     "void fraction"
    ],
@@ -4160,7 +4160,7 @@
    "summary": "Active earth pressure coefficient of a smooth wall",
    "other_names": [
     "Rankine Ka",
-    "active coefficient",
+    "sideways push of backfill on a smooth wall",
     "active earth pressure",
     "Ka"
    ],
@@ -5114,8 +5114,8 @@
    "summary": "Bearing capacity of a footing by Terzaghi for strip, square or round shape",
    "other_names": [
     "Terzaghi",
-    "footing bearing capacity",
-    "ultimate bearing pressure Terzaghi",
+    "load a square footing carries before the ground fails",
+    "bearing capacity of a square footing",
     "shallow foundation capacity"
    ],
    "group": "bearing",
@@ -5297,7 +5297,7 @@
    "summary": "Unit weight of soil under water: the saturated weight minus the weight of water",
    "other_names": [
     "submerged unit weight",
-    "effective unit weight",
+    "how heavy soil is under the water table",
     "gamma prime",
     "unit weight under water"
    ],
@@ -5676,7 +5676,7 @@
    "summary": "Moisture of soil: mass of water over mass of dry solids",
    "other_names": [
     "moisture content",
-    "w",
+    "how wet a soil sample is by mass",
     "gravimetric water content",
     "wetness",
     "percent moisture"

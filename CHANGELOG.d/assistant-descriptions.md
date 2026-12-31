@@ -1,0 +1,1 @@
+- `docs/assistant/functions.json` describes each public function of the Python package for assistants; `docs/assistant/questions.tsv` holds questions that the word search must answer; `tools/check_assistant.py` checks both, and the wheel carries `assistant.json`.

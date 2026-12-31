@@ -1,0 +1,30 @@
+How much water flows through a soil layer each second	darcy_flow
+How fast does groundwater really move in the pores	seepage_velocity
+How likely is sand to turn to liquid in an earthquake	liquefaction_safety
+How much will a clay layer sink over the years under a new building	primary_consolidation_settlement
+Is my long hillside safe against sliding	infinite_slope_safety
+What load can a square footing carry before the ground fails	terzaghi_bearing_capacity
+Will my retaining wall tip over	overturning_safety_factor
+How far from the middle of the wall base does the resultant load act	eccentricity
+How much of the soil volume is empty space	porosity_from_void_ratio
+How wet is a soil sample by mass	water_content
+How heavy is soil that is completely full of water	unit_weight_saturated
+How heavy is soil when it is under the water table	unit_weight_buoyant
+How much is the stress carried by the grains at a depth	effective_vertical_stress
+How much extra stress does a long wall footing put at depth	strip_load_stress
+How much extra stress does a tank put under its centre	circular_load_stress
+How deep do cracks open behind a wall in clay	rankine_tension_crack_depth
+How much sideways push does the backfill put on a smooth wall	rankine_ka
+How much does an earthquake add to the push on a wall	mononobe_okabe_force
+How much can a single pile carry along its side in clay	pile_alpha_side
+What is the safe working load of a pile	pile_allowable_load
+How dense is my sand between loose and dense	relative_density_value
+How long does a clay layer need to consolidate in dimensionless time	consolidation_time_factor
+What hydraulic gradient makes the soil boil	critical_hydraulic_gradient
+How strong is the soil in shear at a given normal stress	mohr_coulomb_shear_strength
+How much does a footing sink right after loading	immediate_elastic_settlement
+How much does clay creep after the main settlement is done	secondary_compression_settlement
+How do I find the average conductivity of layered ground	equivalent_permeability
+What settings does the library read from a dotenv file	load_env_file
+How do I turn a status code of the C library into an error	from_status
+How to get the stress under the corner of a rectangular load	rectangular_corner_stress
