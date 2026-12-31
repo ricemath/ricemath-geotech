@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="title desc">
+  <title id="title">Shallow footing and pile load paths</title>
+  <desc id="desc">A shallow footing spreads load across its base and raises stress below it. A pile transfers load through resistance along its shaft and at its tip. The water level affects effective stress in either case. Illustration, not to scale.</desc>
+  <rect width="960" height="520" rx="16" fill="#ffffff"/>
+  <g font-family="sans-serif" fill="#172b3a" font-size="18">
+    <text x="32" y="38" font-size="24">How foundations pass load to soil</text>
+    <text x="32" y="76">Shallow footing</text><text x="560" y="76">Pile</text>
+  </g>
+  <path d="M30 200 H930 V460 H30 Z" fill="#f4eee2"/>
+  <path d="M30 200 H930" fill="none" stroke="#67543b" stroke-width="3"/>
+  <path d="M30 310 H930" fill="none" stroke="#176c92" stroke-width="3" stroke-dasharray="10 6"/>
+  <path d="M140 165 H360 V210 H140 Z M225 115 H275 V165 H225 Z" fill="#e2eaf0" stroke="#36576b" stroke-width="3"/>
+  <path d="M660 120 H710 V400 H660 Z" fill="#e2eaf0" stroke="#36576b" stroke-width="3"/>
+  <g fill="none" stroke="#36576b" stroke-width="3">
+    <path d="M250 85 V145 M242 135 L250 145 L258 135"/>
+    <path d="M685 85 V150 M677 140 L685 150 L693 140"/>
+    <path d="M160 220 L100 400 M180 220 L150 400 M250 220 V400 M320 220 L350 400 M340 220 L400 400" stroke-dasharray="6 5"/>
+    <path d="M640 290 V235 M632 245 L640 235 L648 245 M730 290 V235 M722 245 L730 235 L738 245"/>
+    <path d="M685 445 V410 M677 420 L685 410 L693 420"/>
+  </g>
+  <g font-family="sans-serif" fill="#172b3a" font-size="18">
+    <text x="290" y="126">Load</text><text x="750" y="126">Load</text>
+    <text x="40" y="245">Soil</text>
+    <text x="40" y="297" fill="#176c92">Water level</text>
+    <text x="145" y="433">Stress rises below the base</text>
+    <text x="760" y="264">Shaft resistance</text>
+    <text x="750" y="433">Tip resistance</text>
+    <text x="32" y="492">Illustration, not to scale. Load and resistance arrows show directions only.</text>
+  </g>
+</svg>
