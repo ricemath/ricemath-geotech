@@ -56,7 +56,7 @@ Use SI units and `f64`, rather than `f32`.
 
 ## Related
 
-[Functions](../pages/functions.md#soil) lists `darcy_velocity` and `seepage_velocity`.
+[Functions](../pages/functions.md) lists `darcy_velocity` and `seepage_velocity`.
 [Effective stress](calculate-effective-stress.md) accounts for water pressure.
 [Uncertainty forms](../../spec/uncertainty.md) describes `darcy_flow_u`.
 [Guide index](index.md).

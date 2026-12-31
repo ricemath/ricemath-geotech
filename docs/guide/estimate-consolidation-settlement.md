@@ -63,7 +63,7 @@ Use `f64`, rather than `f32`.
 
 ## Related
 
-[Functions](../pages/functions.md#stress-and-settlement) lists `consolidation_time_factor` and `degree_of_consolidation`.
+[Functions](../pages/functions.md) lists `consolidation_time_factor` and `degree_of_consolidation`.
 [Effective stress](calculate-effective-stress.md) explains the stress inputs.
 [Uncertainty forms](../../spec/uncertainty.md) describes `primary_consolidation_settlement_u`.
 [Guide index](index.md).

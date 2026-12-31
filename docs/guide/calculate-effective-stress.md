@@ -55,7 +55,7 @@ Use `f64`; the library has no `f32` interface.
 
 ## Related
 
-[Functions](../pages/functions.md#soil) includes `layered_vertical_stress` for layers.
+[Functions](../pages/functions.md) includes `layered_vertical_stress` for layers.
 [Shear strength](calculate-shear-strength.md) uses effective normal stress.
 [Uncertainty forms](../../spec/uncertainty.md) describes `effective_vertical_stress_u`.
 [Guide index](index.md).

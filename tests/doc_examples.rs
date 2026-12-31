@@ -46,17 +46,29 @@ fn index_links_complete_executable_guides() {
 fn wrong_guide_result_fails() {
     let Some(root) = repository() else { return };
     let temp = std::env::temp_dir().join(format!("geotech-guides-{}", std::process::id()));
-    fs::create_dir_all(&temp).expect("temporary guide folder");
+    let guides = temp.join("docs/guide");
+    fs::create_dir_all(&guides).expect("temporary guide folder");
+    for name in [
+        "docs/pages/functions.md",
+        "docs/pages/settings.md",
+        "spec/uncertainty.md",
+        "python/README.md",
+    ] {
+        let destination = temp.join(name);
+        fs::create_dir_all(destination.parent().expect("parent folder"))
+            .expect("link target folder");
+        fs::copy(root.join(name), destination).expect("copy link target");
+    }
     for entry in fs::read_dir(root.join("docs/guide")).expect("guide folder") {
         let entry = entry.expect("guide entry");
-        fs::copy(entry.path(), temp.join(entry.file_name())).expect("copy guide");
+        fs::copy(entry.path(), guides.join(entry.file_name())).expect("copy guide");
     }
-    let page = temp.join("calculate-effective-stress.md");
+    let page = guides.join("calculate-effective-stress.md");
     let text = fs::read_to_string(&page).expect("effective stress guide");
     let (before, after) = text.split_once("```output\n").expect("displayed result");
     let (_, rest) = after.split_once('\n').expect("result line");
     fs::write(&page, format!("{before}```output\n-1 Pa\n{rest}")).expect("changed result");
-    let out = check(&root, &temp);
+    let out = check(&root, &guides);
     fs::remove_dir_all(&temp).expect("remove temporary guides");
     assert!(!out.status.success());
     assert!(

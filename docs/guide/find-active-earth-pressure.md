@@ -56,7 +56,7 @@ Use `f64`, rather than `f32`.
 
 ## Related
 
-[Functions](../pages/functions.md#earth-pressure-and-walls) lists `rankine_kp` and `rankine_lateral_force`.
+[Functions](../pages/functions.md) lists `rankine_kp` and `rankine_lateral_force`.
 [Effective stress](calculate-effective-stress.md) explains the water pressure correction.
 [Uncertainty forms](../../spec/uncertainty.md) describes `rankine_ka_u`.
 [Guide index](index.md).

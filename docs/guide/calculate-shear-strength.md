@@ -58,6 +58,6 @@ Use `f64`, rather than `f32`.
 ## Related
 
 [Effective stress](calculate-effective-stress.md) explains the water pressure correction.
-[Functions](../pages/functions.md#soil) lists `mohr_coulomb_safety` for principal stresses.
+[Functions](../pages/functions.md) lists `mohr_coulomb_safety` for principal stresses.
 [Uncertainty forms](../../spec/uncertainty.md) describes `mohr_coulomb_shear_strength_u`.
 [Guide index](index.md).

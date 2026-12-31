@@ -89,6 +89,9 @@ def check_pages(pages: list[Path], *, rust_only: bool) -> int:
     if compiler is None:
         sys.exit("guides: rustc is required")
     env = {k: v for k, v in os.environ.items() if not k.startswith("RICEMATH_")}
+    target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
+    dependencies = sorted({p.parent for p in target.glob("debug/**/*.rlib")})
+    search = [arg for folder in dependencies for arg in ("-L", f"dependency={folder}")]
     count = 0
     with tempfile.TemporaryDirectory(prefix="geotech-examples-") as work:
         cwd = Path(work)
@@ -99,8 +102,7 @@ def check_pages(pages: list[Path], *, rust_only: bool) -> int:
                     source.write_text(body, encoding="utf-8")
                     binary = cwd / "example"
                     run([compiler, "--edition=2024", str(source), "--extern",
-                         f"ricemath_geotech={library}", "-L",
-                         f"dependency={library.parent}", "-o", str(binary)], env, cwd)
+                         f"ricemath_geotech={library}", *search, "-o", str(binary)], env, cwd)
                     actual = run([str(binary)], env, cwd)
                 elif rust_only:
                     continue

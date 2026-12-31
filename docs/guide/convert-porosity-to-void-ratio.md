@@ -54,7 +54,7 @@ Use `f64`, rather than `f32`.
 
 ## Related
 
-[Functions](../pages/functions.md#soil) lists `porosity_from_void_ratio` for the reverse call.
+[Functions](../pages/functions.md) lists `porosity_from_void_ratio` for the reverse call.
 [Settlement](estimate-consolidation-settlement.md) uses an initial void ratio.
 [Uncertainty forms](../../spec/uncertainty.md) describes `void_ratio_from_porosity_u`.
 [Guide index](index.md).
