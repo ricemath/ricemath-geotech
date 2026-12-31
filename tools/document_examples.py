@@ -21,11 +21,20 @@ def examples(text: str) -> list[tuple[str, str, str, str]]:
     cursor = 0
     while cursor < len(blocks):
         if cursor + 2 >= len(blocks):
-            raise ValueError("each example needs Rust, Python and output blocks")
+            message = "each example needs Rust, Python and output blocks"
+            raise ValueError(message)
         kinds = tuple(block[0] for block in blocks[cursor : cursor + 3])
         if kinds != ("rust", "python", "output"):
-            raise ValueError(f"unexpected example block sequence: {kinds}")
-        out.append((blocks[cursor][1], blocks[cursor + 1][1], blocks[cursor + 2][1].strip(), str(cursor)))
+            message = f"unexpected example block sequence: {kinds}"
+            raise ValueError(message)
+        out.append(
+            (
+                blocks[cursor][1],
+                blocks[cursor + 1][1],
+                blocks[cursor + 2][1].strip(),
+                str(cursor),
+            )
+        )
         cursor += 3
     return out
 
@@ -44,27 +53,40 @@ def check(text: str) -> int:
             encoding="utf-8",
         )
         (temp / "src/main.rs").write_text("fn main() {}\n", encoding="utf-8")
-        lock = subprocess.run(
-            ["nice", "-n", "10", "cargo", "generate-lockfile", "--offline", "--manifest-path", str(temp / "Cargo.toml")],
-            cwd=ROOT, capture_output=True, text=True, check=False,
+        lock_args = [
+            "nice", "-n", "10", "cargo", "generate-lockfile", "--offline",
+            "--manifest-path", str(temp / "Cargo.toml"),
+        ]
+        lock = subprocess.run(  # noqa: S603, S607
+            lock_args, cwd=ROOT, capture_output=True, text=True, check=False
         )
         if lock.returncode != 0:
-            raise RuntimeError(f"cannot lock the worked examples project:\n{lock.stderr}")
+            message = f"cannot lock the worked examples project:\n{lock.stderr}"
+            raise RuntimeError(message)
         for rust, python, expected, label in examples(text):
             (temp / "src/main.rs").write_text(f"fn main() {{\n{rust}\n}}\n", encoding="utf-8")
-            rust_out = subprocess.run(
-                ["nice", "-n", "10", "cargo", "run", "--offline", "--locked", "-j", "2", "--quiet", "--manifest-path", str(temp / "Cargo.toml")],
-                cwd=ROOT, capture_output=True, text=True, check=False,
+            run_args = [
+                "nice", "-n", "10", "cargo", "run", "--offline", "--locked",
+                "-j", "2", "--quiet", "--manifest-path", str(temp / "Cargo.toml"),
+            ]
+            rust_out = subprocess.run(  # noqa: S603, S607
+                run_args, cwd=ROOT, capture_output=True, text=True, check=False
             )
             if rust_out.returncode != 0:
-                raise RuntimeError(f"Rust example {label} failed:\n{rust_out.stderr}")
+                message = f"Rust example {label} failed:\n{rust_out.stderr}"
+                raise RuntimeError(message)
             namespace: dict[str, object] = {}
             buffer = io.StringIO()
             with contextlib.redirect_stdout(buffer):
                 exec(compile(python, f"worked example {label}", "exec"), namespace)  # noqa: S102
-            for kind, actual in (("Rust", rust_out.stdout.strip()), ("Python", buffer.getvalue().strip())):
+            actuals = (
+                ("Rust", rust_out.stdout.strip()),
+                ("Python", buffer.getvalue().strip()),
+            )
+            for kind, actual in actuals:
                 if actual != expected:
-                    raise ValueError(f"{kind} example {label} prints {actual!r}; expected {expected!r}")
+                    message = f"{kind} example {label} prints {actual!r}; expected {expected!r}"
+                    raise ValueError(message)
             count += 1
     return count
 
@@ -80,7 +102,8 @@ def main() -> None:
                 print("document_examples self-test: wrong output rejected")
                 return
             raise
-        raise SystemExit("document_examples self-test: wrong output was accepted")
+        message = "document_examples self-test: wrong output was accepted"
+        raise SystemExit(message)
     count = check(text)
     print(f"document examples: {count} groups run and match")
 
