@@ -8,23 +8,11 @@
 //! The elastic formulas follow from the Boussinesq point load on an elastic half space. The text of each
 //! function gives its range. See `docs/expansion/stress-under-loads-and-settlement-rs.md` for the accuracy.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
-)]
-#![expect(
-    clippy::trivially_copy_pass_by_ref,
-    clippy::suboptimal_flops,
-    clippy::cast_precision_loss,
-    clippy::manual_midpoint,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
-
 use crate::error::Error;
 use crate::exact::ratio;
-use crate::soil::check_correlation;
 use crate::uncertain::{
     Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+    check_correlation, variance as input_variance,
 };
 use core::f64::consts::{LN_10, PI};
 
@@ -36,7 +24,7 @@ const TINY: f64 = 1.0 / 1e20; // exact-ok: stopping tolerance of a series
 const EPS: f64 = 1.0 / 1e16; // exact-ok: tolerance of the Newton iteration
 
 /// Number of intervals of the half circle for the integrals of `circular_load_stress_at`.
-const RING_STEPS: usize = 2048;
+const RING_STEPS: u32 = 2048;
 
 /// A place where the formula changes: the seam is at `g = 0`.
 struct Seam<const N: usize> {
@@ -53,7 +41,7 @@ struct Eval<const N: usize> {
     seam: Option<Seam<N>>,
 }
 
-type EvalFn<const N: usize> = fn(&[f64; N]) -> Result<Eval<N>, Error>;
+type EvalFn<const N: usize> = fn([f64; N]) -> Result<Eval<N>, Error>;
 
 fn out_of_range(argument: &'static str) -> Error {
     Error::OutOfRange { argument }
@@ -100,18 +88,7 @@ fn variance<const N: usize>(
     std_devs: &[f64; N],
     correlation: Option<&[[f64; N]; N]>,
 ) -> f64 {
-    let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            let r = match correlation {
-                Some(r) => r[i][j],
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += grad[i] * grad[j] * std_devs[i] * std_devs[j] * r;
-        }
-    }
-    var.max(0.0)
+    input_variance(grad, std_devs, correlation).max(0.0)
 }
 
 fn propagate<const N: usize>(
@@ -130,7 +107,7 @@ fn propagate<const N: usize>(
     if let Some(r) = correlation {
         check_correlation(r)?;
     }
-    let e = eval(values)?;
+    let e = eval(*values)?;
     if !e.grad.iter().all(|g| g.is_finite()) {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "derivative is not finite",
@@ -160,12 +137,13 @@ fn propagate<const N: usize>(
         return Err(Error::NotFinite { argument: "result" }.into());
     }
     if warning.is_none() {
-        for i in 0..N {
-            let (lo, hi) = limits[i];
-            if values[i] - 2.0 * std_devs[i] < lo || values[i] + 2.0 * std_devs[i] > hi {
+        for (((&value, &sd), &(lo, hi)), &name) in
+            values.iter().zip(std_devs).zip(limits).zip(names)
+        {
+            if value - 2.0 * sd < lo || value + 2.0 * sd > hi {
                 warning = Some(Warning {
                     kind: WarningKind::NearLimit,
-                    input: names[i],
+                    input: name,
                 });
                 break;
             }
@@ -212,8 +190,8 @@ macro_rules! forms {
 // ---------------------------------------------------------------------------------------------------------
 // Boussinesq point and line loads
 
-fn eval_point_load_stress(v: &[f64; 3]) -> Result<Eval<3>, Error> {
-    let [p, r, z] = *v;
+fn eval_point_load_stress(v: [f64; 3]) -> Result<Eval<3>, Error> {
+    let [p, r, z] = v;
     finite(p, "load")?;
     at_least(r, 0.0, "r")?;
     above(z, 0.0, "z")?;
@@ -244,14 +222,14 @@ fn eval_point_load_stress(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!((s - 3000.0 / (2.0 * std::f64::consts::PI)).abs() < 1e-9);
 /// ```
 pub fn point_load_stress(load: f64, r: f64, z: f64) -> Result<f64, Error> {
-    Ok(eval_point_load_stress(&[load, r, z])?.value)
+    Ok(eval_point_load_stress([load, r, z])?.value)
 }
 
 forms! {point_load_stress_u, point_load_stress_propagate, eval_point_load_stress, 3,
 [load: ANY, r: (0.0, NO_LIMIT), z: POS]}
 
-fn eval_line_load_stress(v: &[f64; 3]) -> Result<Eval<3>, Error> {
-    let [q, x, z] = *v;
+fn eval_line_load_stress(v: [f64; 3]) -> Result<Eval<3>, Error> {
+    let [q, x, z] = v;
     finite(q, "load")?;
     finite(x, "x")?;
     above(z, 0.0, "z")?;
@@ -280,14 +258,14 @@ fn eval_line_load_stress(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!((s - 2000.0 / (std::f64::consts::PI * 2.0)).abs() < 1e-9);
 /// ```
 pub fn line_load_stress(load: f64, x: f64, z: f64) -> Result<f64, Error> {
-    Ok(eval_line_load_stress(&[load, x, z])?.value)
+    Ok(eval_line_load_stress([load, x, z])?.value)
 }
 
 forms! {line_load_stress_u, line_load_stress_propagate, eval_line_load_stress, 3,
 [load: ANY, x: ANY, z: POS]}
 
-fn eval_strip_load_stress(v: &[f64; 4]) -> Result<Eval<4>, Error> {
-    let [q, x, z, b] = *v;
+fn eval_strip_load_stress(v: [f64; 4]) -> Result<Eval<4>, Error> {
+    let [q, x, z, b] = v;
     finite(q, "q")?;
     finite(x, "x")?;
     above(z, 0.0, "z")?;
@@ -331,7 +309,7 @@ fn eval_strip_load_stress(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert!((s - 100.0 / std::f64::consts::PI * (std::f64::consts::FRAC_PI_2 + 1.0)).abs() < 1e-9);
 /// ```
 pub fn strip_load_stress(q: f64, x: f64, z: f64, b: f64) -> Result<f64, Error> {
-    Ok(eval_strip_load_stress(&[q, x, z, b])?.value)
+    Ok(eval_strip_load_stress([q, x, z, b])?.value)
 }
 
 forms! {strip_load_stress_u, strip_load_stress_propagate, eval_strip_load_stress, 4,
@@ -340,8 +318,8 @@ forms! {strip_load_stress_u, strip_load_stress_propagate, eval_strip_load_stress
 // ---------------------------------------------------------------------------------------------------------
 // Circular load
 
-fn eval_circular_load_stress(v: &[f64; 3]) -> Result<Eval<3>, Error> {
-    let [q, z, a] = *v;
+fn eval_circular_load_stress(v: [f64; 3]) -> Result<Eval<3>, Error> {
+    let [q, z, a] = v;
     finite(q, "q")?;
     above(z, 0.0, "z")?;
     above(a, 0.0, "a")?;
@@ -364,14 +342,14 @@ fn eval_circular_load_stress(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert!((s - 64.6446609406726).abs() < 1e-9);
 /// ```
 pub fn circular_load_stress(q: f64, z: f64, a: f64) -> Result<f64, Error> {
-    Ok(eval_circular_load_stress(&[q, z, a])?.value)
+    Ok(eval_circular_load_stress([q, z, a])?.value)
 }
 
 forms! {circular_load_stress_u, circular_load_stress_propagate, eval_circular_load_stress, 3,
 [q: ANY, z: POS, a: POS]}
 
-fn eval_circular_load_stress_at(v: &[f64; 4]) -> Result<Eval<4>, Error> {
-    let [q, z, r, a] = *v;
+fn eval_circular_load_stress_at(v: [f64; 4]) -> Result<Eval<4>, Error> {
+    let [q, z, r, a] = v;
     finite(q, "q")?;
     above(z, 0.0, "z")?;
     at_least(r, 0.0, "r")?;
@@ -386,11 +364,11 @@ fn eval_circular_load_stress_at(v: &[f64; 4]) -> Result<Eval<4>, Error> {
     // the circle (the disc grows by a ring; moving the field point moves the ring), and z follows from the
     // degree 0 homogeneity.
     let steps = RING_STEPS;
-    let step = PI / steps as f64;
+    let step = PI / f64::from(steps);
     let (mut f, mut ka, mut kr) = (0.0, 0.0, 0.0);
     for i in 0..=steps {
         let w = if i == 0 || i == steps { 0.5 } else { 1.0 };
-        let psi = step * i as f64;
+        let psi = step * f64::from(i);
         let s = libm::sin(psi / 2.0);
         let c = libm::cos(psi);
         let r2 = (a - r) * (a - r) + 4.0 * a * r * s * s;
@@ -431,7 +409,7 @@ fn eval_circular_load_stress_at(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert!((c - at).abs() < 1e-9);
 /// ```
 pub fn circular_load_stress_at(q: f64, z: f64, r: f64, a: f64) -> Result<f64, Error> {
-    Ok(eval_circular_load_stress_at(&[q, z, r, a])?.value)
+    Ok(eval_circular_load_stress_at([q, z, r, a])?.value)
 }
 
 forms! {circular_load_stress_at_u, circular_load_stress_at_propagate, eval_circular_load_stress_at, 4,
@@ -480,8 +458,8 @@ fn signed_corner(u: f64, v: f64, z: f64) -> (f64, f64, f64) {
     )
 }
 
-fn eval_rectangular_corner_stress(v: &[f64; 4]) -> Result<Eval<4>, Error> {
-    let [q, b, l, z] = *v;
+fn eval_rectangular_corner_stress(v: [f64; 4]) -> Result<Eval<4>, Error> {
+    let [q, b, l, z] = v;
     finite(q, "q")?;
     above(b, 0.0, "b")?;
     above(l, 0.0, "l")?;
@@ -508,14 +486,14 @@ fn eval_rectangular_corner_stress(v: &[f64; 4]) -> Result<Eval<4>, Error> {
 /// assert!((s - 0.17522148257).abs() < 1e-10);
 /// ```
 pub fn rectangular_corner_stress(q: f64, b: f64, l: f64, z: f64) -> Result<f64, Error> {
-    Ok(eval_rectangular_corner_stress(&[q, b, l, z])?.value)
+    Ok(eval_rectangular_corner_stress([q, b, l, z])?.value)
 }
 
 forms! {rectangular_corner_stress_u, rectangular_corner_stress_propagate, eval_rectangular_corner_stress, 4,
 [q: ANY, b: POS, l: POS, z: POS]}
 
-fn eval_rectangular_load_stress(v: &[f64; 6]) -> Result<Eval<6>, Error> {
-    let [q, b, l, x, y, z] = *v;
+fn eval_rectangular_load_stress(v: [f64; 6]) -> Result<Eval<6>, Error> {
+    let [q, b, l, x, y, z] = v;
     finite(q, "q")?;
     above(b, 0.0, "b")?;
     above(l, 0.0, "l")?;
@@ -559,7 +537,7 @@ pub fn rectangular_load_stress(
     y: f64,
     z: f64,
 ) -> Result<f64, Error> {
-    Ok(eval_rectangular_load_stress(&[q, b, l, x, y, z])?.value)
+    Ok(eval_rectangular_load_stress([q, b, l, x, y, z])?.value)
 }
 
 forms! {rectangular_load_stress_u, rectangular_load_stress_propagate, eval_rectangular_load_stress, 6,
@@ -568,8 +546,8 @@ forms! {rectangular_load_stress_u, rectangular_load_stress_propagate, eval_recta
 // ---------------------------------------------------------------------------------------------------------
 // Primary consolidation settlement
 
-fn eval_primary_consolidation_settlement(v: &[f64; 7]) -> Result<Eval<7>, Error> {
-    let [h, e0, cc, cr, s0, ds, pc] = *v;
+fn eval_primary_consolidation_settlement(v: [f64; 7]) -> Result<Eval<7>, Error> {
+    let [h, e0, cc, cr, s0, ds, pc] = v;
     at_least(h, 0.0, "h")?;
     at_least(e0, 0.0, "e0")?;
     at_least(cc, 0.0, "cc")?;
@@ -651,7 +629,7 @@ pub fn primary_consolidation_settlement(
     d_sigma: f64,
     pc: f64,
 ) -> Result<f64, Error> {
-    Ok(eval_primary_consolidation_settlement(&[h, e0, cc, cr, sigma0, d_sigma, pc])?.value)
+    Ok(eval_primary_consolidation_settlement([h, e0, cc, cr, sigma0, d_sigma, pc])?.value)
 }
 
 forms! {primary_consolidation_settlement_u, primary_consolidation_settlement_propagate,
@@ -662,8 +640,8 @@ eval_primary_consolidation_settlement, 7,
 // ---------------------------------------------------------------------------------------------------------
 // Time rate of consolidation
 
-fn eval_consolidation_time_factor(v: &[f64; 3]) -> Result<Eval<3>, Error> {
-    let [cv, t, h] = *v;
+fn eval_consolidation_time_factor(v: [f64; 3]) -> Result<Eval<3>, Error> {
+    let [cv, t, h] = v;
     at_least(cv, 0.0, "cv")?;
     at_least(t, 0.0, "t")?;
     above(h, 0.0, "h_dr")?;
@@ -686,7 +664,7 @@ fn eval_consolidation_time_factor(v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert_eq!(consolidation_time_factor(2e-7, 1e7, 2.0).unwrap(), 0.5);
 /// ```
 pub fn consolidation_time_factor(cv: f64, t: f64, h_dr: f64) -> Result<f64, Error> {
-    Ok(eval_consolidation_time_factor(&[cv, t, h_dr])?.value)
+    Ok(eval_consolidation_time_factor([cv, t, h_dr])?.value)
 }
 
 forms! {consolidation_time_factor_u, consolidation_time_factor_propagate, eval_consolidation_time_factor, 3,
@@ -729,7 +707,7 @@ fn degree_and_slope(t: f64) -> (f64, f64) {
     }
 }
 
-fn eval_degree_of_consolidation(v: &[f64; 1]) -> Result<Eval<1>, Error> {
+fn eval_degree_of_consolidation(v: [f64; 1]) -> Result<Eval<1>, Error> {
     let t = v[0];
     at_least(t, 0.0, "tv")?;
     if t == 0.0 {
@@ -754,13 +732,13 @@ fn eval_degree_of_consolidation(v: &[f64; 1]) -> Result<Eval<1>, Error> {
 /// assert!((degree_of_consolidation(0.197).unwrap() - 0.500338122825).abs() < 1e-11);
 /// ```
 pub fn degree_of_consolidation(tv: f64) -> Result<f64, Error> {
-    Ok(eval_degree_of_consolidation(&[tv])?.value)
+    Ok(eval_degree_of_consolidation([tv])?.value)
 }
 
 forms! {degree_of_consolidation_u, degree_of_consolidation_propagate, eval_degree_of_consolidation, 1,
 [tv: (0.0, NO_LIMIT)]}
 
-fn eval_time_factor_from_degree(v: &[f64; 1]) -> Result<Eval<1>, Error> {
+fn eval_time_factor_from_degree(v: [f64; 1]) -> Result<Eval<1>, Error> {
     let u = v[0];
     if !(u.is_finite() && (0.0..1.0).contains(&u)) {
         return Err(out_of_range("u"));
@@ -786,7 +764,12 @@ fn eval_time_factor_from_degree(v: &[f64; 1]) -> Result<Eval<1>, Error> {
         let next = if next > lo && next < hi {
             next
         } else {
-            0.5 * (lo + hi)
+            #[expect(
+                clippy::manual_midpoint,
+                reason = "The established inversion uses this bounded arithmetic order; midpoint can change rounding and result bits."
+            )]
+            let midpoint = 0.5 * (lo + hi);
+            midpoint
         };
         let done = (next - t).abs() <= EPS * next || hi - lo <= EPS * hi;
         t = next;
@@ -809,14 +792,14 @@ fn eval_time_factor_from_degree(v: &[f64; 1]) -> Result<Eval<1>, Error> {
 /// assert!((time_factor_from_degree(0.500338122825).unwrap() - 0.197).abs() < 1e-9);
 /// ```
 pub fn time_factor_from_degree(u: f64) -> Result<f64, Error> {
-    Ok(eval_time_factor_from_degree(&[u])?.value)
+    Ok(eval_time_factor_from_degree([u])?.value)
 }
 
 forms! {time_factor_from_degree_u, time_factor_from_degree_propagate, eval_time_factor_from_degree, 1,
 [u: (0.0, 1.0)]}
 
-fn eval_degree_at_depth(v: &[f64; 2]) -> Result<Eval<2>, Error> {
-    let [zh, t] = *v;
+fn eval_degree_at_depth(v: [f64; 2]) -> Result<Eval<2>, Error> {
+    let [zh, t] = v;
     if !(zh.is_finite() && (0.0..=2.0).contains(&zh)) {
         return Err(out_of_range("z_over_h"));
     }
@@ -850,7 +833,7 @@ fn eval_degree_at_depth(v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert!(u > 0.999);
 /// ```
 pub fn degree_of_consolidation_at_depth(z_over_h: f64, tv: f64) -> Result<f64, Error> {
-    Ok(eval_degree_at_depth(&[z_over_h, tv])?.value)
+    Ok(eval_degree_at_depth([z_over_h, tv])?.value)
 }
 
 forms! {degree_of_consolidation_at_depth_u, degree_of_consolidation_at_depth_propagate, eval_degree_at_depth, 2,
@@ -867,7 +850,7 @@ fn hand_second(t: f64) -> (f64, f64) {
     (1.0 - p, LN_10 * p / b)
 }
 
-fn eval_degree_hand(v: &[f64; 1]) -> Result<Eval<1>, Error> {
+fn eval_degree_hand(v: [f64; 1]) -> Result<Eval<1>, Error> {
     let t = v[0];
     at_least(t, 0.0, "tv")?;
     let ts = hand_seam();
@@ -906,7 +889,7 @@ fn eval_degree_hand(v: &[f64; 1]) -> Result<Eval<1>, Error> {
 /// assert!((degree_of_consolidation_hand(0.25).unwrap() - 0.5641895835).abs() < 1e-9);
 /// ```
 pub fn degree_of_consolidation_hand(tv: f64) -> Result<f64, Error> {
-    Ok(eval_degree_hand(&[tv])?.value)
+    Ok(eval_degree_hand([tv])?.value)
 }
 
 forms! {degree_of_consolidation_hand_u, degree_of_consolidation_hand_propagate, eval_degree_hand, 1,
@@ -915,8 +898,8 @@ forms! {degree_of_consolidation_hand_u, degree_of_consolidation_hand_propagate, 
 // ---------------------------------------------------------------------------------------------------------
 // Immediate (elastic) settlement
 
-fn eval_immediate_elastic_settlement(v: &[f64; 5]) -> Result<Eval<5>, Error> {
-    let [q, b, es, nu, inf] = *v;
+fn eval_immediate_elastic_settlement(v: [f64; 5]) -> Result<Eval<5>, Error> {
+    let [q, b, es, nu, inf] = v;
     finite(q, "q")?;
     above(b, 0.0, "b")?;
     above(es, 0.0, "es")?;
@@ -959,14 +942,14 @@ pub fn immediate_elastic_settlement(
     nu: f64,
     influence: f64,
 ) -> Result<f64, Error> {
-    Ok(eval_immediate_elastic_settlement(&[q, b, es, nu, influence])?.value)
+    Ok(eval_immediate_elastic_settlement([q, b, es, nu, influence])?.value)
 }
 
 forms! {immediate_elastic_settlement_u, immediate_elastic_settlement_propagate,
 eval_immediate_elastic_settlement, 5,
 [q: ANY, b: POS, es: POS, nu: (0.0, 0.5), influence: (0.0, NO_LIMIT)]}
 
-fn eval_corner_influence_factor(v: &[f64; 1]) -> Result<Eval<1>, Error> {
+fn eval_corner_influence_factor(v: [f64; 1]) -> Result<Eval<1>, Error> {
     let m = v[0];
     above(m, 0.0, "l_over_b")?;
     let s = libm::sqrt(1.0 + m * m);
@@ -986,13 +969,13 @@ fn eval_corner_influence_factor(v: &[f64; 1]) -> Result<Eval<1>, Error> {
 /// assert!((corner_influence_factor(1.0).unwrap() - 0.561099852339).abs() < 1e-11);
 /// ```
 pub fn corner_influence_factor(l_over_b: f64) -> Result<f64, Error> {
-    Ok(eval_corner_influence_factor(&[l_over_b])?.value)
+    Ok(eval_corner_influence_factor([l_over_b])?.value)
 }
 
 forms! {corner_influence_factor_u, corner_influence_factor_propagate, eval_corner_influence_factor, 1,
 [l_over_b: POS]}
 
-fn eval_centre_influence_factor(v: &[f64; 1]) -> Result<Eval<1>, Error> {
+fn eval_centre_influence_factor(v: [f64; 1]) -> Result<Eval<1>, Error> {
     let e = eval_corner_influence_factor(v)?;
     eval_ok(2.0 * e.value, [2.0 * e.grad[0]])
 }
@@ -1009,7 +992,7 @@ fn eval_centre_influence_factor(v: &[f64; 1]) -> Result<Eval<1>, Error> {
 /// assert_eq!(c, 2.0 * corner_influence_factor(2.0).unwrap());
 /// ```
 pub fn centre_influence_factor(l_over_b: f64) -> Result<f64, Error> {
-    Ok(eval_centre_influence_factor(&[l_over_b])?.value)
+    Ok(eval_centre_influence_factor([l_over_b])?.value)
 }
 
 forms! {centre_influence_factor_u, centre_influence_factor_propagate, eval_centre_influence_factor, 1,
@@ -1018,8 +1001,8 @@ forms! {centre_influence_factor_u, centre_influence_factor_propagate, eval_centr
 // ---------------------------------------------------------------------------------------------------------
 // Secondary compression
 
-fn eval_secondary_compression_settlement(v: &[f64; 5]) -> Result<Eval<5>, Error> {
-    let [ca, ep, h, t1, t2] = *v;
+fn eval_secondary_compression_settlement(v: [f64; 5]) -> Result<Eval<5>, Error> {
+    let [ca, ep, h, t1, t2] = v;
     at_least(ca, 0.0, "c_alpha")?;
     at_least(ep, 0.0, "e_p")?;
     at_least(h, 0.0, "h")?;
@@ -1064,7 +1047,7 @@ pub fn secondary_compression_settlement(
     t1: f64,
     t2: f64,
 ) -> Result<f64, Error> {
-    Ok(eval_secondary_compression_settlement(&[c_alpha, e_p, h, t1, t2])?.value)
+    Ok(eval_secondary_compression_settlement([c_alpha, e_p, h, t1, t2])?.value)
 }
 
 forms! {secondary_compression_settlement_u, secondary_compression_settlement_propagate,

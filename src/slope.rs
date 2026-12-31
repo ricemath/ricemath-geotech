@@ -5,22 +5,14 @@
 //! this module uses a setting, so there are no `_with` forms.
 
 #![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
-)]
-#![expect(
-    clippy::too_many_arguments,
-    clippy::needless_range_loop,
     clippy::cast_precision_loss,
-    clippy::suboptimal_flops,
-    clippy::neg_cmp_op_on_partial_ord,
-    dead_code,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "Arbitrary caller slice lengths and indices can exceed the exact f64 integer range; conversion must retain the established rounding."
 )]
 
 use crate::error::Error;
 use crate::uncertain::{
     Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+    check_correlation, variance,
 };
 use core::f64::consts::FRAC_PI_2;
 use core::ops::{Add, Div, Mul, Neg, Sub};
@@ -40,7 +32,9 @@ impl<const N: usize> D<N> {
     }
     pub(crate) fn var(v: f64, i: usize) -> Self {
         let mut d = [0.0; N];
-        d[i] = 1.0;
+        if let Some(derivative) = d.get_mut(i) {
+            *derivative = 1.0;
+        }
         Self { v, d }
     }
     pub(crate) fn map(self, f: f64, df: f64) -> Self {
@@ -56,24 +50,14 @@ impl<const N: usize> D<N> {
     pub(crate) fn cos(self) -> Self {
         self.map(libm::cos(self.v), -libm::sin(self.v))
     }
-    pub(crate) fn sqrt(self) -> Self {
-        let s = libm::sqrt(self.v);
-        self.map(s, 1.0 / (2.0 * s))
-    }
-    pub(crate) fn atan(self) -> Self {
-        self.map(libm::atan(self.v), 1.0 / (1.0 + self.v * self.v))
-    }
-    pub(crate) fn abs(self) -> Self {
-        if self.v < 0.0 { -self } else { self }
-    }
     /// `self` to the power `p` (a measured exponent), for `self` above 0.
     pub(crate) fn pow(self, p: Self) -> Self {
         let value = libm::pow(self.v, p.v);
         let dx = p.v * libm::pow(self.v, p.v - 1.0);
         let dp = value * libm::log(self.v);
         let mut d = [0.0; N];
-        for i in 0..N {
-            d[i] = dx * self.d[i] + dp * p.d[i];
+        for ((out, left), right) in d.iter_mut().zip(self.d).zip(p.d) {
+            *out = dx * left + dp * right;
         }
         Self { v: value, d }
     }
@@ -83,8 +67,8 @@ impl<const N: usize> Add for D<N> {
     type Output = Self;
     fn add(self, o: Self) -> Self {
         let mut d = self.d;
-        for i in 0..N {
-            d[i] += o.d[i];
+        for (out, right) in d.iter_mut().zip(o.d) {
+            *out += right;
         }
         Self { v: self.v + o.v, d }
     }
@@ -93,8 +77,8 @@ impl<const N: usize> Sub for D<N> {
     type Output = Self;
     fn sub(self, o: Self) -> Self {
         let mut d = self.d;
-        for i in 0..N {
-            d[i] -= o.d[i];
+        for (out, right) in d.iter_mut().zip(o.d) {
+            *out -= right;
         }
         Self { v: self.v - o.v, d }
     }
@@ -109,8 +93,8 @@ impl<const N: usize> Mul for D<N> {
     type Output = Self;
     fn mul(self, o: Self) -> Self {
         let mut d = [0.0; N];
-        for i in 0..N {
-            d[i] = self.d[i] * o.v + self.v * o.d[i];
+        for ((out, left), right) in d.iter_mut().zip(self.d).zip(o.d) {
+            *out = left * o.v + self.v * right;
         }
         Self { v: self.v * o.v, d }
     }
@@ -119,8 +103,8 @@ impl<const N: usize> Div for D<N> {
     type Output = Self;
     fn div(self, o: Self) -> Self {
         let mut d = [0.0; N];
-        for i in 0..N {
-            d[i] = (self.d[i] * o.v - self.v * o.d[i]) / (o.v * o.v);
+        for ((out, left), right) in d.iter_mut().zip(self.d).zip(o.d) {
+            *out = (left * o.v - self.v * right) / (o.v * o.v);
         }
         Self { v: self.v / o.v, d }
     }
@@ -179,60 +163,13 @@ pub(crate) fn nonneg(x: f64, argument: &'static str) -> Result<(), Error> {
     }
 }
 
-fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
-    let bad = |reason| Err(UncertainError::BadCorrelation { reason });
-    let tol = 1.0 / 1e9; // exact-ok: tolerance of a matrix test
-    for i in 0..N {
-        if !((r[i][i] - 1.0).abs() <= tol) {
-            return bad("has a diagonal other than 1");
-        }
-        for j in 0..i {
-            if !((r[i][j] - r[j][i]).abs() <= tol) {
-                return bad("is not symmetric");
-            }
-        }
-    }
-    let mut l = [[0.0_f64; N]; N];
-    for j in 0..N {
-        let mut d = r[j][j];
-        for k in 0..j {
-            d -= l[j][k] * l[j][k];
-        }
-        if d < -tol {
-            return bad("is not positive semidefinite");
-        }
-        if d <= tol {
-            for i in (j + 1)..N {
-                let mut v = r[i][j];
-                for k in 0..j {
-                    v -= l[i][k] * l[j][k];
-                }
-                if !(v.abs() <= tol) {
-                    return bad("is not positive semidefinite");
-                }
-            }
-        } else {
-            let p = libm::sqrt(d);
-            l[j][j] = p;
-            for i in (j + 1)..N {
-                let mut v = r[i][j];
-                for k in 0..j {
-                    v -= l[i][k] * l[j][k];
-                }
-                l[i][j] = v / p;
-            }
-        }
-    }
-    Ok(())
-}
-
 pub(crate) fn value_of<const N: usize>(
     values: &[f64; N],
     eval: impl Fn(&[D<N>; N]) -> Result<D<N>, Error>,
 ) -> Result<f64, Error> {
     let mut x = [D::<N>::c(0.0); N];
-    for i in 0..N {
-        x[i] = D::var(values[i], i);
+    for (i, (out, &value)) in x.iter_mut().zip(values).enumerate() {
+        *out = D::var(value, i);
     }
     let r = eval(&x)?;
     if r.v.is_finite() {
@@ -259,8 +196,8 @@ pub(crate) fn propagate<const N: usize>(
         check_correlation(r)?;
     }
     let mut x = [D::<N>::c(0.0); N];
-    for i in 0..N {
-        x[i] = D::var(values[i], i);
+    for (i, (out, &value)) in x.iter_mut().zip(values).enumerate() {
+        *out = D::var(value, i);
     }
     let r = eval(&x)?;
     if !r.v.is_finite() {
@@ -271,25 +208,14 @@ pub(crate) fn propagate<const N: usize>(
             reason: "the derivative is not finite at this point",
         }));
     }
-    let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            let c = match correlation {
-                Some(c) => c[i][j],
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += r.d[i] * r.d[j] * std_devs[i] * std_devs[j] * c;
-        }
-    }
+    let var = variance(&r.d, std_devs, correlation);
     let std_dev = libm::sqrt(var.max(0.0));
     let mut warning = None;
-    for i in 0..N {
-        let (lo, hi) = limits[i];
-        if values[i] - 2.0 * std_devs[i] < lo || values[i] + 2.0 * std_devs[i] > hi {
+    for (((&value, &sd), &(lo, hi)), &name) in values.iter().zip(std_devs).zip(limits).zip(names) {
+        if value - 2.0 * sd < lo || value + 2.0 * sd > hi {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: names[i],
+                input: name,
             });
             break;
         }
@@ -526,8 +452,8 @@ fn check_slices(slices: &[Slice]) -> Result<(), Error> {
 fn slice_vars(s: &Slice) -> [D<7>; 6] {
     let a = s.array();
     let mut x = [D::<7>::c(0.0); 6];
-    for i in 0..6 {
-        x[i] = D::var(a[i], i);
+    for (i, (out, value)) in x.iter_mut().zip(a).enumerate() {
+        *out = D::var(value, i);
     }
     x
 }
@@ -605,15 +531,16 @@ fn slices_uncertain(
     if std_devs.len() != slices.len() {
         return Err(bad("std_devs").into());
     }
-    let mut grads = gradient;
+    let grads = gradient;
     if let Some(g) = grads.as_deref() {
         if g.len() != slices.len() {
             return Err(bad("gradient").into());
         }
     }
     let mut var = 0.0;
-    for (i, s) in slices.iter().enumerate() {
-        let sd = std_devs[i].array();
+    let mut outputs = grads.map(<[Slice]>::iter_mut);
+    for (s, deviation) in slices.iter().zip(std_devs) {
+        let sd = deviation.array();
         if !sd.iter().all(|v| v.is_finite() && *v >= 0.0) {
             return Err(UncertainError::BadStdDev { input: "slices" });
         }
@@ -621,17 +548,17 @@ fn slices_uncertain(
         let (nu, de) = partial(&x);
         // dF/dx = (dN - F dD) / D, divided again by (1 - dG/dF) for the implicit Bishop form
         let mut g = [0.0; 6];
-        for k in 0..6 {
-            g[k] = (nu.d[k] - value * de.d[k]) / denominator / f_partial;
-            var += g[k] * g[k] * sd[k] * sd[k];
+        for (((out, numerator), divisor), sd) in g.iter_mut().zip(nu.d).zip(de.d).zip(sd) {
+            *out = (numerator - value * divisor) / denominator / f_partial;
+            var += *out * *out * sd * sd;
         }
         if !g.iter().all(|v| v.is_finite()) {
             return Err(UncertainError::Unavailable(Unavailable {
                 reason: "the derivative is not finite at this point",
             }));
         }
-        if let Some(out) = grads.as_deref_mut() {
-            out[i].set(g);
+        if let Some(out) = outputs.as_mut().and_then(Iterator::next) {
+            out.set(g);
         }
     }
     Ok(Uncertain {
@@ -837,6 +764,10 @@ fn bishop_run(
 /// circle_slices(5.0, 0.6, 3.0, 9.0, 9.5, -1.0, 7.0, 18e3, 5e3, 0.5, 0.0, &mut s).unwrap();
 /// assert!(fellenius_slices(&s).unwrap() > 0.0);
 /// ```
+#[expect(
+    clippy::too_many_arguments,
+    reason = "The established public signature requires these independent inputs and must remain compatible."
+)]
 pub fn circle_slices(
     height: f64,
     beta: f64,
@@ -877,7 +808,7 @@ pub fn circle_slices(
     for (i, slot) in out.iter_mut().enumerate() {
         let xm = x_left + width * (i as f64 + 0.5);
         let dx = xc - xm;
-        if !(libm::fabs(dx) < radius) {
+        if libm::fabs(dx).partial_cmp(&radius) != Some(core::cmp::Ordering::Less) {
             return Err(bad("x_left"));
         }
         let ground = if xm <= 0.0 {
@@ -889,7 +820,7 @@ pub fn circle_slices(
         };
         let base = yc - libm::sqrt(radius * radius - dx * dx);
         let h = ground - base;
-        if !(h > 0.0) {
+        if h.partial_cmp(&0.0) != Some(core::cmp::Ordering::Greater) {
             return Err(bad("x_right"));
         }
         let slice = Slice {

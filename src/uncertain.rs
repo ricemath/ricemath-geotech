@@ -296,53 +296,93 @@ pub fn log10_from_linear(value: f64, std_dev: f64) -> Result<Measured<f64>, Unce
     Measured::new(dex, s)
 }
 
-// Helpers for the tasks that build budgets and combine the parts of an uncertainty.
-
-/// Square root of the sum of the squares of two parts.
-#[expect(
-    dead_code,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
-pub(crate) fn quadrature(a: f64, b: f64) -> f64 {
-    libm::sqrt(a * a + b * b)
-}
-
-/// The scatter part of a budget: `scatter` itself for a log10 result, else ln(10) times the result times `scatter`.
-#[expect(
-    dead_code,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
-pub(crate) fn scatter_part(value: f64, scatter_dex: f64, result_is_log10: bool) -> f64 {
-    if result_is_log10 {
-        scatter_dex
-    } else {
-        core::f64::consts::LN_10 * value.abs() * scatter_dex
-    }
-}
-
-impl Budget<f64> {
-    /// Build a budget from its three parts; `total` is computed.
-    #[expect(
-        dead_code,
-        reason = "kept from the earlier code: the lint fires and the result does not change"
-    )]
-    pub(crate) fn from_parts(
-        value: f64,
-        from_inputs: f64,
-        from_settings: f64,
-        scatter: f64,
-        warning: Option<Warning>,
-    ) -> Self {
-        let total = libm::sqrt(
-            from_inputs * from_inputs + from_settings * from_settings + scatter * scatter,
-        );
-        Self {
-            value,
-            from_inputs,
-            from_settings,
-            scatter,
-            total,
-            warning,
+/// Symmetric, unit diagonal, positive semidefinite (Cholesky with a tolerance).
+pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
+    let fail = |reason| UncertainError::BadCorrelation { reason };
+    let tol = 1.0 / 1e9; // exact-ok: tolerance of a matrix test
+    for (i, row) in r.iter().enumerate() {
+        let diagonal = row
+            .get(i)
+            .ok_or_else(|| fail("has a diagonal other than 1"))?;
+        if (diagonal - 1.0)
+            .abs()
+            .partial_cmp(&tol)
+            .is_none_or(core::cmp::Ordering::is_gt)
+        {
+            return Err(fail("has a diagonal other than 1"));
+        }
+        for (&entry, other) in row.iter().zip(r).take(i) {
+            let transpose = other.get(i).ok_or_else(|| fail("is not symmetric"))?;
+            if (entry - transpose)
+                .abs()
+                .partial_cmp(&tol)
+                .is_none_or(core::cmp::Ordering::is_gt)
+            {
+                return Err(fail("is not symmetric"));
+            }
         }
     }
+    let mut l = [[0.0_f64; N]; N];
+    for (j, row) in r.iter().enumerate() {
+        let (prior, rest) = l.split_at_mut(j);
+        let (diagonal, following) = rest
+            .split_first_mut()
+            .ok_or_else(|| fail("is not positive semidefinite"))?;
+        let mut d = *row
+            .get(j)
+            .ok_or_else(|| fail("has a diagonal other than 1"))?;
+        for &entry in diagonal.iter().take(prior.len()) {
+            d -= entry * entry;
+        }
+        if d < -tol {
+            return Err(fail("is not positive semidefinite"));
+        }
+        if d <= tol {
+            for (source, lower) in r.iter().skip(j + 1).zip(following) {
+                let mut v = *source.get(j).ok_or_else(|| fail("is not symmetric"))?;
+                for (&a, &b) in lower.iter().zip(diagonal.iter()).take(j) {
+                    v -= a * b;
+                }
+                if v.abs()
+                    .partial_cmp(&tol)
+                    .is_none_or(core::cmp::Ordering::is_gt)
+                {
+                    return Err(fail("is not positive semidefinite"));
+                }
+            }
+        } else {
+            let p = libm::sqrt(d);
+            *diagonal
+                .get_mut(j)
+                .ok_or_else(|| fail("is not positive semidefinite"))? = p;
+            for (source, lower) in r.iter().skip(j + 1).zip(following) {
+                let mut v = *source.get(j).ok_or_else(|| fail("is not symmetric"))?;
+                for (&a, &b) in lower.iter().zip(diagonal.iter()).take(j) {
+                    v -= a * b;
+                }
+                *lower
+                    .get_mut(j)
+                    .ok_or_else(|| fail("is not positive semidefinite"))? = v / p;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Sum in the original row-major order, including zero correlations.
+pub(crate) fn variance<const N: usize>(
+    gradient: &[f64],
+    std_devs: &[f64],
+    correlation: Option<&[[f64; N]; N]>,
+) -> f64 {
+    let matrix = correlation
+        .copied()
+        .unwrap_or_else(|| core::array::from_fn(|i| core::array::from_fn(|j| f64::from(i == j))));
+    let mut var = 0.0;
+    for ((&gi, &si), row) in gradient.iter().zip(std_devs).zip(matrix) {
+        for ((&gj, &sj), r) in gradient.iter().zip(std_devs).zip(row) {
+            var += gi * gj * si * sj * r;
+        }
+    }
+    var
 }

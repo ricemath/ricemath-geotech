@@ -6,7 +6,7 @@
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "Test loop counters are far below 2^52, so each cast to f64 is exact and no value is truncated or negative."
 )]
 
 use ricemath_geotech::Error;

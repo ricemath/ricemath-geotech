@@ -13,20 +13,10 @@
 //! `_u` and `_propagate` give exact derivatives (forward-mode differentiation of the formula). A function with
 //! more than one result has one `_u` and `_propagate` form for each result, or takes an output selector.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
-)]
-#![expect(
-    clippy::needless_range_loop,
-    clippy::suboptimal_flops,
-    clippy::neg_cmp_op_on_partial_ord,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
-
 use crate::error::Error;
 use crate::uncertain::{
     Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
+    check_correlation, variance as input_variance,
 };
 use core::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 use core::ops::{Add, Div, Mul, Neg, Sub};
@@ -46,7 +36,9 @@ impl<const N: usize> D<N> {
     }
     fn var(v: f64, i: usize) -> Self {
         let mut d = [0.0; N];
-        d[i] = 1.0;
+        if let Some(derivative) = d.get_mut(i) {
+            *derivative = 1.0;
+        }
         Self { v, d }
     }
     fn map(self, f: f64, df: f64) -> Self {
@@ -78,8 +70,8 @@ impl<const N: usize> D<N> {
         let dx = p.v * libm::pow(self.v, p.v - 1.0);
         let dp = value * libm::log(self.v);
         let mut d = [0.0; N];
-        for i in 0..N {
-            d[i] = dx * self.d[i] + dp * p.d[i];
+        for ((out, left), right) in d.iter_mut().zip(self.d).zip(p.d) {
+            *out = dx * left + dp * right;
         }
         Self { v: value, d }
     }
@@ -89,8 +81,8 @@ impl<const N: usize> Add for D<N> {
     type Output = Self;
     fn add(self, o: Self) -> Self {
         let mut d = self.d;
-        for i in 0..N {
-            d[i] += o.d[i];
+        for (out, right) in d.iter_mut().zip(o.d) {
+            *out += right;
         }
         Self { v: self.v + o.v, d }
     }
@@ -99,8 +91,8 @@ impl<const N: usize> Sub for D<N> {
     type Output = Self;
     fn sub(self, o: Self) -> Self {
         let mut d = self.d;
-        for i in 0..N {
-            d[i] -= o.d[i];
+        for (out, right) in d.iter_mut().zip(o.d) {
+            *out -= right;
         }
         Self { v: self.v - o.v, d }
     }
@@ -115,8 +107,8 @@ impl<const N: usize> Mul for D<N> {
     type Output = Self;
     fn mul(self, o: Self) -> Self {
         let mut d = [0.0; N];
-        for i in 0..N {
-            d[i] = self.d[i] * o.v + self.v * o.d[i];
+        for ((out, left), right) in d.iter_mut().zip(self.d).zip(o.d) {
+            *out = left * o.v + self.v * right;
         }
         Self { v: self.v * o.v, d }
     }
@@ -125,8 +117,8 @@ impl<const N: usize> Div for D<N> {
     type Output = Self;
     fn div(self, o: Self) -> Self {
         let mut d = [0.0; N];
-        for i in 0..N {
-            d[i] = (self.d[i] * o.v - self.v * o.d[i]) / (o.v * o.v);
+        for ((out, left), right) in d.iter_mut().zip(self.d).zip(o.d) {
+            *out = (left * o.v - self.v * right) / (o.v * o.v);
         }
         Self { v: self.v / o.v, d }
     }
@@ -185,60 +177,13 @@ fn nonneg(x: f64, argument: &'static str) -> Result<(), Error> {
     }
 }
 
-fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
-    let bad = |reason| Err(UncertainError::BadCorrelation { reason });
-    let tol = 1.0 / 1e9; // exact-ok: tolerance of a matrix test
-    for i in 0..N {
-        if !((r[i][i] - 1.0).abs() <= tol) {
-            return bad("has a diagonal other than 1");
-        }
-        for j in 0..i {
-            if !((r[i][j] - r[j][i]).abs() <= tol) {
-                return bad("is not symmetric");
-            }
-        }
-    }
-    let mut l = [[0.0_f64; N]; N];
-    for j in 0..N {
-        let mut d = r[j][j];
-        for k in 0..j {
-            d -= l[j][k] * l[j][k];
-        }
-        if d < -tol {
-            return bad("is not positive semidefinite");
-        }
-        if d <= tol {
-            for i in (j + 1)..N {
-                let mut v = r[i][j];
-                for k in 0..j {
-                    v -= l[i][k] * l[j][k];
-                }
-                if !(v.abs() <= tol) {
-                    return bad("is not positive semidefinite");
-                }
-            }
-        } else {
-            let p = libm::sqrt(d);
-            l[j][j] = p;
-            for i in (j + 1)..N {
-                let mut v = r[i][j];
-                for k in 0..j {
-                    v -= l[i][k] * l[j][k];
-                }
-                l[i][j] = v / p;
-            }
-        }
-    }
-    Ok(())
-}
-
 fn value_of<const N: usize>(
     values: &[f64; N],
     eval: impl Fn(&[D<N>; N]) -> Result<D<N>, Error>,
 ) -> Result<f64, Error> {
     let mut x = [D::<N>::c(0.0); N];
-    for i in 0..N {
-        x[i] = D::var(values[i], i);
+    for (i, (out, &value)) in x.iter_mut().zip(values).enumerate() {
+        *out = D::var(value, i);
     }
     let r = eval(&x)?;
     if r.v.is_finite() {
@@ -265,8 +210,8 @@ fn propagate<const N: usize>(
         check_correlation(r)?;
     }
     let mut x = [D::<N>::c(0.0); N];
-    for i in 0..N {
-        x[i] = D::var(values[i], i);
+    for (i, (out, &value)) in x.iter_mut().zip(values).enumerate() {
+        *out = D::var(value, i);
     }
     let r = eval(&x)?;
     if !r.v.is_finite() {
@@ -277,25 +222,14 @@ fn propagate<const N: usize>(
             reason: "the derivative is not finite at this point",
         }));
     }
-    let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            let c = match correlation {
-                Some(c) => c[i][j],
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += r.d[i] * r.d[j] * std_devs[i] * std_devs[j] * c;
-        }
-    }
+    let var = input_variance(&r.d, std_devs, correlation);
     let std_dev = libm::sqrt(var.max(0.0));
     let mut warning = None;
-    for i in 0..N {
-        let (lo, hi) = limits[i];
-        if values[i] - 2.0 * std_devs[i] < lo || values[i] + 2.0 * std_devs[i] > hi {
+    for (((&value, &sd), &(lo, hi)), &name) in values.iter().zip(std_devs).zip(limits).zip(names) {
+        if value - 2.0 * sd < lo || value + 2.0 * sd > hi {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: names[i],
+                input: name,
             });
             break;
         }
@@ -621,8 +555,8 @@ pub fn rankine_lateral_force(
 ) -> Result<LateralForce, Error> {
     let v = [k, gamma, h, c, surcharge];
     let mut x = [D::<5>::c(0.0); 5];
-    for i in 0..5 {
-        x[i] = D::var(v[i], i);
+    for (i, (out, &value)) in x.iter_mut().zip(v.iter()).enumerate() {
+        *out = D::var(value, i);
     }
     let get = |o| {
         eval_lateral(o, active, &x).map(|r| r.v).and_then(|v| {

@@ -11,7 +11,7 @@
 )]
 #![expect(
     clippy::float_cmp,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "The C calls must return the exact result bits of the Rust functions, so the tests compare floats with =="
 )]
 use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;

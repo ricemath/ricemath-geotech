@@ -7,23 +7,15 @@
 //! Every function is written one time as a formula over a small forward-mode differentiation type, so the
 //! plain value, the `_u` form and the exact partial derivatives of the `_propagate` form share one code path.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
-)]
-#![expect(
-    clippy::neg_cmp_op_on_partial_ord,
-    clippy::needless_range_loop,
-    clippy::unnecessary_wraps,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
-
 use crate::error::Error;
 use crate::exact::ratio;
 use crate::numeric_slope;
 use crate::settings::{Settings, UfcTable52};
-use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind};
-use core::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI};
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind, check_correlation,
+    variance,
+};
+use core::f64::consts::{FRAC_PI_2, PI};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 // ---------------------------------------------------------------------------------------------------------
@@ -41,8 +33,8 @@ impl<const K: usize> D<K> {
     }
     fn var(v: f64, i: usize) -> Self {
         let mut g = [0.0; K];
-        if i < K {
-            g[i] = 1.0;
+        if let Some(derivative) = g.get_mut(i) {
+            *derivative = 1.0;
         }
         Self { v, g }
     }
@@ -86,8 +78,8 @@ impl<const K: usize> Mul for D<K> {
     type Output = Self;
     fn mul(self, o: Self) -> Self {
         let mut g = [0.0; K];
-        for i in 0..K {
-            g[i] = self.g[i] * o.v + self.v * o.g[i];
+        for ((out, left), right) in g.iter_mut().zip(self.g).zip(o.g) {
+            *out = left * o.v + self.v * right;
         }
         Self { v: self.v * o.v, g }
     }
@@ -97,8 +89,8 @@ impl<const K: usize> Div for D<K> {
     fn div(self, o: Self) -> Self {
         let q = self.v / o.v;
         let mut g = [0.0; K];
-        for i in 0..K {
-            g[i] = (self.g[i] - q * o.g[i]) / o.v;
+        for ((out, left), right) in g.iter_mut().zip(self.g).zip(o.g) {
+            *out = (left - q * right) / o.v;
         }
         Self { v: q, g }
     }
@@ -123,9 +115,6 @@ fn tan<const K: usize>(x: D<K>) -> D<K> {
 }
 fn atan<const K: usize>(x: D<K>) -> D<K> {
     x.map(libm::atan(x.v), 1.0 / (1.0 + x.v * x.v))
-}
-fn ln<const K: usize>(x: D<K>) -> D<K> {
-    x.map(libm::log(x.v), 1.0 / x.v)
 }
 /// Square root. At 0 the derivative is infinite and the caller gets `NotFinite` when it needs it.
 fn sqrt<const K: usize>(x: D<K>) -> D<K> {
@@ -277,11 +266,7 @@ fn plain(o: &Out<0>) -> Bearing {
 }
 
 fn consts<const IN: usize>(x: &[f64; IN]) -> [D<0>; IN] {
-    let mut r = [D::<0>::c(0.0); IN];
-    for i in 0..IN {
-        r[i] = D::c(x[i]);
-    }
-    r
+    x.map(D::c)
 }
 
 /// The common `_propagate`: `N` inputs with correlation, and `K - N` further variables (settings, independent).
@@ -302,42 +287,33 @@ fn run<const N: usize, const K: usize>(
         check_correlation(r)?;
     }
     let mut x = [D::<K>::c(0.0); K];
-    for i in 0..K {
-        x[i] = D::var(values[i], i);
+    for (i, (out, &value)) in x.iter_mut().zip(values).enumerate() {
+        *out = D::var(value, i);
     }
     let out = eval(&x)?;
     let g = out.q.g;
-    let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            let r = match correlation {
-                Some(r) => r[i][j],
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += g[i] * g[j] * std_devs[i] * std_devs[j] * r;
-        }
-    }
-    for i in N..K {
-        var += (g[i] * std_devs[i]) * (g[i] * std_devs[i]);
+    let mut var = variance(&g, std_devs, correlation);
+    for (&gradient, &sd) in g.iter().zip(std_devs).skip(N) {
+        var += (gradient * sd) * (gradient * sd);
     }
     let std_dev = libm::sqrt(var.max(0.0));
     if !std_dev.is_finite() {
         return Err(Error::NotFinite { argument: "result" }.into());
     }
     let mut warning = None;
-    for i in 0..N {
-        let (lo, hi) = limits[i];
-        if values[i] - 2.0 * std_devs[i] < lo || values[i] + 2.0 * std_devs[i] > hi {
+    for (((&value, &sd), &(lo, hi)), &name) in values.iter().zip(std_devs).zip(limits).zip(names) {
+        if value - 2.0 * sd < lo || value + 2.0 * sd > hi {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: names[i],
+                input: name,
             });
             break;
         }
     }
     let mut gradient = [0.0; N];
-    gradient.copy_from_slice(&g[..N]);
+    for (out, &derivative) in gradient.iter_mut().zip(&g) {
+        *out = derivative;
+    }
     Ok(Propagated {
         output: Uncertain {
             value: out.q.v,
@@ -346,54 +322,6 @@ fn run<const N: usize, const K: usize>(
         },
         gradient,
     })
-}
-
-/// Symmetric, unit diagonal, positive semidefinite (Cholesky with a tolerance).
-fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
-    let fail = |reason| Err(UncertainError::BadCorrelation { reason });
-    let tol = 1.0 / 1e9; // exact-ok: tolerance of a matrix test
-    for i in 0..N {
-        if !((r[i][i] - 1.0).abs() <= tol) {
-            return fail("has a diagonal other than 1");
-        }
-        for j in 0..i {
-            if !((r[i][j] - r[j][i]).abs() <= tol) {
-                return fail("is not symmetric");
-            }
-        }
-    }
-    let mut l = [[0.0_f64; N]; N];
-    for j in 0..N {
-        let mut d = r[j][j];
-        for t in 0..j {
-            d -= l[j][t] * l[j][t];
-        }
-        if d < -tol {
-            return fail("is not positive semidefinite");
-        }
-        if d <= tol {
-            for i in (j + 1)..N {
-                let mut v = r[i][j];
-                for t in 0..j {
-                    v -= l[i][t] * l[j][t];
-                }
-                if !(v.abs() <= tol) {
-                    return fail("is not positive semidefinite");
-                }
-            }
-        } else {
-            let p = libm::sqrt(d);
-            l[j][j] = p;
-            for i in (j + 1)..N {
-                let mut v = r[i][j];
-                for t in 0..j {
-                    v -= l[i][t] * l[j][t];
-                }
-                l[i][j] = v / p;
-            }
-        }
-    }
-    Ok(())
 }
 
 const POS: (f64, f64) = (0.0, f64::INFINITY);
@@ -443,16 +371,21 @@ pub enum TerzaghiShape {
 fn ng_terzaghi<const K: usize>(phi: D<K>, table: &UfcTable52) -> D<K> {
     let deg = phi * k::<K>(180.0 / PI);
     let nodes = &UfcTable52::DEGREES;
-    let last = nodes.len() - 1;
-    let mut i = 0;
-    while i + 2 <= last && deg.v >= f64::from(nodes[i + 1]) {
-        i += 1;
+    let [first, second, ..] = *nodes;
+    let [first_g, second_g, ..] = table.ng_terzaghi;
+    let mut bounds = (first, second, first_g.value(), second_g.value());
+    for (degrees, coefficients) in nodes.windows(2).zip(table.ng_terzaghi.windows(2)).skip(1) {
+        let ([start, end], [g0, g1]) = (degrees, coefficients) else {
+            continue;
+        };
+        if deg.v >= f64::from(*start) {
+            bounds = (*start, *end, g0.value(), g1.value());
+        } else {
+            break;
+        }
     }
-    let (d0, d1) = (f64::from(nodes[i]), f64::from(nodes[i + 1]));
-    let (g0, g1) = (
-        table.ng_terzaghi[i].value(),
-        table.ng_terzaghi[i + 1].value(),
-    );
+    let (d0, d1, g0, g1) = bounds;
+    let (d0, d1) = (f64::from(d0), f64::from(d1));
     let t = (deg - k::<K>(d0)) / k::<K>(d1 - d0);
     if g0 <= 0.0 {
         return k::<K>(g1) * t;
@@ -566,7 +499,7 @@ pub fn terzaghi_bearing_capacity_with(
 /// As the plain call.
 #[expect(
     clippy::too_many_arguments,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "The established public signature requires these independent inputs and must remain compatible."
 )]
 pub fn terzaghi_bearing_capacity_table(
     settings: &Settings,
@@ -931,11 +864,7 @@ const HANSEN_IN: usize = 12;
 
 /// Inputs: c, q, gamma, b, l, df, phi, v, h, ca, eta (base tilt), beta (ground slope).
 /// The horizontal load H acts along the dimension `b`; for H along `l` give the two dimensions swapped.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one formula in one function: the steps share the same inputs"
-)]
-fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
+fn validate_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<(), Error> {
     nonneg(x[0].v, "c")?;
     nonneg(x[1].v, "q")?;
     nonneg(x[2].v, "gamma")?;
@@ -949,7 +878,11 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
     nonneg(x[8].v, "h")?;
     nonneg(x[9].v, "ca")?;
     angle(x[10].v, "eta")?;
-    angle(x[11].v, "beta")?;
+    angle(x[11].v, "beta")
+}
+
+fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
+    validate_hansen(x)?;
     let (b, l, df, phi, v, h, ca, eta, beta) =
         (x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11]);
     let one = k::<K>(1.0);
@@ -969,7 +902,10 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
         // Table 5-7: Nc = pi + 2, Nq = 1; the lumped factor of the c term is additive (Eq. 5-21).
         let nc = k::<K>(PI + 2.0);
         let ic = if h.v > 0.0 {
-            if !(area.v * ca.v >= h.v) {
+            if (area.v * ca.v)
+                .partial_cmp(&h.v)
+                .is_none_or(core::cmp::Ordering::is_lt)
+            {
                 return Err(bad("h"));
             }
             half - half * sqrt(one - h / (area * ca))
@@ -1046,7 +982,7 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
 /// ```
 #[expect(
     clippy::too_many_arguments,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "The established public signature requires these independent inputs and must remain compatible."
 )]
 pub fn hansen_bearing_capacity(
     c: f64,
@@ -1098,7 +1034,7 @@ pub fn hansen_bearing_capacity_propagate(
 /// As the `_propagate` form.
 #[expect(
     clippy::too_many_arguments,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "The established public signature requires these independent inputs and must remain compatible."
 )]
 pub fn hansen_bearing_capacity_u(
     c: Measured<f64>,
@@ -1130,11 +1066,11 @@ const GENERAL_IN: usize = 10;
 /// Inputs: c, q, gamma, b, nc, nq, ng, pc, pq, pg.
 fn eval_general<const K: usize>(x: &[D<K>; GENERAL_IN]) -> Result<Out<K>, Error> {
     let names = ["c", "q", "gamma", "b", "nc", "nq", "ng", "pc", "pq", "pg"];
-    for (i, n) in names.iter().enumerate() {
+    for (i, (value, n)) in x.iter().zip(names).enumerate() {
         if i == 3 {
-            positive(x[i].v, n)?;
+            positive(value.v, n)?;
         } else {
-            nonneg(x[i].v, n)?;
+            nonneg(value.v, n)?;
         }
     }
     assemble(
@@ -1161,7 +1097,7 @@ fn eval_general<const K: usize>(x: &[D<K>; GENERAL_IN]) -> Result<Out<K>, Error>
 /// ```
 #[expect(
     clippy::too_many_arguments,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "The established public signature requires these independent inputs and must remain compatible."
 )]
 pub fn general_bearing_capacity(
     c: f64,
@@ -1217,7 +1153,7 @@ pub fn general_bearing_capacity_propagate(
 /// As the `_propagate` form.
 #[expect(
     clippy::too_many_arguments,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "The established public signature requires these independent inputs and must remain compatible."
 )]
 pub fn general_bearing_capacity_u(
     c: Measured<f64>,
@@ -1387,7 +1323,7 @@ fn gw_out(x: &[D<6>; 6], i: usize) -> Result<Out<6>, Error> {
     let r = eval_groundwater::<6>(x)?;
     let z = k::<6>(0.0);
     Ok(Out {
-        q: r[i],
+        q: if i == 0 { r[0] } else { r[1] },
         tc: z,
         tq: z,
         tg: z,
@@ -1501,17 +1437,7 @@ pub fn effective_footing_propagate(
         check_correlation(r)?;
     }
     let sd = |g: [f64; 4]| {
-        let mut var = 0.0;
-        for i in 0..4 {
-            for j in 0..4 {
-                let r = match correlation {
-                    Some(r) => r[i][j],
-                    None if i == j => 1.0,
-                    None => 0.0,
-                };
-                var += g[i] * g[j] * std_devs[i] * std_devs[j] * r;
-            }
-        }
+        let var = variance(&g, std_devs, correlation);
         libm::sqrt(var.max(0.0))
     };
     let gb = [1.0, 0.0, -2.0, 0.0];
@@ -1589,7 +1515,7 @@ pub fn gross_factor_of_safety_propagate(
     std_devs: &[f64; 2],
     correlation: Option<&[[f64; 2]; 2]>,
 ) -> Result<Propagated<f64, 2>, UncertainError> {
-    let f: fn(&[D<2>; 2]) -> Result<Out<2>, Error> = |x| fs_out(eval_gross::<2>(x)?);
+    let f: fn(&[D<2>; 2]) -> Result<Out<2>, Error> = |x| Ok(fs_out(eval_gross::<2>(x)?));
     run::<2, 2>(
         values,
         std_devs,
@@ -1625,7 +1551,7 @@ pub fn net_factor_of_safety_propagate(
     std_devs: &[f64; 3],
     correlation: Option<&[[f64; 3]; 3]>,
 ) -> Result<Propagated<f64, 3>, UncertainError> {
-    let f: fn(&[D<3>; 3]) -> Result<Out<3>, Error> = |x| fs_out(eval_net::<3>(x)?);
+    let f: fn(&[D<3>; 3]) -> Result<Out<3>, Error> = |x| Ok(fs_out(eval_net::<3>(x)?));
     run::<3, 3>(
         values,
         std_devs,
@@ -1653,22 +1579,14 @@ pub fn net_factor_of_safety_u(
     )?))
 }
 
-fn fs_out<const K: usize>(q: D<K>) -> Result<Out<K>, Error> {
+fn fs_out<const K: usize>(q: D<K>) -> Out<K> {
     let z = k::<K>(0.0);
-    Ok(Out {
+    Out {
         q,
         tc: z,
         tq: z,
         tg: z,
         n: [z; 3],
         p: [z; 3],
-    })
-}
-
-#[expect(
-    dead_code,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
-fn unused(_: f64) -> f64 {
-    FRAC_PI_4 + ln(k::<0>(1.0)).v
+    }
 }

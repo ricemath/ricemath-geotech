@@ -95,3 +95,40 @@ fn baseline_parts_override_and_remove_counts() -> Result<(), Box<dyn core::error
     fs::remove_dir_all(dir)?;
     Ok(())
 }
+
+/// Given the bearing implementation, when its exceptions are read, then only the fixed public argument lists remain.
+#[test]
+fn bearing_exceptions_only_preserve_public_signatures() -> Result<(), Box<dyn core::error::Error>> {
+    let source = fs::read_to_string(root().join("src/bearing.rs"))?;
+    assert_eq!(source.matches(&["#", "[", "expect("].concat()).count(), 5);
+    assert_eq!(source.matches("clippy::too_many_arguments,").count(), 5);
+    assert!(!source.contains(&["#", "![", "expect("].concat()));
+    assert!(!source.contains("kept from the earlier code"));
+    Ok(())
+}
+
+/// Given the completed core modules, when their lint reasons are read, then each retained reason states a specific constraint.
+#[test]
+fn completed_core_exceptions_have_specific_reasons() -> Result<(), Box<dyn core::error::Error>> {
+    for name in [
+        "bearing",
+        "config",
+        "exact",
+        "settings",
+        "settlement",
+        "slope",
+        "soil",
+        "uncertain",
+        "wall",
+    ] {
+        let source = fs::read_to_string(root().join(format!("src/{name}.rs")))?;
+        assert!(!source.contains("clippy::indexing_slicing"), "{name}");
+        assert!(!source.contains("kept from the earlier code"), "{name}");
+        assert!(!source.contains("kept to keep the result bits"), "{name}");
+        for line in source.lines().filter(|line| line.contains("reason =")) {
+            let reason = line.split('"').nth(1).ok_or("missing quoted reason")?;
+            assert!(reason.ends_with('.'), "{name}: {reason}");
+        }
+    }
+    Ok(())
+}
