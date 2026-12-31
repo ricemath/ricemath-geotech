@@ -10,5 +10,5 @@ fi
 nice -n 10 cargo build --offline --locked -j 2 -p ricemath-geotech-wasm --release --target wasm32-unknown-unknown "$@"
 cp target/wasm32-unknown-unknown/release/ricemath_geotech_wasm.wasm wasm/ricemath_geotech.wasm
 cp wasm/ricemath_geotech.wasm wasm/js/ricemath_geotech.wasm
-cp NOTICE wasm/js/
+cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/
 echo "wasm/ricemath_geotech.wasm: $(wc -c < wasm/ricemath_geotech.wasm) bytes"

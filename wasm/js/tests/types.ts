@@ -27,3 +27,7 @@ try {
   }
 }
 void [plain, same, u, withSettings, q, batch, fp, m, yaml];
+
+// Both loader names accept the bundled module without a source.
+void g.load();
+void g.init();
