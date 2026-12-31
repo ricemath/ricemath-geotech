@@ -6,3 +6,4 @@ src/slope.rs 2
 src/settlement.rs 1
 -src/settings.rs
 src/exact.rs 3
+-src/config.rs
