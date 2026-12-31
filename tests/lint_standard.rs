@@ -95,3 +95,14 @@ fn baseline_parts_override_and_remove_counts() -> Result<(), Box<dyn core::error
     fs::remove_dir_all(dir)?;
     Ok(())
 }
+
+/// Given the bearing implementation, when its exceptions are read, then only the fixed public argument lists remain.
+#[test]
+fn bearing_exceptions_only_preserve_public_signatures() -> Result<(), Box<dyn core::error::Error>> {
+    let source = fs::read_to_string(root().join("src/bearing.rs"))?;
+    assert_eq!(source.matches("#[expect(").count(), 5);
+    assert_eq!(source.matches("clippy::too_many_arguments,").count(), 5);
+    assert!(!source.contains("#![expect("));
+    assert!(!source.contains("kept from the earlier code"));
+    Ok(())
+}
