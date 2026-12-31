@@ -1,0 +1,1 @@
+- Remove 32 lint exceptions from nine core Rust modules; share checked correlation and variance helpers, split YAML scanning by state, and document the numerical or public API constraints of the 11 retained core exceptions.
