@@ -85,8 +85,8 @@ fn soil_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::
     let mut n = 0;
     for (name, x, value) in rows("soil")? {
         let got = match name.as_str() {
-            _ if SCALAR_CASES_1.iter().any(|(key, _)| *key == name) => {
-                let (_, call) = SCALAR_CASES_1
+            _ if SOIL_CASES.iter().any(|(key, _)| *key == name) => {
+                let (_, call) = SOIL_CASES
                     .iter()
                     .find(|(key, _)| *key == name)
                     .ok_or("missing scalar case")?;
@@ -241,8 +241,8 @@ fn wall_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::
     let mut n = 0;
     for (name, x, value) in rows("wall")? {
         let got = match name.as_str() {
-            _ if SCALAR_CASES_0.iter().any(|(key, _)| *key == name) => {
-                let (_, call) = SCALAR_CASES_0
+            _ if WALL_CASES.iter().any(|(key, _)| *key == name) => {
+                let (_, call) = WALL_CASES
                     .iter()
                     .find(|(key, _)| *key == name)
                     .ok_or("missing scalar case")?;
@@ -424,15 +424,17 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
     for (name, x, value) in rows("bearing")? {
         match name.as_str() {
             "terzaghi_strip" | "terzaghi_square_local" | "terzaghi_circle" => {
-                bearing_case_0(&name, &x, value)?;
+                terzaghi_reference(&name, &x, value)?;
             }
-            "meyerhof" => bearing_case_1(&name, &x, value)?,
-            "hansen" => bearing_case_2(&name, &x, value)?,
-            "general" => bearing_case_3(&name, &x, value)?,
-            "groundwater_surcharge" | "groundwater_weight" => bearing_case_4(&name, &x, value)?,
-            "effective_footing_b" | "effective_footing_l" => bearing_case_5(&name, &x, value)?,
-            "gross_factor_of_safety" => bearing_case_6(&name, &x, value)?,
-            "net_factor_of_safety" => bearing_case_7(&name, &x, value)?,
+            "meyerhof" => meyerhof_reference(&name, &x, value)?,
+            "hansen" => hansen_reference(&name, &x, value)?,
+            "general" => general_bearing_reference(&name, &x, value)?,
+            "groundwater_surcharge" | "groundwater_weight" => {
+                groundwater_reference(&name, &x, value)?
+            }
+            "effective_footing_b" | "effective_footing_l" => footing_reference(&name, &x, value)?,
+            "gross_factor_of_safety" => gross_safety_reference(&name, &x, value)?,
+            "net_factor_of_safety" => net_safety_reference(&name, &x, value)?,
             other => panic!("bearing.tsv: unknown name {other}"),
         }
         n += 1;
@@ -1088,9 +1090,11 @@ fn invalid_footing_keeps_output() {
     assert_eq!(ef.b, 1.0);
 }
 
-macro_rules! scalar_case {
-    ($key:literal, $c:path, $r:path, [$($i:literal),+]) => {
-        ($key, |x| Ok(both!($c, $r, x, [$($i),+])))
+macro_rules! scalar_table {
+    ($table:ident; $($key:literal => ($c:path, $r:path, [$($i:literal),+]);)+) => {
+        const $table: &[ScalarCase] = &[
+            $(($key, |x| Ok(both!($c, $r, x, [$($i),+]))),)+
+        ];
     };
 }
 
@@ -1098,222 +1102,90 @@ type ScalarCase = (
     &'static str,
     fn(&[f64]) -> Result<f64, Box<dyn core::error::Error>>,
 );
-const SCALAR_CASES_0: &[ScalarCase] = &[
-    scalar_case!(
-        "rankine_ka",
-        rm_geotech_rankine_ka,
-        wall::rankine_ka,
-        [0, 1]
-    ),
-    scalar_case!(
-        "rankine_kp",
-        rm_geotech_rankine_kp,
-        wall::rankine_kp,
-        [0, 1]
-    ),
-    scalar_case!(
-        "rankine_tension_crack_depth",
-        rm_geotech_rankine_tension_crack_depth,
-        wall::rankine_tension_crack_depth,
-        [0, 1, 2]
-    ),
-    scalar_case!(
-        "coulomb_ka",
-        rm_geotech_coulomb_ka,
-        wall::coulomb_ka,
-        [0, 1, 2, 3]
-    ),
-    scalar_case!(
-        "coulomb_kp",
-        rm_geotech_coulomb_kp,
-        wall::coulomb_kp,
-        [0, 1, 2, 3]
-    ),
-    scalar_case!(
-        "at_rest_coefficient",
-        rm_geotech_at_rest_coefficient,
-        wall::at_rest_coefficient,
-        [0, 1]
-    ),
-    scalar_case!(
-        "mononobe_okabe_ka",
-        rm_geotech_mononobe_okabe_ka,
-        wall::mononobe_okabe_ka,
-        [0, 1, 2, 3, 4, 5]
-    ),
-    scalar_case!(
-        "mononobe_okabe_kp",
-        rm_geotech_mononobe_okabe_kp,
-        wall::mononobe_okabe_kp,
-        [0, 1, 2, 3, 4, 5]
-    ),
-    scalar_case!(
-        "mononobe_okabe_force",
-        rm_geotech_mononobe_okabe_force,
-        wall::mononobe_okabe_force,
-        [0, 1, 2, 3, 4, 5, 6, 7]
-    ),
-    scalar_case!(
-        "overturning_safety_factor",
-        rm_geotech_overturning_safety_factor,
-        wall::overturning_safety_factor,
-        [0, 1]
-    ),
-    scalar_case!(
-        "sliding_safety_factor",
-        rm_geotech_sliding_safety_factor,
-        wall::sliding_safety_factor,
-        [0, 1, 2, 3, 4, 5]
-    ),
-    scalar_case!(
-        "eccentricity",
-        rm_geotech_eccentricity,
-        wall::eccentricity,
-        [0, 1, 2, 3]
-    ),
-    scalar_case!(
-        "base_pressure_max",
-        rm_geotech_base_pressure_max,
-        wall::base_pressure_max,
-        [0, 1, 2]
-    ),
-    scalar_case!(
-        "base_pressure_min",
-        rm_geotech_base_pressure_min,
-        wall::base_pressure_min,
-        [0, 1, 2]
-    ),
-];
+scalar_table! { WALL_CASES;
 
-const SCALAR_CASES_1: &[ScalarCase] = &[
-    scalar_case!(
-        "void_ratio_from_porosity",
-        rm_geotech_void_ratio_from_porosity,
-        soil::void_ratio_from_porosity,
-        [0]
-    ),
-    scalar_case!(
-        "porosity_from_void_ratio",
-        rm_geotech_porosity_from_void_ratio,
-        soil::porosity_from_void_ratio,
-        [0]
-    ),
-    scalar_case!(
-        "void_ratio_from_volumes",
-        rm_geotech_void_ratio_from_volumes,
-        soil::void_ratio_from_volumes,
-        [0, 1]
-    ),
-    scalar_case!(
-        "porosity_from_volumes",
-        rm_geotech_porosity_from_volumes,
-        soil::porosity_from_volumes,
-        [0, 1]
-    ),
-    scalar_case!(
-        "degree_of_saturation",
-        rm_geotech_degree_of_saturation,
-        soil::degree_of_saturation,
-        [0, 1]
-    ),
-    scalar_case!(
-        "water_content",
-        rm_geotech_water_content,
-        soil::water_content,
-        [0, 1]
-    ),
-    scalar_case!(
-        "saturation_from_water_content",
-        rm_geotech_saturation_from_water_content,
-        soil::saturation_from_water_content,
-        [0, 1, 2]
-    ),
-    scalar_case!(
-        "unit_weight_dry",
-        rm_geotech_unit_weight_dry,
-        soil::unit_weight_dry,
-        [0, 1]
-    ),
-    scalar_case!(
-        "unit_weight_moist",
-        rm_geotech_unit_weight_moist,
-        soil::unit_weight_moist,
-        [0, 1, 2]
-    ),
-    scalar_case!(
-        "unit_weight_saturated",
-        rm_geotech_unit_weight_saturated,
-        soil::unit_weight_saturated,
-        [0, 1]
-    ),
-    scalar_case!(
-        "unit_weight_buoyant",
-        rm_geotech_unit_weight_buoyant,
-        soil::unit_weight_buoyant,
-        [0, 1]
-    ),
-    scalar_case!(
-        "relative_density_value",
-        rm_geotech_relative_density_value,
-        soil::relative_density_value,
-        [0, 1, 2]
-    ),
-    scalar_case!(
-        "effective_vertical_stress",
-        rm_geotech_effective_vertical_stress,
-        soil::effective_vertical_stress,
-        [0, 1]
-    ),
-    scalar_case!(
-        "darcy_velocity",
-        rm_geotech_darcy_velocity,
-        soil::darcy_velocity,
-        [0, 1]
-    ),
-    scalar_case!(
-        "darcy_flow",
-        rm_geotech_darcy_flow,
-        soil::darcy_flow,
-        [0, 1, 2]
-    ),
-    scalar_case!(
-        "seepage_velocity",
-        rm_geotech_seepage_velocity,
-        soil::seepage_velocity,
-        [0, 1, 2]
-    ),
-    scalar_case!(
-        "critical_hydraulic_gradient",
-        rm_geotech_critical_hydraulic_gradient,
-        soil::critical_hydraulic_gradient,
-        [0, 1]
-    ),
-    scalar_case!(
-        "exit_gradient_safety",
-        rm_geotech_exit_gradient_safety,
-        soil::exit_gradient_safety,
-        [0, 1]
-    ),
-    scalar_case!(
-        "mohr_coulomb_shear_strength",
-        rm_geotech_mohr_coulomb_shear_strength,
-        soil::mohr_coulomb_shear_strength,
-        [0, 1, 2]
-    ),
-    scalar_case!(
-        "mohr_coulomb_safety",
-        rm_geotech_mohr_coulomb_safety,
-        soil::mohr_coulomb_safety,
-        [0, 1, 2, 3]
-    ),
-];
+        "rankine_ka" => (rm_geotech_rankine_ka, wall::rankine_ka, [0, 1]);
+
+        "rankine_kp" => (rm_geotech_rankine_kp, wall::rankine_kp, [0, 1]);
+
+        "rankine_tension_crack_depth" => (rm_geotech_rankine_tension_crack_depth, wall::rankine_tension_crack_depth, [0, 1, 2]);
+
+        "coulomb_ka" => (rm_geotech_coulomb_ka, wall::coulomb_ka, [0, 1, 2, 3]);
+
+        "coulomb_kp" => (rm_geotech_coulomb_kp, wall::coulomb_kp, [0, 1, 2, 3]);
+
+        "at_rest_coefficient" => (rm_geotech_at_rest_coefficient, wall::at_rest_coefficient, [0, 1]);
+
+        "mononobe_okabe_ka" => (rm_geotech_mononobe_okabe_ka, wall::mononobe_okabe_ka, [0, 1, 2, 3, 4, 5]);
+
+        "mononobe_okabe_kp" => (rm_geotech_mononobe_okabe_kp, wall::mononobe_okabe_kp, [0, 1, 2, 3, 4, 5]);
+
+        "mononobe_okabe_force" => (rm_geotech_mononobe_okabe_force, wall::mononobe_okabe_force, [0, 1, 2, 3, 4, 5, 6, 7]);
+
+        "overturning_safety_factor" => (rm_geotech_overturning_safety_factor, wall::overturning_safety_factor, [0, 1]);
+
+        "sliding_safety_factor" => (rm_geotech_sliding_safety_factor, wall::sliding_safety_factor, [0, 1, 2, 3, 4, 5]);
+
+        "eccentricity" => (rm_geotech_eccentricity, wall::eccentricity, [0, 1, 2, 3]);
+
+        "base_pressure_max" => (rm_geotech_base_pressure_max, wall::base_pressure_max, [0, 1, 2]);
+
+        "base_pressure_min" => (rm_geotech_base_pressure_min, wall::base_pressure_min, [0, 1, 2]);
+}
+
+scalar_table! { SOIL_CASES;
+
+        "void_ratio_from_porosity" => (rm_geotech_void_ratio_from_porosity, soil::void_ratio_from_porosity, [0]);
+
+        "porosity_from_void_ratio" => (rm_geotech_porosity_from_void_ratio, soil::porosity_from_void_ratio, [0]);
+
+        "void_ratio_from_volumes" => (rm_geotech_void_ratio_from_volumes, soil::void_ratio_from_volumes, [0, 1]);
+
+        "porosity_from_volumes" => (rm_geotech_porosity_from_volumes, soil::porosity_from_volumes, [0, 1]);
+
+        "degree_of_saturation" => (rm_geotech_degree_of_saturation, soil::degree_of_saturation, [0, 1]);
+
+        "water_content" => (rm_geotech_water_content, soil::water_content, [0, 1]);
+
+        "saturation_from_water_content" => (rm_geotech_saturation_from_water_content, soil::saturation_from_water_content, [0, 1, 2]);
+
+        "unit_weight_dry" => (rm_geotech_unit_weight_dry, soil::unit_weight_dry, [0, 1]);
+
+        "unit_weight_moist" => (rm_geotech_unit_weight_moist, soil::unit_weight_moist, [0, 1, 2]);
+
+        "unit_weight_saturated" => (rm_geotech_unit_weight_saturated, soil::unit_weight_saturated, [0, 1]);
+
+        "unit_weight_buoyant" => (rm_geotech_unit_weight_buoyant, soil::unit_weight_buoyant, [0, 1]);
+
+        "relative_density_value" => (rm_geotech_relative_density_value, soil::relative_density_value, [0, 1, 2]);
+
+        "effective_vertical_stress" => (rm_geotech_effective_vertical_stress, soil::effective_vertical_stress, [0, 1]);
+
+        "darcy_velocity" => (rm_geotech_darcy_velocity, soil::darcy_velocity, [0, 1]);
+
+        "darcy_flow" => (rm_geotech_darcy_flow, soil::darcy_flow, [0, 1, 2]);
+
+        "seepage_velocity" => (rm_geotech_seepage_velocity, soil::seepage_velocity, [0, 1, 2]);
+
+        "critical_hydraulic_gradient" => (rm_geotech_critical_hydraulic_gradient, soil::critical_hydraulic_gradient, [0, 1]);
+
+        "exit_gradient_safety" => (rm_geotech_exit_gradient_safety, soil::exit_gradient_safety, [0, 1]);
+
+        "mohr_coulomb_shear_strength" => (rm_geotech_mohr_coulomb_shear_strength, soil::mohr_coulomb_shear_strength, [0, 1, 2]);
+
+        "mohr_coulomb_safety" => (rm_geotech_mohr_coulomb_safety, soil::mohr_coulomb_safety, [0, 1, 2, 3]);
+}
 
 fn invalid_scalar_status(status: i32, output: f64, name: &str) {
     assert_ne!(status, 0, "{name}");
     assert_eq!(output.to_bits(), 7.0_f64.to_bits(), "{name}");
 }
 
-fn bearing_case_0(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+fn terzaghi_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
     let &[a0, a1, a2, a3, a4, ..] = x else {
         return Err("missing fixture input".into());
     };
@@ -1382,7 +1254,11 @@ fn bearing_case_0(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     Ok(())
 }
 
-fn bearing_case_1(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+fn meyerhof_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
     let &[a0, a1, a2, a3, a4, a5, a6, a7, ..] = x else {
         return Err("missing fixture input".into());
     };
@@ -1414,7 +1290,7 @@ fn bearing_case_1(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     Ok(())
 }
 
-fn bearing_case_2(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+fn hansen_reference(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
     let &[a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, ..] = x else {
         return Err("missing fixture input".into());
     };
@@ -1450,7 +1326,11 @@ fn bearing_case_2(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     Ok(())
 }
 
-fn bearing_case_3(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+fn general_bearing_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
     let &[a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, ..] = x else {
         return Err("missing fixture input".into());
     };
@@ -1484,7 +1364,11 @@ fn bearing_case_3(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     Ok(())
 }
 
-fn bearing_case_4(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+fn groundwater_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
     let &[a0, a1, a2, a3, a4, ..] = x else {
         return Err("missing fixture input".into());
     };
@@ -1538,7 +1422,7 @@ fn bearing_case_4(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     }
 }
 
-fn bearing_case_5(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+fn footing_reference(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
     let &[a0, a1, a2, a3, ..] = x else {
         return Err("missing fixture input".into());
     };
@@ -1559,7 +1443,11 @@ fn bearing_case_5(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     }
 }
 
-fn bearing_case_6(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+fn gross_safety_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
     {
         let r = both!(
             rm_geotech_gross_factor_of_safety,
@@ -1572,7 +1460,11 @@ fn bearing_case_6(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     Ok(())
 }
 
-fn bearing_case_7(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+fn net_safety_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
     {
         let r = both!(
             rm_geotech_net_factor_of_safety,
