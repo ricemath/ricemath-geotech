@@ -217,14 +217,14 @@ fn table_form_exact_standard_deviations_match_test_only_central_differences() {
             )
         };
         for active in 0..=values.len() {
-            let sd: [f64; 5] = std::array::from_fn(|i| {
+            let sd: [f64; 5] = core::array::from_fn(|i| {
                 if i == active || active == values.len() {
                     values[i].abs().max(1.0) / 1000.0
                 } else {
                     0.0
                 }
             });
-            let inputs = std::array::from_fn(|i| m(values[i], sd[i]));
+            let inputs = core::array::from_fn(|i| m(values[i], sd[i]));
             let got = terzaghi_bearing_capacity_table_u(s, table, inputs, shape, local).unwrap();
             let mut want = [0.0_f64; 10];
             for i in 0..values.len() {
