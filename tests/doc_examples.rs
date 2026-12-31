@@ -38,7 +38,7 @@ fn index_links_complete_executable_guides() {
         String::from_utf8_lossy(&out.stdout),
         String::from_utf8_lossy(&out.stderr)
     );
-    assert!(String::from_utf8_lossy(&out.stdout).contains("guides: 6"));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("guides: 7"));
 }
 
 /// Given a wrong displayed number, when the guide check runs, then it fails.
@@ -51,6 +51,7 @@ fn wrong_guide_result_fails() {
     for name in [
         "docs/pages/functions.md",
         "docs/pages/settings.md",
+        "docs/pages/calibrations.md",
         "spec/uncertainty.md",
         "python/README.md",
     ] {

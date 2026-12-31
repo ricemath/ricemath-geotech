@@ -252,16 +252,16 @@ def spreadsheet(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
             + """, &r) != XL_OK) return 1;
             for (size_t i=0; i<r.rows*r.cols; ++i) {
                 if (i) printf("\\t");
-                if (r.cells[i].kind == XC_NUM) printf("%.0f", r.cells[i].num);
-                else if (r.cells[i].text) printf("%s", r.cells[i].text);
+                if (!r.cells[i].is_str) printf("%.0f", r.cells[i].num);
+                else if (r.cells[i].str) printf("%s", r.cells[i].str);
             }
             printf("\\n"); rt_ret_free(&r);
         }"""
         )
     source = work / "xll.c"
     source.write_text(
-        '#include "runtime.h"\n#include <stdio.h>\n#include <string.h>\n'
-        '#include "udfs.h"\nint main(void) {\n' + "\n".join(statements) + "\nreturn 0; }\n",
+        '#include "rt.h"\n#include <stdio.h>\n#include <string.h>\n'
+        "\nint main(void) {\n" + "\n".join(statements) + "\nreturn 0; }\n",
         encoding="utf-8",
     )
     binary = work / "xll"
@@ -274,7 +274,7 @@ def spreadsheet(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
             str(ROOT / "capi/include"),
             str(source),
             str(ROOT / "excel-xll/src/generated.c"),
-            str(ROOT / "excel-xll/src/runtime.c"),
+            str(ROOT / "excel-xll/src/rt.c"),
             env["RICEMATH_GEOTECH_LIB"],
             "-lm",
             "-o",
@@ -289,6 +289,7 @@ def spreadsheet(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
 def interpreted(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
     """Run scripting-language examples using only this checkout's packages."""
     if kind == "python":
+        env = {k: v for k, v in env.items() if k != "RICEMATH_GEOTECH_LIB"}
         prefix = f"import sys\nsys.path.insert(0, {str(ROOT / 'python')!r})\n"
         return execute([sys.executable, "-I", "-c", prefix + body], env, work)
     if kind == "perl":
@@ -323,13 +324,16 @@ def interpreted(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
             "R_LIBS": str(library),
         }
         execute(["R", "CMD", "INSTALL", "--library=" + str(library), str(package)], renv, work)
-        return execute(["Rscript", "-e", body], renv, work)
-    if kind == "matlab":
+        renv.pop("RICEMATH_GEOTECH_LIB", None)
+        command, final_env = ["Rscript", "-e", body], renv
+    elif kind == "matlab":
         execute(["sh", str(ROOT / "matlab/build.sh"), str(work)], env, ROOT)
         prefix = f"addpath('{work}'); addpath('{ROOT / 'matlab'}');\n"
-        return execute(["octave-cli", "--no-gui", "--eval", prefix + body], env, work)
-    msg = f"no interpreter for {kind}"
-    raise ValueError(msg)
+        command, final_env = ["octave-cli", "--no-gui", "--eval", prefix + body], env
+    else:
+        msg = f"no interpreter for {kind}"
+        raise ValueError(msg)
+    return execute(command, final_env, work)
 
 
 def check(*, rust_only: bool) -> None:
@@ -340,6 +344,8 @@ def check(*, rust_only: bool) -> None:
     env["RICEMATH_GEOTECH_LIB"] = str(target / "debug/libricemath_geotech_capi.so")
     env["PERL5LIB"] = str(Path.home() / "perl5/lib/perl5")
     library = HELPERS["rust_library"]()
+    dependencies = sorted({p.parent for p in target.glob("debug/**/*.rlib")})
+    search = [arg for folder in dependencies for arg in ("-L", f"dependency={folder}")]
     count = 0
     with tempfile.TemporaryDirectory(prefix="geotech-uncertainty-") as raw:
         for kind, body, expected in programs:
@@ -358,13 +364,12 @@ def check(*, rust_only: bool) -> None:
                         str(source),
                         "--extern",
                         f"ricemath_geotech={library}",
-                        "-L",
-                        f"dependency={library.parent}",
+                        *search,
                         "-o",
                         str(binary),
                     ],
                     env,
-                    work,
+                    ROOT,
                 )
                 actual = execute([str(binary)], env, work)
             elif kind in {"c", "ada", "fortran", "cobol"}:

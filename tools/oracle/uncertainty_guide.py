@@ -26,7 +26,9 @@ def render() -> str:
     sd = sum((g * s) ** 2 for g, s in zip(gradient, (sd1, sd2), strict=True)).sqrt()
     tokens = {"T": f"{total:.1f}", "P": f"{pore:.1f}", "A": f"{sd1:.1f}", "B": f"{sd2:.1f}"}
     snippets = {
-        "rust": """use ricemath_geotech::soil::{effective_vertical_stress, effective_vertical_stress_u};
+        "rust": """use ricemath_geotech::soil::{
+    effective_vertical_stress, effective_vertical_stress_u,
+};
 use ricemath_geotech::uncertain::Measured;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let plain = effective_vertical_stress(@T@, @P@)?;
@@ -48,7 +50,9 @@ import (
 func main() {
     plain, err := g.EffectiveVerticalStress(@T@, @P@)
     if err != nil { panic(err) }
-    u, err := g.EffectiveVerticalStressU(g.Measured{Value: @T@, StdDev: @A@}, g.Measured{Value: @P@, StdDev: @B@})
+    u, err := g.EffectiveVerticalStressU(
+        g.Measured{Value: @T@, StdDev: @A@},
+        g.Measured{Value: @P@, StdDev: @B@})
     if err != nil { panic(err) }
     fmt.Printf("%.0f Pa\\n%.0f +/- %.0f Pa\\n", plain, u.Value, u.StdDev)
 }""",
@@ -85,18 +89,21 @@ cat(sprintf("%.0f Pa\\n%.0f +/- %.0f Pa\\n", plain, u$value, u$std_dev))""",
     ricemath.geotech.measured(@T@, @A@), ricemath.geotech.measured(@P@, @B@));
 printf('%.0f Pa\\n%.0f +/- %.0f Pa\\n', plain, v, u.std_dev);""",
         "php": """<?php
-require 'php/autoload.php';
+require 'php/src/autoload.php';
 use RiceMath\\Geotech\\Geotech;
 use RiceMath\\Geotech\\Measured;
 $plain = Geotech::effectiveVerticalStress(@T@, @P@);
-$u = Geotech::effectiveVerticalStressU(new Measured(@T@, @A@), new Measured(@P@, @B@));
+$u = Geotech::effectiveVerticalStressU(new Measured(@T@, @A@),
+            new Measured(@P@, @B@));
 printf("%.0f Pa\\n%.0f +/- %.0f Pa\\n", $plain, $u->value, $u->stdDev);""",
         "java": """import com.ricemath.geotech.*;
 public class Example {
     public static void main(String[] args) {
         double plain = Geotech.effectiveVerticalStress(@T@, @P@);
-        Uncertain u = Geotech.effectiveVerticalStressU(new Measured(@T@, @A@), new Measured(@P@, @B@));
-        System.out.printf(java.util.Locale.ROOT, "%.0f Pa%n%.0f +/- %.0f Pa%n", plain, u.value(), u.stdDev());
+        Uncertain u = Geotech.effectiveVerticalStressU(new Measured(@T@, @A@),
+            new Measured(@P@, @B@));
+        System.out.printf(java.util.Locale.ROOT, "%.0f Pa%n%.0f +/- %.0f Pa%n",
+            plain, u.value(), u.stdDev());
     }
 }""",
         "kotlin": """import com.ricemath.geotech.kotlin.Geotech
@@ -104,19 +111,23 @@ import com.ricemath.geotech.Measured
 fun main() {
     val plain = Geotech.effectiveVerticalStress(@T@, @P@)
     val u = Geotech.effectiveVerticalStressU(Measured(@T@, @A@), Measured(@P@, @B@))
-    System.out.printf(java.util.Locale.ROOT, "%.0f Pa%n%.0f +/- %.0f Pa%n", plain, u.value(), u.stdDev())
+    System.out.printf(java.util.Locale.ROOT, "%.0f Pa%n%.0f +/- %.0f Pa%n",
+        plain, u.value(), u.stdDev())
 }""",
         "swift": """import Foundation
 import RiceMathGeotech
 let plain = try Geotech.effectiveVerticalStress(totalStress: @T@, porePressure: @P@)
-let u = try Geotech.effectiveVerticalStressU(totalStress: Measured(@T@, stdDev: @A@), porePressure: Measured(@P@, stdDev: @B@))
+let u = try Geotech.effectiveVerticalStressU(
+    totalStress: Measured(@T@, stdDev: @A@),
+    porePressure: Measured(@P@, stdDev: @B@))
 print(String(format: "%.0f Pa\\n%.0f +/- %.0f Pa", plain, u.value, u.stdDev))""",
         "csharp": """using System;
 using System.Globalization;
 using Ricemath.Geotech;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 double plain = Geotech.EffectiveVerticalStress(@T@, @P@);
-Uncertain u = Geotech.EffectiveVerticalStressU(new Measured(@T@, @A@), new Measured(@P@, @B@));
+Uncertain u = Geotech.EffectiveVerticalStressU(new Measured(@T@, @A@),
+            new Measured(@P@, @B@));
 Console.WriteLine($"{plain:F0} Pa");
 Console.WriteLine($"{u.Value:F0} +/- {u.StdDev:F0} Pa");""",
         "vb": """Imports System
@@ -197,7 +208,8 @@ procedure division.
     }
     output = f"{value:.0f} Pa\n{value:.0f} +/- {sd:.0f} Pa"
     rendered = []
-    for kind, body in snippets.items():
+    for kind, template in snippets.items():
+        body = template
         for token, number in tokens.items():
             body = body.replace(f"@{token}@", number)
         result = output

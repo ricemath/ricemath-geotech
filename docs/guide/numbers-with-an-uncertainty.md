@@ -32,7 +32,9 @@ See the package READMEs for installation before running the examples.
 ### Rust
 
 ```rust
-use ricemath_geotech::soil::{effective_vertical_stress, effective_vertical_stress_u};
+use ricemath_geotech::soil::{
+    effective_vertical_stress, effective_vertical_stress_u,
+};
 use ricemath_geotech::uncertain::Measured;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let plain = effective_vertical_stress(100000.0, 30000.0)?;
@@ -72,7 +74,9 @@ import (
 func main() {
     plain, err := g.EffectiveVerticalStress(100000.0, 30000.0)
     if err != nil { panic(err) }
-    u, err := g.EffectiveVerticalStressU(g.Measured{Value: 100000.0, StdDev: 3000.0}, g.Measured{Value: 30000.0, StdDev: 4000.0})
+    u, err := g.EffectiveVerticalStressU(
+        g.Measured{Value: 100000.0, StdDev: 3000.0},
+        g.Measured{Value: 30000.0, StdDev: 4000.0})
     if err != nil { panic(err) }
     fmt.Printf("%.0f Pa\n%.0f +/- %.0f Pa\n", plain, u.Value, u.StdDev)
 }
@@ -163,11 +167,12 @@ printf('%.0f Pa\n%.0f +/- %.0f Pa\n', plain, v, u.std_dev);
 
 ```php
 <?php
-require 'php/autoload.php';
+require 'php/src/autoload.php';
 use RiceMath\Geotech\Geotech;
 use RiceMath\Geotech\Measured;
 $plain = Geotech::effectiveVerticalStress(100000.0, 30000.0);
-$u = Geotech::effectiveVerticalStressU(new Measured(100000.0, 3000.0), new Measured(30000.0, 4000.0));
+$u = Geotech::effectiveVerticalStressU(new Measured(100000.0, 3000.0),
+            new Measured(30000.0, 4000.0));
 printf("%.0f Pa\n%.0f +/- %.0f Pa\n", $plain, $u->value, $u->stdDev);
 ```
 ```output
@@ -182,8 +187,10 @@ import com.ricemath.geotech.*;
 public class Example {
     public static void main(String[] args) {
         double plain = Geotech.effectiveVerticalStress(100000.0, 30000.0);
-        Uncertain u = Geotech.effectiveVerticalStressU(new Measured(100000.0, 3000.0), new Measured(30000.0, 4000.0));
-        System.out.printf(java.util.Locale.ROOT, "%.0f Pa%n%.0f +/- %.0f Pa%n", plain, u.value(), u.stdDev());
+        Uncertain u = Geotech.effectiveVerticalStressU(new Measured(100000.0, 3000.0),
+            new Measured(30000.0, 4000.0));
+        System.out.printf(java.util.Locale.ROOT, "%.0f Pa%n%.0f +/- %.0f Pa%n",
+            plain, u.value(), u.stdDev());
     }
 }
 ```
@@ -200,7 +207,8 @@ import com.ricemath.geotech.Measured
 fun main() {
     val plain = Geotech.effectiveVerticalStress(100000.0, 30000.0)
     val u = Geotech.effectiveVerticalStressU(Measured(100000.0, 3000.0), Measured(30000.0, 4000.0))
-    System.out.printf(java.util.Locale.ROOT, "%.0f Pa%n%.0f +/- %.0f Pa%n", plain, u.value(), u.stdDev())
+    System.out.printf(java.util.Locale.ROOT, "%.0f Pa%n%.0f +/- %.0f Pa%n",
+        plain, u.value(), u.stdDev())
 }
 ```
 ```output
@@ -214,7 +222,9 @@ fun main() {
 import Foundation
 import RiceMathGeotech
 let plain = try Geotech.effectiveVerticalStress(totalStress: 100000.0, porePressure: 30000.0)
-let u = try Geotech.effectiveVerticalStressU(totalStress: Measured(100000.0, stdDev: 3000.0), porePressure: Measured(30000.0, stdDev: 4000.0))
+let u = try Geotech.effectiveVerticalStressU(
+    totalStress: Measured(100000.0, stdDev: 3000.0),
+    porePressure: Measured(30000.0, stdDev: 4000.0))
 print(String(format: "%.0f Pa\n%.0f +/- %.0f Pa", plain, u.value, u.stdDev))
 ```
 ```output
@@ -230,7 +240,8 @@ using System.Globalization;
 using Ricemath.Geotech;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 double plain = Geotech.EffectiveVerticalStress(100000.0, 30000.0);
-Uncertain u = Geotech.EffectiveVerticalStressU(new Measured(100000.0, 3000.0), new Measured(30000.0, 4000.0));
+Uncertain u = Geotech.EffectiveVerticalStressU(new Measured(100000.0, 3000.0),
+            new Measured(30000.0, 4000.0));
 Console.WriteLine($"{plain:F0} Pa");
 Console.WriteLine($"{u.Value:F0} +/- {u.StdDev:F0} Pa");
 ```
