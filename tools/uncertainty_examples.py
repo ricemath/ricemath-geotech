@@ -312,7 +312,7 @@ def interpreted(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
         )
         source = work / "main.go"
         source.write_text(body, encoding="utf-8")
-        return execute(["go", "run", "."], env | {"GOWORK": "off", "GOPROXY": "off"}, work)
+        return execute(["go", "run", "-mod=mod", "."], env | {"GOWORK": "off", "GOPROXY": "off"}, work)
     if kind == "r":
         library = work / "rlib"
         library.mkdir()
@@ -336,7 +336,7 @@ def interpreted(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
     return execute(command, final_env, work)
 
 
-def check(*, rust_only: bool) -> None:
+def check(*, rust_only: bool, language: str | None = None) -> None:
     """Run complete programs, require exact displayed output and report the count."""
     programs = examples(PAGE.read_text(encoding="utf-8"))
     env = {k: v for k, v in os.environ.items() if not k.startswith("RICEMATH_")}
@@ -349,7 +349,7 @@ def check(*, rust_only: bool) -> None:
     count = 0
     with tempfile.TemporaryDirectory(prefix="geotech-uncertainty-") as raw:
         for kind, body, expected in programs:
-            if rust_only and kind != "rust":
+            if (rust_only and kind != "rust") or (language is not None and kind != language):
                 continue
             work = Path(raw) / kind
             work.mkdir()
@@ -422,8 +422,9 @@ def main() -> None:
     """Select the fast Rust check or all gate examples."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rust-only", action="store_true")
+    parser.add_argument("--language", choices=sorted(KINDS))
     args = parser.parse_args()
-    check(rust_only=args.rust_only)
+    check(rust_only=args.rust_only, language=args.language)
 
 
 if __name__ == "__main__":
