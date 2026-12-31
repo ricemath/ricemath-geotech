@@ -100,9 +100,9 @@ fn baseline_parts_override_and_remove_counts() -> Result<(), Box<dyn core::error
 #[test]
 fn bearing_exceptions_only_preserve_public_signatures() -> Result<(), Box<dyn core::error::Error>> {
     let source = fs::read_to_string(root().join("src/bearing.rs"))?;
-    assert_eq!(source.matches(&["#[", "expect("].concat()).count(), 5);
+    assert_eq!(source.matches(&["#", "[", "expect("].concat()).count(), 5);
     assert_eq!(source.matches("clippy::too_many_arguments,").count(), 5);
-    assert!(!source.contains(&["#![", "expect("].concat()));
+    assert!(!source.contains(&["#", "![", "expect("].concat()));
     assert!(!source.contains("kept from the earlier code"));
     Ok(())
 }
