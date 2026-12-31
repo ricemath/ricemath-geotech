@@ -2,6 +2,148 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-geotech/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-geotech/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-geotech/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-geotech/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-geotech/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-geotech/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-geotech/blob/main/perl/README.md) | [Java](https://github.com/ricemath/ricemath-geotech/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-geotech/blob/main/ada/README.md) | [Kotlin](https://github.com/ricemath/ricemath-geotech/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-geotech/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-geotech/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-geotech/blob/main/matlab/README.md) | [C# and .NET](https://github.com/ricemath/ricemath-geotech/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-geotech/blob/main/excel/README.md) | [PHP](https://github.com/ricemath/ricemath-geotech/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-geotech/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-geotech/blob/main/vb/README.md)
 
+## In plain words
+
+This library helps you calculate how soil carries loads and moves water.
+Use its [soil mechanics](https://en.wikipedia.org/wiki/Soil_mechanics) functions to check foundations, walls and slopes.
+
+**What you can do with it:**
+
+- Find the stress carried by soil grains with [`effective_vertical_stress`](#soil).
+- Find water flow through soil with [`darcy_flow`](#soil).
+- Check a shallow foundation with [`meyerhof_bearing_capacity`](#bearing).
+- Find the sideways force on a wall with [`rankine_lateral_force`](#wall).
+- Estimate ground movement with [`primary_consolidation_settlement`](#settlement).
+- Check a shallow slide with [`infinite_slope_safety`](#slope).
+- Combine pile resistance with [`pile_total_capacity`](#pile).
+- Screen earthquake demand with [`cyclic_stress_ratio`](#liquefaction).
+
+**Who uses it:**
+
+- Geotechnical engineers check how a footing loads the soil beneath it.
+- Civil engineers check the forces that can slide or overturn a retaining wall.
+- Engineering geologists screen a shallow slide using measured soil properties.
+- Engineering teachers compare hand calculations with function results.
+
+**Main topics:**
+
+- [Soil mechanics](https://en.wikipedia.org/wiki/Soil_mechanics) relates soil volumes, weights, water and strength.
+- [Bearing capacity](https://en.wikipedia.org/wiki/Bearing_capacity) describes the pressure ground can carry before failure.
+- [Lateral earth pressure](https://en.wikipedia.org/wiki/Lateral_earth_pressure) describes how soil pushes sideways on a wall.
+- [Consolidation](https://en.wikipedia.org/wiki/Consolidation_(soil)) describes compression as water leaves loaded soil.
+- [Slope stability](https://en.wikipedia.org/wiki/Slope_stability) compares resistance with the forces that drive a slide.
+- [Deep foundations](https://en.wikipedia.org/wiki/Deep_foundation) carry loads through piles to deeper ground.
+- [Soil liquefaction](https://en.wikipedia.org/wiki/Soil_liquefaction) is a loss of soil strength as pore water pressure rises during shaking.
+
+Choose the plain call first.
+Use a measured-input form when you also need <abbr title="The spread assigned to a measured value or calculated result.">uncertainty</abbr>.
+
+## Words to know
+
+These links explain words; they are reading aids, not formula sources.
+
+- [Soil phases](https://en.wikipedia.org/wiki/Soil_mechanics) are the solid grains, water and air that share the volume of soil.
+- [Void ratio](https://en.wikipedia.org/wiki/Void_ratio) compares the volume between grains with the volume of solid grains.
+- [Porosity](https://en.wikipedia.org/wiki/Porosity) is the fraction of the total volume between solid grains.
+- [Degree of saturation](https://en.wikipedia.org/wiki/Water_content) is the fraction of the space between grains filled with water.
+- [Water content](https://en.wikipedia.org/wiki/Water_content) compares the mass of water with the mass of dry soil.
+- [Specific gravity](https://en.wikipedia.org/wiki/Relative_density) compares the density of a material with a reference density.
+- [Unit weight](https://en.wikipedia.org/wiki/Specific_weight) is weight per unit volume.
+- [Dry unit weight](https://en.wikipedia.org/wiki/Specific_weight) counts only the weight of solids in the total soil volume.
+- [Saturated unit weight](https://en.wikipedia.org/wiki/Specific_weight) counts solids and water when water fills the space between grains.
+- [Buoyant unit weight](https://en.wikipedia.org/wiki/Buoyancy) is the weight per volume remaining after water buoyancy is subtracted.
+- [Relative density of sand](https://en.wikipedia.org/wiki/Void_ratio) places its void ratio between its loose and dense limits.
+- [Stress](https://en.wikipedia.org/wiki/Stress_(mechanics)) is force per area inside a material.
+- [Effective stress](https://en.wikipedia.org/wiki/Effective_stress) is the part of total stress carried by the soil skeleton.
+- [Pore pressure](https://en.wikipedia.org/wiki/Pore_water_pressure) is the pressure of water between soil grains.
+- [Seepage](https://en.wikipedia.org/wiki/Darcy%27s_law) is water flow through connected spaces in soil.
+- [Permeability](https://en.wikipedia.org/wiki/Hydraulic_conductivity) describes how readily water flows through soil under a hydraulic gradient.
+- [Hydraulic gradient](https://en.wikipedia.org/wiki/Hydraulic_head) is the change in water head per distance along a flow path.
+- [Critical hydraulic gradient](https://en.wikipedia.org/wiki/Soil_liquefaction) is the upward gradient at which seepage removes the effective weight of soil.
+- [Darcy velocity](https://en.wikipedia.org/wiki/Darcy%27s_law) is water flow per total cross-sectional area of soil.
+- [Seepage velocity](https://en.wikipedia.org/wiki/Darcy%27s_law) is water flow per area available to water.
+- [Shear strength](https://en.wikipedia.org/wiki/Shear_strength_(soil)) is the resistance of soil to sliding along a surface.
+- [Cohesion](https://en.wikipedia.org/wiki/Cohesion_(geology)) is the stress intercept of the soil strength line.
+- [Friction angle](https://en.wikipedia.org/wiki/Shear_strength_(soil)) describes how shear resistance grows with effective normal stress.
+- [Mohr-Coulomb line](https://en.wikipedia.org/wiki/Mohr%E2%80%93Coulomb_theory) relates shear strength to cohesion and effective normal stress.
+- [Stress circle](https://en.wikipedia.org/wiki/Mohr%27s_circle) shows normal and shear stress on planes through a point.
+- [Bearing capacity](https://en.wikipedia.org/wiki/Bearing_capacity) is the pressure ground can carry before failure.
+- [Shallow footing](https://en.wikipedia.org/wiki/Shallow_foundation) is a foundation that spreads a load near the ground surface.
+- [Surcharge](https://en.wikipedia.org/wiki/Lateral_earth_pressure) is an extra load applied at the soil surface.
+- [Groundwater](https://en.wikipedia.org/wiki/Groundwater) is water below the ground surface in connected pores.
+- [Eccentricity](https://en.wikipedia.org/wiki/Eccentricity_(mathematics)) here means the offset of a resultant load from the centre of a base.
+- [Effective footing size](https://en.wikipedia.org/wiki/Bearing_capacity) is the reduced base size used to account for an offset load.
+- [Factor of safety](https://en.wikipedia.org/wiki/Factor_of_safety) compares available resistance with demand.
+- [Ultimate pressure](https://en.wikipedia.org/wiki/Bearing_capacity) is the pressure at the calculated failure limit.
+- [Allowable load](https://en.wikipedia.org/wiki/Allowable_stress_design) is a load reduced from ultimate resistance using a safety factor.
+- [Gross pressure](https://en.wikipedia.org/wiki/Bearing_capacity) includes the full pressure at foundation level.
+- [Net pressure](https://en.wikipedia.org/wiki/Bearing_capacity) is the increase above the pressure present before loading.
+- [Earth pressure coefficient](https://en.wikipedia.org/wiki/Lateral_earth_pressure) relates sideways soil pressure to vertical pressure.
+- [Active earth pressure](https://en.wikipedia.org/wiki/Lateral_earth_pressure) is the pressure state reached as a wall moves away from the soil.
+- [Passive earth pressure](https://en.wikipedia.org/wiki/Lateral_earth_pressure) is the pressure state reached as a wall pushes into the soil.
+- [At-rest earth pressure](https://en.wikipedia.org/wiki/Lateral_earth_pressure) is the sideways pressure without lateral soil strain.
+- [Backfill](https://en.wikipedia.org/wiki/Retaining_wall) is the soil placed behind a wall.
+- [Tension crack](https://en.wikipedia.org/wiki/Lateral_earth_pressure) is an opening where the pressure model would otherwise require soil tension.
+- [Line of action](https://en.wikipedia.org/wiki/Line_of_action) is the line along which a force acts.
+- [Overturning](https://en.wikipedia.org/wiki/Retaining_wall) is rotation of a wall about an edge of its base.
+- [Sliding](https://en.wikipedia.org/wiki/Retaining_wall) is movement along the base when sideways forces exceed resistance.
+- [Base pressure](https://en.wikipedia.org/wiki/Shallow_foundation) is the contact pressure between a foundation and the ground.
+- [Consolidation](https://en.wikipedia.org/wiki/Consolidation_(soil)) is compression as water leaves loaded soil.
+- [Primary settlement](https://en.wikipedia.org/wiki/Consolidation_(soil)) is ground movement caused by the dissipation of excess pore water pressure.
+- [Preconsolidation pressure](https://en.wikipedia.org/wiki/Preconsolidation_pressure) is the largest past effective vertical stress inferred for a soil.
+- [Overconsolidation ratio](https://en.wikipedia.org/wiki/Preconsolidation_pressure) compares preconsolidation pressure with current effective vertical stress.
+- [Drainage path](https://en.wikipedia.org/wiki/Consolidation_(soil)) is the distance water must travel to a draining boundary.
+- [Time factor](https://en.wikipedia.org/wiki/Consolidation_(soil)) combines time, drainage distance and the consolidation coefficient into a dimensionless input.
+- [Degree of consolidation](https://en.wikipedia.org/wiki/Consolidation_(soil)) is the fraction of primary consolidation completed.
+- [Elastic settlement](https://en.wikipedia.org/wiki/Elasticity_(physics)) is movement estimated by treating soil as an elastic material.
+- [Elastic modulus](https://en.wikipedia.org/wiki/Young%27s_modulus) relates normal stress to elastic strain.
+- [Poisson ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio) relates sideways strain to lengthwise strain under loading.
+- [Influence factor](https://en.wikipedia.org/wiki/Elasticity_(physics)) accounts for load shape and position in a stress or settlement formula.
+- [Secondary compression](https://en.wikipedia.org/wiki/Creep_(deformation)) is continuing compression after primary consolidation.
+- [Infinite slope](https://en.wikipedia.org/wiki/Slope_stability) models a layer sliding on a plane parallel to a long uniform slope.
+- [Slip surface](https://en.wikipedia.org/wiki/Slope_stability) is the surface along which a mass of soil may slide.
+- [Method of slices](https://en.wikipedia.org/wiki/Method_of_slices) divides a possible sliding mass into slices for a force balance.
+- [Convergence](https://en.wikipedia.org/wiki/Iterative_method) means that repeated calculation reaches the chosen stopping tolerance.
+- [Pile](https://en.wikipedia.org/wiki/Deep_foundation) is a long foundation member that transfers load into deeper ground.
+- [Shaft resistance](https://en.wikipedia.org/wiki/Deep_foundation) is the resistance along the side of a pile.
+- [Tip resistance](https://en.wikipedia.org/wiki/Deep_foundation) is the resistance at the bottom of a pile.
+- [Alpha method](https://en.wikipedia.org/wiki/Deep_foundation) estimates pile shaft resistance from undrained soil strength and an adhesion factor.
+- [Beta method](https://en.wikipedia.org/wiki/Deep_foundation) estimates pile shaft resistance from effective vertical stress and a multiplier.
+- [Pile group efficiency](https://en.wikipedia.org/wiki/Deep_foundation) compares group resistance with the sum for separate piles.
+- [Cyclic stress ratio](https://en.wikipedia.org/wiki/Soil_liquefaction) compares earthquake shear stress demand with effective vertical stress.
+- [Magnitude scaling factor](https://en.wikipedia.org/wiki/Soil_liquefaction) adjusts liquefaction resistance for earthquake magnitude.
+- [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation) measures the spread assigned to a value.
+- [Correlation](https://en.wikipedia.org/wiki/Correlation) describes how uncertain inputs vary together.
+- [Gradient](https://en.wikipedia.org/wiki/Gradient) lists how an output changes with each input.
+- [Derivative](https://en.wikipedia.org/wiki/Derivative) is the local rate at which one quantity changes with another.
+- [Calibration](https://en.wikipedia.org/wiki/Calibration) sets model coefficients from reference information.
+- [Intrinsic scatter](https://en.wikipedia.org/wiki/Statistical_dispersion) is variation in a fitted relation beyond the uncertainty of its inputs.
+- [Logarithm and dex](https://en.wikipedia.org/wiki/Dex_(unit)) express a ratio on a base-ten logarithmic scale.
+- [Radian](https://en.wikipedia.org/wiki/Radian) measures an angle by arc length divided by radius.
+- [SI units](https://en.wikipedia.org/wiki/International_System_of_Units) are the shared units used here for length, mass, time and derived quantities.
+- [Floating-point number](https://en.wikipedia.org/wiki/Floating-point_arithmetic) stores a finite-precision approximation to a real number.
+- [Fraction](https://en.wikipedia.org/wiki/Rational_number) expresses a number as one integer divided by another.
+- [Batch call](https://en.wikipedia.org/wiki/Batch_processing) applies one function to several input rows.
+- [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) applies one processor instruction to several values together.
+
+## How the parts fit together
+
+- **Soil inputs:** use [`void_ratio_from_porosity`](#soil) or its inverse to match the available measurements, then compute [`unit_weights`](#soil) and [`effective_vertical_stress`](#soil).
+- **Water flow:** use [`equivalent_permeability`](#soil) for layers, then [`darcy_flow`](#soil) for discharge or [`seepage_velocity`](#soil) for water speed; use [`exit_gradient_safety`](#soil) for an exit check.
+- **Footings:** use [`groundwater_bearing_correction`](#bearing) and [`effective_footing`](#bearing) where needed, choose one bearing method, then call [`gross_factor_of_safety`](#bearing) or [`net_factor_of_safety`](#bearing).
+- **Walls:** choose [`rankine_ka`](#wall) for its geometry or [`coulomb_ka`](#wall) for wall friction and tilt, then find the load and call [`retaining_wall_stability`](#wall); the earthquake case uses [`mononobe_okabe_force`](#wall).
+- **Settlement:** pass a stress increase from [`rectangular_load_stress`](#settlement) or another load shape to [`primary_consolidation_settlement`](#settlement), alongside the initial stress from [`effective_vertical_stress`](#soil); use [`consolidation_time_factor`](#settlement) before [`degree_of_consolidation`](#settlement).
+- **Slopes:** use [`infinite_slope_safety`](#slope) for a uniform shallow layer, or [`circular_slip_slices`](#slope) before [`fellenius_slices`](#slope) or [`bishop_simplified_slices`](#slope) for a circular slip surface.
+- **Piles:** combine [`pile_alpha_side`](#pile) or [`pile_beta_side`](#pile) with [`pile_tip`](#pile) through [`pile_total_capacity`](#pile), then call [`pile_allowable_load`](#pile).
+- **Earthquakes:** use total and effective stress from [`layered_vertical_stress`](#soil) in [`cyclic_stress_ratio`](#liquefaction), then pass the demand and a separately supplied resistance to [`liquefaction_safety`](#liquefaction).
+- **Call forms:** use a plain call for a single value, its `_u` form for standard deviations, its `_propagate` form for correlation and derivatives, or a listed [batch call](#batch) for many rows.
+
+![Call paths from soil properties to footing, wall, slope, pile and liquefaction checks](../images/geotech-call-map.svg)
+
+![A footing loads soil while a pile transfers load through its shaft and tip; illustration, not to scale](../images/geotech-foundations.svg)
+
+<a id="types"></a>
+
 The functions of soil mechanics are listed here by module. Python, JavaScript, Fortran and COBOL have the same functions
 (`python/README.md`, `wasm/js/README.md`, `fortran/README.md`, `cobol/README.md`). The types:
 
@@ -18,6 +160,8 @@ let (value, low, high) = linear_from_log10(Measured::new(2.0, 0.1).unwrap());
 assert!(low < value && value < high);
 ```
 
+<a id="exact"></a>
+
 ## Module `exact`
 
 - `exact::fraction(num, den) -> Option<f64>`: the `f64` nearest to `num/den`; `None` when `den` is below 1 or a part is above 2^53 in size.
@@ -26,6 +170,10 @@ assert!(low < value && value < high);
 use ricemath_geotech::exact::fraction;
 assert_eq!(fraction(1, 2), Some(0.5));
 ```
+
+**How it fits:** Use [`exact::fraction`](#exact) to prepare a [rational number](https://en.wikipedia.org/wiki/Rational_number) for a plain call such as [`unit_weight_saturated`](#soil). Use [`Measured::exact`](#types) when that input has no assigned standard deviation.
+
+<a id="soil"></a>
 
 ## Module `soil`: phase relations, effective stress, seepage and shear strength
 
@@ -67,6 +215,10 @@ assert!((tau - 67735.026919).abs() < 1e-5);
 
 When not to use this: for a site decision without samples and laboratory tests of that soil. The strength and the
 unit weight of a real soil depend on its stress path, its structure and its history, and these formulas do not.
+
+**How it fits:** Feed [`effective_vertical_stress`](#soil) into [`mohr_coulomb_shear_strength`](#soil) for the [Mohr-Coulomb method](https://en.wikipedia.org/wiki/Mohr%E2%80%93Coulomb_theory). Use the unit weights and stresses before the [footing](#bearing), [settlement](#settlement), [pile](#pile) or [liquefaction](#liquefaction) checks. Use [`darcy_flow`](#soil) for total flow and [`seepage_velocity`](#soil) for water speed under [Darcy’s law](https://en.wikipedia.org/wiki/Darcy%27s_law).
+
+<a id="bearing"></a>
 
 ## Module `bearing`: bearing capacity of shallow foundations
 
@@ -118,6 +270,10 @@ allowable pressures.
 When not to use this: layered soil, slopes near the footing, or a foundation design without a site investigation
 and a settlement check.
 
+**How it fits:** Start with [soil unit weights](#soil), then use [`groundwater_bearing_correction`](#bearing) and [`effective_footing`](#bearing) when their conditions apply. Choose one [bearing capacity method](https://en.wikipedia.org/wiki/Bearing_capacity) before [`gross_factor_of_safety`](#bearing) or [`net_factor_of_safety`](#bearing). Follow the capacity check with a [settlement check](#settlement).
+
+<a id="wall"></a>
+
 ## Module `wall`: earth pressure and retaining walls
 
 This module gives the earth pressure coefficients (Rankine, Coulomb, at rest and Mononobe-Okabe), the lateral force of
@@ -159,6 +315,10 @@ assert!((at_rest_coefficient(phi, 4.0).unwrap() - 1.0).abs() < 1e-12);
 
 When not to use this: a wall that people depend on, water behind the wall, or anchored walls. Use the full manual.
 
+**How it fits:** Use [`rankine_ka`](#wall) before [`rankine_lateral_force`](#wall), then give the resulting force and its height to [`retaining_wall_stability`](#wall). Choose [`coulomb_ka`](#wall) instead when the [earth pressure method](https://en.wikipedia.org/wiki/Lateral_earth_pressure) must include wall friction or tilt. Use [`mononobe_okabe_force`](#wall) for the earthquake load case.
+
+<a id="settlement"></a>
+
 ## Module `settlement`: stress under loads, consolidation and settlement
 
 This module computes how much a load adds to the stress in the ground, how fast a clay layer consolidates under it
@@ -199,6 +359,10 @@ assert!((circular_load_stress(1.0, 1.0, 1.0).unwrap() - 0.646446609407).abs() < 
 
 When not to use this: soft or layered ground where strains are large, or loads that change fast. Use field data.
 
+**How it fits:** Combine initial stress from [`effective_vertical_stress`](#soil) with added stress from a load function such as [`rectangular_load_stress`](#settlement) before [`primary_consolidation_settlement`](#settlement). For the [consolidation method](https://en.wikipedia.org/wiki/Consolidation_(soil)), call [`consolidation_time_factor`](#settlement) before [`degree_of_consolidation`](#settlement), or use [`time_factor_from_degree`](#settlement) to work back from a target degree. Use [`degree_of_consolidation_hand`](#settlement) in place of the series only when its documented approximation suits the calculation.
+
+<a id="slope"></a>
+
 ## Slopes (module `slope`)
 
 This module gives the safety factor of an infinite slope: a soil layer of constant depth over a plane that is parallel to the ground. It is for students and engineers who check a shallow slide by hand. The water version covers a water table at a part `m` of the depth with seepage along the slope.
@@ -217,6 +381,10 @@ Slices: `fellenius_slices(slices)` (ordinary method), `bishop_simplified_slices(
 
 When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.
 
+**How it fits:** Use [soil strength and unit weights](#soil) in [`infinite_slope_safety`](#slope), or use [`infinite_slope_safety_water`](#slope) for the stated water-table case. For a circular slip surface, call [`circular_slip_slices`](#slope) before [`fellenius_slices`](#slope) or [`bishop_simplified_slices`](#slope), which are alternatives in the [method of slices](https://en.wikipedia.org/wiki/Method_of_slices). Check the iterative result’s convergence flag before using its factor.
+
+<a id="pile"></a>
+
 ## Piles (module `pile`)
 
 This module gives the axial capacity of one pile and of a pile group from the definitions in UFC 3-220-20, chapter 6: side resistance by the alpha method (clay) and the beta method (effective stress), tip resistance, the sum, the allowable load and the group capacity. It is for students and engineers who check a pile by hand. The empirical factors (`alpha`, `beta`, `Nc`, `Nq`, the group efficiency, the factor of safety) are arguments with no default.
@@ -233,6 +401,10 @@ assert_eq!(pile_total_capacity(&[side], tip).unwrap(), 405e3);
 Functions, each with the forms `_u` and `_propagate`: `pile_alpha_side(alpha, cu, p, l)`, `pile_beta(k, delta)`, `pile_beta_side(beta, sigma_v_eff, p, l)`, `pile_tip(area, c, nc, sigma_v_eff, nq)`, `pile_allowable_load(q_ult, fs)`, `pile_alpha_transition(su, pa, coefficient, exponent)` (Eq. 6-9; the manual prints 0.28 and -0.44), `pile_block_capacity(b, l, z, side_shear, base_resistance)` and `pile_group_capacity(n, single, efficiency, block)` (Eq. 6-37). `pile_total_capacity(side, tip)` adds layers (plain only). Layers are caller slices: call the side function for each layer. No function uses a setting. The group efficiency comes from Table 6-26 as an argument; no formula from the spacing is built.
 
 When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.
+
+**How it fits:** Choose [`pile_alpha_side`](#pile) for the clay adhesion method, or call [`pile_beta`](#pile) before [`pile_beta_side`](#pile) for the effective-stress method of [pile resistance](https://en.wikipedia.org/wiki/Deep_foundation). Add the shaft results and [`pile_tip`](#pile) through [`pile_total_capacity`](#pile), then reduce the result with [`pile_allowable_load`](#pile). The effective-stress route can use [`effective_vertical_stress`](#soil).
+
+<a id="liquefaction"></a>
 
 ## Liquefaction (module `liquefaction`)
 
@@ -254,6 +426,10 @@ let csr = cyclic_stress_ratio_u(
 
 When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.
 
+**How it fits:** Use [`layered_vertical_stress`](#soil) to supply the stresses for [`cyclic_stress_ratio`](#liquefaction). Combine that demand, [`magnitude_scaling_factor`](#liquefaction) and resistance supplied by the caller in [`liquefaction_safety`](#liquefaction) for a [liquefaction screening calculation](https://en.wikipedia.org/wiki/Soil_liquefaction). The demand function does not determine the soil resistance.
+
+<a id="batch"></a>
+
 ## Batch calls
 
 Module `batch`: one slice for each input and a result slice of the caller, all of the same length (else `BatchError::LengthMismatch`). The result for each element has the same bits as the plain function. An element with an invalid input gets NaN; the call returns `Ok(Some(ElementError { index, error }))` for the first such element. No memory is allocated. Calls: `void_ratio_from_porosity_batch`, `effective_vertical_stress_batch`, `darcy_velocity_batch`, `critical_hydraulic_gradient_batch`, `unit_weight_dry_batch`, `unit_weight_saturated_batch` (these two take `&Settings` first) and `mohr_coulomb_shear_strength_batch`. `batch_kernel()` returns `"scalar"`.
@@ -263,6 +439,8 @@ use ricemath_geotech::batch::darcy_velocity_batch;
 let mut out = [0.0; 2];
 darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 ```
+
+**How it fits:** Use [`darcy_velocity_batch`](#batch) in place of repeated [`darcy_velocity`](#soil) calls when inputs are rows of a table. Prepare equal-length input and output slices before this [batch operation](https://en.wikipedia.org/wiki/Batch_processing); inspect each output for its own error.
 
 ## Excel (Office.js)
 
