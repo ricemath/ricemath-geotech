@@ -275,6 +275,7 @@ def spreadsheet(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
             str(source),
             str(ROOT / "excel-xll/src/generated.c"),
             str(ROOT / "excel-xll/src/rt.c"),
+            str(ROOT / "excel-xll/src/xll.c"),
             env["RICEMATH_GEOTECH_LIB"],
             "-lm",
             "-o",
@@ -312,7 +313,9 @@ def interpreted(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
         )
         source = work / "main.go"
         source.write_text(body, encoding="utf-8")
-        return execute(["go", "run", "-mod=mod", "."], env | {"GOWORK": "off", "GOPROXY": "off"}, work)
+        return execute(
+            ["go", "run", "-mod=mod", "."], env | {"GOWORK": "off", "GOPROXY": "off"}, work
+        )
     if kind == "r":
         library = work / "rlib"
         library.mkdir()
@@ -387,6 +390,8 @@ def check(*, rust_only: bool, language: str | None = None) -> None:
                 execute(
                     [
                         "swiftc",
+                        "-module-cache-path",
+                        str(work / "module-cache"),
                         "-I",
                         str(ROOT / "swift/Sources/CRiceMathGeotech"),
                         *map(str, sorted((ROOT / "swift/Sources/RiceMathGeotech").glob("*.swift"))),

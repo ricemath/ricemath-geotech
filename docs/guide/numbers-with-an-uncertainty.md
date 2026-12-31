@@ -312,8 +312,8 @@ begin
 end Example;
 ```
 ```output
-70000. Pa
-70000. +/- 5000. Pa
+70000.0 Pa
+70000.0 +/- 5000.0 Pa
 ```
 
 ### Cobol

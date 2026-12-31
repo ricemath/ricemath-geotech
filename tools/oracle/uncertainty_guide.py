@@ -215,7 +215,9 @@ procedure division.
         for token, number in tokens.items():
             body = body.replace(f"@{token}@", number)
         result = output
-        if kind in {"ada", "fortran"}:
+        if kind == "ada":
+            result = f"{value:.1f} Pa\n{value:.1f} +/- {sd:.1f} Pa"
+        if kind == "fortran":
             result = f"{value:.0f}. Pa\n{value:.0f}. +/- {sd:.0f}. Pa"
         if kind in {"excel", "xll"}:
             result = f"{value:.0f}\n{value:.0f}\t{sd:.0f}\t" + ("0\t" if kind == "xll" else "")
