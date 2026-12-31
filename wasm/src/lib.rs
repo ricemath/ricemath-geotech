@@ -6,7 +6,6 @@
 //! The caller gets memory with `rm_wasm_alloc` and gives it back with `rm_wasm_free`. A length that does
 //! not match the block gives an error status and never a trap.
 //! `unsafe` is only at this boundary and each use has a `// SAFETY:` comment.
-#![expect(reason = "kept to keep the result bits and the C boundary as they are")]
 // `rm_wasm_free` only frees a pointer that the registry holds, so a wrong pointer is a status.
 #![expect(
     clippy::not_unsafe_ptr_arg_deref,

@@ -12,7 +12,6 @@
     clippy::multiple_unsafe_ops_per_block,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
-#![expect(reason = "kept to keep the result bits and the C boundary as they are")]
 #![expect(
     missing_docs,
     reason = "kept to keep the result bits and the C boundary as they are"
