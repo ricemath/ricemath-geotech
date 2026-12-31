@@ -3,11 +3,6 @@
 //! fixed seed.
 
 #![expect(
-    clippy::std_instead_of_core,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::unreadable_literal,
     clippy::cast_precision_loss,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
@@ -356,7 +351,7 @@ fn warnings_and_unavailable() {
     )
     .unwrap();
     assert_eq!(near.warning.unwrap().input, "d_sigma");
-    let cc_slope = 4.0 / 1.8 * 0.3 / (150e3 * std::f64::consts::LN_10) * 2e3;
+    let cc_slope = 4.0 / 1.8 * 0.3 / (150e3 * core::f64::consts::LN_10) * 2e3;
     assert!((near.std_dev - cc_slope).abs() < 1e-12);
     let far = primary_consolidation_settlement_u(
         m(4.0, 0.0),
@@ -370,7 +365,7 @@ fn warnings_and_unavailable() {
     .unwrap();
     assert!(far.warning.is_none());
     // the hand form has a step at its seam: Unavailable inside two standard deviations
-    let t = 0.36 * std::f64::consts::FRAC_PI_4;
+    let t = 0.36 * core::f64::consts::FRAC_PI_4;
     let e = degree_of_consolidation_hand_u(m(t, 0.001)).unwrap_err();
     assert!(matches!(e, UncertainError::Unavailable(_)));
     assert!(degree_of_consolidation_hand_u(m(t, 0.0)).is_ok());
@@ -406,7 +401,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next().max(1e-300), self.next());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
