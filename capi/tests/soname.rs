@@ -31,17 +31,18 @@ fn target_dir() -> PathBuf {
 fn shared_library() -> Option<PathBuf> {
     let root = target_dir();
     let target = std::env::var("TARGET").unwrap_or_else(|_| env!("TARGET").to_string());
-    let mut candidates = Vec::new();
-    for profile in ["debug", "release"] {
-        candidates.push(root.join(profile).join(&target).join(SHORT));
-        candidates.push(root.join(profile).join(SHORT));
-    }
+    let candidates = [
+        root.join("debug").join(SHORT),
+        root.join("release").join(SHORT),
+        root.join(&target).join("debug").join(SHORT),
+        root.join(&target).join("release").join(SHORT),
+    ];
     if let Some(path) = candidates.into_iter().find(|path| path.is_file()) {
         return Some(path);
     }
 
     let is_musl = cfg!(target_env = "musl");
-    let is_cross = std::env::var("HOST").is_ok_and(|host| host != target);
+    let is_cross = option_env!("HOST").is_some_and(|host| host != target);
     if is_musl || is_cross {
         println!("shared C library unavailable for musl or cross-target test; skipping SONAME check");
         return None;
@@ -60,8 +61,15 @@ fn shared_library() -> Option<PathBuf> {
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build of the C library failed");
-    let candidates = [root.join("debug").join(&target).join(SHORT), root.join("debug").join(SHORT)];
-    candidates.into_iter().find(|path| path.is_file())
+    let candidates = [
+        root.join("debug").join(SHORT),
+        root.join("release").join(SHORT),
+        root.join(&target).join("debug").join(SHORT),
+        root.join(&target).join("release").join(SHORT),
+    ];
+    let path = candidates.into_iter().find(|path| path.is_file());
+    assert!(path.is_some(), "missing shared library {}", SHORT);
+    path
 }
 
 fn readelf_dynamic(path: &Path) -> String {
