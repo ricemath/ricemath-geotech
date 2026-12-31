@@ -27,6 +27,8 @@ Python, JavaScript and MATLAB accept measured arguments in the plain function.
 Perl and R use a `std_dev` array or list beside the plain inputs.
 Excel Office.js puts all standard deviations after the values; Excel XLL puts each standard deviation next to its value.
 See the package READMEs for installation before running the examples.
+In Excel, the uncertain result spills across cells: Office.js gives value, standard deviation and note; XLL gives value, standard deviation, warning code and input name. An empty note means no warning.
+The examples below print rounded whole Pa; Ada keeps one decimal place.
 
 <!-- uncertainty-examples -->
 ### Rust

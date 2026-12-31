@@ -71,3 +71,24 @@ fn guide_examples_match_displayed_outputs() {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+/// Given an incorrect displayed output, when the checker runs, then it rejects it.
+#[test]
+fn wrong_uncertainty_output_is_rejected() {
+    if !root().join("tools").is_dir() {
+        eprintln!("uncertainty guide: tools is absent from the packaged crate; skipped");
+        return;
+    }
+    let output = Command::new("python3")
+        .args(["-I", "tools/uncertainty_examples.py", "--self-test"])
+        .current_dir(root())
+        .output()
+        .expect("run the repository checker self-test");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("wrong displayed output rejected"));
+}

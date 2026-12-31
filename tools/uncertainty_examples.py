@@ -339,7 +339,12 @@ def interpreted(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
     return execute(command, final_env, work)
 
 
-def check(*, rust_only: bool, language: str | None = None) -> None:
+def check(
+    *,
+    rust_only: bool,
+    language: str | None = None,
+    wrong_output: bool = False,
+) -> None:
     """Run complete programs, require exact displayed output and report the count."""
     programs = examples(PAGE.read_text(encoding="utf-8"))
     env = {k: v for k, v in os.environ.items() if not k.startswith("RICEMATH_")}
@@ -412,6 +417,8 @@ def check(*, rust_only: bool, language: str | None = None) -> None:
                 actual = execute([str(binary)], env, work)
             else:
                 actual = interpreted(kind, body, work, env)
+            if wrong_output:
+                expected = "incorrect output: " + expected
             if actual.rstrip() != expected.rstrip():
                 msg = (
                     f"uncertainty guide: {kind} output mismatch\n"
@@ -428,7 +435,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rust-only", action="store_true")
     parser.add_argument("--language", choices=sorted(KINDS))
+    parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
+    if args.self_test:
+        try:
+            check(rust_only=True, wrong_output=True)
+        except SystemExit as error:
+            if "output mismatch" not in str(error):
+                raise
+            print("uncertainty guide: wrong displayed output rejected")
+            return
+        msg = "uncertainty guide: wrong output was accepted"
+        raise SystemExit(msg)
     check(rust_only=args.rust_only, language=args.language)
 
 
