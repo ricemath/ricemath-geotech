@@ -11,7 +11,7 @@
 )]
 #![expect(
     clippy::too_many_lines,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "Each C-call case table is checked in one test function so its rows stay together."
 )]
 use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;

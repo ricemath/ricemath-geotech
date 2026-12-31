@@ -4,7 +4,7 @@
 
 #![expect(
     clippy::cast_precision_loss,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "Test counts and indices are small, so each cast to f64 is exact; a Monte Carlo mean needs the f64 count."
 )]
 
 use ricemath_geotech::Error;

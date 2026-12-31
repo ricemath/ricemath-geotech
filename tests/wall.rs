@@ -5,7 +5,7 @@
     clippy::lossy_float_literal,
     clippy::cast_precision_loss,
     clippy::too_many_lines,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "Reference values keep all their digits, small counts convert exactly, and each reference table is checked in one test function."
 )]
 
 use ricemath_geotech::Error;

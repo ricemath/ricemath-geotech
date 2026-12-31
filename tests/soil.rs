@@ -5,7 +5,7 @@
     clippy::float_cmp,
     clippy::cast_precision_loss,
     clippy::too_many_lines,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "The tests compare exact result bits, convert small counts exactly, and keep each reference table in one test function."
 )]
 
 use ricemath_geotech::Error;

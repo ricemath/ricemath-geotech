@@ -14,7 +14,7 @@
     clippy::float_cmp,
     clippy::too_many_lines,
     unused_assignments,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "The tests compare exact result bits of the C calls, assign out-parameters that the call overwrites, and keep each case table in one function."
 )]
 use core::ffi::c_void;
 use ricemath_geotech::bearing::{self, TerzaghiShape};
