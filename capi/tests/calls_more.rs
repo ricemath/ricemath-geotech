@@ -483,6 +483,11 @@ fn invalid_circle_inputs() -> Result<(), Box<dyn core::error::Error>> {
         },
         RM_GEOTECH_ERR_NULL_POINTER
     );
+}
+#[test]
+fn pile_total_pointer_and_values() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
+    let mut o = 12345.0;
     // pile total: no pointer, a NaN side
     let nan = [f64::NAN];
     assert_eq!(

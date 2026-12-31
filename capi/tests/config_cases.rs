@@ -61,7 +61,7 @@ fn c_calls_give_the_cases_of_the_rust_calls() -> Result<(), Box<dyn core::error:
         let sp = (&raw mut s).cast::<c_void>();
         let mut d = blank();
         let mut n = 0usize;
-        // SAFETY: `s` is a valid aligned settings block and the text outlives the call.
+
         // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         let status = {
             if form == "yaml" {
@@ -114,7 +114,7 @@ fn c_calls_give_the_cases_of_the_rust_calls() -> Result<(), Box<dyn core::error:
                 value: -1.0,
                 std_dev: -1.0,
             };
-            // SAFETY: valid block, key text and output.
+
             // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
             let st = unsafe {
                 rm_geotech_settings_get(
@@ -145,7 +145,7 @@ fn each_null_pointer_gives_its_status() {
     };
     let mut d = blank();
     let np = RM_GEOTECH_ERR_NULL_POINTER;
-    // SAFETY: each call gets a null pointer on purpose; the others are valid.
+
     // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     assert_eq!(
         // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
@@ -379,7 +379,7 @@ fn yaml_fingerprint_info_and_errors() {
     assert!(rm_geotech_settings_size() >= size_of::<Settings>());
     assert_eq!(rm_geotech_settings_align(), align_of::<Settings>());
     let mut need = 0usize;
-    // SAFETY: valid block and outputs; the buffer has `need` bytes after the first call.
+
     // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     assert_eq!(
         // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.

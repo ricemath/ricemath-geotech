@@ -893,7 +893,7 @@ pub unsafe extern "C" fn rm_geotech_retaining_wall_stability(
             unsafe { out_ptr(out) },
             detail
         );
-        // SAFETY: the caller gives `n` readable force records at `forces`; they are aligned (checked).
+
         // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
         let raw = unsafe { slice::from_raw_parts(forces, n) };
         // The record has the field order of the Rust struct; build the Rust values one by one.

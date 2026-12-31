@@ -337,7 +337,7 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
     Ok(())
 }
 #[test]
-fn wall_force_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
+fn wall_force_records_equal_rust() {
     let mut d = blank();
     let f = [
         rm_geotech_wall_force {
@@ -417,7 +417,6 @@ fn wall_force_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
         },
         RM_GEOTECH_ERR_OUT_OF_RANGE
     );
-    Ok(())
 }
 #[test]
 fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
@@ -425,7 +424,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
     for (name, x, value) in rows("bearing")? {
         match name.as_str() {
             "terzaghi_strip" | "terzaghi_square_local" | "terzaghi_circle" => {
-                bearing_case_0(&name, &x, value)?
+                bearing_case_0(&name, &x, value)?;
             }
             "meyerhof" => bearing_case_1(&name, &x, value)?,
             "hansen" => bearing_case_2(&name, &x, value)?,
@@ -1079,7 +1078,6 @@ fn invalid_groundwater_keeps_output() {
 }
 #[test]
 fn invalid_footing_keeps_output() {
-    let nan = f64::NAN;
     let mut d = blank();
     let mut ef = rm_geotech_effective_footing_result { b: 1.0, l: 1.0 };
     assert_ne!(
@@ -1426,13 +1424,7 @@ fn bearing_case_0(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     };
     // SAFETY: the successful C call initialized the complete result.
     let c = unsafe { o.assume_init() };
-    same(c.q_ult, bits.q_ult, name);
-    same(c.term_c, bits.term_c, name);
-    same(c.term_q, bits.term_q, name);
-    same(c.term_g, bits.term_g, name);
-    same(c.nc, bits.nc, name);
-    same(c.nq, bits.nq, name);
-    same(c.ng, bits.ng, name);
+    same_bearing(&c, &bits, name);
     close(c.q_ult, value, name);
     Ok(())
 }
@@ -1464,13 +1456,7 @@ fn bearing_case_1(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     };
     // SAFETY: the successful C call initialized the complete result.
     let c = unsafe { o.assume_init() };
-    same(c.q_ult, bits.q_ult, name);
-    same(c.term_c, bits.term_c, name);
-    same(c.term_q, bits.term_q, name);
-    same(c.term_g, bits.term_g, name);
-    same(c.nc, bits.nc, name);
-    same(c.nq, bits.nq, name);
-    same(c.ng, bits.ng, name);
+    same_bearing(&c, &bits, name);
     close(c.q_ult, value, name);
     Ok(())
 }
@@ -1506,13 +1492,7 @@ fn bearing_case_2(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     };
     // SAFETY: the successful C call initialized the complete result.
     let c = unsafe { o.assume_init() };
-    same(c.q_ult, bits.q_ult, name);
-    same(c.term_c, bits.term_c, name);
-    same(c.term_q, bits.term_q, name);
-    same(c.term_g, bits.term_g, name);
-    same(c.nc, bits.nc, name);
-    same(c.nq, bits.nq, name);
-    same(c.ng, bits.ng, name);
+    same_bearing(&c, &bits, name);
     close(c.q_ult, value, name);
     Ok(())
 }
@@ -1546,13 +1526,7 @@ fn bearing_case_3(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     };
     // SAFETY: the successful C call initialized the complete result.
     let c = unsafe { o.assume_init() };
-    same(c.q_ult, bits.q_ult, name);
-    same(c.term_c, bits.term_c, name);
-    same(c.term_q, bits.term_q, name);
-    same(c.term_g, bits.term_g, name);
-    same(c.nc, bits.nc, name);
-    same(c.nq, bits.nq, name);
-    same(c.ng, bits.ng, name);
+    same_bearing(&c, &bits, name);
     close(c.q_ult, value, name);
     Ok(())
 }
@@ -1632,7 +1606,7 @@ fn bearing_case_5(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
     }
 }
 
-fn bearing_case_6(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+fn bearing_case_6(name: &str, x: &[f64], value: f64) {
     {
         let r = both!(
             rm_geotech_gross_factor_of_safety,
@@ -1641,12 +1615,10 @@ fn bearing_case_6(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
             [0, 1]
         );
         close(r, value, name);
-
-        Ok(())
     }
 }
 
-fn bearing_case_7(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+fn bearing_case_7(name: &str, x: &[f64], value: f64) {
     {
         let r = both!(
             rm_geotech_net_factor_of_safety,
@@ -1655,7 +1627,15 @@ fn bearing_case_7(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
             [0, 1, 2]
         );
         close(r, value, name);
-
-        Ok(())
     }
+}
+
+fn same_bearing(c: &rm_geotech_bearing, r: &bearing::Bearing, name: &str) {
+    same(c.q_ult, r.q_ult, name);
+    same(c.term_c, r.term_c, name);
+    same(c.term_q, r.term_q, name);
+    same(c.term_g, r.term_g, name);
+    same(c.nc, r.nc, name);
+    same(c.nq, r.nq, name);
+    same(c.ng, r.ng, name);
 }
