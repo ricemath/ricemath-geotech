@@ -26,13 +26,13 @@ src/uncertain.rs 3
 src/wall.rs 5
 tests/batch.rs 1
 tests/bearing.rs 6
-tests/liquefaction.rs 3
-tests/pile.rs 3
+tests/liquefaction.rs 2
+tests/pile.rs 2
 tests/settlement.rs 3
 tests/slices.rs 5
-tests/slope.rs 3
+tests/slope.rs 2
 tests/soil.rs 5
-tests/wall.rs 5
+tests/wall.rs 3
 wasm/src/lib.rs 2
 wasm/tests/blocks.rs 2
 wasm/tests/native_bits.rs 4

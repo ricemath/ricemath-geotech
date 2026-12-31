@@ -2,14 +2,6 @@
 //! the numbers of the task, errors, warnings and a Monte Carlo check with a fixed seed.
 
 #![expect(
-    clippy::unreadable_literal,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::std_instead_of_core,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
     clippy::lossy_float_literal,
     clippy::cast_precision_loss,
     clippy::too_many_lines,
@@ -412,7 +404,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
