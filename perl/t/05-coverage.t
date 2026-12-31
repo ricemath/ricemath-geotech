@@ -7,6 +7,9 @@ require "$Bin/lib_path.pl";
 use File::Spec;
 use Math::RiceMath::Geotech;
 
+plan skip_all => 'repository capi/ inputs are not shipped in the CPAN archive'
+    if !-d File::Spec->catdir(repo_root(), 'capi');
+
 # The C header is the list of the functions. Read the names; fail when none is found.
 my $header = File::Spec->catfile(repo_root(), 'capi', 'include', 'ricemath_geotech.h');
 my (%all, %extra_input);

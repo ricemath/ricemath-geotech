@@ -7,6 +7,9 @@ require "$Bin/lib_path.pl";
 use File::Spec;
 use Math::RiceMath::Geotech qw(:all);
 
+plan skip_all => 'repository tests/ inputs are not shipped in the CPAN archive'
+    if !-d File::Spec->catdir(repo_root(), 'tests');
+
 # Replay the lines of tests/data (read in place) for the functions with arrays, a choice or a text.
 my $dir   = File::Spec->catdir(repo_root(), 'tests', 'data');
 my %shape = (terzaghi_strip => ['continuous', 0], terzaghi_square_local => ['square', 1], terzaghi_circle => ['circular', 0]);

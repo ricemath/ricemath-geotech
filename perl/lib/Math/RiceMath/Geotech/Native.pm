@@ -5,6 +5,7 @@ use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
+use FFI::CheckLib         qw(find_lib);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Exporter              qw(import);
 use Math::RiceMath::Geotech::Error;
@@ -29,21 +30,36 @@ sub _candidates {
     my $perl_dir = File::Spec->catdir($here, (File::Spec->updir) x 4);
     my $root     = File::Spec->catdir($perl_dir, File::Spec->updir);
     my $target   = $ENV{CARGO_TARGET_DIR} // File::Spec->catdir($root, 'target');
-    return (
-        File::Spec->catfile($perl_dir, 'native',  $name),
-        File::Spec->catfile($target,   'release', $name),
-        File::Spec->catfile($target,   'debug',   $name),
-    );
+    return (File::Spec->catfile($target, 'release', $name), File::Spec->catfile($target, 'debug', $name),);
+}
+
+# Alien::RiceMath is optional: an absent or unusable Alien falls through to the system.
+sub _alien_library {
+    my @paths;
+    eval { require Alien::RiceMath; @paths = Alien::RiceMath->dynamic_libs; 1 } or return;
+    my ($path) = grep { -f && /(?:lib)?ricemath_geotech_capi\.(?:so(?:\.[0-9.]+)?|dylib|dll)\z/ } @paths;
+    return $path;
+}
+
+sub _library_path {
+    return $ENV{RICEMATH_GEOTECH_LIB} if defined $ENV{RICEMATH_GEOTECH_LIB} && length $ENV{RICEMATH_GEOTECH_LIB};
+    my $alien = _alien_library();
+    return $alien if defined $alien;
+    my $system = find_lib(lib => 'ricemath_geotech_capi');
+    return $system if defined $system;
+    my ($path) = grep { -f } _candidates();
+    return $path if defined $path;
+    croak 'Cannot find the ricemath-geotech C library; install ricemath-geotech-capi '
+        . 'or Alien::RiceMath, and install FFI::Platypus and FFI::CheckLib; '
+        . 'set RICEMATH_GEOTECH_LIB to the full shared-library path';
 }
 
 sub ffi {
     return $ffi if $ffi;
-    my @tried = _candidates();
-    my ($path) = grep { -f } @tried;
-    croak 'the C library of ricemath-geotech was not found; looked in: ' . join(', ', @tried)
-        if !defined $path;
-    $ffi = FFI::Platypus->new(api => 2);
-    $ffi->lib($path);
+    my $path   = _library_path();
+    my $loaded = FFI::Platypus->new(api => 2);
+    $loaded->lib($path);
+    $ffi = $loaded;
     return $ffi;
 }
 
