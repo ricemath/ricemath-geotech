@@ -186,10 +186,10 @@ unsafe fn slices_ref<'a>(p: *const rm_geotech_slice, n: usize) -> Result<&'a [sl
 }
 
 /// Safety factor of the ordinary method of slices (Fellenius) for `n` slices.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_fellenius_slices(
     slices: *const rm_geotech_slice,
     n: usize,
@@ -226,10 +226,10 @@ pub unsafe extern "C" fn rm_geotech_fellenius_slices(
 }
 
 /// Safety factor of the simplified Bishop method for `n` slices (iteration limit and tolerance).
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_bishop_simplified_slices(
     slices: *const rm_geotech_slice,
     n: usize,
@@ -275,10 +275,10 @@ pub unsafe extern "C" fn rm_geotech_bishop_simplified_slices(
 }
 
 /// Cut a circle under a straight slope into `n` slices in the buffer of the caller (angles in rad).
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_circle_slices(
     height: f64,
     beta: f64,
@@ -375,10 +375,10 @@ export_scalar!(
 );
 
 /// Total capacity: the sum of `n` side resistances (N) and the tip resistance (N).
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_pile_total_capacity(
     side: *const f64,
     n: usize,
@@ -450,10 +450,10 @@ export_scalar!(
 
 /// Magnitude scaling factor with a named exponent set given by its key (a text). An unknown key gives
 /// `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_magnitude_scaling_factor_set(
     m: f64,
     set_key: *const c_char,

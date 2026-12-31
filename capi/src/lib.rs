@@ -359,10 +359,10 @@ pub extern "C" fn rm_geotech_settings_align() -> usize {
 }
 
 /// Write the default settings into the block of the caller.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_default(
     settings: *mut c_void,
     detail: *mut rm_geotech_detail,
@@ -385,10 +385,10 @@ pub unsafe extern "C" fn rm_geotech_settings_default(
 }
 
 /// Read a number by key (`name_sd` gives the standard deviation as the value).
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_get(
     settings: *const c_void,
     key: *const c_char,
@@ -439,10 +439,10 @@ pub unsafe extern "C" fn rm_geotech_settings_get(
 }
 
 /// Set a number (value and standard deviation) by key.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_set(
     settings: *mut c_void,
     key: *const c_char,
@@ -483,10 +483,10 @@ pub unsafe extern "C" fn rm_geotech_settings_set(
 }
 
 /// Set an exact number by key from the fraction `num / den`.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_set_fraction(
     settings: *mut c_void,
     key: *const c_char,
@@ -516,10 +516,10 @@ pub unsafe extern "C" fn rm_geotech_settings_set_fraction(
 }
 
 /// Set a field from a named set (for example `constants` from `codata2022`).
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_set_named(
     settings: *mut c_void,
     key: *const c_char,
@@ -554,10 +554,10 @@ pub unsafe extern "C" fn rm_geotech_settings_set_named(
 }
 
 /// Apply the section `geotech` of the text of a `.yml` file. `applied` (may be null) gets the line count.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_apply_yaml(
     settings: *mut c_void,
     text_in: *const c_char,
@@ -592,10 +592,10 @@ pub unsafe extern "C" fn rm_geotech_settings_apply_yaml(
 }
 
 /// Apply the lines `RICEMATH_GEOTECH_*` of the text of a `.env` file. `applied` (may be null) gets the count.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_apply_env_text(
     settings: *mut c_void,
     text_in: *const c_char,
@@ -630,10 +630,10 @@ pub unsafe extern "C" fn rm_geotech_settings_apply_env_text(
 }
 
 /// Apply one environment variable. `used` (may be null) gets 1, or 0 when the name is not for this library.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_apply_env_var(
     settings: *mut c_void,
     name: *const c_char,
@@ -719,10 +719,10 @@ unsafe fn give_text(
 
 /// Write the settings as config text into a buffer. `needed` gets the size with the final zero byte.
 /// When the buffer is null or too small the status is the buffer error and the buffer is unchanged.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_yaml(
     settings: *const c_void,
     buf: *mut c_char,
@@ -771,10 +771,10 @@ pub unsafe extern "C" fn rm_geotech_settings_yaml(
 }
 
 /// The fingerprint (FNV-1a, 64 bit) of the config text of the settings.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_fingerprint(
     settings: *const c_void,
     out: *mut u64,
@@ -801,10 +801,10 @@ pub unsafe extern "C" fn rm_geotech_settings_fingerprint(
 }
 
 /// Check that all settings are in their ranges.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_validate(
     settings: *const c_void,
     detail: *mut rm_geotech_detail,
@@ -832,10 +832,10 @@ pub extern "C" fn rm_geotech_settings_info_count() -> usize {
 
 /// One text of the entry `index` of the settings description (`RM_GEOTECH_INFO_*`), with a final zero byte.
 /// `needed` gets the size; `exact` (may be null) gets 1 when the default has no standard deviation.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_settings_info(
     index: usize,
     field: i32,

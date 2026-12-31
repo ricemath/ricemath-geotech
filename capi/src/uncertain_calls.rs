@@ -112,10 +112,10 @@ unsafe fn propagate_call<const N: usize>(
 macro_rules! export_u {
     ($name:ident, $doc:expr, $f:path, [$($a:ident),+]) => {
         #[doc = $doc]
-        #[unsafe(no_mangle)]
         /// # Safety
         /// Non-null input pointers must be aligned and readable for their stated lengths; settings
         /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+        #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             $($a: rm_geotech_measured,)+
             out: *mut rm_geotech_uncertain,
@@ -144,10 +144,10 @@ unsafe { guard(detail, call) }
 macro_rules! export_u_with {
     ($name:ident, $doc:expr, $f:path, [$($a:ident),+]) => {
         #[doc = $doc]
-        #[unsafe(no_mangle)]
         /// # Safety
         /// Non-null input pointers must be aligned and readable for their stated lengths; settings
         /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+        #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             settings: *const c_void,
             $($a: rm_geotech_measured,)+
@@ -181,10 +181,10 @@ unsafe { guard(detail, call) }
 macro_rules! export_propagate {
     ($name:ident, $doc:expr, $f:path, $n:expr) => {
         #[doc = $doc]
-        #[unsafe(no_mangle)]
         /// # Safety
         /// Non-null input pointers must be aligned and readable for their stated lengths; settings
         /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+        #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             values: *const f64,
             std_devs: *const f64,
@@ -221,10 +221,10 @@ macro_rules! export_propagate {
 macro_rules! export_propagate_with {
     ($name:ident, $doc:expr, $f:path, $n:expr) => {
         #[doc = $doc]
-        #[unsafe(no_mangle)]
         /// # Safety
         /// Non-null input pointers must be aligned and readable for their stated lengths; settings
         /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+        #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             settings: *const c_void,
             values: *const f64,
@@ -478,10 +478,10 @@ fn terzaghi_shape(shape: i32) -> Result<bearing::TerzaghiShape, i32> {
 
 /// `_u` form of `terzaghi_bearing_capacity`: `shape` is 0 (continuous), 1 (square) or 2 (circular);
 /// `local_shear` is 0 or not 0. A friction angle above the table gives the warning `outside_calibration`.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_u(
     settings: *const c_void,
     c: rm_geotech_measured,
@@ -528,10 +528,10 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_u(
 
 /// `_propagate` form of `terzaghi_bearing_capacity`: 5 inputs (c, q, gamma, b, phi); `correlation` has 5x5
 /// numbers row by row or is null; `gradient` has 5 numbers or is null.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
     settings: *const c_void,
     values: *const f64,

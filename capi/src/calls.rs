@@ -15,10 +15,10 @@ use ricemath_geotech::soil;
 macro_rules! export_scalar {
     ($name:ident, $doc:literal, $f:path, [$($a:ident),+]) => {
         #[doc = $doc]
-        #[unsafe(no_mangle)]
         /// # Safety
         /// Non-null input pointers must be aligned and readable for their stated lengths; settings
         /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+        #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             $($a: f64,)+
             out: *mut f64,
@@ -58,10 +58,10 @@ unsafe { guard(detail, call) }
 macro_rules! export_scalar_with {
     ($name:ident, $doc:literal, $f:path, [$($a:ident),+]) => {
         #[doc = $doc]
-        #[unsafe(no_mangle)]
         /// # Safety
         /// Non-null input pointers must be aligned and readable for their stated lengths; settings
         /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+        #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             settings: *const c_void,
             $($a: f64,)+
@@ -106,10 +106,10 @@ unsafe { guard(detail, call) }
 macro_rules! export_record {
     ($name:ident, $doc:literal, $f:path, [$($a:ident),+], $rec:ident) => {
         #[doc = $doc]
-        #[unsafe(no_mangle)]
         /// # Safety
         /// Non-null input pointers must be aligned and readable for their stated lengths; settings
         /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+        #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             $($a: f64,)+
             out: *mut $rec,
@@ -149,10 +149,10 @@ unsafe { guard(detail, call) }
 macro_rules! export_record_with {
     ($name:ident, $doc:literal, $f:path, [$($a:ident),+], $rec:ident) => {
         #[doc = $doc]
-        #[unsafe(no_mangle)]
         /// # Safety
         /// Non-null input pointers must be aligned and readable for their stated lengths; settings
         /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+        #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             settings: *const c_void,
             $($a: f64,)+
@@ -491,10 +491,10 @@ unsafe fn slice_pair<'a>(
 }
 
 /// Stresses at depth `z` in `n` layers (`thickness` m, `unit_weight` N/m3), water table at `water_depth` m.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_layered_vertical_stress(
     thickness: *const f64,
     unit_weight: *const f64,
@@ -534,10 +534,10 @@ pub unsafe extern "C" fn rm_geotech_layered_vertical_stress(
 }
 
 /// The same with the settings of the caller.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_layered_vertical_stress_with(
     settings: *const c_void,
     thickness: *const f64,
@@ -583,10 +583,10 @@ pub unsafe extern "C" fn rm_geotech_layered_vertical_stress_with(
 }
 
 /// Permeability along and across `n` layers (`thickness` m, `k` m/s).
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_equivalent_permeability(
     thickness: *const f64,
     k: *const f64,
@@ -815,10 +815,10 @@ export_scalar!(
 );
 
 /// Rankine lateral pressures and forces. `active` is 1 for the active state and 0 for the passive state.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_rankine_lateral_force(
     k: f64,
     gamma: f64,
@@ -865,10 +865,10 @@ pub unsafe extern "C" fn rm_geotech_rankine_lateral_force(
 }
 
 /// Stability of a retaining wall from `n` forces, the base width `b` (m), the base friction, the adhesion and the passive force.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_retaining_wall_stability(
     forces: *const rm_geotech_wall_force,
     n: usize,
@@ -1099,10 +1099,10 @@ export_scalar!(
 );
 
 /// Terzaghi bearing capacity. `shape` is `RM_GEOTECH_SHAPE_*`; `local_shear` is 0 or 1.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity(
     c: f64,
     q: f64,
@@ -1143,10 +1143,10 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity(
 }
 
 /// Terzaghi bearing capacity with the settings (`local_shear_fraction`).
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_with(
     settings: *const c_void,
     c: f64,
@@ -1195,10 +1195,10 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_with(
 
 /// Terzaghi bearing capacity with the settings and a calibration set of Table 5-2 given by its key (a text).
 /// An unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`.
-#[unsafe(no_mangle)]
 /// # Safety
 /// Non-null input pointers must be aligned and readable for their stated lengths; settings
 /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_table(
     settings: *const c_void,
     set_key: *const c_char,

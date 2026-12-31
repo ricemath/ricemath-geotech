@@ -202,8 +202,110 @@ size_t rm_geotech_settings_size(void);
 /* The alignment in bytes of the settings block of the caller. */
 size_t rm_geotech_settings_align(void);
 
+/* Write the default settings into the block of the caller. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_default(void* settings, rm_geotech_detail* detail);
+
+/* Read a number by key (`name_sd` gives the standard deviation as the value). # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_get(const void* settings, const char* key, size_t key_len, rm_geotech_measured* out, rm_geotech_detail* detail);
+
+/* Set a number (value and standard deviation) by key. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_set(void* settings, const char* key, size_t key_len, double value, double std_dev, rm_geotech_detail* detail);
+
+/* Set an exact number by key from the fraction `num / den`. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_set_fraction(void* settings, const char* key, size_t key_len, int64_t num, int64_t den, rm_geotech_detail* detail);
+
+/* Set a field from a named set (for example `constants` from `codata2022`). # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_set_named(void* settings, const char* key, size_t key_len, const char* set_key, size_t set_key_len, rm_geotech_detail* detail);
+
+/* Apply the section `geotech` of the text of a `.yml` file. `applied` (may be null) gets the line count. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_apply_yaml(void* settings, const char* text_in, size_t text_len, size_t* applied, rm_geotech_detail* detail);
+
+/* Apply the lines `RICEMATH_GEOTECH_*` of the text of a `.env` file. `applied` (may be null) gets the count. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_apply_env_text(void* settings, const char* text_in, size_t text_len, size_t* applied, rm_geotech_detail* detail);
+
+/* Apply one environment variable. `used` (may be null) gets 1, or 0 when the name is not for this library. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_apply_env_var(void* settings, const char* name, size_t name_len, const char* value, size_t value_len, int32_t* used, rm_geotech_detail* detail);
+
+/* Write the settings as config text into a buffer. `needed` gets the size with the final zero byte. When the buffer is null or too small the status is the buffer error and the buffer is unchanged. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_yaml(const void* settings, char* buf, size_t cap, size_t* needed, rm_geotech_detail* detail);
+
+/* The fingerprint (FNV-1a, 64 bit) of the config text of the settings. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_fingerprint(const void* settings, uint64_t* out, rm_geotech_detail* detail);
+
+/* Check that all settings are in their ranges. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_validate(const void* settings, rm_geotech_detail* detail);
+
 /* The number of entries of the settings description. */
 size_t rm_geotech_settings_info_count(void);
+
+/* One text of the entry `index` of the settings description (`RM_GEOTECH_INFO_*`), with a final zero byte. `needed` gets the size; `exact` (may be null) gets 1 when the default has no standard deviation. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_settings_info(size_t index, int32_t field, char* buf, size_t cap, size_t* needed, int32_t* exact, rm_geotech_detail* detail);
+
+/* Void ratio from the porosity for `len` elements. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_void_ratio_from_porosity_batch(const double* porosity, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Effective vertical stress for `len` elements. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_effective_vertical_stress_batch(const double* total_stress, const double* pore_pressure, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Darcy velocity for `len` elements. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_darcy_velocity_batch(const double* permeability, const double* gradient, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Critical hydraulic gradient for `len` elements. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_critical_hydraulic_gradient_batch(const double* specific_gravity, const double* void_ratio, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Dry unit weight for `len` elements, with settings. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_unit_weight_dry_batch(const void* settings, const double* specific_gravity, const double* void_ratio, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Saturated unit weight for `len` elements, with settings. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_unit_weight_saturated_batch(const void* settings, const double* specific_gravity, const double* void_ratio, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Mohr-Coulomb shear strength for `len` elements. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_mohr_coulomb_shear_strength_batch(const double* cohesion, const double* effective_stress, const double* friction_angle, size_t len, double* out, size_t* bad_index, rm_geotech_detail* detail);
+
+/* Stresses at depth `z` in `n` layers (`thickness` m, `unit_weight` N/m3), water table at `water_depth` m. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_layered_vertical_stress(const double* thickness, const double* unit_weight, size_t n, double water_depth, double z, rm_geotech_stress_profile* out, rm_geotech_detail* detail);
+
+/* The same with the settings of the caller. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_layered_vertical_stress_with(const void* settings, const double* thickness, const double* unit_weight, size_t n, double water_depth, double z, rm_geotech_stress_profile* out, rm_geotech_detail* detail);
+
+/* Permeability along and across `n` layers (`thickness` m, `k` m/s). # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_equivalent_permeability(const double* thickness, const double* k, size_t n, rm_geotech_equivalent_permeability_result* out, rm_geotech_detail* detail);
+
+/* Rankine lateral pressures and forces. `active` is 1 for the active state and 0 for the passive state. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_rankine_lateral_force(double k, double gamma, double h, double c, double surcharge, int32_t active, rm_geotech_lateral_force* out, rm_geotech_detail* detail);
+
+/* Stability of a retaining wall from `n` forces, the base width `b` (m), the base friction, the adhesion and the passive force. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_retaining_wall_stability(const rm_geotech_wall_force* forces, size_t n, double b, double base_friction, double adhesion, double passive, rm_geotech_wall_stability* out, rm_geotech_detail* detail);
+
+/* Terzaghi bearing capacity. `shape` is `RM_GEOTECH_SHAPE_*`; `local_shear` is 0 or 1. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_terzaghi_bearing_capacity(double c, double q, double gamma, double b, double phi, int32_t shape, int32_t local_shear, rm_geotech_bearing* out, rm_geotech_detail* detail);
+
+/* Terzaghi bearing capacity with the settings (`local_shear_fraction`). # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_terzaghi_bearing_capacity_with(const void* settings, double c, double q, double gamma, double b, double phi, int32_t shape, int32_t local_shear, rm_geotech_bearing* out, rm_geotech_detail* detail);
+
+/* Terzaghi bearing capacity with the settings and a calibration set of Table 5-2 given by its key (a text). An unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_terzaghi_bearing_capacity_table(const void* settings, const char* set_key, size_t set_key_len, double c, double q, double gamma, double b, double phi, int32_t shape, int32_t local_shear, rm_geotech_bearing* out, rm_geotech_detail* detail);
+
+/* Safety factor of the ordinary method of slices (Fellenius) for `n` slices. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_fellenius_slices(const rm_geotech_slice* slices, size_t n, double* out, rm_geotech_detail* detail);
+
+/* Safety factor of the simplified Bishop method for `n` slices (iteration limit and tolerance). # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_bishop_simplified_slices(const rm_geotech_slice* slices, size_t n, uint32_t max_iterations, double tolerance, rm_geotech_bishop_outcome* out, rm_geotech_detail* detail);
+
+/* Cut a circle under a straight slope into `n` slices in the buffer of the caller (angles in rad). # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_circle_slices(double height, double beta, double xc, double yc, double radius, double x_left, double x_right, double gamma, double c, double phi, double ru, rm_geotech_slice* out, size_t n, rm_geotech_detail* detail);
+
+/* Total capacity: the sum of `n` side resistances (N) and the tip resistance (N). # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_pile_total_capacity(const double* side, size_t n, double tip, double* out, rm_geotech_detail* detail);
+
+/* Magnitude scaling factor with a named exponent set given by its key (a text). An unknown key gives `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_magnitude_scaling_factor_set(double m, const char* set_key, size_t set_key_len, double* out, rm_geotech_detail* detail);
+
+/* `_u` form of `terzaghi_bearing_capacity`: `shape` is 0 (continuous), 1 (square) or 2 (circular); `local_shear` is 0 or not 0. A friction angle above the table gives the warning `outside_calibration`. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_terzaghi_bearing_capacity_u(const void* settings, rm_geotech_measured c, rm_geotech_measured q, rm_geotech_measured gamma, rm_geotech_measured b, rm_geotech_measured phi, int32_t shape, int32_t local_shear, rm_geotech_uncertain* out, rm_geotech_detail* detail);
+
+/* `_propagate` form of `terzaghi_bearing_capacity`: 5 inputs (c, q, gamma, b, phi); `correlation` has 5x5 numbers row by row or is null; `gradient` has 5 numbers or is null. # Safety Non-null input pointers must be aligned and readable for their stated lengths; settings must be initialized. Non-null outputs must be aligned, writable and exclusive for the call. */
+int32_t rm_geotech_terzaghi_bearing_capacity_propagate(const void* settings, const double* values, const double* std_devs, const double* correlation, int32_t shape, int32_t local_shear, rm_geotech_uncertain* out, double* gradient, rm_geotech_detail* detail);
 
 /* Void ratio from the porosity. */
 int32_t rm_geotech_void_ratio_from_porosity(double porosity, double* out, rm_geotech_detail* detail);
