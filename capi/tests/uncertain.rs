@@ -323,7 +323,7 @@ fn not_available_has_its_own_status_and_the_reason() -> Result<(), Box<dyn core:
         unsafe { rm_geotech_degree_of_consolidation_hand_u(m(t, 0.001), &raw mut out, &raw mut d) };
     assert_eq!(s, RM_GEOTECH_ERR_UNAVAILABLE);
     assert_eq!(d.kind, RM_GEOTECH_ERR_UNAVAILABLE);
-    assert!(!text(&d.reason).is_empty());
+    assert_ne!(text(&d.reason), "");
     assert_eq!(out.warning_kind, -1, "output unchanged");
     let e = settlement::degree_of_consolidation_hand_u(ricemath_geotech::uncertain::Measured::new(
         t, 0.001,
