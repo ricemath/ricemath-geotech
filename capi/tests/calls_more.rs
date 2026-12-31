@@ -6,7 +6,6 @@
     clippy::cast_sign_loss,
     clippy::cognitive_complexity,
     clippy::indexing_slicing,
-    clippy::std_instead_of_core,
     clippy::undocumented_unsafe_blocks,
     clippy::unwrap_used,
     reason = "kept to keep the result bits and the C boundary as they are"
@@ -15,11 +14,11 @@
     clippy::too_many_lines,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
+use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::slope::{self, Slice};
 use ricemath_geotech::{liquefaction, pile, settlement};
 use ricemath_geotech_capi::*;
-use std::ffi::c_void;
 
 fn blank() -> rm_geotech_detail {
     rm_geotech_detail {
@@ -311,7 +310,7 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports() {
                 let mut d = blank();
                 let st = unsafe {
                     rm_geotech_cyclic_stress_ratio_with(
-                        std::ptr::from_ref(&s).cast::<c_void>(),
+                        core::ptr::from_ref(&s).cast::<c_void>(),
                         x[1],
                         x[2],
                         x[3],
@@ -460,12 +459,12 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     let mut out = 12345.0_f64;
     let mut d = blank();
     let s = Settings::DEFAULT;
-    let sp = std::ptr::from_ref(&s).cast::<c_void>();
+    let sp = core::ptr::from_ref(&s).cast::<c_void>();
     // _with call: a null settings pointer, an invalid value
     assert_eq!(
         unsafe {
             rm_geotech_cyclic_stress_ratio_with(
-                std::ptr::null(),
+                core::ptr::null(),
                 0.2,
                 1e5,
                 6e4,
@@ -503,7 +502,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         unsafe {
             rm_geotech_magnitude_scaling_factor_set(
                 6.0,
-                std::ptr::null(),
+                core::ptr::null(),
                 3,
                 &raw mut out,
                 &raw mut d,
@@ -532,7 +531,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         RM_GEOTECH_OK
     );
     assert_eq!(
-        unsafe { rm_geotech_fellenius_slices(std::ptr::null(), 1, &raw mut o, &raw mut d) },
+        unsafe { rm_geotech_fellenius_slices(core::ptr::null(), 1, &raw mut o, &raw mut d) },
         RM_GEOTECH_ERR_NULL_POINTER
     );
     let mut bo = rm_geotech_bishop_outcome {
@@ -585,7 +584,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
                 5e3,
                 0.5,
                 0.0,
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 4,
                 &raw mut d,
             )
@@ -595,7 +594,9 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     // pile total: no pointer, a NaN side
     let nan = [f64::NAN];
     assert_eq!(
-        unsafe { rm_geotech_pile_total_capacity(std::ptr::null(), 1, 1.0, &raw mut o, &raw mut d) },
+        unsafe {
+            rm_geotech_pile_total_capacity(core::ptr::null(), 1, 1.0, &raw mut o, &raw mut d)
+        },
         RM_GEOTECH_ERR_NULL_POINTER
     );
     assert_eq!(
@@ -623,7 +624,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
         let mut d = blank();
         let st = unsafe {
             rm_geotech_cyclic_stress_ratio_with(
-                std::ptr::from_ref(s).cast(),
+                core::ptr::from_ref(s).cast(),
                 0.2,
                 1e5,
                 6e4,
@@ -648,7 +649,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     let key = "equivalent_stress_fraction";
     let st = unsafe {
         rm_geotech_settings_set(
-            std::ptr::from_mut(&mut s).cast(),
+            core::ptr::from_mut(&mut s).cast(),
             key.as_ptr().cast(),
             key.len(),
             0.5,

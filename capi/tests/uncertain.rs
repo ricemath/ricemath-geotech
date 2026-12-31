@@ -7,7 +7,6 @@
     clippy::indexing_slicing,
     clippy::manual_assert_eq,
     clippy::multiple_unsafe_ops_per_block,
-    clippy::std_instead_of_core,
     clippy::unwrap_used,
     unused_qualifications,
     reason = "kept to keep the result bits and the C boundary as they are"
@@ -16,12 +15,12 @@
     clippy::float_cmp,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
+use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::uncertain::UncertainError;
 use ricemath_geotech::{liquefaction, pile, settlement, soil};
 use ricemath_geotech_capi::*;
 use std::collections::BTreeSet;
-use std::ffi::c_void;
 
 fn blank() -> rm_geotech_detail {
     rm_geotech_detail {
@@ -43,7 +42,7 @@ fn blank_u() -> rm_geotech_uncertain {
     }
 }
 
-fn text(t: &[std::ffi::c_char]) -> String {
+fn text(t: &[core::ffi::c_char]) -> String {
     t.iter()
         .take_while(|c| **c != 0)
         .flat_map(|c| c.to_ne_bytes().map(char::from))
@@ -192,7 +191,7 @@ fn reference_files_replay_with_rust_bits() {
                     &pname,
                     inputs.as_ptr(),
                     sds.as_ptr(),
-                    std::ptr::null(),
+                    core::ptr::null(),
                     &raw mut out,
                     grad.as_mut_ptr(),
                     &raw mut d,
@@ -306,7 +305,7 @@ fn warning_outside_calibration_is_a_field_not_an_error() {
             (&raw const settings).cast::<c_void>(),
             v.as_ptr(),
             sd.as_ptr(),
-            std::ptr::null(),
+            core::ptr::null(),
             RM_GEOTECH_SHAPE_CONTINUOUS,
             0,
             &raw mut out,
@@ -321,7 +320,7 @@ fn warning_outside_calibration_is_a_field_not_an_error() {
 
 #[test]
 fn not_available_has_its_own_status_and_the_reason() {
-    let t = 0.36 * std::f64::consts::FRAC_PI_4;
+    let t = 0.36 * core::f64::consts::FRAC_PI_4;
     let mut out = blank_u();
     let mut d = blank();
     // SAFETY: valid buffers.
@@ -362,7 +361,7 @@ fn bad_input_has_the_status_of_its_kind() {
             sd.as_ptr(),
             c.as_ptr(),
             &raw mut out,
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
             &raw mut d,
         )
     };
@@ -375,12 +374,12 @@ fn bad_input_has_the_status_of_its_kind() {
     // SAFETY: the null pointers are the case under test.
     let s = unsafe {
         rm_geotech_pile_beta_propagate(
-            std::ptr::null(),
+            core::ptr::null(),
             sd.as_ptr(),
-            std::ptr::null(),
+            core::ptr::null(),
             &raw mut out,
-            std::ptr::null_mut(),
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
+            core::ptr::null_mut(),
         )
     };
     assert_eq!(s, RM_GEOTECH_ERR_NULL_POINTER);
@@ -399,9 +398,9 @@ fn correlation_row_by_row_changes_the_deviation() {
         let s0 = rm_geotech_pile_beta_propagate(
             v.as_ptr(),
             sd.as_ptr(),
-            std::ptr::null(),
+            core::ptr::null(),
             &raw mut a,
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
             &raw mut d,
         );
         let s1 = rm_geotech_pile_beta_propagate(
@@ -409,7 +408,7 @@ fn correlation_row_by_row_changes_the_deviation() {
             sd.as_ptr(),
             c.as_ptr(),
             &raw mut b,
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
             &raw mut d,
         );
         assert_eq!((s0, s1), (0, 0));
@@ -528,7 +527,7 @@ fn cyclic_stress_ratio_forms_match_rust() {
         rm_geotech_cyclic_stress_ratio_propagate(
             v.as_ptr(),
             sd.as_ptr(),
-            std::ptr::null(),
+            core::ptr::null(),
             &raw mut out,
             g.as_mut_ptr(),
             &raw mut d,

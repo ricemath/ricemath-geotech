@@ -7,7 +7,6 @@
     clippy::manual_let_else,
     clippy::multiple_unsafe_ops_per_block,
     clippy::single_match_else,
-    clippy::std_instead_of_core,
     clippy::undocumented_unsafe_blocks,
     clippy::unwrap_used,
     reason = "kept to keep the result bits and the C boundary as they are"
@@ -18,11 +17,11 @@
     unused_assignments,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
+use core::ffi::c_void;
 use ricemath_geotech::bearing::{self, TerzaghiShape};
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::{soil, wall};
 use ricemath_geotech_capi::*;
-use std::ffi::c_void;
 
 const S: Settings = Settings::DEFAULT;
 
@@ -38,7 +37,7 @@ fn blank() -> rm_geotech_detail {
 }
 
 fn sp(s: &Settings) -> *const c_void {
-    std::ptr::from_ref(s).cast()
+    core::ptr::from_ref(s).cast()
 }
 
 fn rows(file: &str) -> Vec<(String, Vec<f64>, f64)> {
@@ -543,7 +542,7 @@ fn wall_records_equal_rust() {
 fn bearing_reference_rows_through_the_exports() {
     let mut n = 0;
     for (name, x, value) in rows("bearing") {
-        let mut o = std::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+        let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
         let mut d = blank();
         let bits = match name.as_str() {
             "terzaghi_strip" | "terzaghi_square_local" | "terzaghi_circle" => {
@@ -572,7 +571,7 @@ fn bearing_reference_rows_through_the_exports() {
                     )
                 };
                 assert_eq!(st, 0);
-                let mut o2 = std::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+                let mut o2 = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
                 let st = unsafe {
                     rm_geotech_terzaghi_bearing_capacity_table(
                         sp(&S),
@@ -765,7 +764,7 @@ fn set(s: &mut Settings, key: &str, v: f64) {
     let mut d = blank();
     let st = unsafe {
         rm_geotech_settings_set(
-            std::ptr::from_mut(s).cast(),
+            core::ptr::from_mut(s).cast(),
             key.as_ptr().cast(),
             key.len(),
             v,
@@ -901,7 +900,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
 
     let mut s2 = Settings::DEFAULT;
     set(&mut s2, "local_shear_fraction", 0.5);
-    let mut b = std::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let mut b = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
     let args = (10_000.0, 18_000.0, 18_000.0, 2.0, 0.5);
     assert_eq!(
         unsafe {
@@ -1004,12 +1003,12 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     bad!(rm_geotech_net_factor_of_safety, [nan, 1.0, 0.0]);
     // settings in the with-calls
     let st = unsafe {
-        rm_geotech_unit_weight_dry_with(std::ptr::null(), 2.7, 0.6, &raw mut out, &raw mut d)
+        rm_geotech_unit_weight_dry_with(core::ptr::null(), 2.7, 0.6, &raw mut out, &raw mut d)
     };
     assert_eq!(st, RM_GEOTECH_ERR_NULL_POINTER);
     let st = unsafe { rm_geotech_unit_weight_dry_with(sp(&S), nan, 0.6, &raw mut out, &raw mut d) };
     assert_ne!(st, 0);
-    let st = unsafe { rm_geotech_unit_weight_dry(2.7, 0.6, std::ptr::null_mut(), &raw mut d) };
+    let st = unsafe { rm_geotech_unit_weight_dry(2.7, 0.6, core::ptr::null_mut(), &raw mut d) };
     assert_eq!(st, RM_GEOTECH_ERR_NULL_POINTER);
 
     // records and slices
@@ -1068,7 +1067,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     assert_eq!(
         unsafe {
             rm_geotech_layered_vertical_stress(
-                std::ptr::null(),
+                core::ptr::null(),
                 g.as_ptr(),
                 2,
                 1.0,
@@ -1146,7 +1145,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     assert_eq!(
         unsafe {
             rm_geotech_retaining_wall_stability(
-                std::ptr::null(),
+                core::ptr::null(),
                 1,
                 2.0,
                 0.5,
@@ -1182,7 +1181,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     assert_eq!(ws.vertical, 1.0);
 
     // bearing
-    let mut b = std::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let mut b = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
     let bp = b.as_mut_ptr();
     assert_ne!(
         unsafe {
