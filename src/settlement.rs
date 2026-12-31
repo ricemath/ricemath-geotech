@@ -8,22 +8,10 @@
 //! The elastic formulas follow from the Boussinesq point load on an elastic half space. The text of each
 //! function gives its range. See `docs/expansion/stress-under-loads-and-settlement-rs.md` for the accuracy.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
-)]
-#![expect(
-    clippy::trivially_copy_pass_by_ref,
-    clippy::suboptimal_flops,
-    clippy::cast_precision_loss,
-    clippy::manual_midpoint,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
 
 use crate::error::Error;
 use crate::exact::ratio;
-use crate::soil::check_correlation;
-use crate::uncertain::{
+use crate::uncertain::{check_correlation, variance as input_variance,
     Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
 };
 use core::f64::consts::{LN_10, PI};
@@ -36,7 +24,7 @@ const TINY: f64 = 1.0 / 1e20; // exact-ok: stopping tolerance of a series
 const EPS: f64 = 1.0 / 1e16; // exact-ok: tolerance of the Newton iteration
 
 /// Number of intervals of the half circle for the integrals of `circular_load_stress_at`.
-const RING_STEPS: usize = 2048;
+const RING_STEPS: u32 = 2048;
 
 /// A place where the formula changes: the seam is at `g = 0`.
 struct Seam<const N: usize> {
@@ -100,18 +88,7 @@ fn variance<const N: usize>(
     std_devs: &[f64; N],
     correlation: Option<&[[f64; N]; N]>,
 ) -> f64 {
-    let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            let r = match correlation {
-                Some(r) => r[i][j],
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += grad[i] * grad[j] * std_devs[i] * std_devs[j] * r;
-        }
-    }
-    var.max(0.0)
+    input_variance(grad, std_devs, correlation).max(0.0)
 }
 
 fn propagate<const N: usize>(
@@ -160,12 +137,13 @@ fn propagate<const N: usize>(
         return Err(Error::NotFinite { argument: "result" }.into());
     }
     if warning.is_none() {
-        for i in 0..N {
-            let (lo, hi) = limits[i];
-            if values[i] - 2.0 * std_devs[i] < lo || values[i] + 2.0 * std_devs[i] > hi {
+        for (((&value, &sd), &(lo, hi)), &name) in
+            values.iter().zip(std_devs).zip(limits).zip(names)
+        {
+            if value - 2.0 * sd < lo || value + 2.0 * sd > hi {
                 warning = Some(Warning {
                     kind: WarningKind::NearLimit,
-                    input: names[i],
+                    input: name,
                 });
                 break;
             }
@@ -386,11 +364,11 @@ fn eval_circular_load_stress_at(v: &[f64; 4]) -> Result<Eval<4>, Error> {
     // the circle (the disc grows by a ring; moving the field point moves the ring), and z follows from the
     // degree 0 homogeneity.
     let steps = RING_STEPS;
-    let step = PI / steps as f64;
+    let step = PI / f64::from(steps);
     let (mut f, mut ka, mut kr) = (0.0, 0.0, 0.0);
     for i in 0..=steps {
         let w = if i == 0 || i == steps { 0.5 } else { 1.0 };
-        let psi = step * i as f64;
+        let psi = step * f64::from(i);
         let s = libm::sin(psi / 2.0);
         let c = libm::cos(psi);
         let r2 = (a - r) * (a - r) + 4.0 * a * r * s * s;
@@ -786,7 +764,7 @@ fn eval_time_factor_from_degree(v: &[f64; 1]) -> Result<Eval<1>, Error> {
         let next = if next > lo && next < hi {
             next
         } else {
-            0.5 * (lo + hi)
+            lo * 0.5 + hi * 0.5
         };
         let done = (next - t).abs() <= EPS * next || hi - lo <= EPS * hi;
         t = next;

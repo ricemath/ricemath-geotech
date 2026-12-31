@@ -1,3 +1,7 @@
 src/bearing.rs 5
 src/slope.rs 2
 -src/uncertain.rs
+-src/soil.rs
+-src/wall.rs
+-src/settlement.rs
+-src/settings.rs

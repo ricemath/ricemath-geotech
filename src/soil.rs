@@ -7,20 +7,10 @@
 //! `_u` and `_propagate`. A function with a slice input has the plain and `_with` forms only, because the
 //! length of its input is not known at compile time. The derivatives are exact formulas.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
-)]
-#![expect(
-    clippy::trivially_copy_pass_by_ref,
-    clippy::neg_cmp_op_on_partial_ord,
-    clippy::needless_range_loop,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
 
 use crate::error::Error;
 use crate::settings::Settings;
-use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind};
+use crate::uncertain::{check_correlation, variance as input_variance,Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind};
 use core::f64::consts::FRAC_PI_2;
 
 const NO_LIMIT: f64 = f64::INFINITY;
@@ -78,55 +68,6 @@ fn water(s: &Settings) -> Result<f64, Error> {
     Ok(gw)
 }
 
-/// Check the correlation matrix: symmetric, unit diagonal, positive semidefinite.
-pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
-    let bad = |reason| Err(UncertainError::BadCorrelation { reason });
-    let tol = 1.0 / 1e9; // exact-ok: tolerance of a matrix test
-    for i in 0..N {
-        if !((r[i][i] - 1.0).abs() <= tol) {
-            return bad("has a diagonal other than 1");
-        }
-        for j in 0..i {
-            if !((r[i][j] - r[j][i]).abs() <= tol) {
-                return bad("is not symmetric");
-            }
-        }
-    }
-    // Cholesky factor with a tolerance: a zero pivot needs a zero column below it.
-    let mut l = [[0.0_f64; N]; N];
-    for j in 0..N {
-        let mut d = r[j][j];
-        for k in 0..j {
-            d -= l[j][k] * l[j][k];
-        }
-        if d < -tol {
-            return bad("is not positive semidefinite");
-        }
-        if d <= tol {
-            for i in (j + 1)..N {
-                let mut v = r[i][j];
-                for k in 0..j {
-                    v -= l[i][k] * l[j][k];
-                }
-                if !(v.abs() <= tol) {
-                    return bad("is not positive semidefinite");
-                }
-            }
-        } else {
-            let p = libm::sqrt(d);
-            l[j][j] = p;
-            for i in (j + 1)..N {
-                let mut v = r[i][j];
-                for k in 0..j {
-                    v -= l[i][k] * l[j][k];
-                }
-                l[i][j] = v / p;
-            }
-        }
-    }
-    Ok(())
-}
-
 /// The common `_propagate` computation: the first-order variance of the inputs, with correlation, and of the
 /// unit weight of water. `limits` gives the closed range of each input for the warning `near_limit`.
 fn propagate<const N: usize>(
@@ -153,17 +94,7 @@ fn propagate<const N: usize>(
         check_correlation(r)?;
     }
     let e = eval(s, values)?;
-    let mut var = 0.0;
-    for i in 0..N {
-        for j in 0..N {
-            let r = match correlation {
-                Some(r) => r[i][j],
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += e.grad[i] * e.grad[j] * std_devs[i] * std_devs[j] * r;
-        }
-    }
+    let mut var = input_variance(&e.grad, std_devs, correlation);
     let from_water = e.d_gw * sd_water;
     var += from_water * from_water;
     let std_dev = libm::sqrt(var.max(0.0));
@@ -171,12 +102,13 @@ fn propagate<const N: usize>(
         return Err(Error::NotFinite { argument: "result" }.into());
     }
     let mut warning = None;
-    for i in 0..N {
-        let (lo, hi) = limits[i];
-        if values[i] - 2.0 * std_devs[i] < lo || values[i] + 2.0 * std_devs[i] > hi {
+    for (((&value, &sd), &(lo, hi)), &name) in
+        values.iter().zip(std_devs).zip(limits).zip(names)
+    {
+        if value - 2.0 * sd < lo || value + 2.0 * sd > hi {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: names[i],
+                input: name,
             });
             break;
         }

@@ -1,9 +1,5 @@
 //! Settings: cited constants that the user can change (`spec/settings.md`).
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
-)]
 use crate::config::{ConfigError, ConfigErrorKind};
 use crate::uncertain::Measured;
 
@@ -328,9 +324,9 @@ impl Settings {
     #[must_use]
     pub fn get(&self, key: &str) -> Option<Measured<f64>> {
         match resolve(key)? {
-            Resolved::Num { index, sd: false } => Some((NUMS[index].get)(self)),
+            Resolved::Num { index, sd: false } => NUMS.get(index).map(|entry| (entry.get)(self)),
             Resolved::Num { index, sd: true } => {
-                Some(Measured::exact((NUMS[index].get)(self).std_dev()))
+                NUMS.get(index).map(|entry| Measured::exact((entry.get)(self).std_dev()))
             }
             Resolved::Set { .. } => None,
         }
@@ -350,7 +346,7 @@ impl Settings {
     pub fn set(&mut self, key: &str, value: Measured<f64>) -> Result<(), ConfigError> {
         match resolve(key).ok_or(err(ConfigErrorKind::UnknownKey))? {
             Resolved::Num { index, sd: false } => {
-                let n = &NUMS[index];
+                let n = NUMS.get(index).ok_or(err(ConfigErrorKind::UnknownKey))?;
                 if !n.in_range(value.value()) {
                     return Err(err(ConfigErrorKind::OutOfRange));
                 }
@@ -358,7 +354,7 @@ impl Settings {
                 Ok(())
             }
             Resolved::Num { index, sd: true } => {
-                let n = &NUMS[index];
+                let n = NUMS.get(index).ok_or(err(ConfigErrorKind::UnknownKey))?;
                 let s = value.value();
                 if s.is_nan() || s < 0.0 {
                     return Err(err(ConfigErrorKind::NegativeStdDev));
@@ -405,7 +401,7 @@ impl Settings {
     pub fn set_named(&mut self, key: &str, set_key: &str) -> Result<(), ConfigError> {
         match resolve(key) {
             Some(Resolved::Set { index }) => {
-                if (SETS[index].select)(self, set_key) {
+                if (SETS.get(index).ok_or(err(ConfigErrorKind::UnknownKey))?.select)(self, set_key) {
                     Ok(())
                 } else {
                     Err(err(ConfigErrorKind::UnknownSet))
@@ -600,7 +596,7 @@ impl UfcTable52 {
             _ => {
                 let deg: u8 = name.strip_prefix("ng_terzaghi.")?.parse().ok()?;
                 let i = Self::DEGREES.iter().position(|d| *d == deg)?;
-                Some(self.ng_terzaghi[i])
+                self.ng_terzaghi.get(i).copied()
             }
         }
     }
