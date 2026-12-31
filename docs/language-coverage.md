@@ -7,6 +7,7 @@ is left out for a reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | settings_default | the name is Ricemath_Geotech.Settings.Default |
 
 tools/language_gaps/LANGUAGE.txt: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`.

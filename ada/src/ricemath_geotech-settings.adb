@@ -218,3 +218,203 @@ package body Ricemath_Geotech.Settings is
       end loop;
       return Hash;
    end Fingerprint;
+
+   function Parse_Number (Text : String; Value : out Real) return Boolean is
+      Slash : constant Natural := Ada.Strings.Fixed.Index (Text, "/");
+      Limit : constant Interfaces.Integer_64 := 2 ** 53;
+   begin
+      Value := 0.0;
+      if Slash = 0 then
+         --  Ada numeric notation (based literals and underscores) is not config notation.
+         for C of Text loop
+            if C not in '0' .. '9' | '+' | '-' | '.' | 'e' | 'E' then
+               return False;
+            end if;
+         end loop;
+         Value := Real'Value (Text);
+      else
+         for I in Text'Range loop
+            if I /= Slash and then Text (I) not in '0' .. '9'
+              and then not (I = Text'First and then Text (I) in '+' | '-')
+            then
+               return False;
+            end if;
+         end loop;
+         declare
+            N : constant Interfaces.Integer_64 := Interfaces.Integer_64'Value (Text (Text'First .. Slash - 1));
+            D : constant Interfaces.Integer_64 := Interfaces.Integer_64'Value (Text (Slash + 1 .. Text'Last));
+         begin
+            if N < -Limit or else N > Limit or else D < 1 or else D > Limit then
+               return False;
+            end if;
+            Value := Real (N) / Real (D);
+         end;
+      end if;
+      return Is_Finite (Value);
+   exception
+      when Constraint_Error => return False;
+   end Parse_Number;
+
+   procedure Apply_Yaml (S : in out Settings_Type; Text : String; Item : out Config_Result) is
+      type Entry_Type is record
+         Key, Value : Unbounded_String;
+         Line : Natural := 0;
+      end record;
+      type Entries is array (Positive range <>) of Entry_Type;
+      Pending : Entries (1 .. Text'Length);
+      Used : Natural := 0;
+      Copy : Settings_Type := S;
+      Active, Seen_Section : Boolean := False;
+      Block_Name : Unbounded_String;
+      Block_Indent, Base_Indent : Natural := 0;
+      Line_Number : Natural := 0;
+      Start : Integer := Text'First;
+
+      procedure Scan (Raw : String) is
+         Last : Integer := Raw'Last;
+         First : Integer := Raw'First;
+         Quote : Character := ASCII.NUL;
+      begin
+         for I in Raw'Range loop
+            if Quote /= ASCII.NUL then
+               if Raw (I) = Quote then
+                  Quote := ASCII.NUL;
+               end if;
+            elsif Raw (I) in '"' | ''' then
+               Quote := Raw (I);
+            elsif Raw (I) = '#' and then (I = Raw'First or else Raw (I - 1) in ' ' | ASCII.HT) then
+               Last := I - 1;
+               exit;
+            end if;
+         end loop;
+         while First <= Last and then Raw (First) = ' ' loop
+            First := First + 1;
+         end loop;
+         if First > Last then
+            return;
+         end if;
+         declare
+            Content : constant String := Trim (Raw (First .. Last));
+            Colon : constant Natural := Ada.Strings.Fixed.Index (Content, ":");
+            Indent : constant Natural := First - Raw'First;
+         begin
+            if Content = "" or else Content = "---" then
+               return;
+            end if;
+            if Indent = 0 and then Content (Content'First) /= ASCII.HT then
+               Active := False;
+               Block_Name := Null_Unbounded_String;
+               Base_Indent := 0;
+               if Colon /= 0 and then Content (Content'First .. Colon - 1) = "geotech" then
+                  if Seen_Section then
+                     Item.Status := Duplicate_Section;
+                  elsif Trim (Content (Colon + 1 .. Content'Last)) /= "" then
+                     Item.Status := Not_Supported;
+                  else
+                     Active := True;
+                     Seen_Section := True;
+                  end if;
+               end if;
+               return;
+            end if;
+            if not Active then
+               return;
+            end if;
+            if Content (Content'First) = ASCII.HT or else Colon = 0 then
+               Item.Status := (if Content (Content'First) = '-' then Not_Supported else Bad_Syntax);
+               return;
+            end if;
+            if Base_Indent = 0 then
+               Base_Indent := Indent;
+            end if;
+            if Indent <= Block_Indent then
+               Block_Name := Null_Unbounded_String;
+            end if;
+            if Indent > Base_Indent and then Length (Block_Name) = 0 then
+               Item.Status := Too_Deep;
+               return;
+            end if;
+            declare
+               K : constant String := Trim (Content (Content'First .. Colon - 1));
+               V : constant String := Trim (Content (Colon + 1 .. Content'Last));
+               Full : constant String := (if Length (Block_Name) /= 0 then To_String (Block_Name) & "." & K else K);
+            begin
+               if V = "" then
+                  if Length (Block_Name) /= 0 then
+                     --  An additional block is rejected when its child is seen.
+                     Block_Name := To_Unbounded_String (Full);
+                  else
+                     Block_Name := To_Unbounded_String (K);
+                     Block_Indent := Indent;
+                  end if;
+                  return;
+               end if;
+               if Ada.Strings.Fixed.Count (Full, ".") > 1 then
+                  Item.Status := Too_Deep;
+                  return;
+               end if;
+               Used := Used + 1;
+               Pending (Used) := (To_Unbounded_String
+                  ((if Full = "constants.set" then "constants" else Full)), To_Unbounded_String (V), Line_Number);
+               if V'Length >= 2 and then V (V'First) in '"' | ''' and then V (V'First) = V (V'Last) then
+                  Pending (Used).Value := To_Unbounded_String (V (V'First + 1 .. V'Last - 1));
+               elsif V (V'First) in '[' | '{' | '&' | '*' | '!' | '|' | '>' then
+                  Item.Status := Not_Supported;
+               end if;
+               for J in 1 .. Used - 1 loop
+                  if Pending (J).Key = Pending (Used).Key then
+                     Item.Status := Duplicate_Key;
+                  end if;
+               end loop;
+            end;
+         end;
+      end Scan;
+   begin
+      Item := (others => <>);
+      for I in Text'First .. Text'Last + 1 loop
+         if I > Text'Last or else Text (I) = ASCII.LF then
+            Line_Number := Line_Number + 1;
+            declare
+               Last : constant Integer := (if I > Start and then Text (I - 1) = ASCII.CR then I - 2 else I - 1);
+            begin
+               Scan (Text (Start .. Last));
+            end;
+            if Item.Status /= Success then
+               Item.Line := Line_Number;
+               return;
+            end if;
+            Start := I + 1;
+         end if;
+      end loop;
+      --  Select sets first, then values, then standard deviations, independent of text order.
+      for Pass in 1 .. 3 loop
+         for E of Pending (1 .. Used) loop
+            declare
+               K : constant String := To_String (E.Key);
+               V : constant String := To_String (E.Value);
+               Number : Real;
+            begin
+               if Pass = 1 and then K = "constants" then
+                  Set_Named (Copy, K, V, Item);
+               elsif (Pass = 2 and then K /= "constants" and then not Is_Sd (K))
+                 or else (Pass = 3 and then Is_Sd (K))
+               then
+                  if Find (Base (K)) = 0 then
+                     Item.Status := Unknown_Key;
+                  elsif Parse_Number (V, Number) then
+                     Set (Copy, K, Exact (Number), Item);
+                  else
+                     Item.Status := Bad_Number;
+                  end if;
+               end if;
+               if Item.Status /= Success then
+                  Item.Line := E.Line;
+                  return;
+               end if;
+            end;
+         end loop;
+      end loop;
+      S := Copy;
+      Item.Applied := Used;
+   end Apply_Yaml;
+end Ricemath_Geotech.Settings;
