@@ -276,7 +276,7 @@ def spreadsheet(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
             str(ROOT / "excel-xll/src/generated.c"),
             str(ROOT / "excel-xll/src/rt.c"),
             str(ROOT / "excel-xll/src/xll.c"),
-            env["RICEMATH_GEOTECH_LIB"],
+            str(Path(env["RICEMATH_GEOTECH_LIB"]).with_suffix(".a")),
             "-lm",
             "-o",
             str(binary),
