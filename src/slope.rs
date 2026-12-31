@@ -4,6 +4,11 @@
 //! and `_propagate` give exact derivatives (forward-mode differentiation of the formula). No function of
 //! this module uses a setting, so there are no `_with` forms.
 
+#![expect(
+    clippy::cast_precision_loss,
+    reason = "Arbitrary caller slice lengths and indices can exceed the exact f64 integer range; conversion must retain the established rounding."
+)]
+
 use crate::error::Error;
 use crate::uncertain::{
     check_correlation, variance, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
@@ -43,10 +48,6 @@ impl<const N: usize> D<N> {
     }
     pub(crate) fn cos(self) -> Self {
         self.map(libm::cos(self.v), -libm::sin(self.v))
-    }
-    pub(crate) fn sqrt(self) -> Self {
-        let s = libm::sqrt(self.v);
-        self.map(s, 1.0 / (2.0 * s))
     }
     /// `self` to the power `p` (a measured exponent), for `self` above 0.
     pub(crate) fn pow(self, p: Self) -> Self {
@@ -531,14 +532,14 @@ fn slices_uncertain(
     if std_devs.len() != slices.len() {
         return Err(bad("std_devs").into());
     }
-    let mut grads = gradient;
+    let grads = gradient;
     if let Some(g) = grads.as_deref() {
         if g.len() != slices.len() {
             return Err(bad("gradient").into());
         }
     }
     let mut var = 0.0;
-    let mut outputs = grads.as_deref_mut().map(<[Slice]>::iter_mut);
+    let mut outputs = grads.map(<[Slice]>::iter_mut);
     for (s, deviation) in slices.iter().zip(std_devs) {
         let sd = deviation.array();
         if !sd.iter().all(|v| v.is_finite() && *v >= 0.0) {
@@ -803,11 +804,9 @@ pub fn circle_slices(
         return Err(bad("out"));
     }
     let n = out.len();
-    #[expect(clippy::cast_precision_loss, reason = "Slice counts use the original usize-to-f64 rounding to preserve result bits for every caller buffer length.")]
     let width = (x_right - x_left) / n as f64;
     let toe = height / libm::tan(beta);
     for (i, slot) in out.iter_mut().enumerate() {
-        #[expect(clippy::cast_precision_loss, reason = "Slice indices use the original usize-to-f64 rounding to preserve each midpoint and result bit.")]
         let xm = x_left + width * (i as f64 + 0.5);
         let dx = xc - xm;
         if libm::fabs(dx).partial_cmp(&radius) != Some(core::cmp::Ordering::Less) {
