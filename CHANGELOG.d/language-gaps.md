@@ -1,0 +1,1 @@
+- Store unfinished C function coverage in one gap file per language, preserving selective shrink-only updates and independent merges.
