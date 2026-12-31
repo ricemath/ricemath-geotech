@@ -5,3 +5,4 @@ I will update the language ownership and conflict guidance, and run focused test
 - 2026-12-31T21:13:53Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-9ba1b932d1194eb5ad48f786fdd451ee.md.
 Added Rust regression tests before changing the checker; the first focused mw-test run is in progress against the old storage implementation.
 mw-test does not support this Rust invocation: it passed pytest --collect-only to cargo. Running the same focused Rust target directly with the required offline, locked, low-priority build options. Implemented per-language reading and shrink-only selective writes.
+Verified all four regression tests fail against the base checker and pass with the new checker (four passed in 1.20 seconds). Migrated exactly 629 pairs into 11 files with equal before/after sets; removed the obsolete file and updated ownership/conflict guidance. Checking focused lints and real repository coverage next.
