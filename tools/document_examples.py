@@ -43,6 +43,7 @@ def check(text: str) -> int:
             f'\n[dependencies]\nricemath-geotech = {{ path = "{ROOT}" }}\n',
             encoding="utf-8",
         )
+        (temp / "src/main.rs").write_text("fn main() {}\n", encoding="utf-8")
         lock = subprocess.run(
             ["nice", "-n", "10", "cargo", "generate-lockfile", "--offline", "--manifest-path", str(temp / "Cargo.toml")],
             cwd=ROOT, capture_output=True, text=True, check=False,
