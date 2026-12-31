@@ -11,7 +11,7 @@ use Math::RiceMath::Geotech::Settings;
 use Math::RiceMath::Geotech::Functions;
 use Math::RiceMath::Geotech::Arrays;
 
-our $VERSION = '0.001';
+our $VERSION = 'v0.1.0';
 
 my %WARNING = (1 => 'near_limit', 2 => 'outside_calibration');
 my $default_settings;
