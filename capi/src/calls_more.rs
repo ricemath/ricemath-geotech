@@ -2,9 +2,9 @@
 //! `liquefaction`. The rules of `calls.rs` hold here too. `tools/gen_capi.py` reads the macro lines.
 
 use super::{
-    N, RM_GEOTECH_ERR_CFG_UNKNOWN_SET, RM_GEOTECH_ERR_MISALIGNED, RM_GEOTECH_ERR_NULL_POINTER,
-    RM_GEOTECH_OK, abi_span, align_of, c_char, cfg_status, error_status, fail, finish, guard,
-    out_ptr, rm_geotech_detail, size_of, slice, text,
+    ConfigError, ConfigErrorKind, RM_GEOTECH_ERR_MISALIGNED, RM_GEOTECH_ERR_NULL_POINTER,
+    RM_GEOTECH_OK, abi_span, align_of, c_char, c_void, cfg_status, error_status, fail, finish,
+    guard, out_ptr, rm_geotech_detail, settings_ref, size_of, slice, text,
 };
 use ricemath_geotech::settings::MsfSet;
 use ricemath_geotech::{liquefaction, pile, settlement, slope};

@@ -423,292 +423,19 @@ fn wall_force_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
 fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     let mut n = 0;
     for (name, x, value) in rows("bearing")? {
-        let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
-        let mut d = blank();
-        let bits = match name.as_str() {
+        match name.as_str() {
             "terzaghi_strip" | "terzaghi_square_local" | "terzaghi_circle" => {
-                let (shape, c_shape, local) = match name.as_str() {
-                    "terzaghi_strip" => (
-                        TerzaghiShape::Continuous,
-                        RM_GEOTECH_SHAPE_CONTINUOUS,
-                        false,
-                    ),
-                    "terzaghi_square_local" => {
-                        (TerzaghiShape::Square, RM_GEOTECH_SHAPE_SQUARE, true)
-                    }
-                    _ => (TerzaghiShape::Circular, RM_GEOTECH_SHAPE_CIRCULAR, false),
-                };
-                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-                let st = unsafe {
-                    rm_geotech_terzaghi_bearing_capacity(
-                        *x.get(0).ok_or("missing fixture input")?,
-                        *x.get(1).ok_or("missing fixture input")?,
-                        *x.get(2).ok_or("missing fixture input")?,
-                        *x.get(3).ok_or("missing fixture input")?,
-                        *x.get(4).ok_or("missing fixture input")?,
-                        c_shape,
-                        i32::from(local),
-                        o.as_mut_ptr(),
-                        &raw mut d,
-                    )
-                };
-                assert_eq!(st, 0);
-                let mut o2 = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
-                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-                let st = unsafe {
-                    rm_geotech_terzaghi_bearing_capacity_table(
-                        sp(&S),
-                        b"ufc_table_5_2".as_ptr().cast(),
-                        13,
-                        *x.get(0).ok_or("missing fixture input")?,
-                        *x.get(1).ok_or("missing fixture input")?,
-                        *x.get(2).ok_or("missing fixture input")?,
-                        *x.get(3).ok_or("missing fixture input")?,
-                        *x.get(4).ok_or("missing fixture input")?,
-                        c_shape,
-                        i32::from(local),
-                        o2.as_mut_ptr(),
-                        &raw mut d,
-                    )
-                };
-                assert_eq!(st, 0);
-                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-                let (a, b) = {
-                    (
-                        // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
-                        unsafe { o.assume_init() },
-                        // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
-                        unsafe { o2.assume_init() },
-                    )
-                };
-                same(a.q_ult, b.q_ult, "table form equals default set");
-                bearing::terzaghi_bearing_capacity(
-                    *x.get(0).ok_or("missing fixture input")?,
-                    *x.get(1).ok_or("missing fixture input")?,
-                    *x.get(2).ok_or("missing fixture input")?,
-                    *x.get(3).ok_or("missing fixture input")?,
-                    *x.get(4).ok_or("missing fixture input")?,
-                    shape,
-                    local,
-                )?
+                bearing_case_0(&name, &x, value)?
             }
-            "meyerhof" => {
-                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-                let st = unsafe {
-                    rm_geotech_meyerhof_bearing_capacity(
-                        *x.get(0).ok_or("missing fixture input")?,
-                        *x.get(1).ok_or("missing fixture input")?,
-                        *x.get(2).ok_or("missing fixture input")?,
-                        *x.get(3).ok_or("missing fixture input")?,
-                        *x.get(4).ok_or("missing fixture input")?,
-                        *x.get(5).ok_or("missing fixture input")?,
-                        *x.get(6).ok_or("missing fixture input")?,
-                        *x.get(7).ok_or("missing fixture input")?,
-                        o.as_mut_ptr(),
-                        &raw mut d,
-                    )
-                };
-                assert_eq!(st, 0);
-                bearing::meyerhof_bearing_capacity(
-                    *x.get(0).ok_or("missing fixture input")?,
-                    *x.get(1).ok_or("missing fixture input")?,
-                    *x.get(2).ok_or("missing fixture input")?,
-                    *x.get(3).ok_or("missing fixture input")?,
-                    *x.get(4).ok_or("missing fixture input")?,
-                    *x.get(5).ok_or("missing fixture input")?,
-                    *x.get(6).ok_or("missing fixture input")?,
-                    *x.get(7).ok_or("missing fixture input")?,
-                )?
-            }
-            "hansen" => {
-                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-                let st = unsafe {
-                    rm_geotech_hansen_bearing_capacity(
-                        *x.get(0).ok_or("missing fixture input")?,
-                        *x.get(1).ok_or("missing fixture input")?,
-                        *x.get(2).ok_or("missing fixture input")?,
-                        *x.get(3).ok_or("missing fixture input")?,
-                        *x.get(4).ok_or("missing fixture input")?,
-                        *x.get(5).ok_or("missing fixture input")?,
-                        *x.get(6).ok_or("missing fixture input")?,
-                        *x.get(7).ok_or("missing fixture input")?,
-                        *x.get(8).ok_or("missing fixture input")?,
-                        *x.get(9).ok_or("missing fixture input")?,
-                        *x.get(10).ok_or("missing fixture input")?,
-                        *x.get(11).ok_or("missing fixture input")?,
-                        o.as_mut_ptr(),
-                        &raw mut d,
-                    )
-                };
-                assert_eq!(st, 0);
-                bearing::hansen_bearing_capacity(
-                    *x.get(0).ok_or("missing fixture input")?,
-                    *x.get(1).ok_or("missing fixture input")?,
-                    *x.get(2).ok_or("missing fixture input")?,
-                    *x.get(3).ok_or("missing fixture input")?,
-                    *x.get(4).ok_or("missing fixture input")?,
-                    *x.get(5).ok_or("missing fixture input")?,
-                    *x.get(6).ok_or("missing fixture input")?,
-                    *x.get(7).ok_or("missing fixture input")?,
-                    *x.get(8).ok_or("missing fixture input")?,
-                    *x.get(9).ok_or("missing fixture input")?,
-                    *x.get(10).ok_or("missing fixture input")?,
-                    *x.get(11).ok_or("missing fixture input")?,
-                )?
-            }
-            "general" => {
-                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-                let st = unsafe {
-                    rm_geotech_general_bearing_capacity(
-                        *x.get(0).ok_or("missing fixture input")?,
-                        *x.get(1).ok_or("missing fixture input")?,
-                        *x.get(2).ok_or("missing fixture input")?,
-                        *x.get(3).ok_or("missing fixture input")?,
-                        *x.get(4).ok_or("missing fixture input")?,
-                        *x.get(5).ok_or("missing fixture input")?,
-                        *x.get(6).ok_or("missing fixture input")?,
-                        *x.get(7).ok_or("missing fixture input")?,
-                        *x.get(8).ok_or("missing fixture input")?,
-                        *x.get(9).ok_or("missing fixture input")?,
-                        o.as_mut_ptr(),
-                        &raw mut d,
-                    )
-                };
-                assert_eq!(st, 0);
-                bearing::general_bearing_capacity(
-                    *x.get(0).ok_or("missing fixture input")?,
-                    *x.get(1).ok_or("missing fixture input")?,
-                    *x.get(2).ok_or("missing fixture input")?,
-                    *x.get(3).ok_or("missing fixture input")?,
-                    *x.get(4).ok_or("missing fixture input")?,
-                    *x.get(5).ok_or("missing fixture input")?,
-                    *x.get(6).ok_or("missing fixture input")?,
-                    *x.get(7).ok_or("missing fixture input")?,
-                    *x.get(8).ok_or("missing fixture input")?,
-                    *x.get(9).ok_or("missing fixture input")?,
-                )?
-            }
-            "groundwater_surcharge" | "groundwater_weight" => {
-                let mut g = rm_geotech_groundwater_correction {
-                    surcharge: 0.0,
-                    weight: 0.0,
-                };
-                assert_eq!(
-                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-                    unsafe {
-                        rm_geotech_groundwater_bearing_correction(
-                            *x.get(0).ok_or("missing fixture input")?,
-                            *x.get(1).ok_or("missing fixture input")?,
-                            *x.get(2).ok_or("missing fixture input")?,
-                            *x.get(3).ok_or("missing fixture input")?,
-                            *x.get(4).ok_or("missing fixture input")?,
-                            &raw mut g,
-                            &raw mut d,
-                        )
-                    },
-                    0
-                );
-                let r = bearing::groundwater_bearing_correction(
-                    *x.get(0).ok_or("missing fixture input")?,
-                    *x.get(1).ok_or("missing fixture input")?,
-                    *x.get(2).ok_or("missing fixture input")?,
-                    *x.get(3).ok_or("missing fixture input")?,
-                    *x.get(4).ok_or("missing fixture input")?,
-                )?;
-                same(g.surcharge, r.surcharge, &name);
-                same(g.weight, r.weight, &name);
-                let mut g2 = g;
-                assert_eq!(
-                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-                    unsafe {
-                        rm_geotech_groundwater_bearing_correction_with(
-                            sp(&S),
-                            *x.get(0).ok_or("missing fixture input")?,
-                            *x.get(1).ok_or("missing fixture input")?,
-                            *x.get(2).ok_or("missing fixture input")?,
-                            *x.get(3).ok_or("missing fixture input")?,
-                            *x.get(4).ok_or("missing fixture input")?,
-                            &raw mut g2,
-                            &raw mut d,
-                        )
-                    },
-                    0
-                );
-                assert_eq!(g, g2);
-                close(
-                    if name.ends_with("weight") {
-                        g.weight
-                    } else {
-                        g.surcharge
-                    },
-                    value,
-                    &name,
-                );
-                n += 1;
-                continue;
-            }
-            "effective_footing_b" | "effective_footing_l" => {
-                let mut e = rm_geotech_effective_footing_result { b: 0.0, l: 0.0 };
-                assert_eq!(
-                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-                    unsafe {
-                        rm_geotech_effective_footing(
-                            *x.get(0).ok_or("missing fixture input")?,
-                            *x.get(1).ok_or("missing fixture input")?,
-                            *x.get(2).ok_or("missing fixture input")?,
-                            *x.get(3).ok_or("missing fixture input")?,
-                            &raw mut e,
-                            &raw mut d,
-                        )
-                    },
-                    0
-                );
-                let r = bearing::effective_footing(
-                    *x.get(0).ok_or("missing fixture input")?,
-                    *x.get(1).ok_or("missing fixture input")?,
-                    *x.get(2).ok_or("missing fixture input")?,
-                    *x.get(3).ok_or("missing fixture input")?,
-                )?;
-                same(e.b, r.b, &name);
-                same(e.l, r.l, &name);
-                close(if name.ends_with('b') { e.b } else { e.l }, value, &name);
-                n += 1;
-                continue;
-            }
-            "gross_factor_of_safety" => {
-                let r = both!(
-                    rm_geotech_gross_factor_of_safety,
-                    bearing::gross_factor_of_safety,
-                    x,
-                    [0, 1]
-                );
-                close(r, value, &name);
-                n += 1;
-                continue;
-            }
-            "net_factor_of_safety" => {
-                let r = both!(
-                    rm_geotech_net_factor_of_safety,
-                    bearing::net_factor_of_safety,
-                    x,
-                    [0, 1, 2]
-                );
-                close(r, value, &name);
-                n += 1;
-                continue;
-            }
+            "meyerhof" => bearing_case_1(&name, &x, value)?,
+            "hansen" => bearing_case_2(&name, &x, value)?,
+            "general" => bearing_case_3(&name, &x, value)?,
+            "groundwater_surcharge" | "groundwater_weight" => bearing_case_4(&name, &x, value)?,
+            "effective_footing_b" | "effective_footing_l" => bearing_case_5(&name, &x, value)?,
+            "gross_factor_of_safety" => bearing_case_6(&name, &x, value)?,
+            "net_factor_of_safety" => bearing_case_7(&name, &x, value)?,
             other => panic!("bearing.tsv: unknown name {other}"),
-        };
-        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
-        let c = unsafe { o.assume_init() };
-        same(c.q_ult, bits.q_ult, &name);
-        same(c.term_c, bits.term_c, &name);
-        same(c.term_q, bits.term_q, &name);
-        same(c.term_g, bits.term_g, &name);
-        same(c.nc, bits.nc, &name);
-        same(c.nq, bits.nq, &name);
-        same(c.ng, bits.ng, &name);
-        close(c.q_ult, value, &name);
+        }
         n += 1;
     }
     assert!(n >= 30);
@@ -1128,6 +855,11 @@ fn invalid_wall_records_keep_output() {
         0
     );
     assert_eq!(lf.top_pressure, 1.0);
+}
+#[test]
+fn invalid_wall_stability_keeps_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
     let mut ws = rm_geotech_wall_stability {
         vertical: 1.0,
         horizontal: 1.0,
@@ -1231,6 +963,13 @@ fn invalid_bearing_records_keep_output() {
         },
         0
     );
+}
+#[test]
+fn invalid_bearing_selectors_keep_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
+    let mut b = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let bp = b.as_mut_ptr();
     assert_ne!(
         // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
@@ -1297,6 +1036,11 @@ fn invalid_bearing_records_keep_output() {
         },
         0
     );
+}
+#[test]
+fn invalid_groundwater_keeps_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
     let mut gw = rm_geotech_groundwater_correction {
         surcharge: 1.0,
         weight: 1.0,
@@ -1616,4 +1360,304 @@ const SCALAR_CASES_1: &[ScalarCase] = &[
 fn invalid_scalar_status(status: i32, output: f64, name: &str) {
     assert_ne!(status, 0, "{name}");
     assert_eq!(output.to_bits(), 7.0_f64.to_bits(), "{name}");
+}
+
+fn bearing_case_0(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, a4, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let bits = {
+        let (shape, c_shape, local) = match name {
+            "terzaghi_strip" => (
+                TerzaghiShape::Continuous,
+                RM_GEOTECH_SHAPE_CONTINUOUS,
+                false,
+            ),
+            "terzaghi_square_local" => (TerzaghiShape::Square, RM_GEOTECH_SHAPE_SQUARE, true),
+            _ => (TerzaghiShape::Circular, RM_GEOTECH_SHAPE_CIRCULAR, false),
+        };
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe {
+            rm_geotech_terzaghi_bearing_capacity(
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                c_shape,
+                i32::from(local),
+                o.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(st, 0);
+        let mut o2 = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe {
+            rm_geotech_terzaghi_bearing_capacity_table(
+                sp(&S),
+                b"ufc_table_5_2".as_ptr().cast(),
+                13,
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                c_shape,
+                i32::from(local),
+                o2.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(st, 0);
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let (a, b) = {
+            (
+                // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
+                unsafe { o.assume_init() },
+                // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
+                unsafe { o2.assume_init() },
+            )
+        };
+        same(a.q_ult, b.q_ult, "table form equals default set");
+        bearing::terzaghi_bearing_capacity(a0, a1, a2, a3, a4, shape, local)?
+    };
+    // SAFETY: the successful C call initialized the complete result.
+    let c = unsafe { o.assume_init() };
+    same(c.q_ult, bits.q_ult, name);
+    same(c.term_c, bits.term_c, name);
+    same(c.term_q, bits.term_q, name);
+    same(c.term_g, bits.term_g, name);
+    same(c.nc, bits.nc, name);
+    same(c.nq, bits.nq, name);
+    same(c.ng, bits.ng, name);
+    close(c.q_ult, value, name);
+    Ok(())
+}
+
+fn bearing_case_1(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, a4, a5, a6, a7, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let bits = {
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe {
+            rm_geotech_meyerhof_bearing_capacity(
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                a5,
+                a6,
+                a7,
+                o.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(st, 0);
+        bearing::meyerhof_bearing_capacity(a0, a1, a2, a3, a4, a5, a6, a7)?
+    };
+    // SAFETY: the successful C call initialized the complete result.
+    let c = unsafe { o.assume_init() };
+    same(c.q_ult, bits.q_ult, name);
+    same(c.term_c, bits.term_c, name);
+    same(c.term_q, bits.term_q, name);
+    same(c.term_g, bits.term_g, name);
+    same(c.nc, bits.nc, name);
+    same(c.nq, bits.nq, name);
+    same(c.ng, bits.ng, name);
+    close(c.q_ult, value, name);
+    Ok(())
+}
+
+fn bearing_case_2(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let bits = {
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe {
+            rm_geotech_hansen_bearing_capacity(
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                a5,
+                a6,
+                a7,
+                a8,
+                a9,
+                a10,
+                a11,
+                o.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(st, 0);
+        bearing::hansen_bearing_capacity(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11)?
+    };
+    // SAFETY: the successful C call initialized the complete result.
+    let c = unsafe { o.assume_init() };
+    same(c.q_ult, bits.q_ult, name);
+    same(c.term_c, bits.term_c, name);
+    same(c.term_q, bits.term_q, name);
+    same(c.term_g, bits.term_g, name);
+    same(c.nc, bits.nc, name);
+    same(c.nq, bits.nq, name);
+    same(c.ng, bits.ng, name);
+    close(c.q_ult, value, name);
+    Ok(())
+}
+
+fn bearing_case_3(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let bits = {
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe {
+            rm_geotech_general_bearing_capacity(
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                a5,
+                a6,
+                a7,
+                a8,
+                a9,
+                o.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(st, 0);
+        bearing::general_bearing_capacity(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)?
+    };
+    // SAFETY: the successful C call initialized the complete result.
+    let c = unsafe { o.assume_init() };
+    same(c.q_ult, bits.q_ult, name);
+    same(c.term_c, bits.term_c, name);
+    same(c.term_q, bits.term_q, name);
+    same(c.term_g, bits.term_g, name);
+    same(c.nc, bits.nc, name);
+    same(c.nq, bits.nq, name);
+    same(c.ng, bits.ng, name);
+    close(c.q_ult, value, name);
+    Ok(())
+}
+
+fn bearing_case_4(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, a4, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    {
+        let mut g = rm_geotech_groundwater_correction {
+            surcharge: 0.0,
+            weight: 0.0,
+        };
+        assert_eq!(
+            // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+            unsafe {
+                rm_geotech_groundwater_bearing_correction(
+                    a0, a1, a2, a3, a4, &raw mut g, &raw mut d,
+                )
+            },
+            0
+        );
+        let r = bearing::groundwater_bearing_correction(a0, a1, a2, a3, a4)?;
+        same(g.surcharge, r.surcharge, &name);
+        same(g.weight, r.weight, &name);
+        let mut g2 = g;
+        assert_eq!(
+            // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+            unsafe {
+                rm_geotech_groundwater_bearing_correction_with(
+                    sp(&S),
+                    a0,
+                    a1,
+                    a2,
+                    a3,
+                    a4,
+                    &raw mut g2,
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert_eq!(g, g2);
+        close(
+            if name.ends_with("weight") {
+                g.weight
+            } else {
+                g.surcharge
+            },
+            value,
+            &name,
+        );
+
+        return Ok(());
+    }
+}
+
+fn bearing_case_5(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    {
+        let mut e = rm_geotech_effective_footing_result { b: 0.0, l: 0.0 };
+        assert_eq!(
+            // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+            unsafe { rm_geotech_effective_footing(a0, a1, a2, a3, &raw mut e, &raw mut d,) },
+            0
+        );
+        let r = bearing::effective_footing(a0, a1, a2, a3)?;
+        same(e.b, r.b, &name);
+        same(e.l, r.l, &name);
+        close(if name.ends_with('b') { e.b } else { e.l }, value, &name);
+
+        return Ok(());
+    }
+}
+
+fn bearing_case_6(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
+    {
+        let r = both!(
+            rm_geotech_gross_factor_of_safety,
+            bearing::gross_factor_of_safety,
+            x,
+            [0, 1]
+        );
+        close(r, value, &name);
+
+        return Ok(());
+    }
+}
+
+fn bearing_case_7(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
+    {
+        let r = both!(
+            rm_geotech_net_factor_of_safety,
+            bearing::net_factor_of_safety,
+            x,
+            [0, 1, 2]
+        );
+        close(r, value, &name);
+
+        return Ok(());
+    }
 }

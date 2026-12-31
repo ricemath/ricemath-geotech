@@ -5,9 +5,9 @@
 //! outputs are unchanged. `tools/gen_capi.py` reads the macro lines of this file for the header.
 
 use super::{
-    N, RM_GEOTECH_ERR_CFG_UNKNOWN_SET, RM_GEOTECH_ERR_MISALIGNED, RM_GEOTECH_ERR_NULL_POINTER,
-    RM_GEOTECH_OK, align_of, c_char, c_void, cfg_status, error_status, fail, finish, guard,
-    out_ptr, rm_geotech_detail, settings_ref, slice, text,
+    ConfigError, ConfigErrorKind, Error, RM_GEOTECH_ERR_MISALIGNED, RM_GEOTECH_ERR_NULL_POINTER,
+    RM_GEOTECH_OK, abi_span, align_of, c_char, c_void, cfg_status, error_status, fail, finish,
+    guard, out_ptr, rm_geotech_detail, settings_ref, slice, text,
 };
 use ricemath_geotech::soil;
 
