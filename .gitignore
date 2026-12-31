@@ -41,3 +41,6 @@ vb/**/obj/
 /tools/lint/baseline.txt
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
+
+# Native libraries that the Maven workflow copies in before it builds the jar
+/java/src/main/resources/native/
