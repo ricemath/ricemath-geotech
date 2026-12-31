@@ -13,38 +13,47 @@ use std::process::Command;
 const SHORT: &str = "libricemath_geotech_capi.so";
 
 fn target_dir() -> PathBuf {
-    let dir = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            Path::new(env!("CARGO_TARGET_TMPDIR"))
-                .parent()
-                .expect("target dir")
-                .to_path_buf()
-        });
-    if dir.is_absolute() {
-        dir
-    } else {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join(dir)
+    Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .parent()
+        .expect("target dir")
+        .to_path_buf()
+}
+
+fn library_candidates(root: &Path) -> Vec<PathBuf> {
+    let mut candidates = Vec::new();
+    for profile in ["debug", "release"] {
+        candidates.push(root.join(profile).join(SHORT));
     }
+    if let Ok(entries) = fs::read_dir(root) {
+        for entry in entries.flatten() {
+            let dir = entry.path();
+            if dir.is_dir() {
+                for profile in ["debug", "release"] {
+                    candidates.push(dir.join(profile).join(SHORT));
+                }
+            }
+        }
+    }
+    candidates
 }
 
 fn shared_library() -> Option<PathBuf> {
     let root = target_dir();
-    let target = std::env::var("TARGET").unwrap_or_else(|_| env!("TARGET").to_string());
-    let candidates = [
-        root.join("debug").join(SHORT),
-        root.join("release").join(SHORT),
-        root.join(&target).join("debug").join(SHORT),
-        root.join(&target).join("release").join(SHORT),
-    ];
-    if let Some(path) = candidates.into_iter().find(|path| path.is_file()) {
-        return Some(path);
+    let candidates = library_candidates(&root);
+    if let Some(path) = candidates.iter().find(|path| path.is_file()) {
+        return Some(path.clone());
     }
 
+    let target_dir_name = root
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("");
     let is_musl = cfg!(target_env = "musl");
-    let is_cross = option_env!("HOST").is_some_and(|host| host != target);
+    let is_cross = target_dir_name.contains('-');
     if is_musl || is_cross {
-        println!("shared C library unavailable for musl or cross-target test; skipping SONAME check");
+        println!(
+            "shared C library unavailable for musl or cross-target test; skipping SONAME check"
+        );
         return None;
     }
 
@@ -61,13 +70,9 @@ fn shared_library() -> Option<PathBuf> {
         .status()
         .expect("cargo build");
     assert!(status.success(), "cargo build of the C library failed");
-    let candidates = [
-        root.join("debug").join(SHORT),
-        root.join("release").join(SHORT),
-        root.join(&target).join("debug").join(SHORT),
-        root.join(&target).join("release").join(SHORT),
-    ];
-    let path = candidates.into_iter().find(|path| path.is_file());
+    let path = library_candidates(&root)
+        .into_iter()
+        .find(|path| path.is_file());
     assert!(path.is_some(), "missing shared library {}", SHORT);
     path
 }
