@@ -5,7 +5,6 @@
     clippy::multiple_unsafe_ops_per_block,
     clippy::panic,
     clippy::too_many_lines,
-    clippy::unwrap_used,
     trivial_numeric_casts,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
@@ -13,16 +12,16 @@ use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech_capi::*;
 
-fn rows() -> Vec<Vec<String>> {
+fn rows() -> Result<Vec<Vec<String>>, std::io::Error> {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../spec/config_cases.tsv"
-    ))
-    .unwrap();
-    text.lines()
+    ))?;
+    Ok(text
+        .lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
         .map(|l| l.split('\t').map(str::to_string).collect())
-        .collect()
+        .collect())
 }
 
 fn unescape(s: &str) -> String {
@@ -62,8 +61,8 @@ fn blank() -> rm_geotech_detail {
 }
 
 #[test]
-fn c_calls_give_the_cases_of_the_rust_calls() {
-    let cases = rows();
+fn c_calls_give_the_cases_of_the_rust_calls() -> Result<(), Box<dyn core::error::Error>> {
+    let cases = rows()?;
     assert!(cases.len() >= 41);
     for c in &cases {
         let (id, form, text, expect) = (&c[0], &c[1], unescape(&c[2]), &c[3]);
@@ -94,11 +93,11 @@ fn c_calls_give_the_cases_of_the_rust_calls() {
         let words: Vec<&str> = expect.split(' ').collect();
         if words[0] == "ok" {
             assert_eq!(status, RM_GEOTECH_OK, "{id}");
-            assert_eq!(n, words[1].parse::<usize>().unwrap(), "{id}");
+            assert_eq!(n, words[1].parse::<usize>()?, "{id}");
         } else {
             assert_eq!(status, code(words[1]), "{id}");
             assert_eq!(d.kind, status, "{id}");
-            assert_eq!(d.line, words[2].parse::<u32>().unwrap(), "{id}");
+            assert_eq!(d.line, words[2].parse::<u32>()?, "{id}");
             assert!(
                 d.start <= d.end && (d.end as usize) <= text.len(),
                 "{id} span"
@@ -111,8 +110,8 @@ fn c_calls_give_the_cases_of_the_rust_calls() {
             .split(';')
             .filter(|x| !x.is_empty())
         {
-            let (key, vs) = check.split_once('=').unwrap();
-            let (v, sd) = vs.split_once(' ').unwrap();
+            let (key, vs) = check.split_once('=').ok_or("no =")?;
+            let (v, sd) = vs.split_once(' ').ok_or("no space")?;
             let mut m = rm_geotech_measured {
                 value: -1.0,
                 std_dev: -1.0,
@@ -128,12 +127,12 @@ fn c_calls_give_the_cases_of_the_rust_calls() {
                 )
             };
             assert_eq!(st, RM_GEOTECH_OK, "{id} {key}");
-            assert_eq!(m.value, v.parse::<f64>().unwrap(), "{id} {key}");
-            assert_eq!(m.std_dev, sd.parse::<f64>().unwrap(), "{id} {key} sd");
+            assert_eq!(m.value, v.parse::<f64>()?, "{id} {key}");
+            assert_eq!(m.std_dev, sd.parse::<f64>()?, "{id} {key} sd");
         }
     }
+    Ok(())
 }
-
 #[test]
 fn each_null_pointer_gives_its_status() {
     let mut s = block();
@@ -302,7 +301,7 @@ fn each_null_pointer_gives_its_status() {
 }
 
 #[test]
-fn yaml_fingerprint_info_and_errors() {
+fn yaml_fingerprint_info_and_errors() -> Result<(), Box<dyn core::error::Error>> {
     let mut s = block();
     let sp = (&raw mut s).cast::<c_void>();
     let null = core::ptr::null_mut::<rm_geotech_detail>();
@@ -355,7 +354,7 @@ fn yaml_fingerprint_info_and_errors() {
             ),
             RM_GEOTECH_OK
         );
-        assert_eq!(s.get(key).unwrap().value(), 3e8);
+        assert_eq!(s.get(key).ok_or("no key")?.value(), 3e8);
         let (set, field) = ("codata2022", "constants");
         assert_eq!(
             rm_geotech_settings_set_named(
@@ -420,4 +419,5 @@ fn yaml_fingerprint_info_and_errors() {
             RM_GEOTECH_ERR_BAD_UTF8
         );
     }
+    Ok(())
 }

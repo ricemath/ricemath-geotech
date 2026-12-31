@@ -201,7 +201,7 @@ fn soil_reference_rows_through_the_exports() {
 }
 
 #[test]
-fn soil_records_and_slices_equal_rust() {
+fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
     let mut d = blank();
     let mut w = rm_geotech_unit_weights_result {
         dry: 0.0,
@@ -213,7 +213,7 @@ fn soil_records_and_slices_equal_rust() {
         unsafe { rm_geotech_unit_weights(2.7, 0.6, 0.5, &raw mut w, &raw mut d) },
         0
     );
-    let r = soil::unit_weights(2.7, 0.6, 0.5).unwrap();
+    let r = soil::unit_weights(2.7, 0.6, 0.5)?;
     same(w.dry, r.dry, "dry");
     same(w.moist, r.moist, "moist");
     same(w.saturated, r.saturated, "saturated");
@@ -235,7 +235,7 @@ fn soil_records_and_slices_equal_rust() {
     assert_eq!(rd.outside_limits, 1);
     same(
         rd.value,
-        soil::relative_density(1.0, 0.9, 0.4).unwrap().value,
+        soil::relative_density(1.0, 0.9, 0.4)?.value,
         "relative density",
     );
 
@@ -248,7 +248,7 @@ fn soil_records_and_slices_equal_rust() {
         unsafe { rm_geotech_darcy_seepage(1e-5, 0.5, 2.0, 0.5, &raw mut sp_out, &raw mut d) },
         0
     );
-    let r = soil::darcy_seepage(1e-5, 0.5, 2.0, 0.5).unwrap();
+    let r = soil::darcy_seepage(1e-5, 0.5, 2.0, 0.5)?;
     same(sp_out.flow, r.flow, "flow");
     same(
         sp_out.seepage_velocity,
@@ -276,7 +276,7 @@ fn soil_records_and_slices_equal_rust() {
         },
         0
     );
-    let r = soil::layered_vertical_stress(&t, &g, 2.0, 4.0).unwrap();
+    let r = soil::layered_vertical_stress(&t, &g, 2.0, 4.0)?;
     same(p.total, r.total, "total");
     same(p.pore, r.pore, "pore");
     assert_eq!(
@@ -313,11 +313,11 @@ fn soil_records_and_slices_equal_rust() {
         },
         0
     );
-    let r = soil::equivalent_permeability(&[1.0, 1.0], &k).unwrap();
+    let r = soil::equivalent_permeability(&[1.0, 1.0], &k)?;
     same(ep.along, r.along, "along");
     same(ep.across, r.across, "across");
+    Ok(())
 }
-
 #[test]
 fn wall_reference_rows_through_the_exports() {
     let mut n = 0;
@@ -441,7 +441,7 @@ fn wall_reference_rows_through_the_exports() {
 }
 
 #[test]
-fn wall_records_equal_rust() {
+fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
     let mut d = blank();
     let mut k = rm_geotech_earth_pressure_coefficients { ka: 0.0, kp: 0.0 };
     let phi = 30f64.to_radians();
@@ -449,14 +449,14 @@ fn wall_records_equal_rust() {
         unsafe { rm_geotech_rankine_coefficients(phi, 0.0, &raw mut k, &raw mut d) },
         0
     );
-    let r = wall::rankine_coefficients(phi, 0.0).unwrap();
+    let r = wall::rankine_coefficients(phi, 0.0)?;
     same(k.ka, r.ka, "ka");
     same(k.kp, r.kp, "kp");
     assert_eq!(
         unsafe { rm_geotech_coulomb_coefficients(phi, 0.2, 0.0, 0.0, &raw mut k, &raw mut d) },
         0
     );
-    let r = wall::coulomb_coefficients(phi, 0.2, 0.0, 0.0).unwrap();
+    let r = wall::coulomb_coefficients(phi, 0.2, 0.0, 0.0)?;
     same(k.ka, r.ka, "coulomb ka");
     same(k.kp, r.kp, "coulomb kp");
 
@@ -536,10 +536,10 @@ fn wall_records_equal_rust() {
         },
         RM_GEOTECH_ERR_OUT_OF_RANGE
     );
+    Ok(())
 }
-
 #[test]
-fn bearing_reference_rows_through_the_exports() {
+fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     let mut n = 0;
     for (name, x, value) in rows("bearing") {
         let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
@@ -591,8 +591,7 @@ fn bearing_reference_rows_through_the_exports() {
                 assert_eq!(st, 0);
                 let (a, b) = unsafe { (o.assume_init(), o2.assume_init()) };
                 same(a.q_ult, b.q_ult, "table form equals default set");
-                bearing::terzaghi_bearing_capacity(x[0], x[1], x[2], x[3], x[4], shape, local)
-                    .unwrap()
+                bearing::terzaghi_bearing_capacity(x[0], x[1], x[2], x[3], x[4], shape, local)?
             }
             "meyerhof" => {
                 let st = unsafe {
@@ -610,8 +609,7 @@ fn bearing_reference_rows_through_the_exports() {
                     )
                 };
                 assert_eq!(st, 0);
-                bearing::meyerhof_bearing_capacity(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7])
-                    .unwrap()
+                bearing::meyerhof_bearing_capacity(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7])?
             }
             "hansen" => {
                 let st = unsafe {
@@ -635,8 +633,7 @@ fn bearing_reference_rows_through_the_exports() {
                 assert_eq!(st, 0);
                 bearing::hansen_bearing_capacity(
                     x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11],
-                )
-                .unwrap()
+                )?
             }
             "general" => {
                 let st = unsafe {
@@ -658,8 +655,7 @@ fn bearing_reference_rows_through_the_exports() {
                 assert_eq!(st, 0);
                 bearing::general_bearing_capacity(
                     x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9],
-                )
-                .unwrap()
+                )?
             }
             "groundwater_surcharge" | "groundwater_weight" => {
                 let mut g = rm_geotech_groundwater_correction {
@@ -674,8 +670,7 @@ fn bearing_reference_rows_through_the_exports() {
                     },
                     0
                 );
-                let r =
-                    bearing::groundwater_bearing_correction(x[0], x[1], x[2], x[3], x[4]).unwrap();
+                let r = bearing::groundwater_bearing_correction(x[0], x[1], x[2], x[3], x[4])?;
                 same(g.surcharge, r.surcharge, &name);
                 same(g.weight, r.weight, &name);
                 let mut g2 = g;
@@ -715,7 +710,7 @@ fn bearing_reference_rows_through_the_exports() {
                     },
                     0
                 );
-                let r = bearing::effective_footing(x[0], x[1], x[2], x[3]).unwrap();
+                let r = bearing::effective_footing(x[0], x[1], x[2], x[3])?;
                 same(e.b, r.b, &name);
                 same(e.l, r.l, &name);
                 close(if name.ends_with('b') { e.b } else { e.l }, value, &name);
@@ -758,8 +753,8 @@ fn bearing_reference_rows_through_the_exports() {
         n += 1;
     }
     assert!(n >= 30);
+    Ok(())
 }
-
 fn set(s: &mut Settings, key: &str, v: f64) {
     let mut d = blank();
     let st = unsafe {
@@ -776,7 +771,7 @@ fn set(s: &mut Settings, key: &str, v: f64) {
 }
 
 #[test]
-fn a_changed_setting_changes_a_with_call_as_in_rust() {
+fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core::error::Error>> {
     let mut d = blank();
     let mut s = Settings::DEFAULT;
     set(&mut s, "unit_weight_water", 10_000.0);
@@ -787,12 +782,12 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     );
     same(
         out,
-        soil::unit_weight_buoyant_with(&s, 2.7, 0.6).unwrap(),
+        soil::unit_weight_buoyant_with(&s, 2.7, 0.6)?,
         "buoyant",
     );
     assert_ne!(
         out.to_bits(),
-        soil::unit_weight_buoyant(2.7, 0.6).unwrap().to_bits()
+        soil::unit_weight_buoyant(2.7, 0.6)?.to_bits()
     );
     assert_eq!(
         unsafe {
@@ -802,18 +797,14 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     );
     same(
         out,
-        soil::unit_weight_saturated_with(&s, 2.7, 0.6).unwrap(),
+        soil::unit_weight_saturated_with(&s, 2.7, 0.6)?,
         "saturated",
     );
     assert_eq!(
         unsafe { rm_geotech_unit_weight_dry_with(sp(&s), 2.7, 0.6, &raw mut out, &raw mut d) },
         0
     );
-    same(
-        out,
-        soil::unit_weight_dry_with(&s, 2.7, 0.6).unwrap(),
-        "dry",
-    );
+    same(out, soil::unit_weight_dry_with(&s, 2.7, 0.6)?, "dry");
     assert_eq!(
         unsafe {
             rm_geotech_unit_weight_moist_with(sp(&s), 2.7, 0.6, 0.5, &raw mut out, &raw mut d)
@@ -822,7 +813,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     );
     same(
         out,
-        soil::unit_weight_moist_with(&s, 2.7, 0.6, 0.5).unwrap(),
+        soil::unit_weight_moist_with(&s, 2.7, 0.6, 0.5)?,
         "moist",
     );
     let mut w = rm_geotech_unit_weights_result {
@@ -837,7 +828,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     );
     assert_ne!(
         w.buoyant.to_bits(),
-        soil::unit_weights(2.7, 0.6, 0.5).unwrap().buoyant.to_bits()
+        soil::unit_weights(2.7, 0.6, 0.5)?.buoyant.to_bits()
     );
     let (t, g) = ([2.0, 3.0], [18000.0, 20000.0]);
     let mut p = rm_geotech_stress_profile {
@@ -862,15 +853,12 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     );
     same(
         p.pore,
-        soil::layered_vertical_stress_with(&s, &t, &g, 2.0, 4.0)
-            .unwrap()
-            .pore,
+        soil::layered_vertical_stress_with(&s, &t, &g, 2.0, 4.0)?.pore,
         "pore",
     );
     assert_ne!(
         p.pore.to_bits(),
-        soil::layered_vertical_stress(&t, &g, 2.0, 4.0)
-            .unwrap()
+        soil::layered_vertical_stress(&t, &g, 2.0, 4.0)?
             .pore
             .to_bits()
     );
@@ -894,7 +882,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
         },
         0
     );
-    let r = bearing::groundwater_bearing_correction_with(&s, 18e3, 20e3, 1.0, 2.0, 0.5).unwrap();
+    let r = bearing::groundwater_bearing_correction_with(&s, 18e3, 20e3, 1.0, 2.0, 0.5)?;
     same(gw.surcharge, r.surcharge, "surcharge");
     same(gw.weight, r.weight, "weight");
 
@@ -929,8 +917,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
         args.4,
         TerzaghiShape::Square,
         true,
-    )
-    .unwrap();
+    )?;
     same(c.q_ult, r.q_ult, "terzaghi with");
     let plain = bearing::terzaghi_bearing_capacity(
         args.0,
@@ -940,11 +927,10 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
         args.4,
         TerzaghiShape::Square,
         true,
-    )
-    .unwrap();
+    )?;
     assert_ne!(c.q_ult.to_bits(), plain.q_ult.to_bits());
+    Ok(())
 }
-
 #[test]
 fn invalid_inputs_give_a_status_and_leave_the_output() {
     let nan = f64::NAN;

@@ -7,7 +7,7 @@ capi/src/uncertain_calls.rs 3
 capi/tests/batch.rs 2
 capi/tests/calls.rs 10
 capi/tests/calls_more.rs 7
-capi/tests/config_cases.rs 7
+capi/tests/config_cases.rs 6
 capi/tests/soname.rs 1
 capi/tests/uncertain.rs 8
 examples/bearing.rs 2

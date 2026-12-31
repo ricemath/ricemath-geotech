@@ -230,7 +230,8 @@ fn settlement_reference_rows_through_the_exports() {
 }
 
 #[test]
-fn slope_pile_liquefaction_reference_rows_through_the_exports() {
+fn slope_pile_liquefaction_reference_rows_through_the_exports()
+-> Result<(), Box<dyn core::error::Error>> {
     let mut n = 0;
     for (name, x) in rows("slope") {
         match name.as_str() {
@@ -322,7 +323,7 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports() {
                 assert_eq!(st, RM_GEOTECH_OK);
                 same(
                     out,
-                    liquefaction::cyclic_stress_ratio_with(&s, x[1], x[2], x[3], x[4]).unwrap(),
+                    liquefaction::cyclic_stress_ratio_with(&s, x[1], x[2], x[3], x[4])?,
                     "csr_with",
                 );
             }
@@ -343,10 +344,10 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports() {
         n += 1;
     }
     assert!(n >= 25, "rows replayed: {n}");
+    Ok(())
 }
-
 #[test]
-fn slice_rows_through_the_exports() {
+fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     let mut n = 0;
     for (name, x) in rows("slices") {
         match name.as_str() {
@@ -360,7 +361,7 @@ fn slice_rows_through_the_exports() {
                         rm_geotech_fellenius_slices(cs.as_ptr(), cs.len(), &raw mut out, &raw mut d)
                     };
                     assert_eq!(st, RM_GEOTECH_OK);
-                    same(out, slope::fellenius_slices(&rs).unwrap(), "fellenius");
+                    same(out, slope::fellenius_slices(&rs)?, "fellenius");
                 } else {
                     let mut o = rm_geotech_bishop_outcome {
                         factor: f64::NAN,
@@ -379,7 +380,7 @@ fn slice_rows_through_the_exports() {
                         )
                     };
                     assert_eq!(st, RM_GEOTECH_OK);
-                    let want = slope::bishop_simplified_slices(&rs, 100, 1e-13).unwrap();
+                    let want = slope::bishop_simplified_slices(&rs, 100, 1e-13)?;
                     same(o.factor, want.factor, "bishop");
                     assert_eq!(o.iterations, want.iterations);
                     assert_eq!(o.converged, i32::from(want.converged));
@@ -391,8 +392,7 @@ fn slice_rows_through_the_exports() {
                 let mut rs = vec![Slice::default(); k];
                 slope::circle_slices(
                     x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], &mut rs,
-                )
-                .unwrap();
+                )?;
                 let mut cs = vec![rm_geotech_slice::default(); k];
                 let mut d = blank();
                 let st = unsafe {
@@ -421,10 +421,10 @@ fn slice_rows_through_the_exports() {
         n += 1;
     }
     assert!(n >= 8, "rows replayed: {n}");
+    Ok(())
 }
-
 #[test]
-fn invalid_inputs_give_a_status_and_leave_the_output() {
+fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn core::error::Error>> {
     invalid!(rm_geotech_point_load_stress, 3);
     invalid!(rm_geotech_line_load_stress, 3);
     invalid!(rm_geotech_strip_load_stress, 4);
@@ -513,7 +513,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     assert_eq!(st(6.0, "nceer_msf_lower", &mut out, &mut d), RM_GEOTECH_OK);
     same(
         out,
-        liquefaction::magnitude_scaling_factor(6.0, -2.56).unwrap(),
+        liquefaction::magnitude_scaling_factor(6.0, -2.56)?,
         "msf set",
     );
     // slices: no slice, a null pointer, a bad Bishop limit, a bad circle
@@ -609,15 +609,11 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         unsafe { rm_geotech_pile_total_capacity(two.as_ptr(), 2, 5e4, &raw mut o, &raw mut d) },
         RM_GEOTECH_OK
     );
-    same(
-        o,
-        pile::pile_total_capacity(&two, 5e4).unwrap(),
-        "pile total",
-    );
+    same(o, pile::pile_total_capacity(&two, 5e4)?, "pile total");
+    Ok(())
 }
-
 #[test]
-fn a_changed_setting_changes_a_with_call_as_in_rust() {
+fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core::error::Error>> {
     let mut s = Settings::DEFAULT;
     let call = |s: &Settings| {
         let mut out = f64::NAN;
@@ -662,8 +658,9 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() {
     assert_ne!(changed.to_bits(), plain.to_bits());
     same(
         changed,
-        liquefaction::cyclic_stress_ratio_with(&s, 0.2, 1e5, 6e4, 0.95).unwrap(),
+        liquefaction::cyclic_stress_ratio_with(&s, 0.2, 1e5, 6e4, 0.95)?,
         "changed setting",
     );
     assert!((changed / plain - 0.5 / 0.65).abs() < 1e-12);
+    Ok(())
 }
