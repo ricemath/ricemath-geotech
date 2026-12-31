@@ -210,6 +210,7 @@ if ! command -v eslint >/dev/null 2>&1; then
     echo "gate: missing tool: eslint" >&2
     exit 1
 fi
+eslint --no-eslintrc -c excel/.eslintrc.json excel/src/node.mjs excel/src/geotech.mjs excel/tests/functions.test.mjs excel/tests/readme.test.mjs
 node --no-warnings excel/tests/functions.test.mjs
 node --no-warnings excel/tests/readme.test.mjs
 
