@@ -196,10 +196,6 @@ pub unsafe extern "C" fn rm_geotech_fellenius_slices(
     out: *mut f64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -242,10 +238,6 @@ pub unsafe extern "C" fn rm_geotech_bishop_simplified_slices(
     out: *mut rm_geotech_bishop_outcome,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -303,10 +295,6 @@ pub unsafe extern "C" fn rm_geotech_circle_slices(
     n: usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         if out.is_null() {
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -398,10 +386,6 @@ pub unsafe extern "C" fn rm_geotech_pile_total_capacity(
     out: *mut f64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         if side.is_null() {
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -477,10 +461,6 @@ pub unsafe extern "C" fn rm_geotech_magnitude_scaling_factor_set(
     out: *mut f64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let key = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.

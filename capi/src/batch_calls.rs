@@ -80,10 +80,6 @@ pub unsafe extern "C" fn rm_geotech_void_ratio_from_porosity_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let a = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -122,10 +118,6 @@ pub unsafe extern "C" fn rm_geotech_effective_vertical_stress_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let a = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -169,10 +161,6 @@ pub unsafe extern "C" fn rm_geotech_darcy_velocity_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let a = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -210,10 +198,6 @@ pub unsafe extern "C" fn rm_geotech_critical_hydraulic_gradient_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let a = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -258,10 +242,6 @@ pub unsafe extern "C" fn rm_geotech_unit_weight_dry_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -305,10 +285,6 @@ pub unsafe extern "C" fn rm_geotech_unit_weight_saturated_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -358,10 +334,6 @@ pub unsafe extern "C" fn rm_geotech_mohr_coulomb_shear_strength_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let a = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.

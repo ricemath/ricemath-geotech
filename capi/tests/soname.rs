@@ -3,7 +3,7 @@
 #![cfg(target_os = "linux")]
 #![expect(
     clippy::expect_used,
-    reason = "a failed build or tool is a failed test, with its message"
+    reason = "The helper must stop the SONAME regression immediately when a required build or inspection tool fails."
 )]
 
 use std::fs;

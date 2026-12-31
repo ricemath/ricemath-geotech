@@ -265,7 +265,7 @@ fn wall_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::
                 // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_rankine_lateral_force(
-                        *x.get(0).ok_or("missing fixture input")?,
+                        *x.first().ok_or("missing fixture input")?,
                         *x.get(1).ok_or("missing fixture input")?,
                         *x.get(2).ok_or("missing fixture input")?,
                         *x.get(3).ok_or("missing fixture input")?,
@@ -276,7 +276,7 @@ fn wall_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::
                     )
                 };
                 let r = wall::rankine_lateral_force(
-                    *x.get(0).ok_or("missing fixture input")?,
+                    *x.first().ok_or("missing fixture input")?,
                     *x.get(1).ok_or("missing fixture input")?,
                     *x.get(2).ok_or("missing fixture input")?,
                     *x.get(3).ok_or("missing fixture input")?,
@@ -1577,8 +1577,8 @@ fn bearing_case_4(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
             0
         );
         let r = bearing::groundwater_bearing_correction(a0, a1, a2, a3, a4)?;
-        same(g.surcharge, r.surcharge, &name);
-        same(g.weight, r.weight, &name);
+        same(g.surcharge, r.surcharge, name);
+        same(g.weight, r.weight, name);
         let mut g2 = g;
         assert_eq!(
             // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
@@ -1607,7 +1607,7 @@ fn bearing_case_4(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
             &name,
         );
 
-        return Ok(());
+        Ok(())
     }
 }
 
@@ -1624,16 +1624,15 @@ fn bearing_case_5(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
             0
         );
         let r = bearing::effective_footing(a0, a1, a2, a3)?;
-        same(e.b, r.b, &name);
-        same(e.l, r.l, &name);
-        close(if name.ends_with('b') { e.b } else { e.l }, value, &name);
+        same(e.b, r.b, name);
+        same(e.l, r.l, name);
+        close(if name.ends_with('b') { e.b } else { e.l }, value, name);
 
-        return Ok(());
+        Ok(())
     }
 }
 
 fn bearing_case_6(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
-    let mut d = blank();
     {
         let r = both!(
             rm_geotech_gross_factor_of_safety,
@@ -1641,14 +1640,13 @@ fn bearing_case_6(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
             x,
             [0, 1]
         );
-        close(r, value, &name);
+        close(r, value, name);
 
-        return Ok(());
+        Ok(())
     }
 }
 
 fn bearing_case_7(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
-    let mut d = blank();
     {
         let r = both!(
             rm_geotech_net_factor_of_safety,
@@ -1656,8 +1654,8 @@ fn bearing_case_7(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
             x,
             [0, 1, 2]
         );
-        close(r, value, &name);
+        close(r, value, name);
 
-        return Ok(());
+        Ok(())
     }
 }

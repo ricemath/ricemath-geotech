@@ -121,10 +121,7 @@ macro_rules! export_u {
             out: *mut rm_geotech_uncertain,
             detail: *mut rm_geotech_detail,
         ) -> i32 {
-            // SAFETY: the contract of this export is in the header.
 
-
-// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
  let call = || {
                     let o = tri!(
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -138,8 +135,6 @@ unsafe { report_u(r, o, detail) }
                 };
 // SAFETY: detail is null or a live writable detail record under the export contract.
 unsafe { guard(detail, call) }
-
-
 
         }
     };
@@ -159,10 +154,7 @@ macro_rules! export_u_with {
             out: *mut rm_geotech_uncertain,
             detail: *mut rm_geotech_detail,
         ) -> i32 {
-            // SAFETY: the contract of this export is in the header.
 
-
-// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
  let call = || {
                     let st = tri!(
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -180,8 +172,6 @@ unsafe { report_u(r, o, detail) }
                 };
 // SAFETY: detail is null or a live writable detail record under the export contract.
 unsafe { guard(detail, call) }
-
-
 
         }
     };
@@ -203,10 +193,6 @@ macro_rules! export_propagate {
             gradient: *mut f64,
             detail: *mut rm_geotech_detail,
         ) -> i32 {
-            // SAFETY: the contract of this export is in the header.
-
-
-                    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
 
                         let call = ||
 
@@ -226,8 +212,6 @@ macro_rules! export_propagate {
                         ;
                         // SAFETY: detail is null or a live writable detail record under the export contract.
                         unsafe { guard(detail, call) }
-
-
 
         }
     };
@@ -250,10 +234,6 @@ macro_rules! export_propagate_with {
             gradient: *mut f64,
             detail: *mut rm_geotech_detail,
         ) -> i32 {
-            // SAFETY: the contract of this export is in the header.
-
-            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
             let call = || {
                 let st = tri!(
                     // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -514,10 +494,6 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_u(
     out: *mut rm_geotech_uncertain,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let st = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -567,10 +543,6 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
     gradient: *mut f64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let st = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.

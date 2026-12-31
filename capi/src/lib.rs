@@ -367,10 +367,6 @@ pub unsafe extern "C" fn rm_geotech_settings_default(
     settings: *mut c_void,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         if settings.is_null() {
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -400,10 +396,6 @@ pub unsafe extern "C" fn rm_geotech_settings_get(
     out: *mut rm_geotech_measured,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -459,10 +451,6 @@ pub unsafe extern "C" fn rm_geotech_settings_set(
     std_dev: f64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -507,10 +495,6 @@ pub unsafe extern "C" fn rm_geotech_settings_set_fraction(
     den: i64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -544,10 +528,6 @@ pub unsafe extern "C" fn rm_geotech_settings_set_named(
     set_key_len: usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -585,10 +565,6 @@ pub unsafe extern "C" fn rm_geotech_settings_apply_yaml(
     applied: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -627,10 +603,6 @@ pub unsafe extern "C" fn rm_geotech_settings_apply_env_text(
     applied: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -671,10 +643,6 @@ pub unsafe extern "C" fn rm_geotech_settings_apply_env_var(
     used: *mut i32,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -762,10 +730,6 @@ pub unsafe extern "C" fn rm_geotech_settings_yaml(
     needed: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -816,10 +780,6 @@ pub unsafe extern "C" fn rm_geotech_settings_fingerprint(
     out: *mut u64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -849,10 +809,6 @@ pub unsafe extern "C" fn rm_geotech_settings_validate(
     settings: *const c_void,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let s = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -889,10 +845,6 @@ pub unsafe extern "C" fn rm_geotech_settings_info(
     exact: *mut i32,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-
-    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-
     let call = || {
         let n = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.

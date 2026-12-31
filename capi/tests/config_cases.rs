@@ -372,7 +372,7 @@ fn null_output_inputs_give_status() {
 }
 
 #[test]
-fn yaml_fingerprint_info_and_errors() -> Result<(), Box<dyn core::error::Error>> {
+fn yaml_fingerprint_info_and_errors() {
     let mut s = block();
     let sp = (&raw mut s).cast::<c_void>();
     let null = core::ptr::null_mut::<rm_geotech_detail>();
@@ -403,8 +403,6 @@ fn yaml_fingerprint_info_and_errors() -> Result<(), Box<dyn core::error::Error>>
     let want = Settings::DEFAULT.yaml().to_string();
     assert_eq!(&buf[..need - 1], want.as_bytes());
     assert_eq!(buf[need - 1], 0);
-
-    Ok(())
 }
 #[test]
 fn fingerprint_and_setting_errors() -> Result<(), Box<dyn core::error::Error>> {
@@ -487,7 +485,7 @@ fn fingerprint_and_setting_errors() -> Result<(), Box<dyn core::error::Error>> {
     Ok(())
 }
 #[test]
-fn metadata_and_bad_utf8() -> Result<(), Box<dyn core::error::Error>> {
+fn metadata_and_bad_utf8() {
     let mut s = block();
     let sp = (&raw mut s).cast::<c_void>();
     let null = core::ptr::null_mut::<rm_geotech_detail>();
@@ -535,6 +533,4 @@ fn metadata_and_bad_utf8() -> Result<(), Box<dyn core::error::Error>> {
         },
         RM_GEOTECH_ERR_BAD_UTF8
     );
-
-    Ok(())
 }
