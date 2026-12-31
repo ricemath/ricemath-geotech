@@ -14,6 +14,11 @@ fn cpan_archive_has_metadata_and_an_outside_repository_gate() {
     let workflow = fs::read_to_string(root.join(".github/workflows/cpan.yml"))
         .expect("CPAN workflow in the repository");
     assert!(workflow.contains("environment: cpan"));
+    assert!(workflow.contains("needs: test"));
+    assert!(workflow.contains("if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))"));
+    assert!(workflow.contains("if: steps.metacpan.outputs.exists != 'true'"));
+    assert!(workflow.contains("tag version $tag does not match tarball version $archive_version"));
+    assert!(workflow.contains("MetaCPAN returned HTTP $status"));
     assert!(workflow.contains("RICEMATH_GEOTECH_LIB"));
     assert!(workflow.contains("make distcheck"));
     assert!(workflow.contains("--offline --locked -j 2"));
