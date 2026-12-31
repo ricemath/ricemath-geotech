@@ -150,9 +150,7 @@ def jvm(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
     classes.mkdir()
     sources = sorted((ROOT / "java/src").rglob("*.java"))
     sources += sorted((ROOT / "java/generated").rglob("*.java"))
-    execute(
-        ["javac", "--release", "22", "-d", str(classes), *map(str, sources)], env, work
-    )
+    execute(["javac", "--release", "22", "-d", str(classes), *map(str, sources)], env, work)
     source = work / ("Example.java" if kind == "java" else "Example.kt")
     source.write_text(body, encoding="utf-8")
     classpath = str(classes)
@@ -209,9 +207,7 @@ def dotnet(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
         encoding="utf-8",
     )
     (work / f"Program.{extension}").write_text(body, encoding="utf-8")
-    execute(
-        ["dotnet", "restore", str(project), "-p:RestoreSources=" + str(work)], env, work
-    )
+    execute(["dotnet", "restore", str(project), "-p:RestoreSources=" + str(work)], env, work)
     execute(
         ["dotnet", "build", str(project), "--no-restore", "-o", str(work / "bin")],
         env,
@@ -309,9 +305,7 @@ def interpreted(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
         source.write_text(body, encoding="utf-8")
         return execute(["php", "-d", "ffi.enable=1", str(source)], env, ROOT)
     if kind == "js":
-        body = body.replace(
-            '"@ricemath/geotech"', repr((ROOT / "wasm/js/index.mjs").as_uri())
-        )
+        body = body.replace('"@ricemath/geotech"', repr((ROOT / "wasm/js/index.mjs").as_uri()))
         source = work / "example.mjs"
         source.write_text(body, encoding="utf-8")
         return execute(["node", str(source)], env, work)
@@ -333,9 +327,7 @@ def interpreted(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
         library = work / "rlib"
         library.mkdir()
         package = work / "rpkg"
-        shutil.copytree(
-            ROOT / "r", package, ignore=shutil.ignore_patterns("*.o", "*.so")
-        )
+        shutil.copytree(ROOT / "r", package, ignore=shutil.ignore_patterns("*.o", "*.so"))
         renv = env | {
             "RICEMATH_CAPI_DIR": str(Path(env["RICEMATH_GEOTECH_LIB"]).parent),
             "RICEMATH_CAPI_INCLUDE": str(ROOT / "capi/include"),
@@ -376,9 +368,7 @@ def check(
     count = 0
     with tempfile.TemporaryDirectory(prefix="geotech-uncertainty-") as raw:
         for kind, body, expected in programs:
-            if (rust_only and kind != "rust") or (
-                language is not None and kind != language
-            ):
+            if (rust_only and kind != "rust") or (language is not None and kind != language):
                 continue
             work = Path(raw) / kind
             work.mkdir()
@@ -411,9 +401,7 @@ def check(
                 actual = spreadsheet(kind, body, work, env)
             elif kind == "swift":
                 source = work / "main.swift"
-                source.write_text(
-                    body.replace("import RiceMathGeotech\n", ""), encoding="utf-8"
-                )
+                source.write_text(body.replace("import RiceMathGeotech\n", ""), encoding="utf-8")
                 binary = work / "example"
                 execute(
                     [
@@ -424,9 +412,7 @@ def check(
                         str(ROOT / "swift/Sources/CRiceMathGeotech"),
                         *map(
                             str,
-                            sorted(
-                                (ROOT / "swift/Sources/RiceMathGeotech").glob("*.swift")
-                            ),
+                            sorted((ROOT / "swift/Sources/RiceMathGeotech").glob("*.swift")),
                         ),
                         str(source),
                         "-L",
