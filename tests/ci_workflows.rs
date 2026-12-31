@@ -3,13 +3,14 @@
 
 use std::fs;
 
-const FILES: [&str; 7] = [
+const FILES: [&str; 8] = [
     "ci.yml",
     "release-ci.yml",
     "wheels.yml",
     "platform-tests.yml",
     "platform-wheels.yml",
     "c-release.yml",
+    "nuget.yml",
     "maven.yml",
 ];
 
@@ -128,4 +129,24 @@ fn github_gate_uses_shared_image_and_fetches_tracked_locks() {
     assert!(setup_step < gate_step, "setup must run before the gate");
     assert!(setup.contains("git ls-files '*Cargo.lock'"));
     assert!(setup.contains("cargo fetch --locked --manifest-path \"$folder/Cargo.toml\""));
+}
+
+#[test]
+fn nuget_workflow_builds_and_publishes_nothing() {
+    let capi = package_name(&manifest("capi/Cargo.toml"));
+    let n = read("nuget.yml");
+    assert!(n.contains(&format!("LIB_CAPI_PACKAGE: {capi}")));
+    assert!(n.contains(&format!("LIB_CAPI_FILE: {}", capi.replace('-', "_"))));
+    assert!(n.contains("bash csharp/pack.sh target/csharp/native"));
+    assert!(n.contains("permissions:\n  contents: read"));
+    assert!(!n.contains("id-token") && !n.contains("nuget push") && !n.contains("NUGET_API_KEY"));
+    for rid in [
+        "linux-x64",
+        "linux-arm64",
+        "osx-x64",
+        "osx-arm64",
+        "win-x64",
+    ] {
+        assert!(n.contains(&format!("rid: {rid}")), "nuget.yml lacks {rid}");
+    }
 }

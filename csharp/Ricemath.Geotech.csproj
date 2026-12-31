@@ -8,15 +8,29 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RestoreSources></RestoreSources>
     <NuGetAudit>false</NuGetAudit>
-    <NoWarn>CA2255</NoWarn>
+    <NoWarn>CA2255;CS1591</NoWarn>
     <Version>0.1.0</Version>
-    <Description>Geotechnical engineering functions over the ricemath-geotech C library.</Description>
+    <PackageId>RiceMath.Geotech</PackageId>
+    <Description>Geotechnical engineering functions over the ricemath-geotech C library. The package holds the native library for each platform.</Description>
+    <Authors>Kevin J. Rice</Authors>
+    <Copyright>Copyright (c) 2026 Kevin J. Rice</Copyright>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>geotechnical;soil-mechanics;foundation;bearing-capacity;settlement;ricemath</PackageTags>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-geotech</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <IncludeSymbols>false</IncludeSymbols>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
     <Compile Include="generated/**/*.cs" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)**/*" Pack="true" PackagePath="runtimes/" Visible="false" />
   </ItemGroup>
 </Project>
