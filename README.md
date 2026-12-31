@@ -46,6 +46,7 @@ shear strength: 67735.0 Pa
 ## Functions
 
 The list of all functions, with their units and settings, is in [docs/pages/functions.md](docs/pages/functions.md). Worked calculations are in [Worked examples](docs/pages/examples.md).
+For worked tasks in Rust and Python, see the [task guides](docs/guide/index.md).
 
 ## Why
 
