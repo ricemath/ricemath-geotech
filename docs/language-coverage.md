@@ -7,7 +7,17 @@ is left out for a reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | settings_apply_yaml | the name is Ricemath_Geotech.Settings.Apply_Yaml |
 | ada | settings_default | the name is Ricemath_Geotech.Settings.Default |
+| ada | settings_fingerprint | the name is Ricemath_Geotech.Settings.Fingerprint |
+| ada | settings_get | the name is Ricemath_Geotech.Settings.Get |
+| ada | settings_info | the name is Ricemath_Geotech.Settings.Info |
+| ada | settings_info_count | the name is Ricemath_Geotech.Settings.Info_Count |
+| ada | settings_set | the name is Ricemath_Geotech.Settings.Set |
+| ada | settings_set_fraction | the name is Ricemath_Geotech.Settings.Set_Fraction |
+| ada | settings_set_named | the name is Ricemath_Geotech.Settings.Set_Named |
+| ada | settings_validate | the name is Ricemath_Geotech.Settings.Validate |
+| ada | settings_yaml | the name is Ricemath_Geotech.Settings.Yaml |
 
 tools/language_gaps/LANGUAGE.txt: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`.
