@@ -7,7 +7,6 @@
     clippy::indexing_slicing,
     clippy::manual_assert_eq,
     clippy::multiple_unsafe_ops_per_block,
-    clippy::unwrap_used,
     unused_qualifications,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
@@ -53,20 +52,19 @@ fn m(value: f64, std_dev: f64) -> rm_geotech_measured {
     rm_geotech_measured { value, std_dev }
 }
 
-fn rows(file: &str) -> Vec<(String, Vec<f64>)> {
+type Row = (String, Vec<f64>);
+type Rows = Result<Vec<Row>, Box<dyn core::error::Error>>;
+fn rows(file: &str) -> Rows {
     let text = std::fs::read_to_string(format!(
         "{}/../tests/data/{file}.tsv",
         env!("CARGO_MANIFEST_DIR")
-    ))
-    .unwrap();
+    ))?;
     text.lines()
         .skip(1)
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            (
-                f[0].to_string(),
-                f[1].split(';').map(|v| v.parse().unwrap()).collect(),
-            )
+            let x = f[1].split(';').map(str::parse).collect::<Result<_, _>>()?;
+            Ok((f[0].to_string(), x))
         })
         .collect()
 }
@@ -174,7 +172,7 @@ fn reference_files_replay_with_rust_bits() -> Result<(), Box<dyn core::error::Er
         "pile",
         "liquefaction",
     ] {
-        for (name, inputs) in rows(file) {
+        for (name, inputs) in rows(file)? {
             let pname = format!("{name}_propagate");
             let sds: Vec<f64> = inputs.iter().map(|v| v.abs() * 0.01).collect();
             let Some(reference) = ricemath_geotech_capi::rust_reference(&pname, &inputs, &sds)
@@ -195,7 +193,8 @@ fn reference_files_replay_with_rust_bits() -> Result<(), Box<dyn core::error::Er
                     grad.as_mut_ptr(),
                     &raw mut d,
                 )
-            }?;
+            }
+            .ok_or("unknown call")?;
             match reference {
                 Ok((u, g)) => {
                     assert_eq!(status, RM_GEOTECH_OK, "{name} {inputs:?}");
@@ -209,7 +208,8 @@ fn reference_files_replay_with_rust_bits() -> Result<(), Box<dyn core::error::Er
                     let ms: Vec<_> = inputs.iter().zip(&sds).map(|(v, s)| m(*v, *s)).collect();
                     let mut ou = blank_u();
                     // SAFETY: valid buffers.
-                    let su = unsafe { c_u(&pname, &ms, &raw mut ou, &raw mut d) }?;
+                    let su = unsafe { c_u(&pname, &ms, &raw mut ou, &raw mut d) }
+                        .ok_or("unknown call")?;
                     assert_eq!(su, RM_GEOTECH_OK);
                     same(ou.value, out.value, &name);
                     same(ou.std_dev, out.std_dev, &name);
@@ -227,7 +227,7 @@ fn reference_files_replay_with_rust_bits() -> Result<(), Box<dyn core::error::Er
     Ok(())
 }
 #[test]
-fn every_row_is_replayed_at_least_once() {
+fn every_row_is_replayed_at_least_once() -> Result<(), Box<dyn core::error::Error>> {
     let mut seen = BTreeSet::new();
     for file in [
         "soil",
@@ -238,7 +238,7 @@ fn every_row_is_replayed_at_least_once() {
         "pile",
         "liquefaction",
     ] {
-        for (name, _) in rows(file) {
+        for (name, _) in rows(file)? {
             seen.insert(format!("{name}_propagate"));
         }
     }
@@ -249,8 +249,8 @@ fn every_row_is_replayed_at_least_once() {
         .collect();
     // A row without reference data is covered by the exact-input test below; list it so that it is visible.
     assert!(unseen.len() < FORMS.len() / 2, "{unseen:?}");
+    Ok(())
 }
-
 #[test]
 fn warning_near_limit_is_a_field_not_an_error() {
     let mut out = blank_u();
@@ -464,7 +464,7 @@ fn exact_input_gives_the_value_of_the_plain_call() -> Result<(), Box<dyn core::e
     );
     // The reference rows of the table: a standard deviation of 0 gives the plain value.
     let mut n = 0;
-    for (name, inputs) in rows("liquefaction") {
+    for (name, inputs) in rows("liquefaction")? {
         if name == "liquefaction_safety" {
             let ms: Vec<_> = inputs.iter().map(|v| m(*v, 0.0)).collect();
             // SAFETY: valid buffers.
@@ -475,7 +475,8 @@ fn exact_input_gives_the_value_of_the_plain_call() -> Result<(), Box<dyn core::e
                     &raw mut out,
                     &raw mut d,
                 )
-            }?;
+            }
+            .ok_or("unknown call")?;
             if s == 0 {
                 same(
                     out.value,

@@ -7,7 +7,6 @@
     clippy::cognitive_complexity,
     clippy::indexing_slicing,
     clippy::undocumented_unsafe_blocks,
-    clippy::unwrap_used,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
 #![expect(
@@ -31,20 +30,19 @@ fn blank() -> rm_geotech_detail {
     }
 }
 
-fn rows(file: &str) -> Vec<(String, Vec<f64>)> {
+type Row = (String, Vec<f64>);
+type Rows = Result<Vec<Row>, Box<dyn core::error::Error>>;
+fn rows(file: &str) -> Rows {
     let text = std::fs::read_to_string(format!(
         "{}/../tests/data/{file}.tsv",
         env!("CARGO_MANIFEST_DIR")
-    ))
-    .unwrap();
+    ))?;
     text.lines()
         .skip(1)
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            (
-                f[0].to_string(),
-                f[1].split(';').map(|v| v.parse().unwrap()).collect(),
-            )
+            let x = f[1].split(';').map(str::parse).collect::<Result<_, _>>()?;
+            Ok((f[0].to_string(), x))
         })
         .collect()
 }
@@ -116,9 +114,9 @@ fn slices_of(x: &[f64]) -> Vec<Slice> {
 }
 
 #[test]
-fn settlement_reference_rows_through_the_exports() {
+fn settlement_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     let mut n = 0;
-    for (name, x) in rows("settlement") {
+    for (name, x) in rows("settlement")? {
         match name.as_str() {
             "point_load_stress" => both!(
                 rm_geotech_point_load_stress,
@@ -227,13 +225,13 @@ fn settlement_reference_rows_through_the_exports() {
         n += 1;
     }
     assert!(n >= 40, "rows replayed: {n}");
+    Ok(())
 }
-
 #[test]
 fn slope_pile_liquefaction_reference_rows_through_the_exports()
 -> Result<(), Box<dyn core::error::Error>> {
     let mut n = 0;
-    for (name, x) in rows("slope") {
+    for (name, x) in rows("slope")? {
         match name.as_str() {
             "infinite_slope_safety" => both!(
                 rm_geotech_infinite_slope_safety,
@@ -251,7 +249,7 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports()
         }
         n += 1;
     }
-    for (name, x) in rows("pile") {
+    for (name, x) in rows("pile")? {
         match name.as_str() {
             "pile_alpha_side" => both!(
                 rm_geotech_pile_alpha_side,
@@ -296,7 +294,7 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports()
         n += 1;
     }
     let s = Settings::DEFAULT;
-    for (name, x) in rows("liquefaction") {
+    for (name, x) in rows("liquefaction")? {
         match name.as_str() {
             // the first input is the equivalent stress fraction (the default 0.65)
             "cyclic_stress_ratio" => {
@@ -349,7 +347,7 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports()
 #[test]
 fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     let mut n = 0;
-    for (name, x) in rows("slices") {
+    for (name, x) in rows("slices")? {
         match name.as_str() {
             "fellenius_slices" | "bishop_simplified_slices" => {
                 let rs = slices_of(&x);

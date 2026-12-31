@@ -8,7 +8,6 @@
     clippy::multiple_unsafe_ops_per_block,
     clippy::single_match_else,
     clippy::undocumented_unsafe_blocks,
-    clippy::unwrap_used,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
 #![expect(
@@ -40,18 +39,19 @@ fn sp(s: &Settings) -> *const c_void {
     core::ptr::from_ref(s).cast()
 }
 
-fn rows(file: &str) -> Vec<(String, Vec<f64>, f64)> {
+type Row = (String, Vec<f64>, f64);
+type Rows = Result<Vec<Row>, Box<dyn core::error::Error>>;
+fn rows(file: &str) -> Rows {
     let text = std::fs::read_to_string(format!(
         "{}/../tests/data/{file}.tsv",
         env!("CARGO_MANIFEST_DIR")
-    ))
-    .unwrap();
+    ))?;
     text.lines()
         .skip(usize::from(file == "soil" || file == "wall"))
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            let x = f[1].split(';').map(|v| v.parse().unwrap()).collect();
-            (f[0].to_string(), x, f[2].parse().unwrap())
+            let x = f[1].split(';').map(str::parse).collect::<Result<_, _>>()?;
+            Ok((f[0].to_string(), x, f[2].parse()?))
         })
         .collect()
 }
@@ -86,9 +86,9 @@ fn close(got: f64, want: f64, name: &str) {
 }
 
 #[test]
-fn soil_reference_rows_through_the_exports() {
+fn soil_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     let mut n = 0;
-    for (name, x, value) in rows("soil") {
+    for (name, x, value) in rows("soil")? {
         let got = match name.as_str() {
             "void_ratio_from_porosity" => both!(
                 rm_geotech_void_ratio_from_porosity,
@@ -198,8 +198,8 @@ fn soil_reference_rows_through_the_exports() {
         n += 1;
     }
     assert!(n >= 40);
+    Ok(())
 }
-
 #[test]
 fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
     let mut d = blank();
@@ -319,9 +319,9 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
     Ok(())
 }
 #[test]
-fn wall_reference_rows_through_the_exports() {
+fn wall_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     let mut n = 0;
-    for (name, x, value) in rows("wall") {
+    for (name, x, value) in rows("wall")? {
         let got = match name.as_str() {
             "rankine_ka" => both!(rm_geotech_rankine_ka, wall::rankine_ka, x, [0, 1]),
             "rankine_kp" => both!(rm_geotech_rankine_kp, wall::rankine_kp, x, [0, 1]),
@@ -438,8 +438,8 @@ fn wall_reference_rows_through_the_exports() {
         n += 1;
     }
     assert!(n >= 50);
+    Ok(())
 }
-
 #[test]
 fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
     let mut d = blank();
@@ -541,7 +541,7 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
 #[test]
 fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     let mut n = 0;
-    for (name, x, value) in rows("bearing") {
+    for (name, x, value) in rows("bearing")? {
         let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
         let mut d = blank();
         let bits = match name.as_str() {
