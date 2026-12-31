@@ -90,7 +90,7 @@
      "phi": 0.5236,
      "ocr": 1.0
     },
-    "result": null
+    "result": 0.49999893963739717
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -146,7 +146,7 @@
      "b": 2.0,
      "e": 0.2
     },
-    "result": null
+    "result": 80000.0
    },
    "source": "derivation"
   },
@@ -202,7 +202,7 @@
      "b": 2.0,
      "e": 0.2
     },
-    "result": null
+    "result": 19999.999999999996
    },
    "source": "derivation"
   },
@@ -276,7 +276,12 @@
       }
      ]
     },
-    "result": null
+    "result": {
+     "factor": 19.47636940080462,
+     "iterations": 1,
+     "converged": true,
+     "low_m_a": false
+    }
    },
    "source": "derivation"
   },
@@ -302,7 +307,11 @@
    "forms": [],
    "example": {
     "arguments": {},
-    "result": null
+    "result": {
+     "ufc_table_5_2": "UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)",
+     "nceer_msf_lower": "NIST GCR 99-777 (PB99117897); read: direct (text layer)",
+     "nceer_msf_upper": "NIST GCR 99-777 (PB99117897); read: direct (text layer)"
+    }
    },
    "source": "definition"
   },
@@ -346,7 +355,7 @@
     "arguments": {
      "l_over_b": 1.0
     },
-    "result": null
+    "result": 1.1221997046783603
    },
    "source": "derivation"
   },
@@ -451,7 +460,24 @@
      "ru": 0.0,
      "n": 2
     },
-    "result": null
+    "result": [
+     {
+      "weight": 434809.63982229185,
+      "width": 3.5,
+      "alpha": 0.1568928710204612,
+      "u": 0.0,
+      "c": 5000.0,
+      "phi": 0.5
+     },
+     {
+      "weight": 343217.42684734147,
+      "width": 3.5,
+      "alpha": -0.2850964402527462,
+      "u": 0.0,
+      "c": 5000.0,
+      "phi": 0.5
+     }
+    ]
    },
    "source": "derivation"
   },
@@ -507,7 +533,7 @@
      "z": 2.0,
      "a": 1.0
     },
-    "result": null
+    "result": 28445.82472000673
    },
    "source": "derivation"
   },
@@ -568,7 +594,7 @@
      "r": 0.5,
      "a": 1.0
     },
-    "result": null
+    "result": 25889.11631508833
    },
    "source": "derivation"
   },
@@ -624,7 +650,7 @@
      "t": 1000000.0,
      "h_dr": 2.0
     },
-    "result": null
+    "result": 0.024999999999999998
    },
    "source": "derivation"
   },
@@ -668,7 +694,7 @@
     "arguments": {
      "l_over_b": 1.0
     },
-    "result": null
+    "result": 0.5610998523391801
    },
    "source": "derivation"
   },
@@ -729,7 +755,10 @@
      "beta": 0.0,
      "theta": 0.0
     },
-    "result": null
+    "result": {
+     "ka": 0.30608294509793404,
+     "kp": 4.3627744052804935
+    }
    },
    "source": "derivation"
   },
@@ -791,7 +820,7 @@
      "beta": 0.0,
      "theta": 0.0
     },
-    "result": null
+    "result": 0.30608294509793404
    },
    "source": "derivation"
   },
@@ -853,7 +882,7 @@
      "beta": 0.0,
      "theta": 0.0
     },
-    "result": null
+    "result": 4.3627744052804935
    },
    "source": "derivation"
   },
@@ -906,7 +935,7 @@
      "specific_gravity": 2.65,
      "void_ratio": 0.65
     },
-    "result": null
+    "result": 1.0
    },
    "source": "derivation"
   },
@@ -963,7 +992,7 @@
      "sigma_v_eff": 60000.0,
      "r_d": 0.95
     },
-    "result": null
+    "result": 0.30874999999999997
    },
    "source": "nist-pb99117897"
   },
@@ -1020,7 +1049,7 @@
      "gradient": 0.5,
      "area": 2.0
     },
-    "result": null
+    "result": 1e-05
    },
    "source": "derivation"
   },
@@ -1087,7 +1116,11 @@
      "area": 2.0,
      "porosity": 0.4
     },
-    "result": null
+    "result": {
+     "velocity": 5e-06,
+     "flow": 1e-05,
+     "seepage_velocity": 1.25e-05
+    }
    },
    "source": "derivation"
   },
@@ -1140,7 +1173,7 @@
      "permeability": 1e-05,
      "gradient": 0.5
     },
-    "result": null
+    "result": 5e-06
    },
    "source": "derivation"
   },
@@ -1184,7 +1217,7 @@
     "arguments": {
      "tv": 0.5
     },
-    "result": null
+    "result": 0.7639503307438489
    },
    "source": "derivation"
   },
@@ -1234,7 +1267,7 @@
      "z_over_h": 0.5,
      "tv": 0.5
     },
-    "result": null
+    "result": 0.7378117244250572
    },
    "source": "derivation"
   },
@@ -1277,7 +1310,7 @@
     "arguments": {
      "tv": 0.5
     },
-    "result": null
+    "result": 0.763957419583837
    },
    "source": "derivation"
   },
@@ -1327,7 +1360,7 @@
      "water_volume": 0.3,
      "void_volume": 0.4
     },
-    "result": null
+    "result": 0.7499999999999999
    },
    "source": "definition"
   },
@@ -1389,7 +1422,7 @@
      "overturning_moment": 100000.0,
      "vertical": 150000.0
     },
-    "result": null
+    "result": -0.33333333333333326
    },
    "source": "derivation"
   },
@@ -1451,7 +1484,10 @@
      "e_b": 0.2,
      "e_l": 0.3
     },
-    "result": null
+    "result": {
+     "b": 1.6,
+     "l": 2.4
+    }
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -1503,7 +1539,7 @@
      "total_stress": 100000.0,
      "pore_pressure": 30000.0
     },
-    "result": null
+    "result": 70000.0
    },
    "source": "definition"
   },
@@ -1559,7 +1595,10 @@
       1e-06
      ]
     },
-    "result": null
+    "result": {
+     "along": 4e-06,
+     "across": 1.4285714285714286e-06
+    }
    },
    "source": "definition"
   },
@@ -1609,7 +1648,7 @@
      "critical_gradient": 1.0,
      "exit_gradient": 0.4
     },
-    "result": null
+    "result": 2.5
    },
    "source": "definition"
   },
@@ -1658,7 +1697,7 @@
       }
      ]
     },
-    "result": null
+    "result": 19.47636940080462
    },
    "source": "derivation"
   },
@@ -1712,7 +1751,7 @@
       "reason": "bad"
      }
     },
-    "result": null
+    "result": "NullPointer (x): bad"
    },
    "source": "definition"
   },
@@ -1855,7 +1894,18 @@
      "pq": 1.0,
      "pg": 1.0
     },
-    "result": null
+    "result": {
+     "q_ult": 490000.0,
+     "term_c": 200000.0,
+     "term_q": 200000.0,
+     "term_g": 90000.0,
+     "nc": 20.0,
+     "nq": 10.0,
+     "ng": 5.0,
+     "pc": 1.0,
+     "pq": 1.0,
+     "pg": 1.0
+    }
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -1905,7 +1955,7 @@
      "q_ult": 600000.0,
      "q_applied": 200000.0
     },
-    "result": null
+    "result": 3.0
    },
    "source": "definition"
   },
@@ -1973,7 +2023,10 @@
      "b": 2.0,
      "dw": 1.5
     },
-    "result": null
+    "result": {
+     "surcharge": 18000.0,
+     "weight": 12145.0125
+    }
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -2128,7 +2181,18 @@
      "eta": 0.0,
      "beta": 0.0
     },
-    "result": null
+    "result": {
+     "q_ult": 718472.0590091606,
+     "term_c": 279326.28430167714,
+     "term_q": 315353.898323225,
+     "term_g": 123791.87638425847,
+     "nc": 27.11222755721753,
+     "nq": 15.811477419719369,
+     "ng": 12.13732048898666,
+     "pc": 1.030259441841096,
+     "pq": 1.1080344077212674,
+     "pg": 0.5666264207188553
+    }
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -2196,7 +2260,7 @@
      "nu": 0.3,
      "influence": 0.8
     },
-    "result": null
+    "result": 0.01456
    },
    "source": "derivation"
   },
@@ -2265,7 +2329,7 @@
      "c": 5000.0,
      "phi": 0.5
     },
-    "result": null
+    "result": 1.5502764932848025
    },
    "source": "derivation"
   },
@@ -2351,7 +2415,7 @@
      "phi": 0.5,
      "m": 0.5
     },
-    "result": null
+    "result": 1.2031169129444323
    },
    "source": "derivation"
   },
@@ -2425,7 +2489,11 @@
      "water_depth": 1.0,
      "z": 4.0
     },
-    "result": null
+    "result": {
+     "total": 74000.0,
+     "pore": 29419.949999999997,
+     "effective": 44580.05
+    }
    },
    "source": "definition"
   },
@@ -2481,7 +2549,7 @@
      "x": 1.0,
      "z": 2.0
     },
-    "result": null
+    "result": 10185.916357881302
    },
    "source": "derivation"
   },
@@ -2537,7 +2605,7 @@
      "msf": 1.1,
      "csr": 0.15
     },
-    "result": null
+    "result": 1.466666666666667
    },
    "source": "nist-pb99117897"
   },
@@ -2571,7 +2639,7 @@
     "arguments": {
      "path": "docs/assistant/example.env"
     },
-    "result": null
+    "result": "Settings"
    },
    "source": "definition"
   },
@@ -2621,7 +2689,7 @@
      "m": 6.5,
      "n": 2.56
     },
-    "result": null
+    "result": 0.6932683261438395
    },
    "source": "nist-pb99117897"
   },
@@ -2666,7 +2734,7 @@
      "m": 6.5,
      "calibration": "nceer_msf_lower"
     },
-    "result": null
+    "result": 1.4424429362903273
    },
    "source": "nist-pb99117897"
   },
@@ -2797,7 +2865,18 @@
      "phi": 0.5,
      "theta": 0.0
     },
-    "result": null
+    "result": {
+     "q_ult": 1093562.7312372825,
+     "term_c": 436880.8305229139,
+     "term_q": 367062.8333094803,
+     "term_g": 289619.0674048883,
+     "nc": 27.11222755721753,
+     "nq": 15.811477419719369,
+     "ng": 12.475535328120896,
+     "pc": 1.6113793291271346,
+     "pq": 1.289720061382246,
+     "pg": 1.289720061382246
+    }
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -2859,7 +2938,7 @@
      "cohesion": 10000.0,
      "friction_angle": 0.5
     },
-    "result": null
+    "result": 1.0466093333974433
    },
    "source": "definition"
   },
@@ -2918,7 +2997,7 @@
      "effective_stress": 100000.0,
      "friction_angle": 0.5
     },
-    "result": null
+    "result": 64630.248984379046
    },
    "source": "definition"
   },
@@ -3004,7 +3083,7 @@
      "gamma": 18000.0,
      "h": 4.0
     },
-    "result": null
+    "result": 56145.97199654795
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -3078,7 +3157,7 @@
      "kh": 0.1,
      "kv": 0.0
     },
-    "result": null
+    "result": 0.3899025833093608
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -3152,7 +3231,7 @@
      "kh": 0.1,
      "kv": 0.0
     },
-    "result": null
+    "result": 3.755576690921137
    },
    "source": "derivation"
   },
@@ -3207,7 +3286,7 @@
      "q_applied": 200000.0,
      "q0": 20000.0
     },
-    "result": null
+    "result": 3.2222222222222223
    },
    "source": "definition"
   },
@@ -3257,7 +3336,7 @@
      "resisting_moment": 300000.0,
      "overturning_moment": 100000.0
     },
-    "result": null
+    "result": 3.0
    },
    "source": "derivation"
   },
@@ -3307,7 +3386,7 @@
      "q_ult": 1000000.0,
      "fs": 2.5
     },
-    "result": null
+    "result": 400000.0
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -3369,7 +3448,7 @@
      "p": 1.2,
      "l": 10.0
     },
-    "result": null
+    "result": 300000.0
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -3431,7 +3510,7 @@
      "coefficient": 0.28,
      "exponent": -0.44
     },
-    "result": null
+    "result": 0.38205557284873437
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -3481,7 +3560,7 @@
      "k": 1.0,
      "delta": 0.4
     },
-    "result": null
+    "result": 0.4227932187381618
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -3543,7 +3622,7 @@
      "p": 1.2,
      "l": 10.0
     },
-    "result": null
+    "result": 180000.0
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -3611,7 +3690,7 @@
      "side_shear": 40000.0,
      "base_resistance": 500000.0
     },
-    "result": null
+    "result": 11600000.0
    },
    "source": "derivation"
   },
@@ -3673,7 +3752,7 @@
      "efficiency": 0.8,
      "block": 1500000.0
     },
-    "result": null
+    "result": 1500000.0
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -3741,7 +3820,7 @@
      "sigma_v_eff": 100000.0,
      "nq": 1.0
     },
-    "result": null
+    "result": 55000.0
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -3789,7 +3868,7 @@
      ],
      "tip": 150000.0
     },
-    "result": null
+    "result": 450000.0
    },
    "source": "definition"
   },
@@ -3845,7 +3924,7 @@
      "r": 1.0,
      "z": 2.0
     },
-    "result": null
+    "result": 6832.920416804898
    },
    "source": "derivation"
   },
@@ -3889,7 +3968,7 @@
     "arguments": {
      "void_ratio": 0.5
     },
-    "result": null
+    "result": 0.3333333333333333
    },
    "source": "definition"
   },
@@ -3939,7 +4018,7 @@
      "void_volume": 0.3,
      "total_volume": 1.0
     },
-    "result": null
+    "result": 0.3
    },
    "source": "definition"
   },
@@ -4020,7 +4099,7 @@
      "d_sigma": 50000.0,
      "pc": 120000.0
     },
-    "result": null
+    "result": 0.0825801655119954
    },
    "source": "derivation"
   },
@@ -4069,7 +4148,10 @@
      "phi": 0.5236,
      "beta": 0.0
     },
-    "result": null
+    "result": {
+     "ka": 0.3333323907894639,
+     "kp": 3.0000084829188114
+    }
    },
    "source": "derivation"
   },
@@ -4119,7 +4201,7 @@
      "phi": 0.5236,
      "beta": 0.0
     },
-    "result": null
+    "result": 0.3333323907894639
    },
    "source": "derivation"
   },
@@ -4169,7 +4251,7 @@
      "phi": 0.5236,
      "beta": 0.0
     },
-    "result": null
+    "result": 3.0000084829188114
    },
    "source": "derivation"
   },
@@ -4264,7 +4346,14 @@
      "surcharge": 0.0,
      "active": true
     },
-    "result": null
+    "result": {
+     "top_pressure": 0.0,
+     "bottom_pressure": 23760.0,
+     "force_kept": 47520.0,
+     "arm_kept": 1.3333333333333333,
+     "force_cut": 47520.0,
+     "arm_cut": 1.3333333333333333
+    }
    },
    "source": "derivation"
   },
@@ -4320,7 +4409,7 @@
      "gamma": 18000.0,
      "ka": 0.33
     },
-    "result": null
+    "result": 1.9341961772855316
    },
    "source": "derivation"
   },
@@ -4382,7 +4471,7 @@
      "l": 3.0,
      "z": 2.0
     },
-    "result": null
+    "result": 19364.338611595176
    },
    "source": "derivation"
   },
@@ -4457,7 +4546,7 @@
      "y": 1.5,
      "z": 2.0
     },
-    "result": null
+    "result": 42829.171590483995
    },
    "source": "derivation"
   },
@@ -4518,7 +4607,10 @@
      "e_max": 0.9,
      "e_min": 0.4
     },
-    "result": null
+    "result": {
+     "value": 0.6000000000000001,
+     "outside_limits": 0
+    }
    },
    "source": "definition"
   },
@@ -4569,7 +4661,7 @@
      "e_max": 0.9,
      "e_min": 0.4
     },
-    "result": null
+    "result": 0.6000000000000001
    },
    "source": "definition"
   },
@@ -4686,7 +4778,17 @@
      "adhesion": 0.0,
      "passive": 0.0
     },
-    "result": null
+    "result": {
+     "vertical": 100000.0,
+     "horizontal": 40000.0,
+     "resisting_moment": 100000.0,
+     "overturning_moment": 60000.0,
+     "overturning": 1.6666666666666667,
+     "sliding": 1.365756224609476,
+     "eccentricity": 0.6,
+     "q_max": 166666.66666666663,
+     "q_min": 0.0
+    }
    },
    "source": "derivation"
   },
@@ -4742,7 +4844,7 @@
      "specific_gravity": 2.65,
      "void_ratio": 0.8
     },
-    "result": null
+    "result": 0.6625
    },
    "source": "definition"
   },
@@ -4810,7 +4912,7 @@
      "t1": 100.0,
      "t2": 1000.0
     },
-    "result": null
+    "result": 0.026315789473684213
    },
    "source": "derivation"
   },
@@ -4867,7 +4969,7 @@
      "gradient": 0.5,
      "porosity": 0.4
     },
-    "result": null
+    "result": 1.25e-05
    },
    "source": "derivation"
   },
@@ -4941,7 +5043,7 @@
      "passive": 0.0,
      "horizontal": 40000.0
     },
-    "result": null
+    "result": 1.365756224609476
    },
    "source": "derivation"
   },
@@ -5003,7 +5105,7 @@
      "z": 2.0,
      "b": 2.0
     },
-    "result": null
+    "result": 51049.70842526731
    },
    "source": "derivation"
   },
@@ -5131,7 +5233,18 @@
      "b": 2.0,
      "phi": 0.5
     },
-    "result": null
+    "result": {
+     "q_ult": 970964.0313272593,
+     "term_c": 332850.3859383951,
+     "term_q": 345306.59025050135,
+     "term_g": 292807.05513836275,
+     "nc": 33.28503859383951,
+     "nq": 19.183699458361186,
+     "ng": 16.26705861879793,
+     "pc": 1.0,
+     "pq": 1.0,
+     "pg": 1.0
+    }
    },
    "source": "ufc-3-220-20-2025"
   },
@@ -5175,7 +5288,7 @@
     "arguments": {
      "u": 0.5
     },
-    "result": null
+    "result": 0.19673073952370507
    },
    "source": "derivation"
   },
@@ -5225,7 +5338,7 @@
      "specific_gravity": 2.65,
      "void_ratio": 0.65
     },
-    "result": null
+    "result": 9806.65
    },
    "source": "definition"
   },
@@ -5277,7 +5390,7 @@
      "specific_gravity": 2.65,
      "void_ratio": 0.65
     },
-    "result": null
+    "result": 15750.074242424242
    },
    "source": "definition"
   },
@@ -5334,7 +5447,7 @@
      "void_ratio": 0.65,
      "saturation": 0.5
     },
-    "result": null
+    "result": 17681.687121212122
    },
    "source": "definition"
   },
@@ -5386,7 +5499,7 @@
      "specific_gravity": 2.65,
      "void_ratio": 0.65
     },
-    "result": null
+    "result": 19613.3
    },
    "source": "definition"
   },
@@ -5453,7 +5566,12 @@
      "e": 0.65,
      "s": 0.5
     },
-    "result": null
+    "result": {
+     "dry": 15750.074242424242,
+     "moist": 17681.687121212122,
+     "saturated": 19613.3,
+     "buoyant": 9806.65
+    }
    },
    "source": "definition"
   },
@@ -5499,7 +5617,7 @@
     "arguments": {
      "porosity": 0.4
     },
-    "result": null
+    "result": 0.6666666666666667
    },
    "source": "definition"
   },
@@ -5549,7 +5667,7 @@
      "void_volume": 0.3,
      "solid_volume": 0.7
     },
-    "result": null
+    "result": 0.4285714285714286
    },
    "source": "definition"
   },
@@ -5600,7 +5718,7 @@
      "water_mass": 0.2,
      "solid_mass": 1.0
     },
-    "result": null
+    "result": 0.2
    },
    "source": "definition"
   }

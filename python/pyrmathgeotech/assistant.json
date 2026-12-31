@@ -1,0 +1,5726 @@
+{
+ "library": "pyrmathgeotech",
+ "groups": [
+  {
+   "id": "soil",
+   "title": "Soil state and unit weights"
+  },
+  {
+   "id": "water",
+   "title": "Water flow and seepage"
+  },
+  {
+   "id": "stress",
+   "title": "Stress in the ground"
+  },
+  {
+   "id": "consol",
+   "title": "Consolidation and settlement"
+  },
+  {
+   "id": "bearing",
+   "title": "Footings and bearing capacity"
+  },
+  {
+   "id": "slope",
+   "title": "Slopes and shear strength"
+  },
+  {
+   "id": "earth",
+   "title": "Earth pressure and retaining walls"
+  },
+  {
+   "id": "pile",
+   "title": "Piles"
+  },
+  {
+   "id": "quake",
+   "title": "Earthquakes and liquefaction"
+  },
+  {
+   "id": "tools",
+   "title": "Settings and errors"
+  }
+ ],
+ "functions": [
+  {
+   "function": "at_rest_coefficient",
+   "summary": "Earth pressure coefficient of soil at rest from friction angle and overconsolidation ratio",
+   "other_names": [
+    "K0",
+    "at rest earth pressure",
+    "coefficient of earth pressure at rest",
+    "Jaky",
+    "OCR"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "ocr",
+     "unit": "1",
+     "meaning": "ocr"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Coefficient at rest K0"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "phi": 0.5236,
+     "ocr": 1.0
+    },
+    "result": 0.49999893963739717
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "base_pressure_max",
+   "summary": "Largest pressure under the base of a wall or footing with an eccentric load",
+   "other_names": [
+    "maximum base pressure",
+    "toe pressure",
+    "bearing pressure at the toe",
+    "qmax"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "vertical",
+     "unit": "N/m",
+     "meaning": "Vertical force per metre of wall"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Width of the wall base"
+    },
+    {
+     "name": "e",
+     "unit": "m",
+     "meaning": "Load eccentricity"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "Pa",
+     "meaning": "Largest pressure under the base"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "vertical": 100000.0,
+     "b": 2.0,
+     "e": 0.2
+    },
+    "result": 80000.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "base_pressure_min",
+   "summary": "Smallest pressure under the base of a wall or footing with an eccentric load",
+   "other_names": [
+    "minimum base pressure",
+    "heel pressure",
+    "qmin",
+    "bearing pressure at the heel"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "vertical",
+     "unit": "N/m",
+     "meaning": "Vertical force per metre of wall"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Width of the wall base"
+    },
+    {
+     "name": "e",
+     "unit": "m",
+     "meaning": "Load eccentricity"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "Pa",
+     "meaning": "Smallest pressure under the base"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "vertical": 100000.0,
+     "b": 2.0,
+     "e": 0.2
+    },
+    "result": 19999.999999999996
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "bishop_simplified_slices",
+   "summary": "Factor of safety of a circular slip by the simplified Bishop method",
+   "other_names": [
+    "Bishop",
+    "method of slices",
+    "slope stability",
+    "circular slip",
+    "stability of slope"
+   ],
+   "group": "slope",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "slices",
+     "unit": "1",
+     "meaning": "Slices of the slip mass, a list of records"
+    },
+    {
+     "name": "max_iterations",
+     "unit": "1",
+     "meaning": "Largest number of iterations"
+    },
+    {
+     "name": "tolerance",
+     "unit": "1",
+     "meaning": "Convergence tolerance"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "factor",
+     "unit": "1",
+     "meaning": "Factor of safety"
+    },
+    {
+     "name": "iterations",
+     "unit": "1",
+     "meaning": "Number of iterations used"
+    },
+    {
+     "name": "converged",
+     "unit": "1",
+     "meaning": "True when the iteration converged"
+    },
+    {
+     "name": "low_m_a",
+     "unit": "1",
+     "meaning": "True when a slice has a small m_alpha"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "slices": [
+      {
+       "weight": 1000.0,
+       "width": 1.0,
+       "alpha": 0.3,
+       "u": 0.0,
+       "c": 5000.0,
+       "phi": 0.5
+      }
+     ]
+    },
+    "result": {
+     "factor": 19.47636940080462,
+     "iterations": 1,
+     "converged": true,
+     "low_m_a": false
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "calibrations",
+   "summary": "List of the calibration sets of the library with their sources",
+   "other_names": [
+    "calibration sets",
+    "available calibrations",
+    "correlation sets",
+    "sources of calibrations"
+   ],
+   "group": "tools",
+   "whole_task": false,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Source text of each calibration set, by set name"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {},
+    "result": {
+     "ufc_table_5_2": "UFC 3-220-20 (16 January 2025); read: direct (text layer and page image)",
+     "nceer_msf_lower": "NIST GCR 99-777 (PB99117897); read: direct (text layer)",
+     "nceer_msf_upper": "NIST GCR 99-777 (PB99117897); read: direct (text layer)"
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "centre_influence_factor",
+   "summary": "Influence factor of the centre of a rectangular load for stress at depth",
+   "other_names": [
+    "stress at centre of rectangle",
+    "influence factor",
+    "Steinbrenner",
+    "centre of footing stress"
+   ],
+   "group": "stress",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "l_over_b",
+     "unit": "1",
+     "meaning": "Length over width of the loaded rectangle"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Influence factor"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "l_over_b": 1.0
+    },
+    "result": 1.1221997046783603
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "circle_slices",
+   "summary": "Slices of a slope cut by a circular slip, ready for a slope stability method",
+   "other_names": [
+    "slice the slip circle",
+    "method of slices input",
+    "circular slip slices",
+    "slope slices"
+   ],
+   "group": "slope",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "height",
+     "unit": "m",
+     "meaning": "Height of the slope"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Slope angle"
+    },
+    {
+     "name": "xc",
+     "unit": "m",
+     "meaning": "Horizontal position of the circle centre"
+    },
+    {
+     "name": "yc",
+     "unit": "m",
+     "meaning": "Vertical position of the circle centre"
+    },
+    {
+     "name": "radius",
+     "unit": "m",
+     "meaning": "Radius of the circle"
+    },
+    {
+     "name": "x_left",
+     "unit": "m",
+     "meaning": "Left end of the slip surface"
+    },
+    {
+     "name": "x_right",
+     "unit": "m",
+     "meaning": "Right end of the slip surface"
+    },
+    {
+     "name": "gamma",
+     "unit": "N/m^3",
+     "meaning": "Unit weight of the soil"
+    },
+    {
+     "name": "c",
+     "unit": "Pa",
+     "meaning": "Cohesion"
+    },
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "ru",
+     "unit": "1",
+     "meaning": "Pore pressure ratio"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of slices"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "slices",
+     "unit": "1",
+     "meaning": "List of slice records: weight, width, alpha, u, c, phi"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "height": 5.0,
+     "beta": 0.5,
+     "xc": 0.0,
+     "yc": 6.0,
+     "radius": 8.0,
+     "x_left": -3.0,
+     "x_right": 4.0,
+     "gamma": 18000.0,
+     "c": 5000.0,
+     "phi": 0.5,
+     "ru": 0.0,
+     "n": 2
+    },
+    "result": [
+     {
+      "weight": 434809.63982229185,
+      "width": 3.5,
+      "alpha": 0.1568928710204612,
+      "u": 0.0,
+      "c": 5000.0,
+      "phi": 0.5
+     },
+     {
+      "weight": 343217.42684734147,
+      "width": 3.5,
+      "alpha": -0.2850964402527462,
+      "u": 0.0,
+      "c": 5000.0,
+      "phi": 0.5
+     }
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "circular_load_stress",
+   "summary": "Added vertical stress under the centre of a uniformly loaded circle",
+   "other_names": [
+    "stress under circular footing",
+    "tank load stress",
+    "Boussinesq circular",
+    "stress below circle centre"
+   ],
+   "group": "stress",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "Pa",
+     "meaning": "Pressure on the circle"
+    },
+    {
+     "name": "z",
+     "unit": "m",
+     "meaning": "Depth below the surface"
+    },
+    {
+     "name": "a",
+     "unit": "m",
+     "meaning": "Radius of the loaded circle"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "Pa",
+     "meaning": "Added vertical stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 100000.0,
+     "z": 2.0,
+     "a": 1.0
+    },
+    "result": 28445.82472000673
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "circular_load_stress_at",
+   "summary": "Added vertical stress at any distance from the axis under a uniformly loaded circle",
+   "other_names": [
+    "stress off centre of circular load",
+    "circular footing stress at radius",
+    "Boussinesq circular offset"
+   ],
+   "group": "stress",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "Pa",
+     "meaning": "Pressure"
+    },
+    {
+     "name": "z",
+     "unit": "m",
+     "meaning": "Depth below the surface"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "Horizontal distance from the axis"
+    },
+    {
+     "name": "a",
+     "unit": "m",
+     "meaning": "Radius of the loaded circle"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "Pa",
+     "meaning": "Added vertical stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 100000.0,
+     "z": 2.0,
+     "r": 0.5,
+     "a": 1.0
+    },
+    "result": 25889.11631508833
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "consolidation_time_factor",
+   "summary": "Time factor of a consolidating clay layer from coefficient, time and drainage path",
+   "other_names": [
+    "Tv",
+    "time factor",
+    "dimensionless time",
+    "consolidation time"
+   ],
+   "group": "consol",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "cv",
+     "unit": "m^2/s",
+     "meaning": "Coefficient of consolidation"
+    },
+    {
+     "name": "t",
+     "unit": "s",
+     "meaning": "Time"
+    },
+    {
+     "name": "h_dr",
+     "unit": "m",
+     "meaning": "Longest drainage path"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Time factor Tv"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "cv": 1e-07,
+     "t": 1000000.0,
+     "h_dr": 2.0
+    },
+    "result": 0.024999999999999998
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "corner_influence_factor",
+   "summary": "Influence factor of the corner of a rectangular load for stress at depth",
+   "other_names": [
+    "stress at corner of rectangle",
+    "influence factor",
+    "Steinbrenner",
+    "corner of footing stress"
+   ],
+   "group": "stress",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "l_over_b",
+     "unit": "1",
+     "meaning": "Length over width of the loaded rectangle"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Influence factor"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "l_over_b": 1.0
+    },
+    "result": 0.5610998523391801
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "coulomb_coefficients",
+   "summary": "Active and passive earth pressure coefficients of a wall with friction",
+   "other_names": [
+    "Coulomb",
+    "wall friction earth pressure",
+    "Ka and Kp with wall friction"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Friction angle between wall and soil"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Angle of the ground surface or slope"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "Angle of the back of the wall from the vertical"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ka",
+     "unit": "1",
+     "meaning": "Active earth pressure coefficient"
+    },
+    {
+     "name": "kp",
+     "unit": "1",
+     "meaning": "Passive earth pressure coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "phi": 0.5236,
+     "delta": 0.2,
+     "beta": 0.0,
+     "theta": 0.0
+    },
+    "result": {
+     "ka": 0.30608294509793404,
+     "kp": 4.3627744052804935
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "coulomb_ka",
+   "summary": "Active earth pressure coefficient of a wall with friction between wall and soil",
+   "other_names": [
+    "Coulomb Ka",
+    "active coefficient",
+    "wall friction active pressure",
+    "Ka"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Friction angle between wall and soil"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Angle of the ground surface or slope"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "Angle of the back of the wall from the vertical"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Active coefficient Ka"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "phi": 0.5236,
+     "delta": 0.2,
+     "beta": 0.0,
+     "theta": 0.0
+    },
+    "result": 0.30608294509793404
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "coulomb_kp",
+   "summary": "Passive earth pressure coefficient of a wall with friction between wall and soil",
+   "other_names": [
+    "Coulomb Kp",
+    "passive coefficient",
+    "wall friction passive pressure",
+    "Kp"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Friction angle between wall and soil"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Angle of the ground surface or slope"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "Angle of the back of the wall from the vertical"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Passive coefficient Kp"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "phi": 0.5236,
+     "delta": 0.2,
+     "beta": 0.0,
+     "theta": 0.0
+    },
+    "result": 4.3627744052804935
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "critical_hydraulic_gradient",
+   "summary": "Upward gradient at which the effective stress of the soil falls to zero",
+   "other_names": [
+    "quick condition",
+    "boiling",
+    "piping",
+    "critical gradient",
+    "ic"
+   ],
+   "group": "water",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "specific_gravity",
+     "unit": "1",
+     "meaning": "Specific gravity of the solid grains"
+    },
+    {
+     "name": "void_ratio",
+     "unit": "1",
+     "meaning": "Void ratio"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Critical hydraulic gradient"
+    }
+   ],
+   "forms": [
+    "critical_hydraulic_gradient_batch"
+   ],
+   "example": {
+    "arguments": {
+     "specific_gravity": 2.65,
+     "void_ratio": 0.65
+    },
+    "result": 1.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cyclic_stress_ratio",
+   "summary": "Stress ratio that an earthquake puts on a soil layer from peak acceleration",
+   "other_names": [
+    "CSR",
+    "seismic demand",
+    "Seed and Idriss",
+    "earthquake shear stress ratio"
+   ],
+   "group": "quake",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "a_max_over_g",
+     "unit": "1",
+     "meaning": "Peak ground acceleration over gravity"
+    },
+    {
+     "name": "sigma_v",
+     "unit": "Pa",
+     "meaning": "Total vertical stress"
+    },
+    {
+     "name": "sigma_v_eff",
+     "unit": "Pa",
+     "meaning": "Effective vertical stress"
+    },
+    {
+     "name": "r_d",
+     "unit": "1",
+     "meaning": "Stress reduction factor"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Cyclic stress ratio"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a_max_over_g": 0.3,
+     "sigma_v": 100000.0,
+     "sigma_v_eff": 60000.0,
+     "r_d": 0.95
+    },
+    "result": 0.30874999999999997
+   },
+   "source": "nist-pb99117897"
+  },
+  {
+   "function": "darcy_flow",
+   "summary": "Volume of water that flows through soil each second for a gradient and area",
+   "other_names": [
+    "discharge",
+    "Darcy discharge",
+    "seepage flow rate",
+    "flow through soil",
+    "Q = kiA"
+   ],
+   "group": "water",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "permeability",
+     "unit": "m/s",
+     "meaning": "Hydraulic conductivity"
+    },
+    {
+     "name": "gradient",
+     "unit": "1",
+     "meaning": "Hydraulic gradient"
+    },
+    {
+     "name": "area",
+     "unit": "m^2",
+     "meaning": "Area"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m^3/s",
+     "meaning": "Flow rate"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "permeability": 1e-05,
+     "gradient": 0.5,
+     "area": 2.0
+    },
+    "result": 1e-05
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "darcy_seepage",
+   "summary": "Darcy velocity, flow rate and seepage velocity of water in soil together",
+   "other_names": [
+    "Darcy's law",
+    "seepage",
+    "flow through soil",
+    "velocity and flow of groundwater"
+   ],
+   "group": "water",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "m/s",
+     "meaning": "Hydraulic conductivity"
+    },
+    {
+     "name": "i",
+     "unit": "1",
+     "meaning": "Hydraulic gradient"
+    },
+    {
+     "name": "area",
+     "unit": "m^2",
+     "meaning": "Area"
+    },
+    {
+     "name": "porosity",
+     "unit": "1",
+     "meaning": "Porosity"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "velocity",
+     "unit": "m/s",
+     "meaning": "Darcy velocity"
+    },
+    {
+     "name": "flow",
+     "unit": "m^3/s",
+     "meaning": "Flow rate"
+    },
+    {
+     "name": "seepage_velocity",
+     "unit": "m/s",
+     "meaning": "Velocity in the pores"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "k": 1e-05,
+     "i": 0.5,
+     "area": 2.0,
+     "porosity": 0.4
+    },
+    "result": {
+     "velocity": 5e-06,
+     "flow": 1e-05,
+     "seepage_velocity": 1.25e-05
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "darcy_velocity",
+   "summary": "Apparent speed of water in soil from conductivity and gradient",
+   "other_names": [
+    "Darcy velocity",
+    "discharge velocity",
+    "flux",
+    "specific discharge",
+    "v = ki"
+   ],
+   "group": "water",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "permeability",
+     "unit": "m/s",
+     "meaning": "Hydraulic conductivity"
+    },
+    {
+     "name": "gradient",
+     "unit": "1",
+     "meaning": "Hydraulic gradient"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m/s",
+     "meaning": "Darcy velocity"
+    }
+   ],
+   "forms": [
+    "darcy_velocity_batch"
+   ],
+   "example": {
+    "arguments": {
+     "permeability": 1e-05,
+     "gradient": 0.5
+    },
+    "result": 5e-06
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "degree_of_consolidation",
+   "summary": "Average share of consolidation done in a clay layer after a given time factor",
+   "other_names": [
+    "average degree of consolidation",
+    "percent consolidation",
+    "Terzaghi consolidation",
+    "U"
+   ],
+   "group": "consol",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "tv",
+     "unit": "1",
+     "meaning": "Time factor"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Average degree of consolidation, 0 to 1"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "tv": 0.5
+    },
+    "result": 0.7639503307438489
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "degree_of_consolidation_at_depth",
+   "summary": "Share of consolidation done at one depth of a clay layer",
+   "other_names": [
+    "local degree of consolidation",
+    "isochrone",
+    "consolidation at a point",
+    "Uz"
+   ],
+   "group": "consol",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "z_over_h",
+     "unit": "1",
+     "meaning": "Depth over drainage path"
+    },
+    {
+     "name": "tv",
+     "unit": "1",
+     "meaning": "Time factor"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Degree of consolidation at the depth, 0 to 1"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "z_over_h": 0.5,
+     "tv": 0.5
+    },
+    "result": 0.7378117244250572
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "degree_of_consolidation_hand",
+   "summary": "Quick hand formula for the average share of consolidation done",
+   "other_names": [
+    "approximate degree of consolidation",
+    "hand calculation consolidation",
+    "short formula consolidation"
+   ],
+   "group": "consol",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "tv",
+     "unit": "1",
+     "meaning": "Time factor"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Average degree of consolidation, 0 to 1"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "tv": 0.5
+    },
+    "result": 0.763957419583837
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "degree_of_saturation",
+   "summary": "Share of the voids that holds water from the water volume and void volume",
+   "other_names": [
+    "saturation",
+    "S",
+    "percent saturation",
+    "water fill of voids"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "water_volume",
+     "unit": "m^3",
+     "meaning": "Volume of water"
+    },
+    {
+     "name": "void_volume",
+     "unit": "m^3",
+     "meaning": "Volume of voids"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Degree of saturation, 0 to 1"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "water_volume": 0.3,
+     "void_volume": 0.4
+    },
+    "result": 0.7499999999999999
+   },
+   "source": "definition"
+  },
+  {
+   "function": "eccentricity",
+   "summary": "Distance of the resultant load from the centre of a wall base",
+   "other_names": [
+    "load eccentricity",
+    "resultant offset",
+    "middle third check",
+    "e"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Width of the wall base"
+    },
+    {
+     "name": "resisting_moment",
+     "unit": "N m/m",
+     "meaning": "Resisting moment about the toe"
+    },
+    {
+     "name": "overturning_moment",
+     "unit": "N m/m",
+     "meaning": "Overturning moment about the toe"
+    },
+    {
+     "name": "vertical",
+     "unit": "N/m",
+     "meaning": "Vertical force per metre of wall"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m",
+     "meaning": "Eccentricity of the resultant"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "b": 2.0,
+     "resisting_moment": 300000.0,
+     "overturning_moment": 100000.0,
+     "vertical": 150000.0
+    },
+    "result": -0.33333333333333326
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "effective_footing",
+   "summary": "Reduced width and length of a footing that carries a load off its centre",
+   "other_names": [
+    "effective area method",
+    "Meyerhof effective width",
+    "eccentric footing",
+    "B prime and L prime"
+   ],
+   "group": "bearing",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Footing width"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "Footing length"
+    },
+    {
+     "name": "e_b",
+     "unit": "m",
+     "meaning": "Load eccentricity along the width"
+    },
+    {
+     "name": "e_l",
+     "unit": "m",
+     "meaning": "Load eccentricity along the length"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Effective width"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "Effective length"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "b": 2.0,
+     "l": 3.0,
+     "e_b": 0.2,
+     "e_l": 0.3
+    },
+    "result": {
+     "b": 1.6,
+     "l": 2.4
+    }
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "effective_vertical_stress",
+   "summary": "Stress carried by the soil grains: total stress minus pore water pressure",
+   "other_names": [
+    "effective stress",
+    "Terzaghi effective stress",
+    "sigma prime",
+    "intergranular stress"
+   ],
+   "group": "stress",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "total_stress",
+     "unit": "Pa",
+     "meaning": "Total vertical stress"
+    },
+    {
+     "name": "pore_pressure",
+     "unit": "Pa",
+     "meaning": "Pore water pressure"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "Pa",
+     "meaning": "Effective vertical stress"
+    }
+   ],
+   "forms": [
+    "effective_vertical_stress_batch"
+   ],
+   "example": {
+    "arguments": {
+     "total_stress": 100000.0,
+     "pore_pressure": 30000.0
+    },
+    "result": 70000.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "equivalent_permeability",
+   "summary": "Average conductivity of layered soil along and across the layers",
+   "other_names": [
+    "layered permeability",
+    "equivalent hydraulic conductivity",
+    "stratified soil flow",
+    "horizontal and vertical permeability"
+   ],
+   "group": "water",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "Layer thicknesses"
+    },
+    {
+     "name": "k",
+     "unit": "m/s",
+     "meaning": "Hydraulic conductivity"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "along",
+     "unit": "m/s",
+     "meaning": "Conductivity along the layers"
+    },
+    {
+     "name": "across",
+     "unit": "m/s",
+     "meaning": "Conductivity across the layers"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "thickness": [
+      1.0,
+      2.0
+     ],
+     "k": [
+      1e-05,
+      1e-06
+     ]
+    },
+    "result": {
+     "along": 4e-06,
+     "across": 1.4285714285714286e-06
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "exit_gradient_safety",
+   "summary": "Safety against piping: critical gradient over the gradient at the exit",
+   "other_names": [
+    "piping safety factor",
+    "heave safety",
+    "exit gradient factor of safety",
+    "seepage failure safety"
+   ],
+   "group": "water",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "critical_gradient",
+     "unit": "1",
+     "meaning": "Critical hydraulic gradient"
+    },
+    {
+     "name": "exit_gradient",
+     "unit": "1",
+     "meaning": "Hydraulic gradient at the exit"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Factor of safety"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "critical_gradient": 1.0,
+     "exit_gradient": 0.4
+    },
+    "result": 2.5
+   },
+   "source": "definition"
+  },
+  {
+   "function": "fellenius_slices",
+   "summary": "Factor of safety of a circular slip by the ordinary method of slices",
+   "other_names": [
+    "Fellenius",
+    "Swedish method",
+    "ordinary method of slices",
+    "slope stability",
+    "slip circle safety"
+   ],
+   "group": "slope",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "slices",
+     "unit": "1",
+     "meaning": "Slices of the slip mass, a list of records"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Factor of safety"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "slices": [
+      {
+       "weight": 1000.0,
+       "width": 1.0,
+       "alpha": 0.3,
+       "u": 0.0,
+       "c": 5000.0,
+       "phi": 0.5
+      }
+     ]
+    },
+    "result": 19.47636940080462
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "from_status",
+   "summary": "Error object for a status code that the C library returned",
+   "other_names": [
+    "status code error",
+    "C library error",
+    "error from status",
+    "convert status to exception"
+   ],
+   "group": "tools",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "status",
+     "unit": "1",
+     "meaning": "Status code of the C library"
+    },
+    {
+     "name": "detail",
+     "unit": "1",
+     "meaning": "Detail record of the C library"
+    },
+    {
+     "name": "source",
+     "unit": "1",
+     "meaning": "Name of the source of the settings"
+    },
+    {
+     "name": "key",
+     "unit": "1",
+     "meaning": "Name of the setting"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "error",
+     "unit": "1",
+     "meaning": "Error object, shown as text"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "status": 1,
+     "detail": {
+      "argument": "x",
+      "line": 0,
+      "reason": "bad"
+     }
+    },
+    "result": "NullPointer (x): bad"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "general_bearing_capacity",
+   "summary": "Ultimate bearing pressure of a footing from given factors for each term",
+   "other_names": [
+    "bearing capacity with own factors",
+    "UFC bearing equation",
+    "three term bearing equation",
+    "ultimate bearing pressure"
+   ],
+   "group": "bearing",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "Pa",
+     "meaning": "Cohesion of the soil"
+    },
+    {
+     "name": "q",
+     "unit": "Pa",
+     "meaning": "Overburden pressure at the footing base"
+    },
+    {
+     "name": "gamma",
+     "unit": "N/m^3",
+     "meaning": "Unit weight of the soil"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Footing width"
+    },
+    {
+     "name": "nc",
+     "unit": "1",
+     "meaning": "Bearing capacity factor for cohesion"
+    },
+    {
+     "name": "nq",
+     "unit": "1",
+     "meaning": "Bearing capacity factor for overburden"
+    },
+    {
+     "name": "ng",
+     "unit": "1",
+     "meaning": "Bearing capacity factor for unit weight"
+    },
+    {
+     "name": "pc",
+     "unit": "Pa",
+     "meaning": "Preconsolidation pressure"
+    },
+    {
+     "name": "pq",
+     "unit": "1",
+     "meaning": "Modifying factor for the overburden term"
+    },
+    {
+     "name": "pg",
+     "unit": "1",
+     "meaning": "Modifying factor for the unit weight term"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "q_ult",
+     "unit": "Pa",
+     "meaning": "Ultimate bearing pressure"
+    },
+    {
+     "name": "term_c",
+     "unit": "Pa",
+     "meaning": "Cohesion term"
+    },
+    {
+     "name": "term_q",
+     "unit": "Pa",
+     "meaning": "Overburden term"
+    },
+    {
+     "name": "term_g",
+     "unit": "Pa",
+     "meaning": "Unit weight term"
+    },
+    {
+     "name": "nc",
+     "unit": "1",
+     "meaning": "Factor Nc"
+    },
+    {
+     "name": "nq",
+     "unit": "1",
+     "meaning": "Factor Nq"
+    },
+    {
+     "name": "ng",
+     "unit": "1",
+     "meaning": "Factor Ng"
+    },
+    {
+     "name": "pc",
+     "unit": "1",
+     "meaning": "Product of modifying factors for cohesion"
+    },
+    {
+     "name": "pq",
+     "unit": "1",
+     "meaning": "Product of modifying factors for overburden"
+    },
+    {
+     "name": "pg",
+     "unit": "1",
+     "meaning": "Product of modifying factors for unit weight"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": 10000.0,
+     "q": 20000.0,
+     "gamma": 18000.0,
+     "b": 2.0,
+     "nc": 20.0,
+     "nq": 10.0,
+     "ng": 5.0,
+     "pc": 1.0,
+     "pq": 1.0,
+     "pg": 1.0
+    },
+    "result": {
+     "q_ult": 490000.0,
+     "term_c": 200000.0,
+     "term_q": 200000.0,
+     "term_g": 90000.0,
+     "nc": 20.0,
+     "nq": 10.0,
+     "ng": 5.0,
+     "pc": 1.0,
+     "pq": 1.0,
+     "pg": 1.0
+    }
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "gross_factor_of_safety",
+   "summary": "Safety factor of a footing: ultimate bearing pressure over applied pressure",
+   "other_names": [
+    "factor of safety bearing",
+    "FS gross",
+    "bearing safety factor",
+    "safety against bearing failure"
+   ],
+   "group": "bearing",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "q_ult",
+     "unit": "Pa",
+     "meaning": "Ultimate bearing pressure"
+    },
+    {
+     "name": "q_applied",
+     "unit": "Pa",
+     "meaning": "Applied pressure"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Gross factor of safety"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q_ult": 600000.0,
+     "q_applied": 200000.0
+    },
+    "result": 3.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "groundwater_bearing_correction",
+   "summary": "Overburden pressure and unit weight to use in a bearing check with a water table",
+   "other_names": [
+    "water table bearing capacity",
+    "groundwater effect on footing",
+    "submerged footing correction",
+    "high water table"
+   ],
+   "group": "bearing",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "gamma",
+     "unit": "N/m^3",
+     "meaning": "Moist unit weight"
+    },
+    {
+     "name": "gamma_sat",
+     "unit": "N/m^3",
+     "meaning": "Saturated unit weight"
+    },
+    {
+     "name": "df",
+     "unit": "m",
+     "meaning": "Depth of the footing base"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Footing width"
+    },
+    {
+     "name": "dw",
+     "unit": "m",
+     "meaning": "Depth of the water table"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "surcharge",
+     "unit": "Pa",
+     "meaning": "Overburden pressure at the footing base"
+    },
+    {
+     "name": "weight",
+     "unit": "N/m^3",
+     "meaning": "Unit weight for the third term"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "gamma": 18000.0,
+     "gamma_sat": 20000.0,
+     "df": 1.0,
+     "b": 2.0,
+     "dw": 1.5
+    },
+    "result": {
+     "surcharge": 18000.0,
+     "weight": 12145.0125
+    }
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "hansen_bearing_capacity",
+   "summary": "Bearing capacity of a footing by Hansen with shape, depth, load tilt and slope factors",
+   "other_names": [
+    "Hansen",
+    "bearing capacity inclined load",
+    "footing capacity tilted base",
+    "ultimate bearing pressure Hansen"
+   ],
+   "group": "bearing",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "Pa",
+     "meaning": "Cohesion of the soil"
+    },
+    {
+     "name": "q",
+     "unit": "Pa",
+     "meaning": "Overburden pressure at the footing base"
+    },
+    {
+     "name": "gamma",
+     "unit": "N/m^3",
+     "meaning": "Unit weight of the soil"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Footing width"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "Length"
+    },
+    {
+     "name": "df",
+     "unit": "m",
+     "meaning": "Depth of the footing base"
+    },
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "v",
+     "unit": "N",
+     "meaning": "Vertical load"
+    },
+    {
+     "name": "h",
+     "unit": "N",
+     "meaning": "Horizontal load"
+    },
+    {
+     "name": "ca",
+     "unit": "Pa",
+     "meaning": "Adhesion of the base"
+    },
+    {
+     "name": "eta",
+     "unit": "rad",
+     "meaning": "Tilt angle of the base"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Slope angle of the ground"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "q_ult",
+     "unit": "Pa",
+     "meaning": "Ultimate bearing pressure"
+    },
+    {
+     "name": "term_c",
+     "unit": "Pa",
+     "meaning": "Cohesion term"
+    },
+    {
+     "name": "term_q",
+     "unit": "Pa",
+     "meaning": "Overburden term"
+    },
+    {
+     "name": "term_g",
+     "unit": "Pa",
+     "meaning": "Unit weight term"
+    },
+    {
+     "name": "nc",
+     "unit": "1",
+     "meaning": "Factor Nc"
+    },
+    {
+     "name": "nq",
+     "unit": "1",
+     "meaning": "Factor Nq"
+    },
+    {
+     "name": "ng",
+     "unit": "1",
+     "meaning": "Factor Ng"
+    },
+    {
+     "name": "pc",
+     "unit": "1",
+     "meaning": "Product of modifying factors for cohesion"
+    },
+    {
+     "name": "pq",
+     "unit": "1",
+     "meaning": "Product of modifying factors for overburden"
+    },
+    {
+     "name": "pg",
+     "unit": "1",
+     "meaning": "Product of modifying factors for unit weight"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": 10000.0,
+     "q": 18000.0,
+     "gamma": 18000.0,
+     "b": 2.0,
+     "l": 3.0,
+     "df": 1.0,
+     "phi": 0.5,
+     "v": 100000.0,
+     "h": 10000.0,
+     "ca": 0.0,
+     "eta": 0.0,
+     "beta": 0.0
+    },
+    "result": {
+     "q_ult": 718472.0590091606,
+     "term_c": 279326.28430167714,
+     "term_q": 315353.898323225,
+     "term_g": 123791.87638425847,
+     "nc": 27.11222755721753,
+     "nq": 15.811477419719369,
+     "ng": 12.13732048898666,
+     "pc": 1.030259441841096,
+     "pq": 1.1080344077212674,
+     "pg": 0.5666264207188553
+    }
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "immediate_elastic_settlement",
+   "summary": "Settlement of a footing at once after loading, from elastic soil stiffness",
+   "other_names": [
+    "elastic settlement",
+    "immediate settlement",
+    "short term settlement",
+    "settlement from Young's modulus"
+   ],
+   "group": "consol",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "Pa",
+     "meaning": "Pressure under the footing"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Footing width"
+    },
+    {
+     "name": "es",
+     "unit": "Pa",
+     "meaning": "Young's modulus of the soil"
+    },
+    {
+     "name": "nu",
+     "unit": "1",
+     "meaning": "Poisson's ratio"
+    },
+    {
+     "name": "influence",
+     "unit": "1",
+     "meaning": "Influence factor"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m",
+     "meaning": "Settlement"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 100000.0,
+     "b": 2.0,
+     "es": 10000000.0,
+     "nu": 0.3,
+     "influence": 0.8
+    },
+    "result": 0.01456
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "infinite_slope_safety",
+   "summary": "Factor of safety of a long slope against sliding on a plane parallel to the surface",
+   "other_names": [
+    "infinite slope",
+    "slope stability",
+    "landslide safety",
+    "translational slide",
+    "slope factor of safety"
+   ],
+   "group": "slope",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Slope angle"
+    },
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "Depth of the sliding plane"
+    },
+    {
+     "name": "gamma",
+     "unit": "N/m^3",
+     "meaning": "Unit weight of the soil"
+    },
+    {
+     "name": "c",
+     "unit": "Pa",
+     "meaning": "Cohesion of the soil"
+    },
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Factor of safety"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "beta": 0.4,
+     "h": 3.0,
+     "gamma": 18000.0,
+     "c": 5000.0,
+     "phi": 0.5
+    },
+    "result": 1.5502764932848025
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "infinite_slope_safety_water",
+   "summary": "Factor of safety of a long slope with seepage parallel to the surface",
+   "other_names": [
+    "infinite slope with groundwater",
+    "slope with seepage",
+    "wet slope stability",
+    "landslide safety with water table"
+   ],
+   "group": "slope",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Slope angle"
+    },
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "Depth of the sliding plane"
+    },
+    {
+     "name": "gamma",
+     "unit": "N/m^3",
+     "meaning": "Unit weight of the soil"
+    },
+    {
+     "name": "gamma_sat",
+     "unit": "N/m^3",
+     "meaning": "Saturated unit weight"
+    },
+    {
+     "name": "gamma_w",
+     "unit": "N/m^3",
+     "meaning": "Unit weight of water"
+    },
+    {
+     "name": "c",
+     "unit": "Pa",
+     "meaning": "Cohesion of the soil"
+    },
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Fraction of the soil depth below the water table, 0 to 1"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Factor of safety"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "beta": 0.4,
+     "h": 3.0,
+     "gamma": 18000.0,
+     "gamma_sat": 20000.0,
+     "gamma_w": 9810.0,
+     "c": 5000.0,
+     "phi": 0.5,
+     "m": 0.5
+    },
+    "result": 1.2031169129444323
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "layered_vertical_stress",
+   "summary": "Total, pore and effective vertical stress at a depth in layered ground with a water table",
+   "other_names": [
+    "overburden stress",
+    "stress profile",
+    "geostatic stress",
+    "vertical stress in layers",
+    "effective stress at depth"
+   ],
+   "group": "stress",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "thickness",
+     "unit": "m",
+     "meaning": "Layer thicknesses"
+    },
+    {
+     "name": "unit_weight",
+     "unit": "N/m^3",
+     "meaning": "Unit weights of the layers"
+    },
+    {
+     "name": "water_depth",
+     "unit": "m",
+     "meaning": "Depth of the water table"
+    },
+    {
+     "name": "z",
+     "unit": "m",
+     "meaning": "Depth of the point"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "total",
+     "unit": "Pa",
+     "meaning": "Total vertical stress"
+    },
+    {
+     "name": "pore",
+     "unit": "Pa",
+     "meaning": "Pore water pressure"
+    },
+    {
+     "name": "effective",
+     "unit": "Pa",
+     "meaning": "Effective vertical stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "thickness": [
+      2.0,
+      3.0
+     ],
+     "unit_weight": [
+      18000.0,
+      19000.0
+     ],
+     "water_depth": 1.0,
+     "z": 4.0
+    },
+    "result": {
+     "total": 74000.0,
+     "pore": 29419.949999999997,
+     "effective": 44580.05
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "line_load_stress",
+   "summary": "Added vertical stress at a point under a line load on the ground",
+   "other_names": [
+    "strip footing narrow load stress",
+    "Boussinesq line load",
+    "line load",
+    "wall load stress"
+   ],
+   "group": "stress",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "load",
+     "unit": "N/m",
+     "meaning": "Load per metre of line"
+    },
+    {
+     "name": "x",
+     "unit": "m",
+     "meaning": "Horizontal distance from the line"
+    },
+    {
+     "name": "z",
+     "unit": "m",
+     "meaning": "Depth below the surface"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "Pa",
+     "meaning": "Added vertical stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "load": 50000.0,
+     "x": 1.0,
+     "z": 2.0
+    },
+    "result": 10185.916357881302
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "liquefaction_safety",
+   "summary": "Safety factor against liquefaction from soil resistance, magnitude factor and demand",
+   "other_names": [
+    "liquefaction factor of safety",
+    "FS liquefaction",
+    "earthquake liquefaction check",
+    "soil liquefaction"
+   ],
+   "group": "quake",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "crr75",
+     "unit": "1",
+     "meaning": "Cyclic resistance ratio for magnitude 7.5"
+    },
+    {
+     "name": "msf",
+     "unit": "1",
+     "meaning": "Magnitude scaling factor"
+    },
+    {
+     "name": "csr",
+     "unit": "1",
+     "meaning": "Cyclic stress ratio"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Factor of safety against liquefaction"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "crr75": 0.2,
+     "msf": 1.1,
+     "csr": 0.15
+    },
+    "result": 1.466666666666667
+   },
+   "source": "nist-pb99117897"
+  },
+  {
+   "function": "load_env_file",
+   "summary": "Settings read from a .env file without changing the environment",
+   "other_names": [
+    "read env file",
+    "dotenv",
+    "load settings file",
+    "environment file settings"
+   ],
+   "group": "tools",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "path",
+     "unit": "1",
+     "meaning": "Path of the file"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings object, shown as its type name"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "path": "docs/assistant/example.env"
+    },
+    "result": "Settings"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "magnitude_scaling_factor",
+   "summary": "Factor that scales liquefaction resistance to an earthquake magnitude, from an exponent",
+   "other_names": [
+    "MSF",
+    "magnitude correction",
+    "earthquake magnitude scaling",
+    "magnitude factor"
+   ],
+   "group": "quake",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Earthquake magnitude"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Exponent of the scaling law"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Magnitude scaling factor"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 6.5,
+     "n": 2.56
+    },
+    "result": 0.6932683261438395
+   },
+   "source": "nist-pb99117897"
+  },
+  {
+   "function": "magnitude_scaling_factor_set",
+   "summary": "Magnitude scaling factor of an earthquake from a named calibration set",
+   "other_names": [
+    "MSF calibration",
+    "NCEER magnitude scaling",
+    "magnitude factor named set",
+    "earthquake magnitude correction"
+   ],
+   "group": "quake",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "m",
+     "unit": "1",
+     "meaning": "Earthquake magnitude"
+    },
+    {
+     "name": "calibration",
+     "unit": "1",
+     "meaning": "Name of a calibration set"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Magnitude scaling factor"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "m": 6.5,
+     "calibration": "nceer_msf_lower"
+    },
+    "result": 1.4424429362903273
+   },
+   "source": "nist-pb99117897"
+  },
+  {
+   "function": "meyerhof_bearing_capacity",
+   "summary": "Bearing capacity of a footing by Meyerhof with shape, depth and load tilt factors",
+   "other_names": [
+    "Meyerhof",
+    "footing bearing capacity",
+    "ultimate bearing pressure Meyerhof",
+    "bearing capacity inclined load"
+   ],
+   "group": "bearing",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "Pa",
+     "meaning": "Cohesion of the soil"
+    },
+    {
+     "name": "q",
+     "unit": "Pa",
+     "meaning": "Overburden pressure at the footing base"
+    },
+    {
+     "name": "gamma",
+     "unit": "N/m^3",
+     "meaning": "Unit weight of the soil"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Footing width"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "Length"
+    },
+    {
+     "name": "df",
+     "unit": "m",
+     "meaning": "Depth of the footing base"
+    },
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "Angle of the load from the vertical"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "q_ult",
+     "unit": "Pa",
+     "meaning": "Ultimate bearing pressure"
+    },
+    {
+     "name": "term_c",
+     "unit": "Pa",
+     "meaning": "Cohesion term"
+    },
+    {
+     "name": "term_q",
+     "unit": "Pa",
+     "meaning": "Overburden term"
+    },
+    {
+     "name": "term_g",
+     "unit": "Pa",
+     "meaning": "Unit weight term"
+    },
+    {
+     "name": "nc",
+     "unit": "1",
+     "meaning": "Factor Nc"
+    },
+    {
+     "name": "nq",
+     "unit": "1",
+     "meaning": "Factor Nq"
+    },
+    {
+     "name": "ng",
+     "unit": "1",
+     "meaning": "Factor Ng"
+    },
+    {
+     "name": "pc",
+     "unit": "1",
+     "meaning": "Product of modifying factors for cohesion"
+    },
+    {
+     "name": "pq",
+     "unit": "1",
+     "meaning": "Product of modifying factors for overburden"
+    },
+    {
+     "name": "pg",
+     "unit": "1",
+     "meaning": "Product of modifying factors for unit weight"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": 10000.0,
+     "q": 18000.0,
+     "gamma": 18000.0,
+     "b": 2.0,
+     "l": 3.0,
+     "df": 1.0,
+     "phi": 0.5,
+     "theta": 0.0
+    },
+    "result": {
+     "q_ult": 1093562.7312372825,
+     "term_c": 436880.8305229139,
+     "term_q": 367062.8333094803,
+     "term_g": 289619.0674048883,
+     "nc": 27.11222755721753,
+     "nq": 15.811477419719369,
+     "ng": 12.475535328120896,
+     "pc": 1.6113793291271346,
+     "pq": 1.289720061382246,
+     "pg": 1.289720061382246
+    }
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "mohr_coulomb_safety",
+   "summary": "Safety of a soil element against shear failure from the two principal stresses",
+   "other_names": [
+    "Mohr circle safety",
+    "shear failure factor",
+    "stress state safety factor",
+    "distance to failure"
+   ],
+   "group": "slope",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "major_stress",
+     "unit": "Pa",
+     "meaning": "Major principal stress"
+    },
+    {
+     "name": "minor_stress",
+     "unit": "Pa",
+     "meaning": "Minor principal stress"
+    },
+    {
+     "name": "cohesion",
+     "unit": "Pa",
+     "meaning": "Cohesion"
+    },
+    {
+     "name": "friction_angle",
+     "unit": "rad",
+     "meaning": "Friction angle"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Factor of safety"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "major_stress": 300000.0,
+     "minor_stress": 100000.0,
+     "cohesion": 10000.0,
+     "friction_angle": 0.5
+    },
+    "result": 1.0466093333974433
+   },
+   "source": "definition"
+  },
+  {
+   "function": "mohr_coulomb_shear_strength",
+   "summary": "Shear strength of soil from cohesion, normal stress and friction angle",
+   "other_names": [
+    "Mohr-Coulomb",
+    "shear strength",
+    "tau",
+    "failure envelope",
+    "soil strength"
+   ],
+   "group": "slope",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "cohesion",
+     "unit": "Pa",
+     "meaning": "Cohesion"
+    },
+    {
+     "name": "effective_stress",
+     "unit": "Pa",
+     "meaning": "Effective normal stress"
+    },
+    {
+     "name": "friction_angle",
+     "unit": "rad",
+     "meaning": "Friction angle"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "Pa",
+     "meaning": "Shear strength"
+    }
+   ],
+   "forms": [
+    "mohr_coulomb_shear_strength_batch"
+   ],
+   "example": {
+    "arguments": {
+     "cohesion": 10000.0,
+     "effective_stress": 100000.0,
+     "friction_angle": 0.5
+    },
+    "result": 64630.248984379046
+   },
+   "source": "definition"
+  },
+  {
+   "function": "mononobe_okabe_force",
+   "summary": "Total earthquake thrust of backfill on a wall per metre of wall",
+   "other_names": [
+    "Mononobe-Okabe force",
+    "seismic thrust",
+    "earthquake active force",
+    "seismic wall force"
+   ],
+   "group": "earth",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Friction angle between wall and soil"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Angle of the ground surface or slope"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "Angle of the back of the wall from the vertical"
+    },
+    {
+     "name": "kh",
+     "unit": "1",
+     "meaning": "Horizontal seismic coefficient"
+    },
+    {
+     "name": "kv",
+     "unit": "1",
+     "meaning": "Vertical seismic coefficient"
+    },
+    {
+     "name": "gamma",
+     "unit": "N/m^3",
+     "meaning": "Unit weight of the soil"
+    },
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "Wall height"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N/m",
+     "meaning": "Active thrust of the backfill per metre of wall"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "phi": 0.5,
+     "delta": 0.2,
+     "beta": 0.0,
+     "theta": 0.0,
+     "kh": 0.1,
+     "kv": 0.0,
+     "gamma": 18000.0,
+     "h": 4.0
+    },
+    "result": 56145.97199654795
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "mononobe_okabe_ka",
+   "summary": "Active earth pressure coefficient of backfill shaken by an earthquake",
+   "other_names": [
+    "Mononobe-Okabe",
+    "seismic active coefficient",
+    "KAE",
+    "earthquake active pressure coefficient"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Friction angle between wall and soil"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Angle of the ground surface or slope"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "Angle of the back of the wall from the vertical"
+    },
+    {
+     "name": "kh",
+     "unit": "1",
+     "meaning": "Horizontal seismic coefficient"
+    },
+    {
+     "name": "kv",
+     "unit": "1",
+     "meaning": "Vertical seismic coefficient"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Seismic active coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "phi": 0.5,
+     "delta": 0.2,
+     "beta": 0.0,
+     "theta": 0.0,
+     "kh": 0.1,
+     "kv": 0.0
+    },
+    "result": 0.3899025833093608
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "mononobe_okabe_kp",
+   "summary": "Passive earth pressure coefficient of soil shaken by an earthquake",
+   "other_names": [
+    "Mononobe-Okabe passive",
+    "seismic passive coefficient",
+    "KPE",
+    "earthquake passive pressure coefficient"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Friction angle between wall and soil"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Angle of the ground surface or slope"
+    },
+    {
+     "name": "theta",
+     "unit": "rad",
+     "meaning": "Angle of the back of the wall from the vertical"
+    },
+    {
+     "name": "kh",
+     "unit": "1",
+     "meaning": "Horizontal seismic coefficient"
+    },
+    {
+     "name": "kv",
+     "unit": "1",
+     "meaning": "Vertical seismic coefficient"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Seismic passive coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "phi": 0.5,
+     "delta": 0.2,
+     "beta": 0.0,
+     "theta": 0.0,
+     "kh": 0.1,
+     "kv": 0.0
+    },
+    "result": 3.755576690921137
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "net_factor_of_safety",
+   "summary": "Safety factor of a footing on net pressure, after the overburden is taken away",
+   "other_names": [
+    "net bearing safety",
+    "FS net",
+    "net pressure safety factor"
+   ],
+   "group": "bearing",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "q_ult",
+     "unit": "Pa",
+     "meaning": "Ultimate bearing pressure"
+    },
+    {
+     "name": "q_applied",
+     "unit": "Pa",
+     "meaning": "Applied pressure"
+    },
+    {
+     "name": "q0",
+     "unit": "Pa",
+     "meaning": "Overburden pressure at the base"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Net factor of safety"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q_ult": 600000.0,
+     "q_applied": 200000.0,
+     "q0": 20000.0
+    },
+    "result": 3.2222222222222223
+   },
+   "source": "definition"
+  },
+  {
+   "function": "overturning_safety_factor",
+   "summary": "Safety of a wall against tipping: resisting moment over overturning moment",
+   "other_names": [
+    "overturning",
+    "tipping safety",
+    "wall overturning factor of safety",
+    "moment safety factor"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "resisting_moment",
+     "unit": "N m/m",
+     "meaning": "Resisting moment about the toe"
+    },
+    {
+     "name": "overturning_moment",
+     "unit": "N m/m",
+     "meaning": "Overturning moment about the toe"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Factor of safety against overturning"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "resisting_moment": 300000.0,
+     "overturning_moment": 100000.0
+    },
+    "result": 3.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pile_allowable_load",
+   "summary": "Safe working load of a pile: ultimate capacity divided by a factor of safety",
+   "other_names": [
+    "allowable pile capacity",
+    "design load of pile",
+    "working load",
+    "pile safe load"
+   ],
+   "group": "pile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "q_ult",
+     "unit": "Pa",
+     "meaning": "Ultimate bearing pressure"
+    },
+    {
+     "name": "fs",
+     "unit": "1",
+     "meaning": "Factor of safety"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N",
+     "meaning": "Allowable load"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q_ult": 1000000.0,
+     "fs": 2.5
+    },
+    "result": 400000.0
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "pile_alpha_side",
+   "summary": "Side friction capacity of a pile in clay from the alpha method",
+   "other_names": [
+    "alpha method",
+    "skin friction clay pile",
+    "shaft resistance clay",
+    "adhesion method pile"
+   ],
+   "group": "pile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "alpha",
+     "unit": "1",
+     "meaning": "Adhesion factor"
+    },
+    {
+     "name": "cu",
+     "unit": "Pa",
+     "meaning": "Undrained shear strength"
+    },
+    {
+     "name": "p",
+     "unit": "m",
+     "meaning": "Perimeter of the pile"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "Embedded length of the pile"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N",
+     "meaning": "Side resistance"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "alpha": 0.5,
+     "cu": 50000.0,
+     "p": 1.2,
+     "l": 10.0
+    },
+    "result": 300000.0
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "pile_alpha_transition",
+   "summary": "Adhesion factor alpha of a pile in clay from undrained strength",
+   "other_names": [
+    "alpha factor",
+    "adhesion factor",
+    "alpha from strength",
+    "clay adhesion factor"
+   ],
+   "group": "pile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "su",
+     "unit": "Pa",
+     "meaning": "Undrained shear strength"
+    },
+    {
+     "name": "pa",
+     "unit": "Pa",
+     "meaning": "Atmospheric pressure"
+    },
+    {
+     "name": "coefficient",
+     "unit": "1",
+     "meaning": "Coefficient a"
+    },
+    {
+     "name": "exponent",
+     "unit": "1",
+     "meaning": "Exponent n"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Adhesion factor alpha"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "su": 50000.0,
+     "pa": 101325.0,
+     "coefficient": 0.28,
+     "exponent": -0.44
+    },
+    "result": 0.38205557284873437
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "pile_beta",
+   "summary": "Beta factor of a pile in sand from earth pressure coefficient and friction angle",
+   "other_names": [
+    "beta factor",
+    "skin friction factor sand",
+    "K tan delta",
+    "sand friction factor pile"
+   ],
+   "group": "pile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Earth pressure coefficient"
+    },
+    {
+     "name": "delta",
+     "unit": "rad",
+     "meaning": "Friction angle between wall and soil"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Beta factor"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "k": 1.0,
+     "delta": 0.4
+    },
+    "result": 0.4227932187381618
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "pile_beta_side",
+   "summary": "Side friction capacity of a pile in sand from the beta method",
+   "other_names": [
+    "beta method",
+    "skin friction sand pile",
+    "shaft resistance sand",
+    "effective stress method pile"
+   ],
+   "group": "pile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Angle of the ground surface or slope"
+    },
+    {
+     "name": "sigma_v_eff",
+     "unit": "Pa",
+     "meaning": "Effective vertical stress"
+    },
+    {
+     "name": "p",
+     "unit": "m",
+     "meaning": "Perimeter of the pile"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "Embedded length of the pile"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N",
+     "meaning": "Side resistance"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "beta": 0.3,
+     "sigma_v_eff": 50000.0,
+     "p": 1.2,
+     "l": 10.0
+    },
+    "result": 180000.0
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "pile_block_capacity",
+   "summary": "Capacity of a pile group acting as one block of soil",
+   "other_names": [
+    "block failure",
+    "group block capacity",
+    "pile group as block",
+    "block of piles"
+   ],
+   "group": "pile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Width of the pile group"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "Length of the pile group"
+    },
+    {
+     "name": "z",
+     "unit": "m",
+     "meaning": "Embedded length of the piles"
+    },
+    {
+     "name": "side_shear",
+     "unit": "Pa",
+     "meaning": "Shear stress on the block sides"
+    },
+    {
+     "name": "base_resistance",
+     "unit": "Pa",
+     "meaning": "Pressure at the block base"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N",
+     "meaning": "Block capacity"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "b": 3.0,
+     "l": 4.0,
+     "z": 10.0,
+     "side_shear": 40000.0,
+     "base_resistance": 500000.0
+    },
+    "result": 11600000.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pile_group_capacity",
+   "summary": "Capacity of a pile group: the smaller of the efficiency sum and the block capacity",
+   "other_names": [
+    "group capacity",
+    "pile group",
+    "group efficiency",
+    "capacity of grouped piles"
+   ],
+   "group": "pile",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of piles"
+    },
+    {
+     "name": "single",
+     "unit": "N",
+     "meaning": "Capacity of one pile"
+    },
+    {
+     "name": "efficiency",
+     "unit": "1",
+     "meaning": "Group efficiency"
+    },
+    {
+     "name": "block",
+     "unit": "N",
+     "meaning": "Capacity of the block"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N",
+     "meaning": "Group capacity"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 4.0,
+     "single": 500000.0,
+     "efficiency": 0.8,
+     "block": 1500000.0
+    },
+    "result": 1500000.0
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "pile_tip",
+   "summary": "End bearing capacity of a pile tip from cohesion and overburden",
+   "other_names": [
+    "end bearing",
+    "tip resistance",
+    "point resistance",
+    "base resistance of pile"
+   ],
+   "group": "pile",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "area",
+     "unit": "m^2",
+     "meaning": "Area of the pile tip"
+    },
+    {
+     "name": "c",
+     "unit": "Pa",
+     "meaning": "Cohesion at the pile tip"
+    },
+    {
+     "name": "nc",
+     "unit": "1",
+     "meaning": "Bearing capacity factor for cohesion"
+    },
+    {
+     "name": "sigma_v_eff",
+     "unit": "Pa",
+     "meaning": "Effective vertical stress"
+    },
+    {
+     "name": "nq",
+     "unit": "1",
+     "meaning": "Bearing capacity factor for overburden"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N",
+     "meaning": "Tip resistance"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "area": 0.1,
+     "c": 50000.0,
+     "nc": 9.0,
+     "sigma_v_eff": 100000.0,
+     "nq": 1.0
+    },
+    "result": 55000.0
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "pile_total_capacity",
+   "summary": "Total pile capacity: sum of side resistances and tip resistance",
+   "other_names": [
+    "ultimate pile capacity",
+    "nominal pile capacity",
+    "sum of shaft and tip",
+    "pile capacity"
+   ],
+   "group": "pile",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "side",
+     "unit": "N",
+     "meaning": "Side resistance of each layer"
+    },
+    {
+     "name": "tip",
+     "unit": "N",
+     "meaning": "Tip resistance"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N",
+     "meaning": "Total capacity"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "side": [
+      100000.0,
+      200000.0
+     ],
+     "tip": 150000.0
+    },
+    "result": 450000.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "point_load_stress",
+   "summary": "Added vertical stress at a point under a point load on the ground",
+   "other_names": [
+    "Boussinesq",
+    "stress below a point load",
+    "concentrated load stress",
+    "point load"
+   ],
+   "group": "stress",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "load",
+     "unit": "N",
+     "meaning": "Load"
+    },
+    {
+     "name": "r",
+     "unit": "m",
+     "meaning": "Horizontal distance from the axis"
+    },
+    {
+     "name": "z",
+     "unit": "m",
+     "meaning": "Depth below the surface"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "Pa",
+     "meaning": "Added vertical stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "load": 100000.0,
+     "r": 1.0,
+     "z": 2.0
+    },
+    "result": 6832.920416804898
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "porosity_from_void_ratio",
+   "summary": "Share of the soil volume that is voids, from the void ratio",
+   "other_names": [
+    "porosity",
+    "n",
+    "convert void ratio to porosity",
+    "void fraction"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "void_ratio",
+     "unit": "1",
+     "meaning": "Void ratio"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Porosity"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "void_ratio": 0.5
+    },
+    "result": 0.3333333333333333
+   },
+   "source": "definition"
+  },
+  {
+   "function": "porosity_from_volumes",
+   "summary": "Share of the soil volume that is voids, from the void and total volumes",
+   "other_names": [
+    "porosity",
+    "n",
+    "void fraction",
+    "porosity from volume"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "void_volume",
+     "unit": "m^3",
+     "meaning": "Volume of voids"
+    },
+    {
+     "name": "total_volume",
+     "unit": "m^3",
+     "meaning": "Total volume"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Porosity"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "void_volume": 0.3,
+     "total_volume": 1.0
+    },
+    "result": 0.3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "primary_consolidation_settlement",
+   "summary": "Final settlement of a clay layer from the squeeze out of water under a load",
+   "other_names": [
+    "consolidation settlement",
+    "clay settlement",
+    "oedometer settlement",
+    "long term settlement",
+    "primary settlement"
+   ],
+   "group": "consol",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "Thickness of the clay layer"
+    },
+    {
+     "name": "e0",
+     "unit": "1",
+     "meaning": "Initial void ratio"
+    },
+    {
+     "name": "cc",
+     "unit": "1",
+     "meaning": "Compression index"
+    },
+    {
+     "name": "cr",
+     "unit": "1",
+     "meaning": "Recompression index"
+    },
+    {
+     "name": "sigma0",
+     "unit": "Pa",
+     "meaning": "Initial effective stress"
+    },
+    {
+     "name": "d_sigma",
+     "unit": "Pa",
+     "meaning": "Added stress"
+    },
+    {
+     "name": "pc",
+     "unit": "Pa",
+     "meaning": "Preconsolidation pressure"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m",
+     "meaning": "Settlement"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "h": 5.0,
+     "e0": 1.0,
+     "cc": 0.3,
+     "cr": 0.05,
+     "sigma0": 100000.0,
+     "d_sigma": 50000.0,
+     "pc": 120000.0
+    },
+    "result": 0.0825801655119954
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rankine_coefficients",
+   "summary": "Active and passive earth pressure coefficients for a smooth wall",
+   "other_names": [
+    "Rankine",
+    "Ka and Kp",
+    "smooth wall earth pressure"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Angle of the ground surface or slope"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ka",
+     "unit": "1",
+     "meaning": "Active earth pressure coefficient"
+    },
+    {
+     "name": "kp",
+     "unit": "1",
+     "meaning": "Passive earth pressure coefficient"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "phi": 0.5236,
+     "beta": 0.0
+    },
+    "result": {
+     "ka": 0.3333323907894639,
+     "kp": 3.0000084829188114
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rankine_ka",
+   "summary": "Active earth pressure coefficient of a smooth wall",
+   "other_names": [
+    "Rankine Ka",
+    "active coefficient",
+    "active earth pressure",
+    "Ka"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Angle of the ground surface or slope"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Active coefficient Ka"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "phi": 0.5236,
+     "beta": 0.0
+    },
+    "result": 0.3333323907894639
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rankine_kp",
+   "summary": "Passive earth pressure coefficient of a smooth wall",
+   "other_names": [
+    "Rankine Kp",
+    "passive coefficient",
+    "passive earth pressure",
+    "Kp"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "beta",
+     "unit": "rad",
+     "meaning": "Angle of the ground surface or slope"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Passive coefficient Kp"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "phi": 0.5236,
+     "beta": 0.0
+    },
+    "result": 3.0000084829188114
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rankine_lateral_force",
+   "summary": "Sideways thrust of soil on a wall with its line of action",
+   "other_names": [
+    "lateral earth pressure force",
+    "wall thrust",
+    "earth pressure on a wall",
+    "active force",
+    "passive force"
+   ],
+   "group": "earth",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Earth pressure coefficient"
+    },
+    {
+     "name": "gamma",
+     "unit": "N/m^3",
+     "meaning": "Unit weight of the soil"
+    },
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "Wall height"
+    },
+    {
+     "name": "c",
+     "unit": "Pa",
+     "meaning": "Cohesion"
+    },
+    {
+     "name": "surcharge",
+     "unit": "Pa",
+     "meaning": "Surcharge pressure on the ground"
+    },
+    {
+     "name": "active",
+     "unit": "1",
+     "meaning": "True for active pressure, false for passive"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "top_pressure",
+     "unit": "Pa",
+     "meaning": "Pressure at the top of the wall"
+    },
+    {
+     "name": "bottom_pressure",
+     "unit": "Pa",
+     "meaning": "Pressure at the bottom of the wall"
+    },
+    {
+     "name": "force_kept",
+     "unit": "N/m",
+     "meaning": "Force with the tension zone kept"
+    },
+    {
+     "name": "arm_kept",
+     "unit": "m",
+     "meaning": "Height of the force above the base, tension zone kept"
+    },
+    {
+     "name": "force_cut",
+     "unit": "N/m",
+     "meaning": "Force with the tension zone left out"
+    },
+    {
+     "name": "arm_cut",
+     "unit": "m",
+     "meaning": "Height of the force above the base, tension zone left out"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "k": 0.33,
+     "gamma": 18000.0,
+     "h": 4.0,
+     "c": 0.0,
+     "surcharge": 0.0,
+     "active": true
+    },
+    "result": {
+     "top_pressure": 0.0,
+     "bottom_pressure": 23760.0,
+     "force_kept": 47520.0,
+     "arm_kept": 1.3333333333333333,
+     "force_cut": 47520.0,
+     "arm_cut": 1.3333333333333333
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rankine_tension_crack_depth",
+   "summary": "Depth of tension cracks in cohesive soil behind a wall",
+   "other_names": [
+    "tension crack",
+    "crack depth",
+    "depth of cracking",
+    "cohesive soil crack"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "Pa",
+     "meaning": "Cohesion"
+    },
+    {
+     "name": "gamma",
+     "unit": "N/m^3",
+     "meaning": "Unit weight of the soil"
+    },
+    {
+     "name": "ka",
+     "unit": "1",
+     "meaning": "Active earth pressure coefficient"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m",
+     "meaning": "Depth of the tension crack"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": 10000.0,
+     "gamma": 18000.0,
+     "ka": 0.33
+    },
+    "result": 1.9341961772855316
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rectangular_corner_stress",
+   "summary": "Added vertical stress under the corner of a uniformly loaded rectangle",
+   "other_names": [
+    "stress under corner of footing",
+    "Newmark",
+    "Boussinesq rectangle corner",
+    "corner stress"
+   ],
+   "group": "stress",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "Pa",
+     "meaning": "Pressure"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Width of the rectangle"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "Length of the rectangle"
+    },
+    {
+     "name": "z",
+     "unit": "m",
+     "meaning": "Depth below the surface"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "Pa",
+     "meaning": "Added vertical stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 100000.0,
+     "b": 2.0,
+     "l": 3.0,
+     "z": 2.0
+    },
+    "result": 19364.338611595176
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rectangular_load_stress",
+   "summary": "Added vertical stress under any point of a uniformly loaded rectangle",
+   "other_names": [
+    "stress under a footing",
+    "rectangular footing stress",
+    "Boussinesq rectangle",
+    "pressure bulb",
+    "stress at depth below footing"
+   ],
+   "group": "stress",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "Pa",
+     "meaning": "Pressure"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Width of the rectangle"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "Length of the rectangle"
+    },
+    {
+     "name": "x",
+     "unit": "m",
+     "meaning": "Point position along the width, from a corner"
+    },
+    {
+     "name": "y",
+     "unit": "m",
+     "meaning": "Point position along the length, from a corner"
+    },
+    {
+     "name": "z",
+     "unit": "m",
+     "meaning": "Depth below the surface"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "Pa",
+     "meaning": "Added vertical stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 100000.0,
+     "b": 2.0,
+     "l": 3.0,
+     "x": 1.0,
+     "y": 1.5,
+     "z": 2.0
+    },
+    "result": 42829.171590483995
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "relative_density",
+   "summary": "How dense a sand is between its loosest and densest state, from void ratios",
+   "other_names": [
+    "density index",
+    "Dr",
+    "compactness of sand",
+    "relative compaction"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Void ratio"
+    },
+    {
+     "name": "e_max",
+     "unit": "1",
+     "meaning": "Void ratio in the loosest state"
+    },
+    {
+     "name": "e_min",
+     "unit": "1",
+     "meaning": "Void ratio in the densest state"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Relative density, 0 to 1"
+    },
+    {
+     "name": "outside_limits",
+     "unit": "1",
+     "meaning": "True when the void ratio is outside the limits"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "e": 0.6,
+     "e_max": 0.9,
+     "e_min": 0.4
+    },
+    "result": {
+     "value": 0.6000000000000001,
+     "outside_limits": 0
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "relative_density_value",
+   "summary": "How dense a sand is between its loosest and densest state, as a plain number",
+   "other_names": [
+    "density index",
+    "Dr",
+    "compactness of sand",
+    "relative density number"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "void_ratio",
+     "unit": "1",
+     "meaning": "Void ratio"
+    },
+    {
+     "name": "e_max",
+     "unit": "1",
+     "meaning": "Void ratio in the loosest state"
+    },
+    {
+     "name": "e_min",
+     "unit": "1",
+     "meaning": "Void ratio in the densest state"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Relative density, 0 to 1"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "void_ratio": 0.6,
+     "e_max": 0.9,
+     "e_min": 0.4
+    },
+    "result": 0.6000000000000001
+   },
+   "source": "definition"
+  },
+  {
+   "function": "retaining_wall_stability",
+   "summary": "Overturning, sliding and base pressure checks of a retaining wall from its forces",
+   "other_names": [
+    "wall stability",
+    "gravity wall check",
+    "retaining wall design",
+    "wall safety factors",
+    "stability of retaining wall"
+   ],
+   "group": "earth",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "forces",
+     "unit": "1",
+     "meaning": "Forces on the wall, a list of records"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Width of the wall base"
+    },
+    {
+     "name": "base_friction",
+     "unit": "rad",
+     "meaning": "Friction angle of the base"
+    },
+    {
+     "name": "adhesion",
+     "unit": "Pa",
+     "meaning": "Adhesion between base and soil"
+    },
+    {
+     "name": "passive",
+     "unit": "N/m",
+     "meaning": "Passive force in front of the wall"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "vertical",
+     "unit": "N/m",
+     "meaning": "Sum of vertical forces"
+    },
+    {
+     "name": "horizontal",
+     "unit": "N/m",
+     "meaning": "Sum of horizontal forces"
+    },
+    {
+     "name": "resisting_moment",
+     "unit": "N m/m",
+     "meaning": "Resisting moment about the toe"
+    },
+    {
+     "name": "overturning_moment",
+     "unit": "N m/m",
+     "meaning": "Overturning moment about the toe"
+    },
+    {
+     "name": "overturning",
+     "unit": "1",
+     "meaning": "Factor of safety against overturning"
+    },
+    {
+     "name": "sliding",
+     "unit": "1",
+     "meaning": "Factor of safety against sliding"
+    },
+    {
+     "name": "eccentricity",
+     "unit": "m",
+     "meaning": "Eccentricity of the resultant"
+    },
+    {
+     "name": "q_max",
+     "unit": "Pa",
+     "meaning": "Largest base pressure"
+    },
+    {
+     "name": "q_min",
+     "unit": "Pa",
+     "meaning": "Smallest base pressure"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "forces": [
+      {
+       "vertical": 100000.0,
+       "horizontal": 0.0,
+       "arm_x": 1.0,
+       "arm_y": 0.0
+      },
+      {
+       "vertical": 0.0,
+       "horizontal": 40000.0,
+       "arm_x": 0.0,
+       "arm_y": 1.5
+      }
+     ],
+     "b": 2.0,
+     "base_friction": 0.5,
+     "adhesion": 0.0,
+     "passive": 0.0
+    },
+    "result": {
+     "vertical": 100000.0,
+     "horizontal": 40000.0,
+     "resisting_moment": 100000.0,
+     "overturning_moment": 60000.0,
+     "overturning": 1.6666666666666667,
+     "sliding": 1.365756224609476,
+     "eccentricity": 0.6,
+     "q_max": 166666.66666666663,
+     "q_min": 0.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "saturation_from_water_content",
+   "summary": "Share of the voids that holds water, from water content, grain gravity and void ratio",
+   "other_names": [
+    "saturation",
+    "S = wGs/e",
+    "degree of saturation from moisture",
+    "wetness of soil"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "water_content",
+     "unit": "1",
+     "meaning": "Water content, mass of water over mass of solids"
+    },
+    {
+     "name": "specific_gravity",
+     "unit": "1",
+     "meaning": "Specific gravity of the solid grains"
+    },
+    {
+     "name": "void_ratio",
+     "unit": "1",
+     "meaning": "Void ratio"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Degree of saturation, 0 to 1"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "water_content": 0.2,
+     "specific_gravity": 2.65,
+     "void_ratio": 0.8
+    },
+    "result": 0.6625
+   },
+   "source": "definition"
+  },
+  {
+   "function": "secondary_compression_settlement",
+   "summary": "Creep settlement of a clay layer between two times after primary consolidation",
+   "other_names": [
+    "secondary consolidation",
+    "creep settlement",
+    "secondary compression",
+    "long term creep"
+   ],
+   "group": "consol",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c_alpha",
+     "unit": "1",
+     "meaning": "Secondary compression index"
+    },
+    {
+     "name": "e_p",
+     "unit": "1",
+     "meaning": "Void ratio at end of primary consolidation"
+    },
+    {
+     "name": "h",
+     "unit": "m",
+     "meaning": "Thickness of the clay layer"
+    },
+    {
+     "name": "t1",
+     "unit": "s",
+     "meaning": "First time"
+    },
+    {
+     "name": "t2",
+     "unit": "s",
+     "meaning": "Second time"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m",
+     "meaning": "Settlement"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c_alpha": 0.01,
+     "e_p": 0.9,
+     "h": 5.0,
+     "t1": 100.0,
+     "t2": 1000.0
+    },
+    "result": 0.026315789473684213
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "seepage_velocity",
+   "summary": "Real speed of water in the pores of soil from conductivity, gradient and porosity",
+   "other_names": [
+    "pore velocity",
+    "actual velocity",
+    "groundwater velocity",
+    "interstitial velocity",
+    "vs"
+   ],
+   "group": "water",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "permeability",
+     "unit": "m/s",
+     "meaning": "Hydraulic conductivity"
+    },
+    {
+     "name": "gradient",
+     "unit": "1",
+     "meaning": "Hydraulic gradient"
+    },
+    {
+     "name": "porosity",
+     "unit": "1",
+     "meaning": "Porosity"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "m/s",
+     "meaning": "Velocity in the pores"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "permeability": 1e-05,
+     "gradient": 0.5,
+     "porosity": 0.4
+    },
+    "result": 1.25e-05
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "sliding_safety_factor",
+   "summary": "Safety of a wall against sliding along its base",
+   "other_names": [
+    "sliding",
+    "base sliding safety",
+    "wall sliding factor of safety",
+    "slide check"
+   ],
+   "group": "earth",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "vertical",
+     "unit": "N/m",
+     "meaning": "Vertical force per metre of wall"
+    },
+    {
+     "name": "base_friction",
+     "unit": "rad",
+     "meaning": "Friction angle of the base"
+    },
+    {
+     "name": "adhesion",
+     "unit": "Pa",
+     "meaning": "Adhesion between base and soil"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Width of the wall base"
+    },
+    {
+     "name": "passive",
+     "unit": "N/m",
+     "meaning": "Passive force in front of the wall"
+    },
+    {
+     "name": "horizontal",
+     "unit": "N/m",
+     "meaning": "Horizontal force per metre of wall"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Factor of safety against sliding"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "vertical": 100000.0,
+     "base_friction": 0.5,
+     "adhesion": 0.0,
+     "b": 2.0,
+     "passive": 0.0,
+     "horizontal": 40000.0
+    },
+    "result": 1.365756224609476
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "strip_load_stress",
+   "summary": "Added vertical stress under a long strip of uniform load, such as a wall footing",
+   "other_names": [
+    "strip footing stress",
+    "wall footing stress",
+    "Boussinesq strip",
+    "long footing stress"
+   ],
+   "group": "stress",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "Pa",
+     "meaning": "Pressure"
+    },
+    {
+     "name": "x",
+     "unit": "m",
+     "meaning": "Horizontal distance from the centre of the strip"
+    },
+    {
+     "name": "z",
+     "unit": "m",
+     "meaning": "Depth below the surface"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Width of the strip"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "Pa",
+     "meaning": "Added vertical stress"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "q": 100000.0,
+     "x": 0.5,
+     "z": 2.0,
+     "b": 2.0
+    },
+    "result": 51049.70842526731
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "terzaghi_bearing_capacity",
+   "summary": "Bearing capacity of a footing by Terzaghi for strip, square or round shape",
+   "other_names": [
+    "Terzaghi",
+    "footing bearing capacity",
+    "ultimate bearing pressure Terzaghi",
+    "shallow foundation capacity"
+   ],
+   "group": "bearing",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "Pa",
+     "meaning": "Cohesion of the soil"
+    },
+    {
+     "name": "q",
+     "unit": "Pa",
+     "meaning": "Overburden pressure at the footing base"
+    },
+    {
+     "name": "gamma",
+     "unit": "N/m^3",
+     "meaning": "Unit weight of the soil"
+    },
+    {
+     "name": "b",
+     "unit": "m",
+     "meaning": "Footing width"
+    },
+    {
+     "name": "phi",
+     "unit": "rad",
+     "meaning": "Friction angle of the soil"
+    },
+    {
+     "name": "shape",
+     "unit": "1",
+     "meaning": "Footing shape"
+    },
+    {
+     "name": "local_shear",
+     "unit": "1",
+     "meaning": "True for local shear failure"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "calibration",
+     "unit": "1",
+     "meaning": "Name of a calibration set"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "q_ult",
+     "unit": "Pa",
+     "meaning": "Ultimate bearing pressure"
+    },
+    {
+     "name": "term_c",
+     "unit": "Pa",
+     "meaning": "Cohesion term"
+    },
+    {
+     "name": "term_q",
+     "unit": "Pa",
+     "meaning": "Overburden term"
+    },
+    {
+     "name": "term_g",
+     "unit": "Pa",
+     "meaning": "Unit weight term"
+    },
+    {
+     "name": "nc",
+     "unit": "1",
+     "meaning": "Factor Nc"
+    },
+    {
+     "name": "nq",
+     "unit": "1",
+     "meaning": "Factor Nq"
+    },
+    {
+     "name": "ng",
+     "unit": "1",
+     "meaning": "Factor Ng"
+    },
+    {
+     "name": "pc",
+     "unit": "1",
+     "meaning": "Product of modifying factors for cohesion"
+    },
+    {
+     "name": "pq",
+     "unit": "1",
+     "meaning": "Product of modifying factors for overburden"
+    },
+    {
+     "name": "pg",
+     "unit": "1",
+     "meaning": "Product of modifying factors for unit weight"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "c": 10000.0,
+     "q": 18000.0,
+     "gamma": 18000.0,
+     "b": 2.0,
+     "phi": 0.5
+    },
+    "result": {
+     "q_ult": 970964.0313272593,
+     "term_c": 332850.3859383951,
+     "term_q": 345306.59025050135,
+     "term_g": 292807.05513836275,
+     "nc": 33.28503859383951,
+     "nq": 19.183699458361186,
+     "ng": 16.26705861879793,
+     "pc": 1.0,
+     "pq": 1.0,
+     "pg": 1.0
+    }
+   },
+   "source": "ufc-3-220-20-2025"
+  },
+  {
+   "function": "time_factor_from_degree",
+   "summary": "Time factor that a clay layer needs to reach a chosen share of consolidation",
+   "other_names": [
+    "Tv from U",
+    "time to consolidate",
+    "time factor for degree of consolidation",
+    "inverse consolidation"
+   ],
+   "group": "consol",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "u",
+     "unit": "1",
+     "meaning": "Average degree of consolidation, 0 to 1"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Time factor Tv"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "u": 0.5
+    },
+    "result": 0.19673073952370507
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "unit_weight_buoyant",
+   "summary": "Unit weight of soil under water: the saturated weight minus the weight of water",
+   "other_names": [
+    "submerged unit weight",
+    "effective unit weight",
+    "gamma prime",
+    "unit weight under water"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "specific_gravity",
+     "unit": "1",
+     "meaning": "Specific gravity of the solid grains"
+    },
+    {
+     "name": "void_ratio",
+     "unit": "1",
+     "meaning": "Void ratio"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N/m^3",
+     "meaning": "Buoyant unit weight"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "specific_gravity": 2.65,
+     "void_ratio": 0.65
+    },
+    "result": 9806.65
+   },
+   "source": "definition"
+  },
+  {
+   "function": "unit_weight_dry",
+   "summary": "Unit weight of dry soil from grain gravity and void ratio",
+   "other_names": [
+    "dry density",
+    "dry unit weight",
+    "gamma d",
+    "dry weight of soil"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "specific_gravity",
+     "unit": "1",
+     "meaning": "Specific gravity of the solid grains"
+    },
+    {
+     "name": "void_ratio",
+     "unit": "1",
+     "meaning": "Void ratio"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N/m^3",
+     "meaning": "Dry unit weight"
+    }
+   ],
+   "forms": [
+    "unit_weight_dry_batch"
+   ],
+   "example": {
+    "arguments": {
+     "specific_gravity": 2.65,
+     "void_ratio": 0.65
+    },
+    "result": 15750.074242424242
+   },
+   "source": "definition"
+  },
+  {
+   "function": "unit_weight_moist",
+   "summary": "Unit weight of soil with some water in the voids, from grain gravity, void ratio and saturation",
+   "other_names": [
+    "bulk unit weight",
+    "moist density",
+    "wet unit weight",
+    "total unit weight",
+    "natural unit weight"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "specific_gravity",
+     "unit": "1",
+     "meaning": "Specific gravity of the solid grains"
+    },
+    {
+     "name": "void_ratio",
+     "unit": "1",
+     "meaning": "Void ratio"
+    },
+    {
+     "name": "saturation",
+     "unit": "1",
+     "meaning": "Degree of saturation, 0 to 1"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N/m^3",
+     "meaning": "Moist unit weight"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "specific_gravity": 2.65,
+     "void_ratio": 0.65,
+     "saturation": 0.5
+    },
+    "result": 17681.687121212122
+   },
+   "source": "definition"
+  },
+  {
+   "function": "unit_weight_saturated",
+   "summary": "Unit weight of soil with all voids full of water, from grain gravity and void ratio",
+   "other_names": [
+    "saturated density",
+    "saturated unit weight",
+    "gamma sat",
+    "weight of soil below the water table"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "specific_gravity",
+     "unit": "1",
+     "meaning": "Specific gravity of the solid grains"
+    },
+    {
+     "name": "void_ratio",
+     "unit": "1",
+     "meaning": "Void ratio"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "N/m^3",
+     "meaning": "Saturated unit weight"
+    }
+   ],
+   "forms": [
+    "unit_weight_saturated_batch"
+   ],
+   "example": {
+    "arguments": {
+     "specific_gravity": 2.65,
+     "void_ratio": 0.65
+    },
+    "result": 19613.3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "unit_weights",
+   "summary": "Dry, moist, saturated and buoyant unit weight of a soil together",
+   "other_names": [
+    "soil weights",
+    "density of soil",
+    "all unit weights",
+    "phase relations",
+    "unit weight set"
+   ],
+   "group": "soil",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "gs",
+     "unit": "1",
+     "meaning": "Specific gravity of the solid grains"
+    },
+    {
+     "name": "e",
+     "unit": "1",
+     "meaning": "Void ratio"
+    },
+    {
+     "name": "s",
+     "unit": "1",
+     "meaning": "Degree of saturation, 0 to 1"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "dry",
+     "unit": "N/m^3",
+     "meaning": "Dry unit weight"
+    },
+    {
+     "name": "moist",
+     "unit": "N/m^3",
+     "meaning": "Moist unit weight"
+    },
+    {
+     "name": "saturated",
+     "unit": "N/m^3",
+     "meaning": "Saturated unit weight"
+    },
+    {
+     "name": "buoyant",
+     "unit": "N/m^3",
+     "meaning": "Buoyant unit weight"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "gs": 2.65,
+     "e": 0.65,
+     "s": 0.5
+    },
+    "result": {
+     "dry": 15750.074242424242,
+     "moist": 17681.687121212122,
+     "saturated": 19613.3,
+     "buoyant": 9806.65
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "void_ratio_from_porosity",
+   "summary": "Ratio of void volume to solid volume, from the porosity",
+   "other_names": [
+    "void ratio",
+    "e",
+    "convert porosity to void ratio",
+    "e from n"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "porosity",
+     "unit": "1",
+     "meaning": "Porosity"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Void ratio"
+    }
+   ],
+   "forms": [
+    "void_ratio_from_porosity_batch"
+   ],
+   "example": {
+    "arguments": {
+     "porosity": 0.4
+    },
+    "result": 0.6666666666666667
+   },
+   "source": "definition"
+  },
+  {
+   "function": "void_ratio_from_volumes",
+   "summary": "Ratio of void volume to solid volume, from the two volumes",
+   "other_names": [
+    "void ratio",
+    "e",
+    "void ratio from volume",
+    "ratio of voids to solids"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "void_volume",
+     "unit": "m^3",
+     "meaning": "Volume of voids"
+    },
+    {
+     "name": "solid_volume",
+     "unit": "m^3",
+     "meaning": "Volume of solids"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Void ratio"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "void_volume": 0.3,
+     "solid_volume": 0.7
+    },
+    "result": 0.4285714285714286
+   },
+   "source": "definition"
+  },
+  {
+   "function": "water_content",
+   "summary": "Moisture of soil: mass of water over mass of dry solids",
+   "other_names": [
+    "moisture content",
+    "w",
+    "gravimetric water content",
+    "wetness",
+    "percent moisture"
+   ],
+   "group": "soil",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "water_mass",
+     "unit": "kg",
+     "meaning": "Mass of water"
+    },
+    {
+     "name": "solid_mass",
+     "unit": "kg",
+     "meaning": "Mass of solids"
+    },
+    {
+     "name": "settings",
+     "unit": "1",
+     "meaning": "Settings of the library; the default comes from ricemath.yml, .env and the environment"
+    },
+    {
+     "name": "correlation",
+     "unit": "1",
+     "meaning": "Correlation matrix of the uncertain inputs; none means independent inputs"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "Water content"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "water_mass": 0.2,
+     "solid_mass": 1.0
+    },
+    "result": 0.2
+   },
+   "source": "definition"
+  }
+ ]
+}
