@@ -229,7 +229,7 @@ procedure division.
             "vb": "Visual Basic",
             "csharp": "C#",
         }.get(kind, kind.title())
-        rendered.append(f"### {label}\n\n```{kind}\n{body}\n```\n```output\n{result}\n```\n")
+        rendered.append(f"### {label}\n\n```{kind}\n{body}\n```\n```output\n{result.rstrip()}\n```\n")
     return "\n".join(rendered)
 
 

@@ -417,12 +417,11 @@ def check(
                 actual = execute([str(binary)], env, work)
             else:
                 actual = interpreted(kind, body, work, env)
-            if wrong_output:
-                expected = "incorrect output: " + expected
-            if actual.rstrip() != expected.rstrip():
+            displayed = ("incorrect output: " if wrong_output else "") + expected
+            if actual.rstrip() != displayed.rstrip():
                 msg = (
                     f"uncertainty guide: {kind} output mismatch\n"
-                    f"actual: {actual!r}\nexpected: {expected!r}"
+                    f"actual: {actual!r}\nexpected: {displayed!r}"
                 )
                 raise SystemExit(msg)
             count += 1

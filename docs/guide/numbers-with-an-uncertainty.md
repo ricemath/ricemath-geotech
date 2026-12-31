@@ -369,7 +369,7 @@ procedure division.
 ```
 ```output
 70000
-70000	5000	
+70000	5000
 ```
 
 ### Excel XLL
@@ -380,7 +380,7 @@ procedure division.
 ```
 ```output
 70000
-70000	5000	0	
+70000	5000	0
 ```
 <!-- /uncertainty-examples -->
 
