@@ -16,43 +16,76 @@ use ricemath_geotech::settings::Settings;
 use ricemath_geotech::uncertain::{Budget, Measured, Uncertain, UncertainError, WarningKind};
 use std::panic::catch_unwind;
 
+/// Ok status or metadata selector.
 pub const RM_GEOTECH_OK: i32 = 0;
+/// Err null pointer status or metadata selector.
 pub const RM_GEOTECH_ERR_NULL_POINTER: i32 = 1;
+/// Err internal status or metadata selector.
 pub const RM_GEOTECH_ERR_INTERNAL: i32 = 2;
+/// Err out of range status or metadata selector.
 pub const RM_GEOTECH_ERR_OUT_OF_RANGE: i32 = 3;
+/// Err not finite status or metadata selector.
 pub const RM_GEOTECH_ERR_NOT_FINITE: i32 = 4;
+/// Err bad std dev status or metadata selector.
 pub const RM_GEOTECH_ERR_BAD_STD_DEV: i32 = 5;
+/// Err bad correlation status or metadata selector.
 pub const RM_GEOTECH_ERR_BAD_CORRELATION: i32 = 6;
+/// Err unavailable status or metadata selector.
 pub const RM_GEOTECH_ERR_UNAVAILABLE: i32 = 7;
+/// Err bad utf8 status or metadata selector.
 pub const RM_GEOTECH_ERR_BAD_UTF8: i32 = 8;
+/// Err misaligned status or metadata selector.
 pub const RM_GEOTECH_ERR_MISALIGNED: i32 = 9;
+/// Err buffer too small status or metadata selector.
 pub const RM_GEOTECH_ERR_BUFFER_TOO_SMALL: i32 = 10;
+/// Err bad index status or metadata selector.
 pub const RM_GEOTECH_ERR_BAD_INDEX: i32 = 11;
+/// Err length status or metadata selector.
 pub const RM_GEOTECH_ERR_LENGTH: i32 = 12;
+/// Err cfg unknown key status or metadata selector.
 pub const RM_GEOTECH_ERR_CFG_UNKNOWN_KEY: i32 = 32;
+/// Err cfg unknown set status or metadata selector.
 pub const RM_GEOTECH_ERR_CFG_UNKNOWN_SET: i32 = 33;
+/// Err cfg bad number status or metadata selector.
 pub const RM_GEOTECH_ERR_CFG_BAD_NUMBER: i32 = 34;
+/// Err cfg out of range status or metadata selector.
 pub const RM_GEOTECH_ERR_CFG_OUT_OF_RANGE: i32 = 35;
+/// Err cfg negative std dev status or metadata selector.
 pub const RM_GEOTECH_ERR_CFG_NEGATIVE_STD_DEV: i32 = 36;
+/// Err cfg bad syntax status or metadata selector.
 pub const RM_GEOTECH_ERR_CFG_BAD_SYNTAX: i32 = 37;
+/// Err cfg too deep status or metadata selector.
 pub const RM_GEOTECH_ERR_CFG_TOO_DEEP: i32 = 38;
+/// Err cfg duplicate key status or metadata selector.
 pub const RM_GEOTECH_ERR_CFG_DUPLICATE_KEY: i32 = 39;
+/// Err cfg duplicate section status or metadata selector.
 pub const RM_GEOTECH_ERR_CFG_DUPLICATE_SECTION: i32 = 40;
+/// Err cfg not supported status or metadata selector.
 pub const RM_GEOTECH_ERR_CFG_NOT_SUPPORTED: i32 = 41;
+/// Warn none status or metadata selector.
 pub const RM_GEOTECH_WARN_NONE: i32 = 0;
+/// Warn near limit status or metadata selector.
 pub const RM_GEOTECH_WARN_NEAR_LIMIT: i32 = 1;
+/// Warn outside calibration status or metadata selector.
 pub const RM_GEOTECH_WARN_OUTSIDE_CALIBRATION: i32 = 2;
+/// Info key status or metadata selector.
 pub const RM_GEOTECH_INFO_KEY: i32 = 0;
+/// Info unit status or metadata selector.
 pub const RM_GEOTECH_INFO_UNIT: i32 = 1;
+/// Info citation status or metadata selector.
 pub const RM_GEOTECH_INFO_CITATION: i32 = 2;
+/// Info locator status or metadata selector.
 pub const RM_GEOTECH_INFO_LOCATOR: i32 = 3;
+/// Info text status or metadata selector.
 pub const RM_GEOTECH_INFO_TEXT: i32 = 4;
 
 /// A measured number.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_measured {
+    /// Value.
     pub value: f64,
+    /// Standard deviation in the same units as value.
     pub std_dev: f64,
 }
 
@@ -60,9 +93,13 @@ pub struct rm_geotech_measured {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_uncertain {
+    /// Value.
     pub value: f64,
+    /// Standard deviation in the same units as value.
     pub std_dev: f64,
+    /// Warning status code.
     pub warning_kind: i32,
+    /// Zero-terminated name of the input that raised the warning.
     pub warning_input: [c_char; 32],
 }
 
@@ -70,12 +107,19 @@ pub struct rm_geotech_uncertain {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_budget {
+    /// Value.
     pub value: f64,
+    /// From inputs.
     pub from_inputs: f64,
+    /// From settings.
     pub from_settings: f64,
+    /// Scatter.
     pub scatter: f64,
+    /// Total.
     pub total: f64,
+    /// Warning status code.
     pub warning_kind: i32,
+    /// Zero-terminated name of the input that raised the warning.
     pub warning_input: [c_char; 32],
 }
 
@@ -83,11 +127,17 @@ pub struct rm_geotech_budget {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_detail {
+    /// Status code identifying the error.
     pub kind: i32,
+    /// Zero-terminated name of the rejected argument.
     pub argument: [c_char; 32],
+    /// Zero-terminated explanation of an unavailable result.
     pub reason: [c_char; 48],
+    /// One-based source line, or zero when no text was parsed.
     pub line: u32,
+    /// Start byte offset of the rejected text.
     pub start: u32,
+    /// End byte offset of the rejected text.
     pub end: u32,
 }
 
@@ -399,7 +449,7 @@ pub unsafe extern "C" fn rm_geotech_settings_get(
                                 kind: ConfigErrorKind::UnknownKey,
                                 line: 0,
                                 start: 0,
-                                end: key_len as u32,
+                                end: abi_span(key_len),
                             },
                             detail,
                         ),
@@ -1007,3 +1057,9 @@ pub use batch_calls::*;
 pub use calls::*;
 pub use calls_more::*;
 pub use uncertain_calls::*;
+
+/// Keep the low 32 bits of a byte length in the fixed-width C error span.
+fn abi_span(length: usize) -> u32 {
+    let [a, b, c, d, ..] = length.to_le_bytes();
+    u32::from_le_bytes([a, b, c, d])
+}

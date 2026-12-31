@@ -4,7 +4,11 @@
 //! takes the settings block as its first argument. A slice is a pointer and a length. After an error the
 //! outputs are unchanged. `tools/gen_capi.py` reads the macro lines of this file for the header.
 
-use super::*;
+use super::{
+    N, RM_GEOTECH_ERR_CFG_UNKNOWN_SET, RM_GEOTECH_ERR_MISALIGNED, RM_GEOTECH_ERR_NULL_POINTER,
+    RM_GEOTECH_OK, align_of, c_char, c_void, cfg_status, error_status, fail, finish, guard,
+    out_ptr, rm_geotech_detail, settings_ref, slice, text,
+};
 use ricemath_geotech::soil;
 
 /// A plain call: `f64` arguments, one `f64` result.
@@ -216,9 +220,13 @@ unsafe { guard(detail, call) }
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_unit_weights_result {
+    /// Dry.
     pub dry: f64,
+    /// Moist.
     pub moist: f64,
+    /// Saturated.
     pub saturated: f64,
+    /// Buoyant.
     pub buoyant: f64,
 }
 
@@ -237,7 +245,9 @@ impl From<soil::UnitWeights> for rm_geotech_unit_weights_result {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_relative_density_result {
+    /// Value.
     pub value: f64,
+    /// Outside limits.
     pub outside_limits: i32,
 }
 
@@ -254,8 +264,11 @@ impl From<soil::RelativeDensity> for rm_geotech_relative_density_result {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_stress_profile {
+    /// Total.
     pub total: f64,
+    /// Pore.
     pub pore: f64,
+    /// Effective.
     pub effective: f64,
 }
 
@@ -273,8 +286,11 @@ impl From<soil::StressProfile> for rm_geotech_stress_profile {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_seepage {
+    /// Velocity.
     pub velocity: f64,
+    /// Flow.
     pub flow: f64,
+    /// Seepage velocity.
     pub seepage_velocity: f64,
 }
 
@@ -292,7 +308,9 @@ impl From<soil::Seepage> for rm_geotech_seepage {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_equivalent_permeability_result {
+    /// Along.
     pub along: f64,
+    /// Across.
     pub across: f64,
 }
 
@@ -690,7 +708,9 @@ use ricemath_geotech::wall;
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_earth_pressure_coefficients {
+    /// Ka.
     pub ka: f64,
+    /// Kp.
     pub kp: f64,
 }
 
@@ -698,13 +718,21 @@ pub struct rm_geotech_earth_pressure_coefficients {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_lateral_force {
+    /// Top pressure.
     pub top_pressure: f64,
+    /// Bottom pressure.
     pub bottom_pressure: f64,
+    /// Force kept.
     pub force_kept: f64,
+    /// Has arm kept.
     pub has_arm_kept: i32,
+    /// Arm kept.
     pub arm_kept: f64,
+    /// Force cut.
     pub force_cut: f64,
+    /// Has arm cut.
     pub has_arm_cut: i32,
+    /// Arm cut.
     pub arm_cut: f64,
 }
 
@@ -712,9 +740,13 @@ pub struct rm_geotech_lateral_force {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_wall_force {
+    /// Vertical.
     pub vertical: f64,
+    /// Horizontal.
     pub horizontal: f64,
+    /// Arm x.
     pub arm_x: f64,
+    /// Arm y.
     pub arm_y: f64,
 }
 
@@ -722,14 +754,23 @@ pub struct rm_geotech_wall_force {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_wall_stability {
+    /// Vertical.
     pub vertical: f64,
+    /// Horizontal.
     pub horizontal: f64,
+    /// Resisting moment.
     pub resisting_moment: f64,
+    /// Overturning moment.
     pub overturning_moment: f64,
+    /// Overturning.
     pub overturning: f64,
+    /// Sliding.
     pub sliding: f64,
+    /// Eccentricity.
     pub eccentricity: f64,
+    /// Q max.
     pub q_max: f64,
+    /// Q min.
     pub q_min: f64,
 }
 
@@ -1015,15 +1056,25 @@ pub const RM_GEOTECH_SHAPE_CIRCULAR: i32 = 2;
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_bearing {
+    /// Q ult.
     pub q_ult: f64,
+    /// Term c.
     pub term_c: f64,
+    /// Term q.
     pub term_q: f64,
+    /// Term g.
     pub term_g: f64,
+    /// Nc.
     pub nc: f64,
+    /// Nq.
     pub nq: f64,
+    /// Ng.
     pub ng: f64,
+    /// Pc.
     pub pc: f64,
+    /// Pq.
     pub pq: f64,
+    /// Pg.
     pub pg: f64,
 }
 
@@ -1048,7 +1099,9 @@ impl From<bearing::Bearing> for rm_geotech_bearing {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_groundwater_correction {
+    /// Surcharge.
     pub surcharge: f64,
+    /// Weight.
     pub weight: f64,
 }
 
@@ -1065,7 +1118,9 @@ impl From<bearing::GroundwaterCorrection> for rm_geotech_groundwater_correction 
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_effective_footing_result {
+    /// B.
     pub b: f64,
+    /// L.
     pub l: f64,
 }
 
@@ -1348,7 +1403,7 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_table(
                                 kind: ConfigErrorKind::UnknownSet,
                                 line: 0,
                                 start: 0,
-                                end: set_key_len as u32,
+                                end: abi_span(set_key_len),
                             },
                             detail,
                         );

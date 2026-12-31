@@ -4,7 +4,12 @@
 //! has the status `RM_GEOTECH_ERR_UNAVAILABLE` and the reason in the detail struct. After an error the outputs
 //! are unchanged. `tools/gen_capi.py` reads the table `forms_table!` of this file for the header.
 
-use super::*;
+use super::{
+    Measured, N, RM_GEOTECH_ERR_NULL_POINTER, RM_GEOTECH_ERR_OUT_OF_RANGE,
+    RM_GEOTECH_ERR_UNAVAILABLE, RM_GEOTECH_OK, Settings, Uncertain, UncertainError, c_void, fail,
+    finish, guard, out_ptr, rm_geotech_detail, rm_geotech_measured, rm_geotech_uncertain,
+    settings_ref, slice, uncertain_error_status, uncertain_to_c,
+};
 use ricemath_geotech::uncertain::Propagated;
 use ricemath_geotech::{bearing, liquefaction, pile, settlement, slope, soil, wall};
 

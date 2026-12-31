@@ -5,7 +5,11 @@
 //! element has NaN in the result buffer and the status is the error of the plain call. After a length
 //! or pointer error the result buffer is unchanged.
 
-use super::*;
+use super::{
+    RM_GEOTECH_ERR_LENGTH, RM_GEOTECH_ERR_MISALIGNED, RM_GEOTECH_ERR_NULL_POINTER, RM_GEOTECH_OK,
+    align_of, c_void, error_status, fail, finish, guard, rm_geotech_detail, settings_ref, size_of,
+    slice,
+};
 use ricemath_geotech::batch::{self, BatchResult};
 
 unsafe fn in_slice<'a>(p: *const f64, len: usize) -> Result<&'a [f64], i32> {

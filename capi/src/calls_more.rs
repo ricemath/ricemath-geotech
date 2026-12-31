@@ -1,7 +1,11 @@
 //! The plain calls and the calls with settings of the modules `settlement`, `slope`, `pile` and
 //! `liquefaction`. The rules of `calls.rs` hold here too. `tools/gen_capi.py` reads the macro lines.
 
-use super::*;
+use super::{
+    N, RM_GEOTECH_ERR_CFG_UNKNOWN_SET, RM_GEOTECH_ERR_MISALIGNED, RM_GEOTECH_ERR_NULL_POINTER,
+    RM_GEOTECH_OK, abi_span, align_of, c_char, cfg_status, error_status, fail, finish, guard,
+    out_ptr, rm_geotech_detail, size_of, slice, text,
+};
 use ricemath_geotech::settings::MsfSet;
 use ricemath_geotech::{liquefaction, pile, settlement, slope};
 
@@ -129,11 +133,17 @@ export_scalar!(
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct rm_geotech_slice {
+    /// Weight.
     pub weight: f64,
+    /// Width.
     pub width: f64,
+    /// Alpha.
     pub alpha: f64,
+    /// U.
     pub u: f64,
+    /// C.
     pub c: f64,
+    /// Phi.
     pub phi: f64,
 }
 
@@ -154,9 +164,13 @@ const _: () = {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_bishop_outcome {
+    /// Factor.
     pub factor: f64,
+    /// Iterations.
     pub iterations: u32,
+    /// Converged.
     pub converged: i32,
+    /// Low m a.
     pub low_m_a: i32,
 }
 
@@ -537,7 +551,7 @@ pub unsafe extern "C" fn rm_geotech_magnitude_scaling_factor_set(
                                 kind: ConfigErrorKind::UnknownSet,
                                 line: 0,
                                 start: 0,
-                                end: set_key_len as u32,
+                                end: abi_span(set_key_len),
                             },
                             detail,
                         );
