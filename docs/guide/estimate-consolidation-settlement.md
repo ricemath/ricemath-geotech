@@ -7,6 +7,30 @@ It splits loading at the preconsolidation pressure when needed.
 ## Example
 
 <!-- example: settlement.primary_consolidation_settlement m -->
+```rust
+use ricemath_geotech::settlement::primary_consolidation_settlement;
+
+fn main() -> Result<(), ricemath_geotech::Error> {
+    // Inputs use the SI units in the table below.
+    let result = primary_consolidation_settlement(4.0, 0.8, 0.3, 0.05, 100000.0, 100000.0, 150000.0)?;
+    println!("{result:.6} m");
+    Ok(())
+}
+```
+```output
+0.102858 m
+```
+
+```python
+import pyrmathgeotech as g
+
+# Inputs use the SI units in the table below.
+result = g.primary_consolidation_settlement(4.0, 0.8, 0.3, 0.05, 100000.0, 100000.0, 150000.0)
+print(f"{result:.6f} m")
+```
+```output
+0.102858 m
+```
 <!-- /example -->
 
 ## Inputs

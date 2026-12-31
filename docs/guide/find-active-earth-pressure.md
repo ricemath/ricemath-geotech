@@ -6,6 +6,30 @@ Use the friction angle and backfill slope to find the Rankine active coefficient
 ## Example
 
 <!-- example: wall.rankine_ka dimensionless -->
+```rust
+use ricemath_geotech::wall::rankine_ka;
+
+fn main() -> Result<(), ricemath_geotech::Error> {
+    // Inputs use the SI units in the table below.
+    let result = rankine_ka(0.5235987755982989, 0.0)?;
+    println!("{result:.6} dimensionless");
+    Ok(())
+}
+```
+```output
+0.333333 dimensionless
+```
+
+```python
+import pyrmathgeotech as g
+
+# Inputs use the SI units in the table below.
+result = g.rankine_ka(0.5235987755982989, 0.0)
+print(f"{result:.6f} dimensionless")
+```
+```output
+0.333333 dimensionless
+```
 <!-- /example -->
 
 ## Inputs

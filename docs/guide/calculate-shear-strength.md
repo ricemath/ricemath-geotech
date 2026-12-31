@@ -6,6 +6,30 @@ Use `mohr_coulomb_shear_strength` to get the Mohr-Coulomb strength in Pa.
 ## Example
 
 <!-- example: soil.mohr_coulomb_shear_strength Pa -->
+```rust
+use ricemath_geotech::soil::mohr_coulomb_shear_strength;
+
+fn main() -> Result<(), ricemath_geotech::Error> {
+    // Inputs use the SI units in the table below.
+    let result = mohr_coulomb_shear_strength(10000.0, 100000.0, 0.5235987755982989)?;
+    println!("{result:.6} Pa");
+    Ok(())
+}
+```
+```output
+67735.026919 Pa
+```
+
+```python
+import pyrmathgeotech as g
+
+# Inputs use the SI units in the table below.
+result = g.mohr_coulomb_shear_strength(10000.0, 100000.0, 0.5235987755982989)
+print(f"{result:.6f} Pa")
+```
+```output
+67735.026919 Pa
+```
 <!-- /example -->
 
 ## Inputs

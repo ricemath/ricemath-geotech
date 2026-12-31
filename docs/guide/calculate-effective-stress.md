@@ -6,6 +6,30 @@ Use `effective_vertical_stress` to get the stress carried by the soil skeleton, 
 ## Example
 
 <!-- example: soil.effective_vertical_stress Pa -->
+```rust
+use ricemath_geotech::soil::effective_vertical_stress;
+
+fn main() -> Result<(), ricemath_geotech::Error> {
+    // Inputs use the SI units in the table below.
+    let result = effective_vertical_stress(100000.0, 30000.0)?;
+    println!("{result:.6} Pa");
+    Ok(())
+}
+```
+```output
+70000.000000 Pa
+```
+
+```python
+import pyrmathgeotech as g
+
+# Inputs use the SI units in the table below.
+result = g.effective_vertical_stress(100000.0, 30000.0)
+print(f"{result:.6f} Pa")
+```
+```output
+70000.000000 Pa
+```
 <!-- /example -->
 
 ## Inputs

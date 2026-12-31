@@ -15,7 +15,12 @@ fn repository() -> Option<PathBuf> {
 
 fn check(root: &Path, guides: &Path) -> Output {
     Command::new("python3")
-        .args(["-I", "tools/document_examples.py", "--rust-only", "--guide-dir"])
+        .args([
+            "-I",
+            "tools/document_examples.py",
+            "--rust-only",
+            "--guide-dir",
+        ])
         .arg(guides)
         .current_dir(root)
         .output()
@@ -27,7 +32,12 @@ fn check(root: &Path, guides: &Path) -> Output {
 fn index_links_complete_executable_guides() {
     let Some(root) = repository() else { return };
     let out = check(&root, &root.join("docs/guide"));
-    assert!(out.status.success(), "{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(String::from_utf8_lossy(&out.stdout).contains("guides: 6"));
 }
 
@@ -49,5 +59,9 @@ fn wrong_guide_result_fails() {
     let out = check(&root, &temp);
     fs::remove_dir_all(&temp).expect("remove temporary guides");
     assert!(!out.status.success());
-    assert!(String::from_utf8_lossy(&out.stderr).contains("output mismatch"), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("output mismatch"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }

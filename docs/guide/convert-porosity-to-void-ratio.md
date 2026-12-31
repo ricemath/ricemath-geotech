@@ -6,6 +6,30 @@ Use `void_ratio_from_porosity` with porosity as a fraction, not a percentage.
 ## Example
 
 <!-- example: soil.void_ratio_from_porosity dimensionless -->
+```rust
+use ricemath_geotech::soil::void_ratio_from_porosity;
+
+fn main() -> Result<(), ricemath_geotech::Error> {
+    // Inputs use the SI units in the table below.
+    let result = void_ratio_from_porosity(0.375)?;
+    println!("{result:.6} dimensionless");
+    Ok(())
+}
+```
+```output
+0.600000 dimensionless
+```
+
+```python
+import pyrmathgeotech as g
+
+# Inputs use the SI units in the table below.
+result = g.void_ratio_from_porosity(0.375)
+print(f"{result:.6f} dimensionless")
+```
+```output
+0.600000 dimensionless
+```
 <!-- /example -->
 
 ## Inputs

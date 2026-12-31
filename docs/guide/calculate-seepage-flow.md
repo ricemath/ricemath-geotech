@@ -6,6 +6,30 @@ Use `darcy_flow` for the volume rate in m^3/s.
 ## Example
 
 <!-- example: soil.darcy_flow m^3/s -->
+```rust
+use ricemath_geotech::soil::darcy_flow;
+
+fn main() -> Result<(), ricemath_geotech::Error> {
+    // Inputs use the SI units in the table below.
+    let result = darcy_flow(1e-05, 0.5, 2.0)?;
+    println!("{result:.6} m^3/s");
+    Ok(())
+}
+```
+```output
+0.000010 m^3/s
+```
+
+```python
+import pyrmathgeotech as g
+
+# Inputs use the SI units in the table below.
+result = g.darcy_flow(1e-05, 0.5, 2.0)
+print(f"{result:.6f} m^3/s")
+```
+```output
+0.000010 m^3/s
+```
 <!-- /example -->
 
 ## Inputs
