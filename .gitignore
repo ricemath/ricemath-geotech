@@ -42,6 +42,9 @@ vb/**/obj/
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
 
+# Copied by wasm/build.sh for the npm archive.
+/wasm/js/NOTICE
+
 # Local Perl distribution build products
 /perl/Makefile
 /perl/MYMETA.*

@@ -66,7 +66,8 @@ committed header differs. Run it after each change of an export.
 
 `wasm/js/` is the package `@ricemath/geotech` (not published). `tools/gen_wasm_js.py` writes `generated.mjs`,
 `functions.mjs` and `index.d.ts` from the C header: run it after each change of an export; never edit these files.
-The package reads no file and no environment. The user page `wasm/js/README.md` has its example checked by the gate.
+The package reads no environment. `load()` reads only its bundled module in Node or fetches it in a browser;
+an explicit source avoids that read. The user page `wasm/js/README.md` has its example checked by the gate.
 
 ## The Excel package (excel/)
 
