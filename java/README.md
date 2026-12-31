@@ -10,18 +10,40 @@ All units are SI (m, kg, s, N, Pa, rad, K). An angle is in radians.
 
 ## Install
 
-You need Java 22 or later and a Rust toolchain. Build the library from the source folder:
+You need Java 22 or later. The jar holds the native library, so you install no C library. Add one dependency.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-geotech</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+Gradle (Groovy or Kotlin script):
+
+```gradle
+implementation("com.ricemath:ricemath-geotech:0.1.0")
+```
+
+Start Java with `--enable-native-access=ALL-UNNAMED`. With no setting, the package reads
+`native/<os>-<arch>/<file>` from the jar, writes it to a private temporary folder, loads it and removes it at the end.
+To use another library file, start Java with `-Dricemath.geotech.lib=<path of the library file>`: this property goes first.
+
+Platforms in the jar: `linux-x86_64`, `linux-aarch64`, `macos-x86_64`, `macos-aarch64` and `windows-x86_64`. On another
+platform the package throws an error that names the platform and the property `ricemath.geotech.lib`.
+
+To build from the source folder, build the C library, then the package and its tests:
 
 ```sh
 cargo build --release -p ricemath-geotech-capi
 sh java/build.sh
 ```
 
-The second command compiles the package, checks its documentation and runs its tests. To use the package in your
-program, compile the folders `java/src` and `java/generated` with your program, and start Java with
-`--enable-native-access=ALL-UNNAMED`. The package looks for the C library in `target/release/` and
-`target/debug/` of the current folder and of each folder above it. To use another place, start Java with
-`-Dricemath.geotech.lib=<path of the library file>`.
+The second command compiles the package, checks its documentation and runs its tests. Without a jar, the package
+looks for the C library in `target/release/` and `target/debug/` of the current folder and of each folder above it.
 
 ## A first example
 
