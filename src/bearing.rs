@@ -545,7 +545,8 @@ fn terzaghi_table_corner(phi: f64, table: &UfcTable52) -> bool {
             } else {
                 g1 * (libm::log(g2) - libm::log(g1)) / (f64::from(*right) - node)
             };
-            left_slope != right_slope
+            (left_slope - right_slope).abs()
+                > 8.0 * f64::EPSILON * left_slope.abs().max(right_slope.abs())
         })
 }
 
