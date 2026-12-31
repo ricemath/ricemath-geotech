@@ -3,9 +3,6 @@
     clippy::print_stdout,
     reason = "an example prints its result to the terminal"
 )]
-#![expect(
-    reason = "kept from the earlier code: the lint fires and the result does not change"
-)]
 use ricemath_geotech::bearing::{
     TerzaghiShape, hansen_bearing_capacity, meyerhof_bearing_capacity, meyerhof_bearing_capacity_u,
     terzaghi_bearing_capacity,
