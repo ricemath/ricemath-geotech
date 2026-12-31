@@ -35,6 +35,8 @@ Use its [soil mechanics](https://en.wikipedia.org/wiki/Soil_mechanics) functions
 - [Deep foundations](https://en.wikipedia.org/wiki/Deep_foundation) carry loads through piles to deeper ground.
 - [Soil liquefaction](https://en.wikipedia.org/wiki/Soil_liquefaction) is a loss of soil strength as pore water pressure rises during shaking.
 
+See [numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) for plain and measured calls in each package.
+
 Choose the plain call first.
 Use a measured-input form when you also need <abbr title="The spread assigned to a measured value or calculated result.">uncertainty</abbr>.
 
