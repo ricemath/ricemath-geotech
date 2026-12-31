@@ -1,0 +1,1 @@
+- The C# binding builds as the NuGet package `RiceMath.Geotech` with one native library for each platform (`csharp/pack.sh`, `.github/workflows/nuget.yml`). The workflow builds and tests the package and publishes nothing.

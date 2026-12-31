@@ -12,6 +12,13 @@ internal static class Library
     internal static void Init() =>
         NativeLibrary.SetDllImportResolver(typeof(Library).Assembly, Resolve);
 
+    private static string PackageRid()
+    {
+        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+        return os + "-" + arch;
+    }
+
     private static IntPtr Resolve(string name, System.Reflection.Assembly assembly, DllImportSearchPath? path)
     {
         if (name != Name) return IntPtr.Zero;
@@ -21,6 +28,7 @@ internal static class Library
         string? env = Environment.GetEnvironmentVariable("RICEMATH_GEOTECH_LIB");
         if (!string.IsNullOrEmpty(env)) candidates.Add(env);
         candidates.Add(Path.Combine(AppContext.BaseDirectory, file));
+        candidates.Add(Path.Combine(AppContext.BaseDirectory, "runtimes", PackageRid(), "native", file));
         for (string? dir = AppContext.BaseDirectory; dir != null; dir = Path.GetDirectoryName(dir))
         {
             candidates.Add(Path.Combine(dir, "target", "release", file));

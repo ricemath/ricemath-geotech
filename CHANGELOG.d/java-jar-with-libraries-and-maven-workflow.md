@@ -1,0 +1,1 @@
+- Java package: one jar with its native libraries (`java/pom.xml`, loader of the binding, `.github/workflows/maven.yml`) and a gate step that replays the reference data from a jar built for this platform.

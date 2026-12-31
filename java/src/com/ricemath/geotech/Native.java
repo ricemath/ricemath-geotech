@@ -8,11 +8,14 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -30,12 +33,33 @@ final class Native {
 
     private Native() { }
 
+    /** The name of the platform of this process, for example {@code linux-x86_64}. */
+    static String platform() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        String o = os.startsWith("win") ? "windows" : os.startsWith("mac") || os.startsWith("darwin") ? "macos"
+            : os.startsWith("linux") ? "linux" : os.replace(' ', '_');
+        String a = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+            : arch.equals("aarch64") || arch.equals("arm64") ? "aarch64" : arch;
+        return o + "-" + a;
+    }
+
     private static SymbolLookup load() {
-        List<Path> tried = new ArrayList<>();
         String given = System.getProperty("ricemath.geotech.lib");
         if (given != null) {
-            tried.add(Path.of(given));
+            return SymbolLookup.libraryLookup(Path.of(given), Arena.global());
         }
+        String platform = platform();
+        String resource = "/native/" + platform + "/" + LIB;
+        try (InputStream in = Native.class.getResourceAsStream(resource)) {
+            if (in != null) {
+                return fromJar(in);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("the C library of ricemath-geotech cannot be read from the jar for "
+                + platform, e);
+        }
+        List<Path> tried = new ArrayList<>();
         Path dir = Path.of("").toAbsolutePath();
         for (Path p = dir; p != null; p = p.getParent()) {
             tried.add(p.resolve("target").resolve("release").resolve(LIB));
@@ -46,8 +70,31 @@ final class Native {
                 return SymbolLookup.libraryLookup(p, Arena.global());
             }
         }
-        throw new IllegalStateException("the C library of ricemath-geotech was not found; set the property "
-            + "ricemath.geotech.lib or build it with cargo. Looked in: " + tried);
+        throw new IllegalStateException("the jar of ricemath-geotech holds no C library for the platform "
+            + platform + " (" + resource.substring(1) + "); set the property ricemath.geotech.lib to the path of "
+            + "the library file, or build it with cargo. Looked in: " + tried);
+    }
+
+    /** Write the library of the jar to a private temporary folder, load it and remove it at the end. */
+    private static SymbolLookup fromJar(InputStream in) throws IOException {
+        Path dir = Files.createTempDirectory("ricemath-geotech-");
+        Path file = dir.resolve(LIB);
+        Files.copy(in, file);
+        SymbolLookup lookup = SymbolLookup.libraryLookup(file, Arena.global());
+        if (!removeAll(file, dir)) {
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> removeAll(file, dir)));
+        }
+        return lookup;
+    }
+
+    private static boolean removeAll(Path file, Path dir) {
+        try {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(dir);
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     static String text(MemorySegment s, long offset, long max) {
