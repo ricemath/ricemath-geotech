@@ -62,14 +62,14 @@ unsafe fn propagate_call<const N: usize>(
     let mut s = [0.0; N];
     // SAFETY: the caller gives N readable doubles at `values` and at `std_devs`.
     {
-        v.copy_from_slice({
+        v.copy_from_slice(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            unsafe { slice::from_raw_parts(values, N) }
-        });
-        s.copy_from_slice({
+            unsafe { slice::from_raw_parts(values, N) },
+        );
+        s.copy_from_slice(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            unsafe { slice::from_raw_parts(std_devs, N) }
-        });
+            unsafe { slice::from_raw_parts(std_devs, N) },
+        );
     }
     let mut c = [[0.0; N]; N];
     if !correlation.is_null() {
@@ -91,16 +91,11 @@ unsafe fn propagate_call<const N: usize>(
         Ok(p) => {
             // SAFETY: `out` is not null (checked); `gradient` is null or has N writable doubles.
             {
-                {
-                    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                    unsafe { out.write(uncertain_to_c(&p.output)) }
-                };
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { out.write(uncertain_to_c(&p.output)) };
                 if !gradient.is_null() {
-                    {
-                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                        unsafe { slice::from_raw_parts_mut(gradient, N) }
-                    }
-                    .copy_from_slice(&p.gradient);
+                    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                    unsafe { slice::from_raw_parts_mut(gradient, N) }.copy_from_slice(&p.gradient);
                 }
             }
             RM_GEOTECH_OK
@@ -127,25 +122,25 @@ macro_rules! export_u {
             detail: *mut rm_geotech_detail,
         ) -> i32 {
             // SAFETY: the contract of this export is in the header.
-            {
-                {
+
+
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-{ let call = || {
-                    let o = tri!({
+ let call = || {
+                    let o = tri!(
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
 unsafe { out_ptr(out) }
-}, detail);
+, detail);
                     let r = (|| $f($(to_measured($a, stringify!($a))?),+))();
-                    {
+
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
 unsafe { report_u(r, o, detail) }
-}
+
                 };
 // SAFETY: detail is null or a live writable detail record under the export contract.
 unsafe { guard(detail, call) }
-}
-}
-            }
+
+
+
         }
     };
 }
@@ -165,29 +160,29 @@ macro_rules! export_u_with {
             detail: *mut rm_geotech_detail,
         ) -> i32 {
             // SAFETY: the contract of this export is in the header.
-            {
-                {
+
+
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-{ let call = || {
-                    let st = tri!({
+ let call = || {
+                    let st = tri!(
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
 unsafe { settings_ref(settings) }
-}, detail);
-                    let o = tri!({
+, detail);
+                    let o = tri!(
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
 unsafe { out_ptr(out) }
-}, detail);
+, detail);
                     let r = (|| $f(st, $(to_measured($a, stringify!($a))?),+))();
-                    {
+
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
 unsafe { report_u(r, o, detail) }
-}
+
                 };
 // SAFETY: detail is null or a live writable detail record under the export contract.
 unsafe { guard(detail, call) }
-}
-}
-            }
+
+
+
         }
     };
 }
@@ -209,12 +204,12 @@ macro_rules! export_propagate {
             detail: *mut rm_geotech_detail,
         ) -> i32 {
             // SAFETY: the contract of this export is in the header.
-            {
-                {
+
+
                     // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                    {
-                        let call = || {
-                            {
+
+                        let call = ||
+
                                 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
                                 unsafe {
                                     propagate_call::<{ $n }>(
@@ -227,13 +222,13 @@ macro_rules! export_propagate {
                                         |v, s, c| $f(v, s, c),
                                     )
                                 }
-                            }
-                        };
+
+                        ;
                         // SAFETY: detail is null or a live writable detail record under the export contract.
                         unsafe { guard(detail, call) }
-                    }
-                }
-            }
+
+
+
         }
     };
 }
@@ -256,38 +251,31 @@ macro_rules! export_propagate_with {
             detail: *mut rm_geotech_detail,
         ) -> i32 {
             // SAFETY: the contract of this export is in the header.
-            {
-                {
+
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+
+            let call = || {
+                let st = tri!(
                     // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                    {
-                        let call = || {
-                            let st = tri!(
-                                {
-                                    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                                    unsafe { settings_ref(settings) }
-                                },
-                                detail
-                            );
-                            {
-                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                                unsafe {
-                                    propagate_call::<{ $n }>(
-                                        values,
-                                        std_devs,
-                                        correlation,
-                                        out,
-                                        gradient,
-                                        detail,
-                                        |v, s, c| $f(st, v, s, c),
-                                    )
-                                }
-                            }
-                        };
-                        // SAFETY: detail is null or a live writable detail record under the export contract.
-                        unsafe { guard(detail, call) }
-                    }
+                    unsafe { settings_ref(settings) },
+                    detail
+                );
+
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe {
+                    propagate_call::<{ $n }>(
+                        values,
+                        std_devs,
+                        correlation,
+                        out,
+                        gradient,
+                        detail,
+                        |v, s, c| $f(st, v, s, c),
+                    )
                 }
-            }
+            };
+            // SAFETY: detail is null or a live writable detail record under the export contract.
+            unsafe { guard(detail, call) }
         }
     };
 }
@@ -341,7 +329,7 @@ macro_rules! forms_table {
                     let s: [f64; { [$(stringify!($a)),+].len() }] = std_devs.try_into().ok()?;
                     return Some($fp(&v, &s, None).map(|p| {
                         let mut g = [0.0; MAX_INPUTS];
-                        g[..p.gradient.len()].copy_from_slice(&p.gradient);
+                        for (slot, value) in g.iter_mut().zip(p.gradient) { *slot = value; }
                         (p.output, g)
                     }));
                 }
@@ -352,7 +340,7 @@ macro_rules! forms_table {
                     let s: [f64; { [$(stringify!($wa)),+].len() }] = std_devs.try_into().ok()?;
                     return Some($wfp(&Settings::DEFAULT, &v, &s, None).map(|p| {
                         let mut g = [0.0; MAX_INPUTS];
-                        g[..p.gradient.len()].copy_from_slice(&p.gradient);
+                        for (slot, value) in g.iter_mut().zip(p.gradient) { *slot = value; }
                         (p.output, g)
                     }));
                 }
@@ -527,48 +515,39 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_u(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    {
-        {
+
+    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+
+    let call = || {
+        let st = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            {
-                let call = || {
-                    let st = tri!(
-                        {
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { settings_ref(settings) }
-                        },
-                        detail
-                    );
-                    let o = tri!(
-                        {
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { out_ptr(out) }
-                        },
-                        detail
-                    );
-                    let sh = tri!(terzaghi_shape(shape), detail);
-                    let r = (|| {
-                        bearing::terzaghi_bearing_capacity_u(
-                            st,
-                            to_measured(c, "c")?,
-                            to_measured(q, "q")?,
-                            to_measured(gamma, "gamma")?,
-                            to_measured(b, "b")?,
-                            to_measured(phi, "phi")?,
-                            sh,
-                            local_shear != 0,
-                        )
-                    })();
-                    {
-                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                        unsafe { report_u(r, o, detail) }
-                    }
-                };
-                // SAFETY: detail is null or a live writable detail record under the export contract.
-                unsafe { guard(detail, call) }
-            }
-        }
-    }
+            unsafe { settings_ref(settings) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_ptr(out) },
+            detail
+        );
+        let sh = tri!(terzaghi_shape(shape), detail);
+        let r = (|| {
+            bearing::terzaghi_bearing_capacity_u(
+                st,
+                to_measured(c, "c")?,
+                to_measured(q, "q")?,
+                to_measured(gamma, "gamma")?,
+                to_measured(b, "b")?,
+                to_measured(phi, "phi")?,
+                sh,
+                local_shear != 0,
+            )
+        })();
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        unsafe { report_u(r, o, detail) }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 /// `_propagate` form of `terzaghi_bearing_capacity`: 5 inputs (c, q, gamma, b, phi); `correlation` has 5x5
@@ -589,48 +568,34 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
     detail: *mut rm_geotech_detail,
 ) -> i32 {
     // SAFETY: the contract of this export is in the header.
-    {
-        {
+
+    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+
+    let call = || {
+        let st = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            {
-                let call = || {
-                    let st = tri!(
-                        {
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { settings_ref(settings) }
-                        },
-                        detail
-                    );
-                    let sh = tri!(terzaghi_shape(shape), detail);
-                    {
-                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                        unsafe {
-                            propagate_call::<5>(
-                                values,
-                                std_devs,
-                                correlation,
-                                out,
-                                gradient,
-                                detail,
-                                |v, s, c| {
-                                    bearing::terzaghi_bearing_capacity_propagate(
-                                        st,
-                                        v,
-                                        s,
-                                        c,
-                                        sh,
-                                        local_shear != 0,
-                                    )
-                                },
-                            )
-                        }
-                    }
-                };
-                // SAFETY: detail is null or a live writable detail record under the export contract.
-                unsafe { guard(detail, call) }
-            }
+            unsafe { settings_ref(settings) },
+            detail
+        );
+        let sh = tri!(terzaghi_shape(shape), detail);
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        unsafe {
+            propagate_call::<5>(
+                values,
+                std_devs,
+                correlation,
+                out,
+                gradient,
+                detail,
+                |v, s, c| {
+                    bearing::terzaghi_bearing_capacity_propagate(st, v, s, c, sh, local_shear != 0)
+                },
+            )
         }
-    }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 // ---------------------------------------------------------------------------------------------------------
