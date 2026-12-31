@@ -19,6 +19,82 @@ lost = m.absent(sorted(names), {'ada': m.names(m.ROOT, 'ada')})
 assert not m.check(lost, m.exceptions(m.ROOT), set())
 assert not names & {n for lang, n in m.read_gaps(m.ROOT / m.GAPS) if lang == 'ada'}
 "#;
-    let output = Command::new("python3").args(["-I", "-c", code]).current_dir(root).output().expect("run Ada coverage check");
-    assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    let output = Command::new("python3")
+        .args(["-I", "-c", code])
+        .current_dir(root)
+        .output()
+        .expect("run Ada coverage check");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn ada_replay_and_canonical_settings_match_rust() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("ada").is_dir() {
+        println!("Ada repository tests absent: skip native replay");
+        return;
+    }
+    // Given native Ada, when its replay suite runs, then oracle and error cases pass.
+    let build = Command::new("nice")
+        .args([
+            "-n",
+            "10",
+            "gprbuild",
+            "-q",
+            "-j2",
+            "-P",
+            "tests/ricemath_geotech_tests.gpr",
+            "tests.adb",
+            "settings_probe.adb",
+        ])
+        .current_dir(root.join("ada"))
+        .env("GPR_PROJECT_PATH", "/usr/share/gpr")
+        .output()
+        .expect("build native Ada tests");
+    assert!(
+        build.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&build.stdout),
+        String::from_utf8_lossy(&build.stderr)
+    );
+    let replay = Command::new("./tests/bin/tests")
+        .current_dir(root.join("ada"))
+        .output()
+        .expect("run native Ada replay");
+    println!("{}", String::from_utf8_lossy(&replay.stdout));
+    assert!(
+        replay.status.success(),
+        "{}",
+        String::from_utf8_lossy(&replay.stderr)
+    );
+    // Given canonical Rust YAML, when Ada reads it, then text and fingerprint match exactly.
+    let defaults = ricemath_geotech::settings::Settings::DEFAULT;
+    let mut changed = defaults;
+    changed
+        .set_fraction("constants.speed_of_light", 1, 3)
+        .expect("valid fraction");
+    changed
+        .set_fraction("unit_weight_water", 4, 3)
+        .expect("valid water weight");
+    changed
+        .set_fraction("constants.planck_constant", 743, 336)
+        .expect("valid fraction");
+    for settings in [defaults, changed] {
+        let yaml = settings.yaml().to_string();
+        let result = Command::new("./tests/bin/settings_probe")
+            .arg(&yaml)
+            .current_dir(root.join("ada"))
+            .output()
+            .expect("read and write canonical settings");
+        assert!(result.status.success(), "Ada parser rejected Rust YAML");
+        let text = String::from_utf8(result.stdout).expect("Ada output is UTF-8");
+        let (fingerprint, actual_yaml) = text.split_once('\n').expect("fingerprint and YAML");
+        assert_eq!(actual_yaml, yaml);
+        assert_eq!(fingerprint.trim(), settings.fingerprint().to_string());
+    }
 }
