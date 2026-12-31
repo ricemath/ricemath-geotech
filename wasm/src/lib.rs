@@ -9,7 +9,7 @@
 // `rm_wasm_free` only frees a pointer that the registry holds, so a wrong pointer is a status.
 #![expect(
     clippy::not_unsafe_ptr_arg_deref,
-    reason = "kept from the earlier code: the lint fires and the result does not change"
+    reason = "The fixed safe C export frees only an allocation whose address and length the locked registry verifies."
 )]
 
 // Link the C library: its exports are the exports of this module.
