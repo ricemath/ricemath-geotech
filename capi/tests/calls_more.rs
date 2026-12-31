@@ -68,9 +68,7 @@ macro_rules! invalid {
         let mut d = blank();
         let args = [f64::NAN; $n];
         let st = invalid!(@call $c, args, out, d, $n);
-        assert_ne!(st, RM_GEOTECH_OK, "{}", stringify!($c));
-        assert_eq!(out, 12345.0, "{}", stringify!($c));
-        assert_ne!(d.kind, 0, "{}", stringify!($c));
+        invalid_status(st, out, d.kind, stringify!($c));
     }};
     // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     (@call $c:path, $a:ident, $o:ident, $d:ident, 1) => {
@@ -119,20 +117,20 @@ fn to_c(s: &[Slice]) -> Vec<rm_geotech_slice> {
         .collect()
 }
 
-fn slices_of(x: &[f64]) -> Vec<Slice> {
+fn slices_of(x: &[f64]) -> Result<Vec<Slice>, &'static str> {
     x.chunks(6)
         .map(|c| {
             let [weight, width, alpha, u, c, phi] = c else {
-                panic!("incomplete slice fixture")
+                return Err("incomplete slice fixture");
             };
-            Slice {
+            Ok(Slice {
                 weight: *weight,
                 width: *width,
                 alpha: *alpha,
                 u: *u,
                 c: *c,
                 phi: *phi,
-            }
+            })
         })
         .collect()
 }
@@ -202,7 +200,7 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports()
 
             // the first input is the equivalent stress fraction (the default 0.65)
             "cyclic_stress_ratio" => {
-                assert_eq!(x[0], 0.65);
+                assert_eq!(*x.get(0).ok_or("missing fixture input")?, 0.65);
                 both!(
                     rm_geotech_cyclic_stress_ratio,
                     liquefaction::cyclic_stress_ratio,
@@ -215,10 +213,10 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports()
                 let st = unsafe {
                     rm_geotech_cyclic_stress_ratio_with(
                         core::ptr::from_ref(&s).cast::<c_void>(),
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
                         &raw mut out,
                         &raw mut d,
                     )
@@ -226,7 +224,13 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports()
                 assert_eq!(st, RM_GEOTECH_OK);
                 same(
                     out,
-                    liquefaction::cyclic_stress_ratio_with(&s, x[1], x[2], x[3], x[4])?,
+                    liquefaction::cyclic_stress_ratio_with(
+                        &s,
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
+                    )?,
                     "csr_with",
                 );
             }
@@ -243,7 +247,7 @@ fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     for (name, x) in rows("slices")? {
         match name.as_str() {
             "fellenius_slices" | "bishop_simplified_slices" => {
-                let rs = slices_of(&x);
+                let rs = slices_of(&x)?;
                 let cs = to_c(&rs);
                 let mut d = blank();
                 if name == "fellenius_slices" {
@@ -281,27 +285,42 @@ fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
                 }
             }
             "circle_fellenius" | "circle_bishop" => {
-                let k = x[11].to_string().parse::<usize>()?;
+                let k = *x
+                    .get(11)
+                    .ok_or("missing fixture input")?
+                    .to_string()
+                    .parse::<usize>()?;
                 let mut rs = vec![Slice::default(); k];
                 slope::circle_slices(
-                    x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], &mut rs,
+                    *x.get(0).ok_or("missing fixture input")?,
+                    *x.get(1).ok_or("missing fixture input")?,
+                    *x.get(2).ok_or("missing fixture input")?,
+                    *x.get(3).ok_or("missing fixture input")?,
+                    *x.get(4).ok_or("missing fixture input")?,
+                    *x.get(5).ok_or("missing fixture input")?,
+                    *x.get(6).ok_or("missing fixture input")?,
+                    *x.get(7).ok_or("missing fixture input")?,
+                    *x.get(8).ok_or("missing fixture input")?,
+                    *x.get(9).ok_or("missing fixture input")?,
+                    *x.get(10).ok_or("missing fixture input")?,
+                    &mut rs,
                 )?;
                 let mut cs = vec![rm_geotech_slice::default(); k];
                 let mut d = blank();
                 // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_circle_slices(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
-                        x[5],
-                        x[6],
-                        x[7],
-                        x[8],
-                        x[9],
-                        x[10],
+                        *x.get(0).ok_or("missing fixture input")?,
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
+                        *x.get(5).ok_or("missing fixture input")?,
+                        *x.get(6).ok_or("missing fixture input")?,
+                        *x.get(7).ok_or("missing fixture input")?,
+                        *x.get(8).ok_or("missing fixture input")?,
+                        *x.get(9).ok_or("missing fixture input")?,
+                        *x.get(10).ok_or("missing fixture input")?,
                         cs.as_mut_ptr(),
                         k,
                         &raw mut d,
@@ -350,6 +369,10 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
     invalid!(rm_geotech_magnitude_scaling_factor, 2);
     invalid!(rm_geotech_liquefaction_safety, 3);
 
+    Ok(())
+}
+#[test]
+fn invalid_with_and_set_inputs() -> Result<(), Box<dyn core::error::Error>> {
     let mut out = 12345.0_f64;
     let mut d = blank();
     let s = Settings::DEFAULT;
@@ -414,6 +437,11 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
         liquefaction::magnitude_scaling_factor(6.0, -2.56)?,
         "msf set",
     );
+
+    Ok(())
+}
+#[test]
+fn invalid_slice_inputs() -> Result<(), Box<dyn core::error::Error>> {
     // slices: no slice, a null pointer, a bad Bishop limit, a bad circle
     let one = [rm_geotech_slice {
         weight: 100.0,
@@ -816,3 +844,9 @@ const SCALAR_CASES_3: &[ScalarCase] = &[
         ))
     }),
 ];
+
+fn invalid_status(status: i32, output: f64, kind: i32, name: &str) {
+    assert_ne!(status, RM_GEOTECH_OK, "{name}");
+    assert_eq!(output.to_bits(), 12345.0_f64.to_bits(), "{name}");
+    assert_ne!(kind, 0, "{name}");
+}

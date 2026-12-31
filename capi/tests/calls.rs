@@ -265,17 +265,24 @@ fn wall_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::
                 // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_rankine_lateral_force(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
+                        *x.get(0).ok_or("missing fixture input")?,
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
                         i32::from(active),
                         &raw mut o,
                         &raw mut d,
                     )
                 };
-                let r = wall::rankine_lateral_force(x[0], x[1], x[2], x[3], x[4], active);
+                let r = wall::rankine_lateral_force(
+                    *x.get(0).ok_or("missing fixture input")?,
+                    *x.get(1).ok_or("missing fixture input")?,
+                    *x.get(2).ok_or("missing fixture input")?,
+                    *x.get(3).ok_or("missing fixture input")?,
+                    *x.get(4).ok_or("missing fixture input")?,
+                    active,
+                );
                 let Ok(r) = r else {
                     assert_ne!(st, 0, "{l}");
                     n += 1;
@@ -434,11 +441,11 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                 // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_terzaghi_bearing_capacity(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
+                        *x.get(0).ok_or("missing fixture input")?,
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
                         c_shape,
                         i32::from(local),
                         o.as_mut_ptr(),
@@ -453,11 +460,11 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                         sp(&S),
                         b"ufc_table_5_2".as_ptr().cast(),
                         13,
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
+                        *x.get(0).ok_or("missing fixture input")?,
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
                         c_shape,
                         i32::from(local),
                         o2.as_mut_ptr(),
@@ -475,73 +482,110 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                     )
                 };
                 same(a.q_ult, b.q_ult, "table form equals default set");
-                bearing::terzaghi_bearing_capacity(x[0], x[1], x[2], x[3], x[4], shape, local)?
+                bearing::terzaghi_bearing_capacity(
+                    *x.get(0).ok_or("missing fixture input")?,
+                    *x.get(1).ok_or("missing fixture input")?,
+                    *x.get(2).ok_or("missing fixture input")?,
+                    *x.get(3).ok_or("missing fixture input")?,
+                    *x.get(4).ok_or("missing fixture input")?,
+                    shape,
+                    local,
+                )?
             }
             "meyerhof" => {
                 // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_meyerhof_bearing_capacity(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
-                        x[5],
-                        x[6],
-                        x[7],
+                        *x.get(0).ok_or("missing fixture input")?,
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
+                        *x.get(5).ok_or("missing fixture input")?,
+                        *x.get(6).ok_or("missing fixture input")?,
+                        *x.get(7).ok_or("missing fixture input")?,
                         o.as_mut_ptr(),
                         &raw mut d,
                     )
                 };
                 assert_eq!(st, 0);
-                bearing::meyerhof_bearing_capacity(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7])?
+                bearing::meyerhof_bearing_capacity(
+                    *x.get(0).ok_or("missing fixture input")?,
+                    *x.get(1).ok_or("missing fixture input")?,
+                    *x.get(2).ok_or("missing fixture input")?,
+                    *x.get(3).ok_or("missing fixture input")?,
+                    *x.get(4).ok_or("missing fixture input")?,
+                    *x.get(5).ok_or("missing fixture input")?,
+                    *x.get(6).ok_or("missing fixture input")?,
+                    *x.get(7).ok_or("missing fixture input")?,
+                )?
             }
             "hansen" => {
                 // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_hansen_bearing_capacity(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
-                        x[5],
-                        x[6],
-                        x[7],
-                        x[8],
-                        x[9],
-                        x[10],
-                        x[11],
+                        *x.get(0).ok_or("missing fixture input")?,
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
+                        *x.get(5).ok_or("missing fixture input")?,
+                        *x.get(6).ok_or("missing fixture input")?,
+                        *x.get(7).ok_or("missing fixture input")?,
+                        *x.get(8).ok_or("missing fixture input")?,
+                        *x.get(9).ok_or("missing fixture input")?,
+                        *x.get(10).ok_or("missing fixture input")?,
+                        *x.get(11).ok_or("missing fixture input")?,
                         o.as_mut_ptr(),
                         &raw mut d,
                     )
                 };
                 assert_eq!(st, 0);
                 bearing::hansen_bearing_capacity(
-                    x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11],
+                    *x.get(0).ok_or("missing fixture input")?,
+                    *x.get(1).ok_or("missing fixture input")?,
+                    *x.get(2).ok_or("missing fixture input")?,
+                    *x.get(3).ok_or("missing fixture input")?,
+                    *x.get(4).ok_or("missing fixture input")?,
+                    *x.get(5).ok_or("missing fixture input")?,
+                    *x.get(6).ok_or("missing fixture input")?,
+                    *x.get(7).ok_or("missing fixture input")?,
+                    *x.get(8).ok_or("missing fixture input")?,
+                    *x.get(9).ok_or("missing fixture input")?,
+                    *x.get(10).ok_or("missing fixture input")?,
+                    *x.get(11).ok_or("missing fixture input")?,
                 )?
             }
             "general" => {
                 // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_general_bearing_capacity(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
-                        x[5],
-                        x[6],
-                        x[7],
-                        x[8],
-                        x[9],
+                        *x.get(0).ok_or("missing fixture input")?,
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
+                        *x.get(5).ok_or("missing fixture input")?,
+                        *x.get(6).ok_or("missing fixture input")?,
+                        *x.get(7).ok_or("missing fixture input")?,
+                        *x.get(8).ok_or("missing fixture input")?,
+                        *x.get(9).ok_or("missing fixture input")?,
                         o.as_mut_ptr(),
                         &raw mut d,
                     )
                 };
                 assert_eq!(st, 0);
                 bearing::general_bearing_capacity(
-                    x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9],
+                    *x.get(0).ok_or("missing fixture input")?,
+                    *x.get(1).ok_or("missing fixture input")?,
+                    *x.get(2).ok_or("missing fixture input")?,
+                    *x.get(3).ok_or("missing fixture input")?,
+                    *x.get(4).ok_or("missing fixture input")?,
+                    *x.get(5).ok_or("missing fixture input")?,
+                    *x.get(6).ok_or("missing fixture input")?,
+                    *x.get(7).ok_or("missing fixture input")?,
+                    *x.get(8).ok_or("missing fixture input")?,
+                    *x.get(9).ok_or("missing fixture input")?,
                 )?
             }
             "groundwater_surcharge" | "groundwater_weight" => {
@@ -553,12 +597,24 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                     // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                     unsafe {
                         rm_geotech_groundwater_bearing_correction(
-                            x[0], x[1], x[2], x[3], x[4], &raw mut g, &raw mut d,
+                            *x.get(0).ok_or("missing fixture input")?,
+                            *x.get(1).ok_or("missing fixture input")?,
+                            *x.get(2).ok_or("missing fixture input")?,
+                            *x.get(3).ok_or("missing fixture input")?,
+                            *x.get(4).ok_or("missing fixture input")?,
+                            &raw mut g,
+                            &raw mut d,
                         )
                     },
                     0
                 );
-                let r = bearing::groundwater_bearing_correction(x[0], x[1], x[2], x[3], x[4])?;
+                let r = bearing::groundwater_bearing_correction(
+                    *x.get(0).ok_or("missing fixture input")?,
+                    *x.get(1).ok_or("missing fixture input")?,
+                    *x.get(2).ok_or("missing fixture input")?,
+                    *x.get(3).ok_or("missing fixture input")?,
+                    *x.get(4).ok_or("missing fixture input")?,
+                )?;
                 same(g.surcharge, r.surcharge, &name);
                 same(g.weight, r.weight, &name);
                 let mut g2 = g;
@@ -567,11 +623,11 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                     unsafe {
                         rm_geotech_groundwater_bearing_correction_with(
                             sp(&S),
-                            x[0],
-                            x[1],
-                            x[2],
-                            x[3],
-                            x[4],
+                            *x.get(0).ok_or("missing fixture input")?,
+                            *x.get(1).ok_or("missing fixture input")?,
+                            *x.get(2).ok_or("missing fixture input")?,
+                            *x.get(3).ok_or("missing fixture input")?,
+                            *x.get(4).ok_or("missing fixture input")?,
                             &raw mut g2,
                             &raw mut d,
                         )
@@ -596,11 +652,23 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                 assert_eq!(
                     // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                     unsafe {
-                        rm_geotech_effective_footing(x[0], x[1], x[2], x[3], &raw mut e, &raw mut d)
+                        rm_geotech_effective_footing(
+                            *x.get(0).ok_or("missing fixture input")?,
+                            *x.get(1).ok_or("missing fixture input")?,
+                            *x.get(2).ok_or("missing fixture input")?,
+                            *x.get(3).ok_or("missing fixture input")?,
+                            &raw mut e,
+                            &raw mut d,
+                        )
                     },
                     0
                 );
-                let r = bearing::effective_footing(x[0], x[1], x[2], x[3])?;
+                let r = bearing::effective_footing(
+                    *x.get(0).ok_or("missing fixture input")?,
+                    *x.get(1).ok_or("missing fixture input")?,
+                    *x.get(2).ok_or("missing fixture input")?,
+                    *x.get(3).ok_or("missing fixture input")?,
+                )?;
                 same(e.b, r.b, &name);
                 same(e.l, r.l, &name);
                 close(if name.ends_with('b') { e.b } else { e.l }, value, &name);

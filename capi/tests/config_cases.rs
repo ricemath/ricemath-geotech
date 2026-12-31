@@ -255,6 +255,15 @@ fn null_text_inputs_give_status() {
         },
         np
     );
+}
+#[test]
+fn null_environment_inputs_give_status() {
+    let mut s = block();
+    let sp = (&raw mut s).cast::<c_void>();
+    let key = "constants.speed_of_light";
+    let kp = key.as_ptr().cast();
+    let null = core::ptr::null_mut::<rm_geotech_detail>();
+    let np = RM_GEOTECH_ERR_NULL_POINTER;
     assert_eq!(
         // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
         unsafe {
@@ -394,6 +403,14 @@ fn yaml_fingerprint_info_and_errors() -> Result<(), Box<dyn core::error::Error>>
     let want = Settings::DEFAULT.yaml().to_string();
     assert_eq!(&buf[..need - 1], want.as_bytes());
     assert_eq!(buf[need - 1], 0);
+
+    Ok(())
+}
+#[test]
+fn fingerprint_and_setting_errors() -> Result<(), Box<dyn core::error::Error>> {
+    let mut s = block();
+    let sp = (&raw mut s).cast::<c_void>();
+    let null = core::ptr::null_mut::<rm_geotech_detail>();
     let mut fp = 0u64;
     assert_eq!(
         // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
@@ -466,6 +483,14 @@ fn yaml_fingerprint_info_and_errors() -> Result<(), Box<dyn core::error::Error>>
         RM_GEOTECH_OK
     );
     assert_eq!(used, 0);
+
+    Ok(())
+}
+#[test]
+fn metadata_and_bad_utf8() -> Result<(), Box<dyn core::error::Error>> {
+    let mut s = block();
+    let sp = (&raw mut s).cast::<c_void>();
+    let null = core::ptr::null_mut::<rm_geotech_detail>();
     let count = rm_geotech_settings_info_count();
     assert_eq!(count, Settings::info().len());
     let mut sz = 0usize;
