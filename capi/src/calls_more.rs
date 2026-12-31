@@ -10,7 +10,6 @@
 )]
 #![expect(
     clippy::cast_possible_truncation,
-    clippy::doc_markdown,
     clippy::multiple_unsafe_ops_per_block,
     missing_docs,
     reason = "kept to keep the result bits and the C boundary as they are"

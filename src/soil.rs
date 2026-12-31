@@ -16,7 +16,6 @@
     clippy::trivially_copy_pass_by_ref,
     clippy::neg_cmp_op_on_partial_ord,
     clippy::needless_range_loop,
-    clippy::doc_markdown,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 

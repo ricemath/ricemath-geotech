@@ -15,7 +15,6 @@
     clippy::many_single_char_names,
     clippy::neg_cmp_op_on_partial_ord,
     clippy::needless_range_loop,
-    clippy::doc_markdown,
     clippy::unnecessary_wraps,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
