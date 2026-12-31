@@ -1,0 +1,45 @@
+//! The uncertainty guide remains usable and its displayed examples are executable.
+use std::path::PathBuf;
+use std::process::Command;
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+#[test]
+fn first_sections_explain_std_dev_and_preserve_the_plain_call() {
+    let folder = root().join("docs/guide");
+    if !folder.is_dir() {
+        eprintln!("uncertainty guide: docs/guide is absent from the packaged crate; skipped");
+        return;
+    }
+    let text = std::fs::read_to_string(folder.join("numbers-with-an-uncertainty.md"))
+        .expect("the checkout must contain the uncertainty guide");
+    let sections: Vec<_> = text.split("\n## ").collect();
+    assert!(sections[1].starts_with("Without uncertainty nothing changes\n"));
+    let opening = sections[..2].join("\n## ");
+    for phrase in ["effective_vertical_stress(", "std_dev", "standard deviation", "exact", "unchanged"] {
+        assert!(opening.contains(phrase), "opening must explain {phrase}");
+    }
+    for (file, link) in [
+        ("README.md", "docs/guide/numbers-with-an-uncertainty.md"),
+        ("docs/pages/functions.md", "../guide/numbers-with-an-uncertainty.md"),
+        ("docs/guide/index.md", "numbers-with-an-uncertainty.md"),
+    ] {
+        assert!(std::fs::read_to_string(root().join(file)).expect("guide navigation exists").contains(link));
+    }
+}
+
+#[test]
+fn guide_examples_match_displayed_outputs() {
+    if !root().join("tools").is_dir() {
+        eprintln!("uncertainty guide: tools is absent from the packaged crate; skipped");
+        return;
+    }
+    let output = Command::new("python3")
+        .args(["-I", "tools/uncertainty_examples.py", "--rust-only"])
+        .current_dir(root())
+        .output()
+        .expect("run the repository example checker");
+    assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+}
