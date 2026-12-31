@@ -189,6 +189,7 @@ fn table_form_exact_standard_deviations_match_test_only_central_differences() {
     let s = &Settings::DEFAULT;
     let table = &UfcTable52::UFC_TABLE_5_2;
     let mut checked = 0;
+    let mut max_relative_difference = 0.0_f64;
     for line in include_str!("data/bearing.tsv").lines() {
         let mut columns = line.split('\t');
         let (shape, local) = match columns.next().unwrap() {
@@ -206,7 +207,7 @@ fn table_form_exact_standard_deviations_match_test_only_central_differences() {
             .try_into()
             .unwrap();
         // Shift generated oracle points off interpolation knots, including the domain edge.
-        values[4] += core::f64::consts::PI / 360.0;
+        values[4] += core::f64::consts::PI / 1800.0;
         let plain = |v: [f64; 5]| {
             bearing_fields(
                 terzaghi_bearing_capacity_table(
@@ -253,11 +254,18 @@ fn table_form_exact_standard_deviations_match_test_only_central_differences() {
             for ((field, expected), nominal) in got.iter().zip(want).zip(plain(values)) {
                 assert_eq!(field.value.to_bits(), nominal.to_bits());
                 near(field.std_dev, expected);
+                if expected > 0.0 {
+                    max_relative_difference =
+                        max_relative_difference.max((field.std_dev / expected - 1.0).abs());
+                }
             }
             checked += 1;
         }
     }
     assert!(checked > 0);
+    eprintln!(
+        "{checked} uncertainty cases; maximum relative difference {max_relative_difference:e}"
+    );
 }
 
 #[test]
