@@ -634,7 +634,7 @@ final class Geotech
         return GroundwaterCorrection::fromC($out[0]);
     }
 
-    /** Effective footing dimensions B - 2 e_b and L - 2 e_l (m). */
+    /** Effective footing dimensions B - 2 `e_b` and L - 2 `e_l` (m). */
     public static function effectiveFooting(float $b, float $l, float $eB, float $eL): EffectiveFootingResult
     {
         $ffi = Native::ffi();
@@ -744,7 +744,7 @@ final class Geotech
         return $out[0];
     }
 
-    /** Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa). */
+    /** Primary consolidation settlement, m (h in m; sigma0, `d_sigma` and pc in Pa). */
     public static function primaryConsolidationSettlement(float $h, float $e0, float $cc, float $cr, float $sigma0, float $dSigma, float $pc): float
     {
         $ffi = Native::ffi();
@@ -755,7 +755,7 @@ final class Geotech
         return $out[0];
     }
 
-    /** Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m). */
+    /** Time factor cv t / `h_dr^2` (cv in m2/s, t in s, `h_dr` in m). */
     public static function consolidationTimeFactor(float $cv, float $t, float $hDr): float
     {
         $ffi = Native::ffi();
@@ -788,7 +788,7 @@ final class Geotech
         return $out[0];
     }
 
-    /** Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor. */
+    /** Degree of consolidation at the depth ratio `z_over_h` (0 to 2) and the time factor. */
     public static function degreeOfConsolidationAtDepth(float $zOverH, float $tv): float
     {
         $ffi = Native::ffi();
@@ -898,7 +898,7 @@ final class Geotech
         return $out[0];
     }
 
-    /** Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m). */
+    /** Side resistance by the beta method, N (`sigma_v_eff` in Pa; p and l in m). */
     public static function pileBetaSide(float $beta, float $sigmaVEff, float $p, float $l): float
     {
         $ffi = Native::ffi();
@@ -909,7 +909,7 @@ final class Geotech
         return $out[0];
     }
 
-    /** Tip resistance, N (area in m2; c and sigma_v_eff in Pa). */
+    /** Tip resistance, N (area in m2; c and `sigma_v_eff` in Pa). */
     public static function pileTip(float $area, float $c, float $nc, float $sigmaVEff, float $nq): float
     {
         $ffi = Native::ffi();
@@ -964,7 +964,7 @@ final class Geotech
         return $out[0];
     }
 
-    /** Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction. */
+    /** Cyclic stress ratio (`sigma_v` and `sigma_v_eff` in Pa), the default `equivalent_stress_fraction`. */
     public static function cyclicStressRatio(float $aMaxOverG, float $sigmaV, float $sigmaVEff, float $rD): float
     {
         $ffi = Native::ffi();
