@@ -56,7 +56,7 @@ fn check_fails_on_an_allow_attribute() {
 
 /// Given baseline parts, overrides and removals apply and an incorrect count still fails.
 #[test]
-fn baseline_parts_override_and_remove_counts() -> Result<(), Box<dyn std::error::Error>> {
+fn baseline_parts_override_and_remove_counts() -> Result<(), Box<dyn core::error::Error>> {
     let dir = std::env::temp_dir().join(format!("lint_parts_{}", std::process::id()));
     fs::create_dir_all(dir.join("tools/lint/baseline.d"))?;
     fs::create_dir_all(dir.join("src"))?;
