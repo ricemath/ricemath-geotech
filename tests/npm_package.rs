@@ -35,9 +35,6 @@ fn npm_manual_workflow_only_dry_runs() {
     assert!(publish.starts_with(
         "    needs: build\n    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
     ));
-    assert!(
-        publish.contains("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')")
-    );
     assert!(publish.contains("environment: npm"));
     assert!(publish.contains("id-token: write"));
     assert!(publish.contains("npm publish --provenance --access public"));

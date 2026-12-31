@@ -11,9 +11,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const wrapper = join(root, "wasm", "js");
 const pkg = JSON.parse(readFileSync(join(wrapper, "package.json"), "utf8"));
 
-function run(command, args, cwd, input) {
+function run(command, args, cwd) {
   const result = spawnSync(command, args, {
-    cwd, input, encoding: "utf8", timeout: 20000,
+    cwd, encoding: "utf8", timeout: 10000,
     env: { ...process.env, npm_config_cache: join(cwd, "npm-cache") },
   });
   assert.equal(result.status, 0, `${command}: ${result.error ?? ""}\n${result.stderr}\n${result.stdout}`);
