@@ -31,7 +31,6 @@ pub mod config;
 pub mod error;
 pub mod exact;
 pub mod liquefaction;
-mod numeric_slope;
 pub mod pile;
 pub mod settings;
 pub mod settlement;

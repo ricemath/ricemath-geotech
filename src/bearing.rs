@@ -9,7 +9,6 @@
 
 use crate::error::Error;
 use crate::exact::ratio;
-use crate::numeric_slope;
 use crate::settings::{Settings, UfcTable52};
 use crate::uncertain::{
     Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind, check_correlation,
@@ -521,12 +520,41 @@ pub fn terzaghi_bearing_capacity_table(
     )?))
 }
 
+/// A table knot is a corner when the exact derivatives of its two segments differ.
+fn terzaghi_table_corner(phi: f64, table: &UfcTable52) -> bool {
+    let degrees = phi * (180.0 / PI);
+    UfcTable52::DEGREES
+        .windows(3)
+        .zip(table.ng_terzaghi.windows(3))
+        .any(|(nodes, coefficients)| {
+            let ([left, node, right], [g0, g1, g2]) = (nodes, coefficients) else {
+                return false;
+            };
+            let node = f64::from(*node);
+            if (degrees - node).abs() > 8.0 * f64::EPSILON * node.abs() {
+                return false;
+            }
+            let (g0, g1, g2) = (g0.value(), g1.value(), g2.value());
+            let left_slope = if g0 <= 0.0 {
+                g1 / (node - f64::from(*left))
+            } else {
+                g1 * (libm::log(g1) - libm::log(g0)) / (node - f64::from(*left))
+            };
+            let right_slope = if g1 <= 0.0 {
+                g2 / (f64::from(*right) - node)
+            } else {
+                g1 * (libm::log(g2) - libm::log(g1)) / (f64::from(*right) - node)
+            };
+            left_slope != right_slope
+        })
+}
+
 /// The same as [`terzaghi_bearing_capacity_table`] with a standard deviation for each of the five inputs
 /// `inputs = [c, q, gamma, b, phi]`.
 ///
 /// The ten results are in the order of the fields of [`Bearing`]: `q_ult`, `term_c`, `term_q`, `term_g`,
 /// `nc`, `nq`, `ng`, `pc`, `pq`, `pg`. Each value is the plain result bit for bit. The inputs are independent;
-/// the first-order slopes are central differences (`numeric_slope`), and a corner of the table gives
+/// the partial derivatives use exact chain rules through the selected interpolation segment. A corner gives
 /// `Unavailable` instead of a wrong number. The standard deviations of `local_shear_fraction` and of the nodes
 /// of the table are not part of this form (use [`terzaghi_bearing_capacity_u`] for the printed table). A
 /// friction angle outside the range of the table gives the warning `outside_calibration` for `phi`.
@@ -553,48 +581,68 @@ pub fn terzaghi_bearing_capacity_table_u(
     shape: TerzaghiShape,
     local_shear: bool,
 ) -> Result<[Uncertain<f64>; 10], UncertainError> {
-    let a = inputs;
-    let x = a.map(|m| m.value());
-    let u = a.map(|m| m.std_dev());
-    let plain_value = terzaghi_bearing_capacity_table(
-        settings,
-        table,
-        x[0],
-        x[1],
-        x[2],
-        x[3],
-        x[4],
-        shape,
-        local_shear,
-    )?;
-    let fields = |r: &Bearing| {
-        [
-            r.q_ult, r.term_c, r.term_q, r.term_g, r.nc, r.nq, r.ng, r.pc, r.pq, r.pg,
-        ]
-    };
-    let f = |v: &[f64; 5]| {
-        terzaghi_run(settings, table, *v, shape, local_shear)
-            .ok()
-            .map(|o| fields(&plain(&o)))
-    };
+    let [c, q, gamma, b, phi] = inputs.map(|m| m.value());
+    let u = inputs.map(|m| m.std_dev());
+    let values = [c, q, gamma, b, phi];
+    let mut x = [D::<5>::c(0.0); TERZAGHI_IN];
+    for (i, (out, value)) in x.iter_mut().zip(values).enumerate() {
+        *out = D::var(value, i);
+    }
+    if let Some(fraction) = x.last_mut() {
+        *fraction = D::c(settings.local_shear_fraction.value());
+    }
+    let out = eval_terzaghi(&x, shape, local_shear, table)?;
+    let [nc, nq, ng] = out.n;
+    let [pc, pq, pg] = out.p;
+    let fields = [out.q, out.tc, out.tq, out.tg, nc, nq, ng, pc, pq, pg];
+    let no_slope = UncertainError::Unavailable(crate::uncertain::Unavailable {
+        reason: "no single finite slope at this input",
+    });
+    if inputs.last().is_some_and(|m| m.std_dev() > 0.0) {
+        let effective_phi = if local_shear {
+            libm::atan(settings.local_shear_fraction.value() * libm::tan(phi))
+        } else {
+            phi
+        };
+        if terzaghi_table_corner(effective_phi, table) {
+            return Err(no_slope);
+        }
+    }
     let names = ["c", "q", "gamma", "b", "phi"];
-    let (s, mut warning) = numeric_slope::std_devs(f, &names, &x, &u)?;
-    if x[4] < table.valid_min_phi || x[4] > table.valid_max_phi {
+    let limits = [POS, POS, POS, (f64::MIN_POSITIVE, f64::INFINITY), FRICTION];
+    let mut warning =
+        values
+            .iter()
+            .zip(u)
+            .zip(limits)
+            .zip(names)
+            .find_map(|(((value, sd), (lo, hi)), name)| {
+                (value - 2.0 * sd < lo || value + 2.0 * sd > hi).then_some(Warning {
+                    kind: WarningKind::NearLimit,
+                    input: name,
+                })
+            });
+    if phi < table.valid_min_phi || phi > table.valid_max_phi {
         warning = Some(Warning {
             kind: WarningKind::OutsideCalibration,
             input: "phi",
         });
     }
-    let mut i = 0;
-    Ok(fields(&plain_value).map(|value| {
-        let std_dev = s.get(i).copied().unwrap_or(0.0);
-        i += 1;
-        Uncertain {
-            value,
-            std_dev,
-            warning,
-        }
-    }))
+    let result = fields.map(|field| Uncertain {
+        value: field.v,
+        std_dev: field.g.iter().zip(u).fold(0.0, |sd, (g, ui)| {
+            if ui > 0.0 {
+                libm::hypot(sd, g * ui)
+            } else {
+                sd
+            }
+        }),
+        warning,
+    });
+    if result.iter().any(|field| !field.std_dev.is_finite()) {
+        return Err(no_slope);
+    }
+    Ok(result)
 }
 
 /// The low-level form for `q_ult`: correlated inputs and the gradient (c, q, gamma, b, phi). The standard
