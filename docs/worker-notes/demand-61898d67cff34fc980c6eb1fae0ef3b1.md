@@ -10,3 +10,4 @@ Fixed isolated test links and support for separate Cargo dependency folders. Run
 Rust examples pass; direct page execution exposed toolchain selection outside the checkout. Compiler now runs from the repository; examples retain isolated working folders.
 Clippy passed for the workspace. Checking Python examples, page conventions, part joins and repository hygiene.
 All twelve guide examples and six focused Rust tests pass. Verifying the packaged guide test skips before accessing absent tools or pages.
+Final page checks pass: six guides, twelve Rust/Python examples; formatting, Ruff, Clippy and repository checks pass. Full gate is reserved for review by the task.
