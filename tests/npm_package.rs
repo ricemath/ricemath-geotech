@@ -28,10 +28,13 @@ fn npm_manual_workflow_only_dry_runs() {
         return;
     };
     assert!(workflow.contains("tags: ['npm-v*']"));
-    assert!(workflow.contains("if: github.event_name == 'workflow_dispatch'"));
-    assert!(workflow.contains("npm publish --dry-run --access public"));
+    assert!(workflow.contains(
+        "if: github.event_name == 'workflow_dispatch'\n        run: npm publish --dry-run --access public"
+    ));
     let (_, publish) = workflow.split_once("\n  publish:\n").expect("publish job");
-    assert!(publish.contains("needs: build"));
+    assert!(publish.starts_with(
+        "    needs: build\n    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
+    ));
     assert!(
         publish.contains("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')")
     );
