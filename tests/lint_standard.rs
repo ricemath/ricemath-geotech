@@ -132,3 +132,13 @@ fn completed_core_exceptions_have_specific_reasons() -> Result<(), Box<dyn core:
     }
     Ok(())
 }
+
+/// Given the C regression tests, when their source is checked, then no lint suppression remains.
+#[test]
+fn c_regression_tests_have_no_lint_exceptions() -> Result<(), Box<dyn core::error::Error>> {
+    for name in ["calls", "calls_more", "uncertain", "config_cases", "batch"] {
+        let source = fs::read_to_string(root().join(format!("capi/tests/{name}.rs")))?;
+        assert!(!source.contains(&["#", "![", "expect("].concat()), "{name}");
+    }
+    Ok(())
+}

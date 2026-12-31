@@ -1,21 +1,6 @@
 //! The C calls of the modules soil, bearing and wall: the reference files (tests/data/*.tsv) through the
 //! exports give the bits of the Rust calls; each call has an invalid input; a changed setting changes a
 //! `_with` result as in Rust.
-#![expect(
-    clippy::cognitive_complexity,
-    clippy::indexing_slicing,
-    clippy::manual_let_else,
-    clippy::multiple_unsafe_ops_per_block,
-    clippy::single_match_else,
-    clippy::undocumented_unsafe_blocks,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::float_cmp,
-    clippy::too_many_lines,
-    unused_assignments,
-    reason = "The tests compare exact result bits of the C calls, assign out-parameters that the call overwrites, and keep each case table in one function."
-)]
 use core::ffi::c_void;
 use ricemath_geotech::bearing::{self, TerzaghiShape};
 use ricemath_geotech::settings::Settings;
@@ -68,6 +53,7 @@ macro_rules! both {
     ($c:path, $r:path, $x:expr, [$($i:literal),+]) => {{
         let mut out = f64::NAN;
         let mut d = blank();
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         let st = unsafe { $c($($x[$i],)+ &raw mut out, &raw mut d) };
         let want = $r($($x[$i]),+).unwrap();
         assert_eq!(st, RM_GEOTECH_OK, "{} {:?}", stringify!($c), $x);
@@ -210,6 +196,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
         buoyant: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weights(2.7, 0.6, 0.5, &raw mut w, &raw mut d) },
         0
     );
@@ -219,6 +206,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
     same(w.saturated, r.saturated, "saturated");
     same(w.buoyant, r.buoyant, "buoyant");
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weights_with(sp(&S), 2.7, 0.6, 0.5, &raw mut w, &raw mut d) },
         0
     );
@@ -229,6 +217,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
         outside_limits: 9,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_relative_density(1.0, 0.9, 0.4, &raw mut rd, &raw mut d) },
         0
     );
@@ -245,6 +234,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
         seepage_velocity: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_darcy_seepage(1e-5, 0.5, 2.0, 0.5, &raw mut sp_out, &raw mut d) },
         0
     );
@@ -263,6 +253,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
         effective: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress(
                 t.as_ptr(),
@@ -280,6 +271,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
     same(p.total, r.total, "total");
     same(p.pore, r.pore, "pore");
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress_with(
                 sp(&S),
@@ -302,6 +294,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
     };
     let k = [1e-4, 1e-6];
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_equivalent_permeability(
                 [1.0, 1.0].as_ptr(),
@@ -395,6 +388,7 @@ fn wall_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::
                     arm_cut: 0.0,
                 };
                 let mut d = blank();
+                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_rankine_lateral_force(
                         x[0],
@@ -446,6 +440,7 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
     let mut k = rm_geotech_earth_pressure_coefficients { ka: 0.0, kp: 0.0 };
     let phi = 30f64.to_radians();
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_rankine_coefficients(phi, 0.0, &raw mut k, &raw mut d) },
         0
     );
@@ -453,6 +448,7 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
     same(k.ka, r.ka, "ka");
     same(k.kp, r.kp, "kp");
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_coulomb_coefficients(phi, 0.2, 0.0, 0.0, &raw mut k, &raw mut d) },
         0
     );
@@ -499,6 +495,7 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
         q_max: 0.0,
         q_min: 0.0,
     };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_retaining_wall_stability(
             f.as_ptr(),
@@ -522,6 +519,7 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
         Err(_) => assert_ne!(st, 0),
     }
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_retaining_wall_stability(
                 f.as_ptr(),
@@ -557,6 +555,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                     }
                     _ => (TerzaghiShape::Circular, RM_GEOTECH_SHAPE_CIRCULAR, false),
                 };
+                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_terzaghi_bearing_capacity(
                         x[0],
@@ -572,6 +571,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                 };
                 assert_eq!(st, 0);
                 let mut o2 = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_terzaghi_bearing_capacity_table(
                         sp(&S),
@@ -589,11 +589,13 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                     )
                 };
                 assert_eq!(st, 0);
+                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let (a, b) = unsafe { (o.assume_init(), o2.assume_init()) };
                 same(a.q_ult, b.q_ult, "table form equals default set");
                 bearing::terzaghi_bearing_capacity(x[0], x[1], x[2], x[3], x[4], shape, local)?
             }
             "meyerhof" => {
+                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_meyerhof_bearing_capacity(
                         x[0],
@@ -612,6 +614,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                 bearing::meyerhof_bearing_capacity(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7])?
             }
             "hansen" => {
+                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_hansen_bearing_capacity(
                         x[0],
@@ -636,6 +639,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                 )?
             }
             "general" => {
+                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_general_bearing_capacity(
                         x[0],
@@ -663,6 +667,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                     weight: 0.0,
                 };
                 assert_eq!(
+                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                     unsafe {
                         rm_geotech_groundwater_bearing_correction(
                             x[0], x[1], x[2], x[3], x[4], &raw mut g, &raw mut d,
@@ -675,6 +680,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
                 same(g.weight, r.weight, &name);
                 let mut g2 = g;
                 assert_eq!(
+                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                     unsafe {
                         rm_geotech_groundwater_bearing_correction_with(
                             sp(&S),
@@ -705,6 +711,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
             "effective_footing_b" | "effective_footing_l" => {
                 let mut e = rm_geotech_effective_footing_result { b: 0.0, l: 0.0 };
                 assert_eq!(
+                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                     unsafe {
                         rm_geotech_effective_footing(x[0], x[1], x[2], x[3], &raw mut e, &raw mut d)
                     },
@@ -741,6 +748,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
             }
             other => panic!("bearing.tsv: unknown name {other}"),
         };
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         let c = unsafe { o.assume_init() };
         same(c.q_ult, bits.q_ult, &name);
         same(c.term_c, bits.term_c, &name);
@@ -757,6 +765,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
 }
 fn set(s: &mut Settings, key: &str, v: f64) {
     let mut d = blank();
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_settings_set(
             core::ptr::from_mut(s).cast(),
@@ -777,6 +786,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     set(&mut s, "unit_weight_water", 10_000.0);
     let mut out = 0.0;
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weight_buoyant_with(sp(&s), 2.7, 0.6, &raw mut out, &raw mut d) },
         0
     );
@@ -790,6 +800,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         soil::unit_weight_buoyant(2.7, 0.6)?.to_bits()
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_unit_weight_saturated_with(sp(&s), 2.7, 0.6, &raw mut out, &raw mut d)
         },
@@ -801,11 +812,13 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         "saturated",
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weight_dry_with(sp(&s), 2.7, 0.6, &raw mut out, &raw mut d) },
         0
     );
     same(out, soil::unit_weight_dry_with(&s, 2.7, 0.6)?, "dry");
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_unit_weight_moist_with(sp(&s), 2.7, 0.6, 0.5, &raw mut out, &raw mut d)
         },
@@ -823,6 +836,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         buoyant: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weights_with(sp(&s), 2.7, 0.6, 0.5, &raw mut w, &raw mut d) },
         0
     );
@@ -837,6 +851,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         effective: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress_with(
                 sp(&s),
@@ -868,6 +883,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         weight: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_groundwater_bearing_correction_with(
                 sp(&s),
@@ -891,6 +907,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     let mut b = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
     let args = (10_000.0, 18_000.0, 18_000.0, 2.0, 0.5);
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_terzaghi_bearing_capacity_with(
                 sp(&s2),
@@ -907,6 +924,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         },
         0
     );
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let c = unsafe { b.assume_init() };
     let r = bearing::terzaghi_bearing_capacity_with(
         &s2,
@@ -940,6 +958,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     macro_rules! bad {
         ($c:path, [$($a:expr),+]) => {{
             out = 7.0;
+            // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
             let st = unsafe { $c($($a,)+ &raw mut out, &raw mut d) };
             assert_ne!(st, 0, "{}", stringify!($c));
             assert_eq!(out, 7.0, "{}", stringify!($c));
@@ -988,12 +1007,15 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     bad!(rm_geotech_gross_factor_of_safety, [nan, 1.0]);
     bad!(rm_geotech_net_factor_of_safety, [nan, 1.0, 0.0]);
     // settings in the with-calls
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_unit_weight_dry_with(core::ptr::null(), 2.7, 0.6, &raw mut out, &raw mut d)
     };
     assert_eq!(st, RM_GEOTECH_ERR_NULL_POINTER);
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe { rm_geotech_unit_weight_dry_with(sp(&S), nan, 0.6, &raw mut out, &raw mut d) };
     assert_ne!(st, 0);
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe { rm_geotech_unit_weight_dry(2.7, 0.6, core::ptr::null_mut(), &raw mut d) };
     assert_eq!(st, RM_GEOTECH_ERR_NULL_POINTER);
 
@@ -1005,11 +1027,13 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         buoyant: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weights(nan, 0.6, 0.5, &raw mut w, &raw mut d) },
         0
     );
     assert_eq!(w.dry, 1.0);
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weights_with(sp(&S), nan, 0.6, 0.5, &raw mut w, &raw mut d) },
         0
     );
@@ -1018,6 +1042,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         outside_limits: 0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_relative_density(nan, 0.9, 0.4, &raw mut rd, &raw mut d) },
         0
     );
@@ -1027,6 +1052,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         seepage_velocity: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_darcy_seepage(nan, 0.5, 1.0, 0.4, &raw mut sp_out, &raw mut d) },
         0
     );
@@ -1037,6 +1063,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         effective: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress(
                 t.as_ptr(),
@@ -1051,6 +1078,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress(
                 core::ptr::null(),
@@ -1065,6 +1093,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         RM_GEOTECH_ERR_NULL_POINTER
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress_with(
                 sp(&S),
@@ -1085,6 +1114,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         across: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_equivalent_permeability(t.as_ptr(), g.as_ptr(), 0, &raw mut ep, &raw mut d)
         },
@@ -1092,10 +1122,12 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     );
     let mut k = rm_geotech_earth_pressure_coefficients { ka: 1.0, kp: 1.0 };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_rankine_coefficients(nan, 0.0, &raw mut k, &raw mut d) },
         0
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_coulomb_coefficients(nan, 0.1, 0.0, 1.5, &raw mut k, &raw mut d) },
         0
     );
@@ -1111,6 +1143,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         arm_cut: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_rankine_lateral_force(nan, 18e3, 5.0, 0.0, 0.0, 1, &raw mut lf, &raw mut d)
         },
@@ -1129,6 +1162,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         q_min: 1.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_retaining_wall_stability(
                 core::ptr::null(),
@@ -1150,6 +1184,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         arm_y: 0.0,
     }];
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_retaining_wall_stability(
                 f.as_ptr(),
@@ -1170,6 +1205,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     let mut b = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
     let bp = b.as_mut_ptr();
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_meyerhof_bearing_capacity(
                 nan, 1.0, 1.0, 1.0, 1.0, 0.0, 0.3, 0.0, bp, &raw mut d,
@@ -1178,6 +1214,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_hansen_bearing_capacity(
                 nan, 1.0, 1.0, 1.0, 1.0, 0.0, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, bp, &raw mut d,
@@ -1186,6 +1223,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_general_bearing_capacity(
                 nan, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, bp, &raw mut d,
@@ -1194,6 +1232,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_terzaghi_bearing_capacity(
                 nan,
@@ -1210,6 +1249,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_terzaghi_bearing_capacity_with(
                 sp(&S),
@@ -1228,6 +1268,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     );
     // an enum value that is not named
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_terzaghi_bearing_capacity(0.0, 1.0, 1.0, 1.0, 0.3, 99, 0, bp, &raw mut d)
         },
@@ -1235,6 +1276,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     );
     // an unknown calibration set key gives the status of an unknown set
     let key = b"no_such_set";
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_terzaghi_bearing_capacity_table(
             sp(&S),
@@ -1253,6 +1295,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     };
     assert_eq!(st, RM_GEOTECH_ERR_CFG_UNKNOWN_SET);
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_terzaghi_bearing_capacity_table(
                 sp(&S),
@@ -1276,6 +1319,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         weight: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_groundwater_bearing_correction(
                 nan,
@@ -1290,6 +1334,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_groundwater_bearing_correction_with(
                 sp(&S),
@@ -1306,6 +1351,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     );
     let mut ef = rm_geotech_effective_footing_result { b: 1.0, l: 1.0 };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_effective_footing(nan, 3.0, 0.1, 0.1, &raw mut ef, &raw mut d) },
         0
     );

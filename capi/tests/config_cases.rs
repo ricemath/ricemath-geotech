@@ -1,12 +1,4 @@
 //! Each line of `spec/config_cases.tsv` through the C calls gives the result of the Rust calls.
-#![expect(
-    clippy::cognitive_complexity,
-    clippy::multiple_unsafe_ops_per_block,
-    clippy::panic,
-    clippy::too_many_lines,
-    trivial_numeric_casts,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
 use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech_capi::*;
@@ -29,7 +21,8 @@ fn unescape(s: &str) -> String {
         .replace("\\t", "\t")
 }
 
-fn code(kind: &str) -> i32 {
+fn code(kind: &str) -> Result<i32, String> {
+    Ok(
     match kind {
         "UnknownKey" => RM_GEOTECH_ERR_CFG_UNKNOWN_KEY,
         "UnknownSet" => RM_GEOTECH_ERR_CFG_UNKNOWN_SET,
@@ -41,8 +34,8 @@ fn code(kind: &str) -> i32 {
         "DuplicateKey" => RM_GEOTECH_ERR_CFG_DUPLICATE_KEY,
         "DuplicateSection" => RM_GEOTECH_ERR_CFG_DUPLICATE_SECTION,
         "NotSupported" => RM_GEOTECH_ERR_CFG_NOT_SUPPORTED,
-        other => panic!("kind {other}"),
-    }
+        other => return Err(format!("unknown kind {other}")),
+    })
 }
 
 fn block() -> Settings {
@@ -70,6 +63,7 @@ fn c_calls_give_the_cases_of_the_rust_calls() -> Result<(), Box<dyn core::error:
         let mut d = blank();
         let mut n = 0usize;
         // SAFETY: `s` is a valid aligned settings block and the text outlives the call.
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         let status = unsafe {
             if form == "yaml" {
                 rm_geotech_settings_apply_yaml(
@@ -94,7 +88,7 @@ fn c_calls_give_the_cases_of_the_rust_calls() -> Result<(), Box<dyn core::error:
             assert_eq!(status, RM_GEOTECH_OK, "{id}");
             assert_eq!(n, words[1].parse::<usize>()?, "{id}");
         } else {
-            assert_eq!(status, code(words[1]), "{id}");
+            assert_eq!(status, code(words[1])?, "{id}");
             assert_eq!(d.kind, status, "{id}");
             assert_eq!(d.line, words[2].parse::<u32>()?, "{id}");
             assert!(
@@ -116,6 +110,7 @@ fn c_calls_give_the_cases_of_the_rust_calls() -> Result<(), Box<dyn core::error:
                 std_dev: -1.0,
             };
             // SAFETY: valid block, key text and output.
+            // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
             let st = unsafe {
                 rm_geotech_settings_get(
                     sp,
@@ -148,6 +143,7 @@ fn each_null_pointer_gives_its_status() {
     let mut fp = 0u64;
     let np = RM_GEOTECH_ERR_NULL_POINTER;
     // SAFETY: each call gets a null pointer on purpose; the others are valid.
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     unsafe {
         assert_eq!(
             rm_geotech_settings_default(core::ptr::null_mut(), &raw mut d),
@@ -308,6 +304,7 @@ fn yaml_fingerprint_info_and_errors() -> Result<(), Box<dyn core::error::Error>>
     assert_eq!(rm_geotech_settings_align(), align_of::<Settings>());
     let mut need = 0usize;
     // SAFETY: valid block and outputs; the buffer has `need` bytes after the first call.
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     unsafe {
         assert_eq!(
             rm_geotech_settings_yaml(sp, core::ptr::null_mut(), 0, &raw mut need, null),

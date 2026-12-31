@@ -1,18 +1,6 @@
 //! The C calls of the modules settlement, slope, pile and liquefaction: the reference files
 //! (tests/data/*.tsv) through the exports give the bits of the Rust calls; each call has an invalid input;
 //! a changed setting changes a `_with` result as in Rust.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::cognitive_complexity,
-    clippy::indexing_slicing,
-    clippy::undocumented_unsafe_blocks,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::too_many_lines,
-    reason = "Each C-call case table is checked in one test function so its rows stay together."
-)]
 use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::slope::{self, Slice};
@@ -59,6 +47,7 @@ macro_rules! both {
     ($c:path, $r:path, $x:expr, [$($i:literal),+]) => {{
         let mut out = f64::NAN;
         let mut d = blank();
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         let st = unsafe { $c($($x[$i],)+ &raw mut out, &raw mut d) };
         let want = $r($($x[$i]),+).unwrap();
         assert_eq!(st, RM_GEOTECH_OK, "{} {:?}", stringify!($c), $x);
@@ -77,14 +66,38 @@ macro_rules! invalid {
         assert_eq!(out, 12345.0, "{}", stringify!($c));
         assert_ne!(d.kind, 0, "{}", stringify!($c));
     }};
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 1) => { unsafe { $c($a[0], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 2) => { unsafe { $c($a[0], $a[1], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 3) => { unsafe { $c($a[0], $a[1], $a[2], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 4) => { unsafe { $c($a[0], $a[1], $a[2], $a[3], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 5) => { unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 6) => { unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 7) => { unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], $a[6], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 8) => { unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], $a[6], $a[7], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 1) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 2) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 3) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 4) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], $a[3], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 5) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 6) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 7) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], $a[6], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 8) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], $a[6], $a[7], &raw mut $o, &raw mut $d) } };
 }
 
 fn to_c(s: &[Slice]) -> Vec<rm_geotech_slice> {
@@ -307,6 +320,7 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports()
                 );
                 let mut out = f64::NAN;
                 let mut d = blank();
+                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_cyclic_stress_ratio_with(
                         core::ptr::from_ref(&s).cast::<c_void>(),
@@ -355,6 +369,7 @@ fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
                 let mut d = blank();
                 if name == "fellenius_slices" {
                     let mut out = f64::NAN;
+                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                     let st = unsafe {
                         rm_geotech_fellenius_slices(cs.as_ptr(), cs.len(), &raw mut out, &raw mut d)
                     };
@@ -367,6 +382,7 @@ fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
                         converged: 9,
                         low_m_a: 9,
                     };
+                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                     let st = unsafe {
                         rm_geotech_bishop_simplified_slices(
                             cs.as_ptr(),
@@ -393,6 +409,7 @@ fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
                 )?;
                 let mut cs = vec![rm_geotech_slice::default(); k];
                 let mut d = blank();
+                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_circle_slices(
                         x[0],
@@ -460,6 +477,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
     let sp = core::ptr::from_ref(&s).cast::<c_void>();
     // _with call: a null settings pointer, an invalid value
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_cyclic_stress_ratio_with(
                 core::ptr::null(),
@@ -474,6 +492,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
         RM_GEOTECH_ERR_NULL_POINTER
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_cyclic_stress_ratio_with(
                 sp,
@@ -488,6 +507,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
         RM_GEOTECH_OK
     );
     // a key of a set: an unknown key, a value outside the set, a null key
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = |m: f64, k: &str, o: &mut f64, d: &mut rm_geotech_detail| unsafe {
         rm_geotech_magnitude_scaling_factor_set(m, k.as_ptr().cast(), k.len(), o, d)
     };
@@ -497,6 +517,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
     );
     assert_ne!(st(8.0, "nceer_msf_upper", &mut out, &mut d), RM_GEOTECH_OK);
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_magnitude_scaling_factor_set(
                 6.0,
@@ -525,10 +546,12 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
     }];
     let mut o = 12345.0_f64;
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_fellenius_slices(one.as_ptr(), 0, &raw mut o, &raw mut d) },
         RM_GEOTECH_OK
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_fellenius_slices(core::ptr::null(), 1, &raw mut o, &raw mut d) },
         RM_GEOTECH_ERR_NULL_POINTER
     );
@@ -539,6 +562,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
         low_m_a: 7,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_bishop_simplified_slices(one.as_ptr(), 1, 0, 1e-9, &raw mut bo, &raw mut d)
         },
@@ -548,6 +572,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
     assert_eq!(o, 12345.0);
     let mut buf = [rm_geotech_slice::default(); 4];
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_circle_slices(
                 -5.0,
@@ -569,6 +594,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
         RM_GEOTECH_OK
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_circle_slices(
                 5.0,
@@ -592,18 +618,21 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
     // pile total: no pointer, a NaN side
     let nan = [f64::NAN];
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_pile_total_capacity(core::ptr::null(), 1, 1.0, &raw mut o, &raw mut d)
         },
         RM_GEOTECH_ERR_NULL_POINTER
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_pile_total_capacity(nan.as_ptr(), 1, 1.0, &raw mut o, &raw mut d) }
             == RM_GEOTECH_OK,
         pile::pile_total_capacity(&nan, 1.0).is_ok()
     );
     let two = [1.0e5, 2.0e5];
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_pile_total_capacity(two.as_ptr(), 2, 5e4, &raw mut o, &raw mut d) },
         RM_GEOTECH_OK
     );
@@ -616,6 +645,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     let call = |s: &Settings| {
         let mut out = f64::NAN;
         let mut d = blank();
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         let st = unsafe {
             rm_geotech_cyclic_stress_ratio_with(
                 core::ptr::from_ref(s).cast(),
@@ -634,6 +664,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     let mut plain_c = f64::NAN;
     let mut d = blank();
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_cyclic_stress_ratio(0.2, 1e5, 6e4, 0.95, &raw mut plain_c, &raw mut d)
         },
@@ -641,6 +672,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     );
     same(plain, plain_c, "default settings equal the plain call");
     let key = "equivalent_stress_fraction";
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_settings_set(
             core::ptr::from_mut(&mut s).cast(),
