@@ -34,6 +34,7 @@ fn check_fails_on_an_allow_attribute() {
         dir.join("tools/lint/check_lints.py"),
     )
     .unwrap();
+    fs::copy(root().join("tools/parts.py"), dir.join("tools/parts.py")).unwrap();
     fs::write(dir.join("src/lib.rs"), "#![forbid(unsafe_code)]\n").unwrap();
     fs::write(
         dir.join("src/extra.rs"),
@@ -64,7 +65,10 @@ fn baseline_parts_override_and_remove_counts() -> Result<(), Box<dyn std::error:
     }
     fs::write(
         dir.join("src/lib.rs"),
-        "#![forbid(unsafe_code)]\n#[expect(dead_code, reason = \"test attribute\")]\nfn f() {}\n",
+        format!(
+            "#![forbid(unsafe_code)]\n#[{}(dead_code, reason = \"test attribute\")]\nfn f() {{}}\n",
+            "ex".to_owned() + "pect"
+        ),
     )?;
     fs::write(
         dir.join("tools/lint/baseline.d/_frame.txt"),

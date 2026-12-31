@@ -68,7 +68,8 @@ def main() -> None:
     if "--write" in sys.argv:
         BASE.write_text(text, encoding="utf-8")
     join_parts = runpy.run_path(str(ROOT / "tools/parts.py"))["keyed"]
-    paths = [BASE, *(p for p in sorted(PARTS.glob("*.txt")) if p != BASE)]
+    paths = [*([BASE] if BASE.is_file() else []),
+             *(p for p in sorted(PARTS.glob("*.txt")) if p != BASE)]
     old = join_parts([p.read_text(encoding="utf-8") for p in paths])
     lines = [x for x in old.splitlines() if x and x[0] != "#"]
     if sorted(lines) != sorted(text.splitlines()[1:]):
