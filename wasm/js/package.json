@@ -12,7 +12,10 @@
   "main": "./index.mjs",
   "types": "./index.d.ts",
   "exports": {
-    ".": { "types": "./index.d.ts", "default": "./index.mjs" },
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.mjs"
+    },
     "./geotech.wasm": "./ricemath_geotech.wasm",
     "./package.json": "./package.json"
   },
@@ -25,8 +28,18 @@
     "ricemath_geotech.wasm",
     "README.md",
     "LICENSE-MIT",
-    "LICENSE-APACHE"
+    "LICENSE-APACHE",
+    "NOTICE"
   ],
   "sideEffects": false,
-  "private": true
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "homepage": "https://github.com/ricemath/ricemath-geotech/blob/HEAD/wasm/js/README.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-geotech/issues"
+  }
 }

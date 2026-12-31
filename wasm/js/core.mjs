@@ -1,5 +1,5 @@
 // @ricemath/geotech: JavaScript values in, JavaScript values out; the memory of the WebAssembly file stays inside.
-// The package reads no file and no environment. Call `await init(bytes)` once, then call the functions.
+// Call `await load()` once to load the bundled module, or supply WebAssembly bytes.
 import { STRUCTS, ERRORS, FUNCTIONS } from "./generated.mjs";
 
 export const version = "0.1.0";
@@ -10,13 +10,26 @@ const enc = new TextEncoder();
 const dec = new TextDecoder();
 const WARNINGS = [null, "NearLimit", "OutsideCalibration"];
 
-export async function init(source) {
-  const src = await source;
+/** Load the bundled module, or use the source supplied by the caller. */
+export async function load(source) {
+  let src = await source;
+  if (src === undefined) {
+    const url = new URL("./ricemath_geotech.wasm", import.meta.url);
+    if (typeof process !== "undefined" && process.versions?.node) {
+      const { readFile } = await import("node:fs/promises");
+      src = await readFile(url);
+    } else {
+      src = await fetch(url);
+      if (!src.ok) throw new Error(`@ricemath/geotech: unable to load ${url}: HTTP ${src.status}`);
+    }
+  }
   let module = src;
   if (typeof Response !== "undefined" && src instanceof Response) module = await src.arrayBuffer();
   const result = await WebAssembly.instantiate(module, {});
   x = (result.instance ?? result).exports;
 }
+/** Backwards-compatible name for load. */
+export const init = load;
 /** The exports of the instance, for tests of the memory. */
 export const wasmExports = () => need();
 

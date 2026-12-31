@@ -1,0 +1,1 @@
+- Complete the npm archive with the WebAssembly module and notices; add `load()` with no argument, an installed-archive test, and trusted publishing for npm tags with manual dry runs.
