@@ -171,3 +171,9 @@ fn coefficient_forms_have_the_plain_values_and_the_single_forms() {
     assert_eq!(c.kp, coulomb_kp_u(phi, delta, beta, theta).unwrap());
     assert!(rankine_coefficients_u(m(-1.0, 0.0), beta).is_err());
 }
+
+#[test]
+fn uncertainty_sources_use_exact_derivatives() {
+    assert!(!include_str!("../src/bearing.rs").contains("numeric_slope::"));
+    assert!(!include_str!("../src/lib.rs").contains("mod numeric_slope;"));
+}
