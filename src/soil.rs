@@ -678,11 +678,11 @@ fn eval_relative_density(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
     )
 }
 
-/// Relative density (e_max - e)/(e_max - e_min) as a number, not cut to 0 and 1. The function
+/// Relative density `(e_max - e)/(e_max - e_min)` as a number, not cut to 0 and 1. The function
 /// [`relative_density`] adds the flag.
 ///
 /// # Errors
-/// `OutOfRange` for a negative void ratio or e_min, or an e_max that is not above e_min.
+/// `OutOfRange` for a negative void ratio or `e_min`, or an `e_max` that is not above `e_min`.
 pub fn relative_density_value(void_ratio: f64, e_max: f64, e_min: f64) -> Result<f64, Error> {
     Ok(eval_relative_density(&Settings::DEFAULT, &[void_ratio, e_max, e_min])?.value)
 }
@@ -700,10 +700,10 @@ pub struct RelativeDensity {
     pub outside_limits: bool,
 }
 
-/// Relative density (e_max - e)/(e_max - e_min). A value outside 0 to 1 is returned with a flag, not cut.
+/// Relative density `(e_max - e)/(e_max - e_min)`. A value outside 0 to 1 is returned with a flag, not cut.
 ///
 /// # Errors
-/// `OutOfRange` for a negative void ratio or e_min, or an e_max that is not above e_min.
+/// `OutOfRange` for a negative void ratio or `e_min`, or an `e_max` that is not above `e_min`.
 ///
 /// ```
 /// use ricemath_geotech::soil::relative_density;
