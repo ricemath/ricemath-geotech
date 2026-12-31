@@ -430,7 +430,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
             "hansen" => hansen_reference(&name, &x, value)?,
             "general" => general_bearing_reference(&name, &x, value)?,
             "groundwater_surcharge" | "groundwater_weight" => {
-                groundwater_reference(&name, &x, value)?
+                groundwater_reference(&name, &x, value)?;
             }
             "effective_footing_b" | "effective_footing_l" => footing_reference(&name, &x, value)?,
             "gross_factor_of_safety" => gross_safety_reference(&name, &x, value)?,
