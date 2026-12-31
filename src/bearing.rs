@@ -329,12 +329,12 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     let tol = 1.0 / 1e9; // exact-ok: tolerance of a matrix test
     for (i, row) in r.iter().enumerate() {
         let diagonal = row.get(i).ok_or_else(|| fail("has a diagonal other than 1"))?;
-        if (diagonal - 1.0).abs().partial_cmp(&tol).is_none_or(|o| o.is_gt()) {
+        if (diagonal - 1.0).abs().partial_cmp(&tol).is_none_or(core::cmp::Ordering::is_gt) {
             return Err(fail("has a diagonal other than 1"));
         }
         for (&entry, other) in row.iter().zip(r).take(i) {
             let transpose = other.get(i).ok_or_else(|| fail("is not symmetric"))?;
-            if (entry - transpose).abs().partial_cmp(&tol).is_none_or(|o| o.is_gt()) {
+            if (entry - transpose).abs().partial_cmp(&tol).is_none_or(core::cmp::Ordering::is_gt) {
                 return Err(fail("is not symmetric"));
             }
         }
@@ -356,7 +356,7 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
                 for (&a, &b) in lower.iter().zip(diagonal.iter()).take(j) {
                     v -= a * b;
                 }
-                if v.abs().partial_cmp(&tol).is_none_or(|o| o.is_gt()) {
+                if v.abs().partial_cmp(&tol).is_none_or(core::cmp::Ordering::is_gt) {
                     return Err(fail("is not positive semidefinite"));
                 }
             }
@@ -440,16 +440,19 @@ pub enum TerzaghiShape {
 fn ng_terzaghi<const K: usize>(phi: D<K>, table: &UfcTable52) -> D<K> {
     let deg = phi * k::<K>(180.0 / PI);
     let nodes = &UfcTable52::DEGREES;
-    let mut segments = nodes.windows(2).zip(table.ng_terzaghi.windows(2));
-    let mut segment = segments.next().unwrap_or((&[], &[]));
-    for next in segments {
-        let ([_, start], _) = segment else { break };
-        if deg.v < f64::from(*start) { break; }
-        segment = next;
+    let [first, second, ..] = *nodes;
+    let [first_g, second_g, ..] = table.ng_terzaghi;
+    let mut bounds = (first, second, first_g.value(), second_g.value());
+    for (degrees, coefficients) in nodes.windows(2).zip(table.ng_terzaghi.windows(2)).skip(1) {
+        let ([start, end], [g0, g1]) = (degrees, coefficients) else { continue };
+        if deg.v >= f64::from(*start) {
+            bounds = (*start, *end, g0.value(), g1.value());
+        } else {
+            break;
+        }
     }
-    let ([d0, d1], [g0, g1]) = segment else { return k(f64::NAN) };
-    let (d0, d1) = (f64::from(*d0), f64::from(*d1));
-    let (g0, g1) = (g0.value(), g1.value());
+    let (d0, d1, g0, g1) = bounds;
+    let (d0, d1) = (f64::from(d0), f64::from(d1));
     let t = (deg - k::<K>(d0)) / k::<K>(d1 - d0);
     if g0 <= 0.0 {
         return k::<K>(g1) * t;
@@ -966,7 +969,7 @@ fn eval_hansen<const K: usize>(x: &[D<K>; HANSEN_IN]) -> Result<Out<K>, Error> {
         // Table 5-7: Nc = pi + 2, Nq = 1; the lumped factor of the c term is additive (Eq. 5-21).
         let nc = k::<K>(PI + 2.0);
         let ic = if h.v > 0.0 {
-            if (area.v * ca.v).partial_cmp(&h.v).is_none_or(|o| o.is_lt()) {
+            if (area.v * ca.v).partial_cmp(&h.v).is_none_or(core::cmp::Ordering::is_lt) {
                 return Err(bad("h"));
             }
             half - half * sqrt(one - h / (area * ca))
