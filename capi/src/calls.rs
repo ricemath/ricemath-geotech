@@ -921,14 +921,12 @@ pub unsafe extern "C" fn rm_geotech_retaining_wall_stability(
 
     let call = || {
         if forces.is_null() {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) };
         }
         if (forces as usize) % align_of::<rm_geotech_wall_force>() != 0 {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) };
         }
         let o = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -936,10 +934,8 @@ pub unsafe extern "C" fn rm_geotech_retaining_wall_stability(
             detail
         );
         // SAFETY: the caller gives `n` readable force records at `forces`; they are aligned (checked).
-        let raw = 
-                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                        unsafe { slice::from_raw_parts(forces, n) }
-                    ;
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        let raw = unsafe { slice::from_raw_parts(forces, n) };
         // The record has the field order of the Rust struct; build the Rust values one by one.
         let fs: Vec<wall::WallForce> = raw
             .iter()
@@ -1169,9 +1165,8 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity(
             detail
         );
         let Some(sh) = shape_of(shape) else {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { bad_enum("shape", detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { bad_enum("shape", detail) };
         };
         match bearing::terzaghi_bearing_capacity(c, q, gamma, b, phi, sh, local_shear != 0) {
             Ok(v) => {
@@ -1224,9 +1219,8 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_with(
             detail
         );
         let Some(sh) = shape_of(shape) else {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { bad_enum("shape", detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { bad_enum("shape", detail) };
         };
         match bearing::terzaghi_bearing_capacity_with(st, c, q, gamma, b, phi, sh, local_shear != 0)
         {
@@ -1288,9 +1282,8 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_table(
             detail
         );
         let Some(sh) = shape_of(shape) else {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { bad_enum("shape", detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { bad_enum("shape", detail) };
         };
         let Some(table) = UfcTable52::by_key(key) else {
             return cfg_status(

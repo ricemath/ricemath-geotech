@@ -373,14 +373,12 @@ pub unsafe extern "C" fn rm_geotech_settings_default(
 
     let call = || {
         if settings.is_null() {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) };
         }
         if (settings as usize) % align_of::<Settings>() != 0 {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) };
         }
         // SAFETY: settings is non-null and aligned; the caller supplies writable storage of settings_size bytes.
         unsafe { settings.cast::<Settings>().write(Settings::DEFAULT) };
@@ -738,14 +736,11 @@ unsafe fn give_text(
         // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
         unsafe { needed.write(total) };
         if buf.is_null() || cap < total {
-            return 
-                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                unsafe { fail(RM_GEOTECH_ERR_BUFFER_TOO_SMALL, detail) };
-        }
-        let dst = 
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            unsafe { slice::from_raw_parts_mut(buf.cast::<u8>(), total) }
-        ;
+            return unsafe { fail(RM_GEOTECH_ERR_BUFFER_TOO_SMALL, detail) };
+        }
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        let dst = unsafe { slice::from_raw_parts_mut(buf.cast::<u8>(), total) };
         dst[..s.len()].copy_from_slice(s.as_bytes());
         dst[s.len()] = 0;
     }
@@ -785,23 +780,19 @@ pub unsafe extern "C" fn rm_geotech_settings_yaml(
             pos: 0,
         };
         if write!(counter, "{}", s.yaml()).is_err() {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { fail(RM_GEOTECH_ERR_INTERNAL, detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_INTERNAL, detail) };
         }
         let total = counter.pos + 1;
 
         // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
         unsafe { n.write(total) };
         if buf.is_null() || cap < total {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { fail(RM_GEOTECH_ERR_BUFFER_TOO_SMALL, detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_BUFFER_TOO_SMALL, detail) };
         }
-        let dst = 
-                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                        unsafe { slice::from_raw_parts_mut(buf.cast::<u8>(), total) }
-                    ;
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        let dst = unsafe { slice::from_raw_parts_mut(buf.cast::<u8>(), total) };
         let mut w = SliceWriter {
             buf: &mut dst[..total - 1],
             pos: 0,
@@ -908,9 +899,8 @@ pub unsafe extern "C" fn rm_geotech_settings_info(
             detail
         );
         let Some(i) = Settings::info().get(index) else {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { fail(RM_GEOTECH_ERR_BAD_INDEX, detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_BAD_INDEX, detail) };
         };
         let s = match field {
             RM_GEOTECH_INFO_KEY => i.key,
@@ -919,9 +909,8 @@ pub unsafe extern "C" fn rm_geotech_settings_info(
             RM_GEOTECH_INFO_LOCATOR => i.locator,
             RM_GEOTECH_INFO_TEXT => i.text,
             _ => {
-                return 
-                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                                unsafe { fail(RM_GEOTECH_ERR_BAD_INDEX, detail) };
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                return unsafe { fail(RM_GEOTECH_ERR_BAD_INDEX, detail) };
             }
         };
         if !exact.is_null() {

@@ -309,20 +309,16 @@ pub unsafe extern "C" fn rm_geotech_circle_slices(
 
     let call = || {
         if out.is_null() {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) };
         }
         if (out as usize) % align_of::<rm_geotech_slice>() != 0 {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) };
         }
         // SAFETY: the caller gives `n` writable slices at `out`; the layout is that of `Slice`.
-        let buf = 
-                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                        unsafe { slice::from_raw_parts_mut(out.cast::<slope::Slice>(), n) }
-                    ;
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        let buf = unsafe { slice::from_raw_parts_mut(out.cast::<slope::Slice>(), n) };
         match slope::circle_slices(
             height, beta, xc, yc, radius, x_left, x_right, gamma, c, phi, ru, buf,
         ) {
@@ -408,14 +404,12 @@ pub unsafe extern "C" fn rm_geotech_pile_total_capacity(
 
     let call = || {
         if side.is_null() {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) };
         }
         if (side as usize) % align_of::<f64>() != 0 {
-            return 
-                            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                            unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) };
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) };
         }
         let o = tri!(
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -423,10 +417,8 @@ pub unsafe extern "C" fn rm_geotech_pile_total_capacity(
             detail
         );
         // SAFETY: the caller gives `n` readable doubles at `side`; aligned (checked).
-        let s = 
-                        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                        unsafe { slice::from_raw_parts(side, n) }
-                    ;
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        let s = unsafe { slice::from_raw_parts(side, n) };
         match pile::pile_total_capacity(s, tip) {
             Ok(v) => {
                 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
