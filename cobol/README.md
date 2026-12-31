@@ -199,7 +199,7 @@ its unit and the forms: plain, `with` (settings), `u` (uncertain), `propagate`, 
 | `hansen_bearing_capacity` | c, q, gamma, b, l, df, phi, v, h, ca, eta, beta | Hansen bearing capacity (angles in rad) | Pa, N/m^3, m, N, rad | plain, u, propagate |
 | `general_bearing_capacity` | c, q, gamma, b, nc, nq, ng, pc, pq, pg | General bearing capacity from the factors nc, nq, ng and the shape terms pc, pq, pg | Pa, N/m^3, m | plain, u, propagate |
 | `groundwater_bearing_correction` | gamma, gamma_sat, df, b, dw | Surcharge and unit weight for a water table at depth dw (m) | N/m^3, m, Pa | plain, with |
-| `effective_footing` | b, l, e_b, e_l | Effective footing dimensions B - 2 e_b and L - 2 e_l (m) | m | plain |
+| `effective_footing` | b, l, e_b, e_l | Effective footing dimensions B - 2 `e_b` and L - 2 `e_l` (m) | m | plain |
 | `gross_factor_of_safety` | q_ult, q_applied | Gross factor of safety | Pa | plain, u, propagate |
 | `net_factor_of_safety` | q_ult, q_applied, q0 | Net factor of safety | Pa | plain, u, propagate |
 | `point_load_stress` | load, r, z | Stress under a point load, Pa (load in N; r and z in m) | load (N), r, z (m); result Pa | plain, u, propagate |
@@ -209,11 +209,11 @@ its unit and the forms: plain, `with` (settings), `u` (uncertain), `propagate`, 
 | `circular_load_stress_at` | q, z, r, a | Stress at the distance r from the centre of a circular load of radius a, Pa | q (Pa), z, r, a (m); result Pa | plain, u, propagate |
 | `rectangular_corner_stress` | q, b, l, z | Stress under the corner of a rectangular load b by l, Pa | q (Pa), b, l, z (m); result Pa | plain, u, propagate |
 | `rectangular_load_stress` | q, b, l, x, y, z | Stress under the point (x, y) of a rectangular load b by l, Pa | q (Pa), b, l, x, y, z (m); result Pa | plain, u, propagate |
-| `primary_consolidation_settlement` | h, e0, cc, cr, sigma0, d_sigma, pc | Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa) | h (m), stresses (Pa) | plain, u, propagate |
-| `consolidation_time_factor` | cv, t, h_dr | Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m) | cv (m^2/s), t (s), h_dr (m) | plain, u, propagate |
+| `primary_consolidation_settlement` | h, e0, cc, cr, sigma0, d_sigma, pc | Primary consolidation settlement, m (h in m; sigma0, `d_sigma` and pc in Pa) | h (m), stresses (Pa) | plain, u, propagate |
+| `consolidation_time_factor` | cv, t, h_dr | Time factor cv t / `h_dr^2` (cv in m2/s, t in s, `h_dr` in m) | cv (m^2/s), t (s), h_dr (m) | plain, u, propagate |
 | `degree_of_consolidation` | tv | Average degree of consolidation from the time factor (Terzaghi series) | tv (no unit) | plain, u, propagate |
 | `time_factor_from_degree` | u | Time factor from the average degree of consolidation | u (no unit) | plain, u, propagate |
-| `degree_of_consolidation_at_depth` | z_over_h, tv | Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor | z/H, tv (no unit) | plain, u, propagate |
+| `degree_of_consolidation_at_depth` | z_over_h, tv | Degree of consolidation at the depth ratio `z_over_h` (0 to 2) and the time factor | z/H, tv (no unit) | plain, u, propagate |
 | `degree_of_consolidation_hand` | tv | Degree of consolidation by the two short hand forms | tv (no unit) | plain, u, propagate |
 | `immediate_elastic_settlement` | q, b, es, nu, influence | Immediate elastic settlement, m (q and es in Pa; b in m) | q (Pa), b (m), es (Pa) | plain, u, propagate |
 | `corner_influence_factor` | l_over_b | Influence factor at the corner of a flexible rectangle on a deep layer | m (no unit) | plain, u, propagate |
@@ -223,13 +223,13 @@ its unit and the forms: plain, `with` (settings), `u` (uncertain), `propagate`, 
 | `infinite_slope_safety_water` | beta, h, gamma, gamma_sat, gamma_w, c, phi, m | Safety factor of an infinite slope with a water table at the part m of the depth | dimensionless; beta, phi in rad, h in m, unit weights in N/m^3, c in Pa, m dimensionless | plain, u, propagate |
 | `pile_alpha_side` | alpha, cu, p, l | Side resistance by the alpha method, N (cu in Pa; p and l in m) | N; cu in Pa, p and l in m | plain, u, propagate |
 | `pile_beta` | k, delta | The beta factor from the earth pressure coefficient k and the friction angle delta (rad) | dimensionless; delta in rad | plain, u, propagate |
-| `pile_beta_side` | beta, sigma_v_eff, p, l | Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m) | N; sigma_v_eff in Pa, p and l in m | plain, u, propagate |
-| `pile_tip` | area, c, nc, sigma_v_eff, nq | Tip resistance, N (area in m2; c and sigma_v_eff in Pa) | N; area in m^2, stresses in Pa | plain, u, propagate |
+| `pile_beta_side` | beta, sigma_v_eff, p, l | Side resistance by the beta method, N (`sigma_v_eff` in Pa; p and l in m) | N; sigma_v_eff in Pa, p and l in m | plain, u, propagate |
+| `pile_tip` | area, c, nc, sigma_v_eff, nq | Tip resistance, N (area in m2; c and `sigma_v_eff` in Pa) | N; area in m^2, stresses in Pa | plain, u, propagate |
 | `pile_allowable_load` | q_ult, fs | Allowable load from the ultimate load and the factor of safety | N | plain, u, propagate |
 | `pile_alpha_transition` | su, pa, coefficient, exponent | The alpha factor from su and the atmospheric pressure pa (both in Pa), Eq | dimensionless; su, pa in the same unit | plain, u, propagate |
 | `pile_block_capacity` | b, l, z, side_shear, base_resistance | Capacity of the block of a pile group, N (b, l and z in m) | N; lengths in m, stresses in Pa | plain, u, propagate |
 | `pile_group_capacity` | n, single, efficiency, block | Capacity of a pile group of n piles, N (the smaller of the single piles and the block) | N | plain, u, propagate |
-| `cyclic_stress_ratio` | a_max_over_g, sigma_v, sigma_v_eff, r_d | Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction | dimensionless; stresses in Pa | plain, with, u, with u, propagate |
+| `cyclic_stress_ratio` | a_max_over_g, sigma_v, sigma_v_eff, r_d | Cyclic stress ratio (`sigma_v` and `sigma_v_eff` in Pa), the default `equivalent_stress_fraction` | dimensionless; stresses in Pa | plain, with, u, with u, propagate |
 | `magnitude_scaling_factor` | m, n | Magnitude scaling factor (M/7.5)^n | dimensionless | plain, u, propagate |
 | `liquefaction_safety` | crr75, msf, csr | Factor of safety against liquefaction crr75 msf / csr | dimensionless | plain, u, propagate |
 <!-- /functions -->

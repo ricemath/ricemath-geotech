@@ -13,10 +13,8 @@
 )]
 #![expect(
     clippy::cast_possible_truncation,
-    clippy::doc_markdown,
     clippy::multiple_unsafe_ops_per_block,
     missing_docs,
-    unused_qualifications,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
 use super::*;
@@ -742,7 +740,7 @@ pub unsafe extern "C" fn rm_geotech_retaining_wall_stability(
             // SAFETY: the caller gives `n` readable force records at `forces`; they are aligned (checked).
             let raw = slice::from_raw_parts(forces, n);
             // The record has the field order of the Rust struct; build the Rust values one by one.
-            let fs: std::vec::Vec<wall::WallForce> = raw
+            let fs: Vec<wall::WallForce> = raw
                 .iter()
                 .map(|f| wall::WallForce {
                     vertical: f.vertical,
@@ -905,7 +903,7 @@ export_record_with!(
 );
 export_record!(
     rm_geotech_effective_footing,
-    "Effective footing dimensions B - 2 e_b and L - 2 e_l (m).",
+    "Effective footing dimensions B - 2 `e_b` and L - 2 `e_l` (m).",
     bearing::effective_footing,
     [b, l, e_b, e_l],
     rm_geotech_effective_footing_result

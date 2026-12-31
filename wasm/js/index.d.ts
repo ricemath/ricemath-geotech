@@ -205,7 +205,7 @@ export function circularLoadStressAtPropagate(values: ArrayLike<number>, stdDevs
 /** `_propagate` form of `settlement::circular_load_stress_propagate`: 3 inputs; `correlation` has 3x3 numbers row by row or is null; `gradient` has 3 numbers or is null. */
 export function circularLoadStressPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
 export function circularLoadStressPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
-/** Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m). */
+/** Time factor cv t / `h_dr^2` (cv in m2/s, t in s, `h_dr` in m). */
 export function consolidationTimeFactor(args: { cv: number; t: number; h_dr: number }): number;
 export function consolidationTimeFactor(cv: number, t: number, hDr: number): number;
 export function consolidationTimeFactor(args: { cv: number | Measured; t: number | Measured; h_dr: number | Measured }): Uncertain;
@@ -251,7 +251,7 @@ export function criticalHydraulicGradientBatch(specificGravity: ArrayLike<number
 /** `_propagate` form of `soil::critical_hydraulic_gradient_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function criticalHydraulicGradientPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
 export function criticalHydraulicGradientPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
-/** Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction. */
+/** Cyclic stress ratio (`sigma_v` and `sigma_v_eff` in Pa), the default `equivalent_stress_fraction`. */
 export function cyclicStressRatio(args: { a_max_over_g: number; sigma_v: number; sigma_v_eff: number; r_d: number; settings?: Settings }): number;
 export function cyclicStressRatio(aMaxOverG: number, sigmaV: number, sigmaVEff: number, rD: number, settings?: Settings): number;
 export function cyclicStressRatio(args: { a_max_over_g: number | Measured; sigma_v: number | Measured; sigma_v_eff: number | Measured; r_d: number | Measured }): Uncertain;
@@ -291,7 +291,7 @@ export function degreeOfConsolidation(args: { tv: number }): number;
 export function degreeOfConsolidation(tv: number): number;
 export function degreeOfConsolidation(args: { tv: number | Measured }): Uncertain;
 export function degreeOfConsolidation(tv: number | Measured): Uncertain;
-/** Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor. */
+/** Degree of consolidation at the depth ratio `z_over_h` (0 to 2) and the time factor. */
 export function degreeOfConsolidationAtDepth(args: { z_over_h: number; tv: number }): number;
 export function degreeOfConsolidationAtDepth(zOverH: number, tv: number): number;
 export function degreeOfConsolidationAtDepth(args: { z_over_h: number | Measured; tv: number | Measured }): Uncertain;
@@ -326,7 +326,7 @@ export function eccentricity(b: number | Measured, resistingMoment: number | Mea
 /** `_propagate` form of `wall::eccentricity_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function eccentricityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
 export function eccentricityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
-/** Effective footing dimensions B - 2 e_b and L - 2 e_l (m). */
+/** Effective footing dimensions B - 2 `e_b` and L - 2 `e_l` (m). */
 export function effectiveFooting(args: { b: number; l: number; e_b: number; e_l: number }): EffectiveFootingResult;
 export function effectiveFooting(b: number, l: number, eB: number, eL: number): EffectiveFootingResult;
 /** Effective vertical stress, Pa. */
@@ -534,7 +534,7 @@ export function pileBeta(k: number | Measured, delta: number | Measured): Uncert
 /** `_propagate` form of `pile::pile_beta_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function pileBetaPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
 export function pileBetaPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
-/** Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m). */
+/** Side resistance by the beta method, N (`sigma_v_eff` in Pa; p and l in m). */
 export function pileBetaSide(args: { beta: number; sigma_v_eff: number; p: number; l: number }): number;
 export function pileBetaSide(beta: number, sigmaVEff: number, p: number, l: number): number;
 export function pileBetaSide(args: { beta: number | Measured; sigma_v_eff: number | Measured; p: number | Measured; l: number | Measured }): Uncertain;
@@ -558,7 +558,7 @@ export function pileGroupCapacity(n: number | Measured, single: number | Measure
 /** `_propagate` form of `pile::pile_group_capacity_propagate`: 4 inputs; `correlation` has 4x4 numbers row by row or is null; `gradient` has 4 numbers or is null. */
 export function pileGroupCapacityPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
 export function pileGroupCapacityPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
-/** Tip resistance, N (area in m2; c and sigma_v_eff in Pa). */
+/** Tip resistance, N (area in m2; c and `sigma_v_eff` in Pa). */
 export function pileTip(args: { area: number; c: number; nc: number; sigma_v_eff: number; nq: number }): number;
 export function pileTip(area: number, c: number, nc: number, sigmaVEff: number, nq: number): number;
 export function pileTip(args: { area: number | Measured; c: number | Measured; nc: number | Measured; sigma_v_eff: number | Measured; nq: number | Measured }): Uncertain;
@@ -593,7 +593,7 @@ export function porosityFromVolumes(voidVolume: number | Measured, totalVolume: 
 /** `_propagate` form of `soil::porosity_from_volumes_propagate`: 2 inputs; `correlation` has 2x2 numbers row by row or is null; `gradient` has 2 numbers or is null. */
 export function porosityFromVolumesPropagate(args: { values: ArrayLike<number>; std_devs: ArrayLike<number>; correlation?: ArrayLike<number> | null }): Propagated;
 export function porosityFromVolumesPropagate(values: ArrayLike<number>, stdDevs: ArrayLike<number>, correlation: ArrayLike<number> | null): Propagated;
-/** Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa). */
+/** Primary consolidation settlement, m (h in m; sigma0, `d_sigma` and pc in Pa). */
 export function primaryConsolidationSettlement(args: { h: number; e0: number; cc: number; cr: number; sigma0: number; d_sigma: number; pc: number }): number;
 export function primaryConsolidationSettlement(h: number, e0: number, cc: number, cr: number, sigma0: number, dSigma: number, pc: number): number;
 export function primaryConsolidationSettlement(args: { h: number | Measured; e0: number | Measured; cc: number | Measured; cr: number | Measured; sigma0: number | Measured; d_sigma: number | Measured; pc: number | Measured }): Uncertain;

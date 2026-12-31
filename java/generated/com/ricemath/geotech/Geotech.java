@@ -1153,7 +1153,7 @@ public final class Geotech {
     }
 
     /**
-     * Effective footing dimensions B - 2 e_b and L - 2 e_l (m).
+     * Effective footing dimensions B - 2 {@code e_b} and L - 2 {@code e_l} (m).
      *
      * @param b an input; the unit is in docs/pages/functions.md
      * @param l an input; the unit is in docs/pages/functions.md
@@ -1299,7 +1299,7 @@ public final class Geotech {
     }
 
     /**
-     * Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa).
+     * Primary consolidation settlement, m (h in m; sigma0, {@code d_sigma} and pc in Pa).
      *
      * @param h an input; the unit is in docs/pages/functions.md
      * @param e0 an input; the unit is in docs/pages/functions.md
@@ -1317,7 +1317,7 @@ public final class Geotech {
     }
 
     /**
-     * Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m).
+     * Time factor cv t / {@code h_dr^2} (cv in m2/s, t in s, {@code h_dr} in m).
      *
      * @param cv an input; the unit is in docs/pages/functions.md
      * @param t an input; the unit is in docs/pages/functions.md
@@ -1355,7 +1355,7 @@ public final class Geotech {
     }
 
     /**
-     * Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor.
+     * Degree of consolidation at the depth ratio {@code z_over_h} (0 to 2) and the time factor.
      *
      * @param zOverH an input; the unit is in docs/pages/functions.md
      * @param tv an input; the unit is in docs/pages/functions.md
@@ -1499,7 +1499,7 @@ public final class Geotech {
     }
 
     /**
-     * Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m).
+     * Side resistance by the beta method, N ({@code sigma_v_eff} in Pa; p and l in m).
      *
      * @param beta an input; the unit is in docs/pages/functions.md
      * @param sigmaVEff an input; the unit is in docs/pages/functions.md
@@ -1514,7 +1514,7 @@ public final class Geotech {
     }
 
     /**
-     * Tip resistance, N (area in m2; c and sigma_v_eff in Pa).
+     * Tip resistance, N (area in m2; c and {@code sigma_v_eff} in Pa).
      *
      * @param area an input; the unit is in docs/pages/functions.md
      * @param c an input; the unit is in docs/pages/functions.md
@@ -1589,7 +1589,7 @@ public final class Geotech {
     }
 
     /**
-     * Cyclic stress ratio with the settings (equivalent_stress_fraction).
+     * Cyclic stress ratio with the settings ({@code equivalent_stress_fraction}).
      *
      * @param settings an input; the unit is in docs/pages/functions.md
      * @param aMaxOverG an input; the unit is in docs/pages/functions.md

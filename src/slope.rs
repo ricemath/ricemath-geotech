@@ -9,7 +9,6 @@
     reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
 )]
 #![expect(
-    clippy::many_single_char_names,
     clippy::too_many_arguments,
     clippy::needless_range_loop,
     clippy::cast_precision_loss,

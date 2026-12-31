@@ -1,0 +1,1 @@
+- Regenerated language bindings after lint documentation changes and made the lint checker apply baseline part overrides and removals, with a Rust regression test.

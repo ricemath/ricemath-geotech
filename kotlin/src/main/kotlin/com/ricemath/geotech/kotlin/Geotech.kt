@@ -862,7 +862,7 @@ object Geotech {
         com.ricemath.geotech.Geotech.groundwaterBearingCorrection(settings, gamma, gammaSat, df, b, dw)
 
     /**
-     * Effective footing dimensions B - 2 e_b and L - 2 e_l (m).
+     * Effective footing dimensions B - 2 `e_b` and L - 2 `e_l` (m).
      *
      * @param b an input; the unit is in docs/pages/functions.md
      * @param l an input; the unit is in docs/pages/functions.md
@@ -988,7 +988,7 @@ object Geotech {
         com.ricemath.geotech.Geotech.rectangularLoadStress(q, b, l, x, y, z)
 
     /**
-     * Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa).
+     * Primary consolidation settlement, m (h in m; sigma0, `d_sigma` and pc in Pa).
      *
      * @param h an input; the unit is in docs/pages/functions.md
      * @param e0 an input; the unit is in docs/pages/functions.md
@@ -1004,7 +1004,7 @@ object Geotech {
         com.ricemath.geotech.Geotech.primaryConsolidationSettlement(h, e0, cc, cr, sigma0, dSigma, pc)
 
     /**
-     * Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m).
+     * Time factor cv t / `h_dr^2` (cv in m2/s, t in s, `h_dr` in m).
      *
      * @param cv an input; the unit is in docs/pages/functions.md
      * @param t an input; the unit is in docs/pages/functions.md
@@ -1036,7 +1036,7 @@ object Geotech {
         com.ricemath.geotech.Geotech.timeFactorFromDegree(u)
 
     /**
-     * Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor.
+     * Degree of consolidation at the depth ratio `z_over_h` (0 to 2) and the time factor.
      *
      * @param zOverH an input; the unit is in docs/pages/functions.md
      * @param tv an input; the unit is in docs/pages/functions.md
@@ -1160,7 +1160,7 @@ object Geotech {
         com.ricemath.geotech.Geotech.pileBeta(k, delta)
 
     /**
-     * Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m).
+     * Side resistance by the beta method, N (`sigma_v_eff` in Pa; p and l in m).
      *
      * @param beta an input; the unit is in docs/pages/functions.md
      * @param sigmaVEff an input; the unit is in docs/pages/functions.md
@@ -1173,7 +1173,7 @@ object Geotech {
         com.ricemath.geotech.Geotech.pileBetaSide(beta, sigmaVEff, p, l)
 
     /**
-     * Tip resistance, N (area in m2; c and sigma_v_eff in Pa).
+     * Tip resistance, N (area in m2; c and `sigma_v_eff` in Pa).
      *
      * @param area an input; the unit is in docs/pages/functions.md
      * @param c an input; the unit is in docs/pages/functions.md
@@ -1238,7 +1238,7 @@ object Geotech {
         com.ricemath.geotech.Geotech.pileGroupCapacity(n, single, efficiency, block)
 
     /**
-     * Cyclic stress ratio with the settings (equivalent_stress_fraction).
+     * Cyclic stress ratio with the settings (`equivalent_stress_fraction`).
      *
      * With no `settings` the call uses the default settings.
      *

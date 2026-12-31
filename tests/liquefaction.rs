@@ -2,9 +2,7 @@
 //! (tests/data/liquefaction.tsv), the number of the task, sets, settings, errors and a Monte Carlo check.
 
 #![expect(
-    clippy::unreadable_literal,
     clippy::cast_precision_loss,
-    clippy::many_single_char_names,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
@@ -85,7 +83,7 @@ fn number_of_the_task_and_sets() {
     assert_eq!(magnitude_scaling_factor(7.5, -2.56).unwrap(), 1.0);
     near(
         magnitude_scaling_factor(6.0, -2.56).unwrap(),
-        1.7704743258,
+        1.770_474_325_8,
         1e-10,
         "task",
     );
@@ -166,8 +164,8 @@ fn monte_carlo_with_fixed_seed() {
     let mut s = 12345_u64;
     let mut rnd = || {
         s = s
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         ((s >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
     };
     let (mut sum, mut sum2, n) = (0.0, 0.0, 40000);

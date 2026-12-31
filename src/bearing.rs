@@ -12,10 +12,8 @@
     reason = "numeric code: the indices are bounded by the loop limits and the checked lengths"
 )]
 #![expect(
-    clippy::many_single_char_names,
     clippy::neg_cmp_op_on_partial_ord,
     clippy::needless_range_loop,
-    clippy::doc_markdown,
     clippy::unnecessary_wraps,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
@@ -200,7 +198,7 @@ fn finite_d<const K: usize>(x: D<K>, name: &'static str) -> Result<D<K>, Error> 
 // ---------------------------------------------------------------------------------------------------------
 // Result
 
-/// The answer of a bearing capacity function: q_ult = c Nc Pc + q Nq Pq + 0.5 g B Ng Pg.
+/// The answer of a bearing capacity function: `q_ult` = c Nc Pc + q Nq Pq + 0.5 g B Ng Pg.
 ///
 /// ```
 /// use ricemath_geotech::bearing::general_bearing_capacity;
@@ -666,7 +664,7 @@ pub fn terzaghi_bearing_capacity_table_u(
     }))
 }
 
-/// The low-level form for q_ult: correlated inputs and the gradient (c, q, gamma, b, phi). The standard
+/// The low-level form for `q_ult`: correlated inputs and the gradient (c, q, gamma, b, phi). The standard
 /// deviation of `local_shear_fraction` and of the coefficients of the table are part of the result only
 /// through `local_shear_fraction` (the table has no standard deviation). A friction angle above 50 degrees
 /// gives the warning `outside_calibration` for `phi`.
@@ -748,7 +746,7 @@ pub fn terzaghi_bearing_capacity_propagate(
     Ok(p)
 }
 
-/// The same with a standard deviation for each input and for `local_shear_fraction`; the result is q_ult.
+/// The same with a standard deviation for each input and for `local_shear_fraction`; the result is `q_ult`.
 ///
 /// # Errors
 /// As the `_propagate` form.
@@ -874,7 +872,7 @@ pub fn meyerhof_bearing_capacity(
     Ok(plain(&eval_meyerhof::<0>(&x)?))
 }
 
-/// The low-level form for q_ult: correlated inputs and the gradient (c, q, gamma, b, l, df, phi, theta).
+/// The low-level form for `q_ult`: correlated inputs and the gradient (c, q, gamma, b, l, df, phi, theta).
 ///
 /// # Errors
 /// As the plain call, `BadStdDev` and `BadCorrelation`.
@@ -904,7 +902,7 @@ pub fn meyerhof_bearing_capacity_propagate(
     )
 }
 
-/// The same with a standard deviation for each input; the result is q_ult.
+/// The same with a standard deviation for each input; the result is `q_ult`.
 ///
 /// # Errors
 /// As the `_propagate` form.
@@ -1068,7 +1066,7 @@ pub fn hansen_bearing_capacity(
     Ok(plain(&eval_hansen::<0>(&x)?))
 }
 
-/// The low-level form for q_ult: correlated inputs and the gradient (c, q, gamma, b, l, df, phi, v, h, ca, eta, beta).
+/// The low-level form for `q_ult`: correlated inputs and the gradient (c, q, gamma, b, l, df, phi, v, h, ca, eta, beta).
 ///
 /// # Errors
 /// As the plain call, `BadStdDev` and `BadCorrelation`.
@@ -1094,7 +1092,7 @@ pub fn hansen_bearing_capacity_propagate(
     )
 }
 
-/// The same with a standard deviation for each input; the result is q_ult.
+/// The same with a standard deviation for each input; the result is `q_ult`.
 ///
 /// # Errors
 /// As the `_propagate` form.
@@ -1149,7 +1147,7 @@ fn eval_general<const K: usize>(x: &[D<K>; GENERAL_IN]) -> Result<Out<K>, Error>
     )
 }
 
-/// General form q_ult = c Nc Pc + q Nq Pq + 0.5 g B Ng Pg for a method that is not in the library: the caller
+/// General form `q_ult` = c Nc Pc + q Nq Pq + 0.5 g B Ng Pg for a method that is not in the library: the caller
 /// gives the three N values and the three products P of the factors. All arguments are at least 0 and `b` is
 /// above 0.
 ///
@@ -1181,7 +1179,7 @@ pub fn general_bearing_capacity(
     Ok(plain(&eval_general::<0>(&x)?))
 }
 
-/// The low-level form for q_ult: correlated inputs and the gradient (c, q, gamma, b, nc, nq, ng, pc, pq, pg).
+/// The low-level form for `q_ult`: correlated inputs and the gradient (c, q, gamma, b, nc, nq, ng, pc, pq, pg).
 ///
 /// # Errors
 /// As the plain call, `BadStdDev` and `BadCorrelation`.
@@ -1213,7 +1211,7 @@ pub fn general_bearing_capacity_propagate(
     )
 }
 
-/// The same with a standard deviation for each input; the result is q_ult.
+/// The same with a standard deviation for each input; the result is `q_ult`.
 ///
 /// # Errors
 /// As the `_propagate` form.
@@ -1259,7 +1257,7 @@ pub struct GroundwaterCorrection {
     pub weight: f64,
 }
 
-/// Inputs: gamma, gamma_sat, df, b, dw, and the unit weight of water (last).
+/// Inputs: gamma, `gamma_sat`, df, b, dw, and the unit weight of water (last).
 fn eval_groundwater<const K: usize>(x: &[D<K>; 6]) -> Result<[D<K>; 2], Error> {
     positive(x[0].v, "gamma")?;
     positive(x[5].v, "unit_weight_water")?;
@@ -1330,7 +1328,7 @@ pub fn groundwater_bearing_correction_with(
 /// Both outputs of the groundwater correction with their standard deviation.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GroundwaterPropagated {
-    /// The surcharge with the gradient over (gamma, gamma_sat, df, b, dw).
+    /// The surcharge with the gradient over (gamma, `gamma_sat`, df, b, dw).
     pub surcharge: Propagated<f64, 5>,
     /// The unit weight for the width term with its gradient.
     pub weight: Propagated<f64, 5>,
@@ -1432,13 +1430,13 @@ pub fn groundwater_bearing_correction_u(
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EffectiveFooting {
-    /// Effective width B - 2 e_b, m.
+    /// Effective width B - 2 `e_b`, m.
     pub b: f64,
-    /// Effective length L - 2 e_l, m.
+    /// Effective length L - 2 `e_l`, m.
     pub l: f64,
 }
 
-/// Effective dimensions B' = B - 2 e_b and L' = L - 2 e_l.
+/// Effective dimensions B' = B - 2 `e_b` and L' = L - 2 `e_l`.
 ///
 /// `b`, `l` (m, above 0), `e_b`, `e_l` eccentricities (m, at least 0, with 2 e below the dimension).
 ///
@@ -1484,7 +1482,7 @@ pub fn effective_footing_u(
     Ok((w(b, e_b, f.b), w(l, e_l, f.l)))
 }
 
-/// The low-level form for the two outputs (B', L') with the inputs (b, l, e_b, e_l): the gradient is exact and constant.
+/// The low-level form for the two outputs (B', L') with the inputs (b, l, `e_b`, `e_l)`: the gradient is exact and constant.
 ///
 /// # Errors
 /// As the plain call, `BadStdDev` and `BadCorrelation`.
@@ -1538,7 +1536,7 @@ pub fn effective_footing_propagate(
     ])
 }
 
-/// Gross factor of safety q_ult / q_applied (derived from the definition).
+/// Gross factor of safety `q_ult` / `q_applied` (derived from the definition).
 ///
 /// # Errors
 /// `OutOfRange` unless `q_ult` is at least 0 and `q_applied` is above 0.
@@ -1558,7 +1556,7 @@ fn eval_gross<const K: usize>(x: &[D<K>; 2]) -> Result<D<K>, Error> {
     finite_d(x[0] / x[1], "factor")
 }
 
-/// Net factor of safety (q_ult - q0)/(q_applied - q0), with `q0` the overburden pressure at the base
+/// Net factor of safety (`q_ult` - `q0)/(q_applied` - q0), with `q0` the overburden pressure at the base
 /// (derived from the definition of the net pressure).
 ///
 /// # Errors
@@ -1582,7 +1580,7 @@ fn eval_net<const K: usize>(x: &[D<K>; 3]) -> Result<D<K>, Error> {
     finite_d((x[0] - x[2]) / (x[1] - x[2]), "factor")
 }
 
-/// The low-level form for the gross factor of safety (q_ult, q_applied).
+/// The low-level form for the gross factor of safety (`q_ult`, `q_applied`).
 ///
 /// # Errors
 /// As the plain call, `BadStdDev` and `BadCorrelation`.
@@ -1618,7 +1616,7 @@ pub fn gross_factor_of_safety_u(
     )?))
 }
 
-/// The low-level form for the net factor of safety (q_ult, q_applied, q0).
+/// The low-level form for the net factor of safety (`q_ult`, `q_applied`, q0).
 ///
 /// # Errors
 /// As the plain call, `BadStdDev` and `BadCorrelation`.

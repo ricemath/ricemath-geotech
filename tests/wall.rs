@@ -2,14 +2,6 @@
 //! the numbers of the task, errors, warnings and a Monte Carlo check with a fixed seed.
 
 #![expect(
-    clippy::unreadable_literal,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::std_instead_of_core,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
     clippy::lossy_float_literal,
     clippy::cast_precision_loss,
     clippy::too_many_lines,
@@ -241,7 +233,7 @@ fn numbers_of_the_task() {
     near(k.kp, 3.0, 1e-12, "kp");
     near(
         rankine_ka(phi, deg(10.0)).unwrap(),
-        0.349519833814,
+        0.349_519_833_814,
         1e-11,
         "ka slope",
     );
@@ -254,7 +246,7 @@ fn numbers_of_the_task() {
     );
     near(
         coulomb_ka(phi, deg(20.0), 0.0, 0.0).unwrap(),
-        0.297313857205,
+        0.297_313_857_205,
         1e-11,
         "coulomb",
     );
@@ -266,7 +258,7 @@ fn numbers_of_the_task() {
     );
     near(
         mononobe_okabe_ka(phi, deg(20.0), 0.0, 0.0, 0.2, 0.0).unwrap(),
-        0.453961994183,
+        0.453_961_994_183,
         1e-11,
         "MO",
     );
@@ -408,17 +400,17 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 1.0) / 9007199254740993.0
+        ((self.0 >> 11) as f64 + 1.0) / 9_007_199_254_740_993.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
 #[test]
 fn monte_carlo_matches_first_order() {
-    let mut rng = Rng(0x2545F4914F6CDD1D);
+    let mut rng = Rng(0x2545_F491_4F6C_DD1D);
     let (phi, delta, kh) = (deg(32.0), deg(16.0), 0.15);
     let (sp, sd, sk) = (deg(1.0), deg(1.0), 0.02);
     let got = mononobe_okabe_ka_u(

@@ -2,6 +2,7 @@
 
 import pathlib
 import re
+import runpy
 import sys
 import tomllib
 
@@ -66,7 +67,10 @@ def main() -> None:
     text += "".join(f"{name} {n}\n" for name, n in sorted(counts.items()))
     if "--write" in sys.argv:
         BASE.write_text(text, encoding="utf-8")
-    old = "\n".join(p.read_text(encoding="utf-8") for p in sorted(PARTS.glob("*.txt")))
+    join_parts = runpy.run_path(str(ROOT / "tools/parts.py"))["keyed"]
+    paths = [*([BASE] if BASE.is_file() else []),
+             *(p for p in sorted(PARTS.glob("*.txt")) if p != BASE)]
+    old = join_parts([p.read_text(encoding="utf-8") for p in paths])
     lines = [x for x in old.splitlines() if x and x[0] != "#"]
     if sorted(lines) != sorted(text.splitlines()[1:]):
         bad.append("tools/lint/baseline.d: does not agree with the expect attributes")

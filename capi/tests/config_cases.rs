@@ -1,29 +1,26 @@
-//! Each line of spec/config_cases.tsv through the C calls gives the result of the Rust calls.
+//! Each line of `spec/config_cases.tsv` through the C calls gives the result of the Rust calls.
 #![expect(
     clippy::cognitive_complexity,
-    clippy::doc_markdown,
     clippy::multiple_unsafe_ops_per_block,
     clippy::panic,
-    clippy::std_instead_of_core,
     clippy::too_many_lines,
-    clippy::unwrap_used,
     trivial_numeric_casts,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
+use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech_capi::*;
-use std::ffi::c_void;
 
-fn rows() -> Vec<Vec<String>> {
+fn rows() -> Result<Vec<Vec<String>>, std::io::Error> {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../spec/config_cases.tsv"
-    ))
-    .unwrap();
-    text.lines()
+    ))?;
+    Ok(text
+        .lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
         .map(|l| l.split('\t').map(str::to_string).collect())
-        .collect()
+        .collect())
 }
 
 fn unescape(s: &str) -> String {
@@ -63,8 +60,8 @@ fn blank() -> rm_geotech_detail {
 }
 
 #[test]
-fn c_calls_give_the_cases_of_the_rust_calls() {
-    let cases = rows();
+fn c_calls_give_the_cases_of_the_rust_calls() -> Result<(), Box<dyn core::error::Error>> {
+    let cases = rows()?;
     assert!(cases.len() >= 41);
     for c in &cases {
         let (id, form, text, expect) = (&c[0], &c[1], unescape(&c[2]), &c[3]);
@@ -95,11 +92,11 @@ fn c_calls_give_the_cases_of_the_rust_calls() {
         let words: Vec<&str> = expect.split(' ').collect();
         if words[0] == "ok" {
             assert_eq!(status, RM_GEOTECH_OK, "{id}");
-            assert_eq!(n, words[1].parse::<usize>().unwrap(), "{id}");
+            assert_eq!(n, words[1].parse::<usize>()?, "{id}");
         } else {
             assert_eq!(status, code(words[1]), "{id}");
             assert_eq!(d.kind, status, "{id}");
-            assert_eq!(d.line, words[2].parse::<u32>().unwrap(), "{id}");
+            assert_eq!(d.line, words[2].parse::<u32>()?, "{id}");
             assert!(
                 d.start <= d.end && (d.end as usize) <= text.len(),
                 "{id} span"
@@ -112,8 +109,8 @@ fn c_calls_give_the_cases_of_the_rust_calls() {
             .split(';')
             .filter(|x| !x.is_empty())
         {
-            let (key, vs) = check.split_once('=').unwrap();
-            let (v, sd) = vs.split_once(' ').unwrap();
+            let (key, vs) = check.split_once('=').ok_or("no =")?;
+            let (v, sd) = vs.split_once(' ').ok_or("no space")?;
             let mut m = rm_geotech_measured {
                 value: -1.0,
                 std_dev: -1.0,
@@ -125,23 +122,23 @@ fn c_calls_give_the_cases_of_the_rust_calls() {
                     key.as_ptr().cast(),
                     key.len(),
                     &raw mut m,
-                    std::ptr::null_mut(),
+                    core::ptr::null_mut(),
                 )
             };
             assert_eq!(st, RM_GEOTECH_OK, "{id} {key}");
-            assert_eq!(m.value, v.parse::<f64>().unwrap(), "{id} {key}");
-            assert_eq!(m.std_dev, sd.parse::<f64>().unwrap(), "{id} {key} sd");
+            assert_eq!(m.value, v.parse::<f64>()?, "{id} {key}");
+            assert_eq!(m.std_dev, sd.parse::<f64>()?, "{id} {key} sd");
         }
     }
+    Ok(())
 }
-
 #[test]
 fn each_null_pointer_gives_its_status() {
     let mut s = block();
     let sp = (&raw mut s).cast::<c_void>();
     let key = "constants.speed_of_light";
     let kp = key.as_ptr().cast();
-    let null = std::ptr::null_mut::<rm_geotech_detail>();
+    let null = core::ptr::null_mut::<rm_geotech_detail>();
     let mut m = rm_geotech_measured {
         value: 0.0,
         std_dev: 0.0,
@@ -153,76 +150,88 @@ fn each_null_pointer_gives_its_status() {
     // SAFETY: each call gets a null pointer on purpose; the others are valid.
     unsafe {
         assert_eq!(
-            rm_geotech_settings_default(std::ptr::null_mut(), &raw mut d),
+            rm_geotech_settings_default(core::ptr::null_mut(), &raw mut d),
             np
         );
         assert_eq!(d.kind, np);
         assert_eq!(
-            rm_geotech_settings_get(std::ptr::null(), kp, key.len(), &raw mut m, null),
+            rm_geotech_settings_get(core::ptr::null(), kp, key.len(), &raw mut m, null),
             np
         );
         assert_eq!(
-            rm_geotech_settings_get(sp, std::ptr::null(), 1, &raw mut m, null),
+            rm_geotech_settings_get(sp, core::ptr::null(), 1, &raw mut m, null),
             np
         );
         assert_eq!(
-            rm_geotech_settings_get(sp, kp, key.len(), std::ptr::null_mut(), null),
+            rm_geotech_settings_get(sp, kp, key.len(), core::ptr::null_mut(), null),
             np
         );
         assert_eq!(
-            rm_geotech_settings_set(std::ptr::null_mut(), kp, key.len(), 1.0, 0.0, null),
+            rm_geotech_settings_set(core::ptr::null_mut(), kp, key.len(), 1.0, 0.0, null),
             np
         );
         assert_eq!(
-            rm_geotech_settings_set(sp, std::ptr::null(), 1, 1.0, 0.0, null),
+            rm_geotech_settings_set(sp, core::ptr::null(), 1, 1.0, 0.0, null),
             np
         );
         assert_eq!(
-            rm_geotech_settings_set_fraction(std::ptr::null_mut(), kp, key.len(), 1, 2, null),
+            rm_geotech_settings_set_fraction(core::ptr::null_mut(), kp, key.len(), 1, 2, null),
             np
         );
         assert_eq!(
-            rm_geotech_settings_set_fraction(sp, std::ptr::null(), 1, 1, 2, null),
+            rm_geotech_settings_set_fraction(sp, core::ptr::null(), 1, 1, 2, null),
             np
         );
         assert_eq!(
-            rm_geotech_settings_set_named(std::ptr::null_mut(), kp, key.len(), kp, 1, null),
+            rm_geotech_settings_set_named(core::ptr::null_mut(), kp, key.len(), kp, 1, null),
             np
         );
         assert_eq!(
-            rm_geotech_settings_set_named(sp, kp, key.len(), std::ptr::null(), 1, null),
+            rm_geotech_settings_set_named(sp, kp, key.len(), core::ptr::null(), 1, null),
             np
         );
         assert_eq!(
-            rm_geotech_settings_apply_yaml(std::ptr::null_mut(), kp, 1, std::ptr::null_mut(), null),
+            rm_geotech_settings_apply_yaml(
+                core::ptr::null_mut(),
+                kp,
+                1,
+                core::ptr::null_mut(),
+                null
+            ),
             np
         );
         assert_eq!(
-            rm_geotech_settings_apply_yaml(sp, std::ptr::null(), 1, std::ptr::null_mut(), null),
+            rm_geotech_settings_apply_yaml(sp, core::ptr::null(), 1, core::ptr::null_mut(), null),
             np
         );
         assert_eq!(
             rm_geotech_settings_apply_env_text(
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 kp,
                 1,
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 null
             ),
             np
         );
         assert_eq!(
-            rm_geotech_settings_apply_env_text(sp, std::ptr::null(), 1, std::ptr::null_mut(), null),
+            rm_geotech_settings_apply_env_text(
+                sp,
+                core::ptr::null(),
+                1,
+                core::ptr::null_mut(),
+                null
+            ),
             np
         );
         assert_eq!(
             rm_geotech_settings_apply_env_var(
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 kp,
                 1,
                 kp,
                 1,
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 null
             ),
             np
@@ -230,11 +239,11 @@ fn each_null_pointer_gives_its_status() {
         assert_eq!(
             rm_geotech_settings_apply_env_var(
                 sp,
-                std::ptr::null(),
+                core::ptr::null(),
                 1,
                 kp,
                 1,
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 null
             ),
             np
@@ -244,17 +253,17 @@ fn each_null_pointer_gives_its_status() {
                 sp,
                 kp,
                 1,
-                std::ptr::null(),
+                core::ptr::null(),
                 1,
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 null
             ),
             np
         );
         assert_eq!(
             rm_geotech_settings_yaml(
-                std::ptr::null(),
-                std::ptr::null_mut(),
+                core::ptr::null(),
+                core::ptr::null_mut(),
                 0,
                 &raw mut need,
                 null
@@ -262,26 +271,26 @@ fn each_null_pointer_gives_its_status() {
             np
         );
         assert_eq!(
-            rm_geotech_settings_yaml(sp, std::ptr::null_mut(), 0, std::ptr::null_mut(), null),
+            rm_geotech_settings_yaml(sp, core::ptr::null_mut(), 0, core::ptr::null_mut(), null),
             np
         );
         assert_eq!(
-            rm_geotech_settings_fingerprint(std::ptr::null(), &raw mut fp, null),
+            rm_geotech_settings_fingerprint(core::ptr::null(), &raw mut fp, null),
             np
         );
         assert_eq!(
-            rm_geotech_settings_fingerprint(sp, std::ptr::null_mut(), null),
+            rm_geotech_settings_fingerprint(sp, core::ptr::null_mut(), null),
             np
         );
-        assert_eq!(rm_geotech_settings_validate(std::ptr::null(), null), np);
+        assert_eq!(rm_geotech_settings_validate(core::ptr::null(), null), np);
         assert_eq!(
             rm_geotech_settings_info(
                 0,
                 0,
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
                 0,
-                std::ptr::null_mut(),
-                std::ptr::null_mut(),
+                core::ptr::null_mut(),
+                core::ptr::null_mut(),
                 null
             ),
             np
@@ -291,17 +300,17 @@ fn each_null_pointer_gives_its_status() {
 }
 
 #[test]
-fn yaml_fingerprint_info_and_errors() {
+fn yaml_fingerprint_info_and_errors() -> Result<(), Box<dyn core::error::Error>> {
     let mut s = block();
     let sp = (&raw mut s).cast::<c_void>();
-    let null = std::ptr::null_mut::<rm_geotech_detail>();
+    let null = core::ptr::null_mut::<rm_geotech_detail>();
     assert!(rm_geotech_settings_size() >= size_of::<Settings>());
     assert_eq!(rm_geotech_settings_align(), align_of::<Settings>());
     let mut need = 0usize;
     // SAFETY: valid block and outputs; the buffer has `need` bytes after the first call.
     unsafe {
         assert_eq!(
-            rm_geotech_settings_yaml(sp, std::ptr::null_mut(), 0, &raw mut need, null),
+            rm_geotech_settings_yaml(sp, core::ptr::null_mut(), 0, &raw mut need, null),
             RM_GEOTECH_ERR_BUFFER_TOO_SMALL
         );
         let mut buf = vec![0x55u8; need];
@@ -344,7 +353,7 @@ fn yaml_fingerprint_info_and_errors() {
             ),
             RM_GEOTECH_OK
         );
-        assert_eq!(s.get(key).unwrap().value(), 3e8);
+        assert_eq!(s.get(key).ok_or("no key")?.value(), 3e8);
         let (set, field) = ("codata2022", "constants");
         assert_eq!(
             rm_geotech_settings_set_named(
@@ -377,7 +386,7 @@ fn yaml_fingerprint_info_and_errors() {
         assert_eq!(count, Settings::info().len());
         let mut sz = 0usize;
         let mut ex = 0i32;
-        let mut b = [0 as std::ffi::c_char; 256];
+        let mut b = [0 as core::ffi::c_char; 256];
         assert_eq!(
             rm_geotech_settings_info(
                 0,
@@ -405,8 +414,9 @@ fn yaml_fingerprint_info_and_errors() {
         );
         let bad = [0xffu8];
         assert_eq!(
-            rm_geotech_settings_apply_yaml(sp, bad.as_ptr().cast(), 1, std::ptr::null_mut(), null),
+            rm_geotech_settings_apply_yaml(sp, bad.as_ptr().cast(), 1, core::ptr::null_mut(), null),
             RM_GEOTECH_ERR_BAD_UTF8
         );
     }
+    Ok(())
 }

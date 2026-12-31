@@ -3,11 +3,6 @@
 //! fixed seed.
 
 #![expect(
-    clippy::std_instead_of_core,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::unreadable_literal,
     clippy::cast_precision_loss,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
@@ -219,20 +214,26 @@ fn numbers_of_the_task() {
     let close = |a: f64, b: f64| assert!((a - b).abs() < 1e-11, "{a} vs {b}");
     close(
         rectangular_corner_stress(1.0, 1.0, 1.0, 1.0).unwrap(),
-        0.17522148257,
+        0.175_221_482_57,
     );
     close(
         rectangular_corner_stress(1.0, 3.0, 3.0, 1.0).unwrap(),
-        0.243939619959,
+        0.243_939_619_959,
     );
-    close(circular_load_stress(1.0, 1.0, 1.0).unwrap(), 0.646446609407);
-    close(degree_of_consolidation(0.197).unwrap(), 0.500338122825);
-    close(degree_of_consolidation(0.848).unwrap(), 0.899978924188);
-    close(corner_influence_factor(1.0).unwrap(), 0.561099852339);
-    close(centre_influence_factor(1.0).unwrap(), 2.0 * 0.561099852339);
+    close(
+        circular_load_stress(1.0, 1.0, 1.0).unwrap(),
+        0.646_446_609_407,
+    );
+    close(degree_of_consolidation(0.197).unwrap(), 0.500_338_122_825);
+    close(degree_of_consolidation(0.848).unwrap(), 0.899_978_924_188);
+    close(corner_influence_factor(1.0).unwrap(), 0.561_099_852_339);
+    close(
+        centre_influence_factor(1.0).unwrap(),
+        2.0 * 0.561_099_852_339,
+    );
     close(
         primary_consolidation_settlement(4.0, 0.8, 0.3, 0.05, 100e3, 100e3, 150e3).unwrap(),
-        0.102858186523,
+        0.102_858_186_523,
     );
 }
 
@@ -356,7 +357,7 @@ fn warnings_and_unavailable() {
     )
     .unwrap();
     assert_eq!(near.warning.unwrap().input, "d_sigma");
-    let cc_slope = 4.0 / 1.8 * 0.3 / (150e3 * std::f64::consts::LN_10) * 2e3;
+    let cc_slope = 4.0 / 1.8 * 0.3 / (150e3 * core::f64::consts::LN_10) * 2e3;
     assert!((near.std_dev - cc_slope).abs() < 1e-12);
     let far = primary_consolidation_settlement_u(
         m(4.0, 0.0),
@@ -370,7 +371,7 @@ fn warnings_and_unavailable() {
     .unwrap();
     assert!(far.warning.is_none());
     // the hand form has a step at its seam: Unavailable inside two standard deviations
-    let t = 0.36 * std::f64::consts::FRAC_PI_4;
+    let t = 0.36 * core::f64::consts::FRAC_PI_4;
     let e = degree_of_consolidation_hand_u(m(t, 0.001)).unwrap_err();
     assert!(matches!(e, UncertainError::Unavailable(_)));
     assert!(degree_of_consolidation_hand_u(m(t, 0.0)).is_ok());
@@ -406,7 +407,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next().max(1e-300), self.next());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 

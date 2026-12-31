@@ -784,7 +784,7 @@ public enum Geotech {
         return GroundwaterCorrection(rmOut)
     }
 
-    /// Effective footing dimensions B - 2 e_b and L - 2 e_l (m).
+    /// Effective footing dimensions B - 2 `e_b` and L - 2 `e_l` (m).
     public static func effectiveFooting(b: Double, l: Double, eB: Double, eL: Double) throws -> EffectiveFootingResult {
         var rmOut = rm_geotech_effective_footing_result()
         var rmDetail = rm_geotech_detail()
@@ -919,7 +919,7 @@ public enum Geotech {
         Float(try rectangularLoadStress(q: Double(q), b: Double(b), l: Double(l), x: Double(x), y: Double(y), z: Double(z)))
     }
 
-    /// Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa).
+    /// Primary consolidation settlement, m (h in m; sigma0, `d_sigma` and pc in Pa).
     public static func primaryConsolidationSettlement(h: Double, e0: Double, cc: Double, cr: Double, sigma0: Double, dSigma: Double, pc: Double) throws -> Double {
         var rmOut = 0.0
         var rmDetail = rm_geotech_detail()
@@ -933,7 +933,7 @@ public enum Geotech {
         Float(try primaryConsolidationSettlement(h: Double(h), e0: Double(e0), cc: Double(cc), cr: Double(cr), sigma0: Double(sigma0), dSigma: Double(dSigma), pc: Double(pc)))
     }
 
-    /// Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m).
+    /// Time factor cv t / `h_dr^2` (cv in m2/s, t in s, `h_dr` in m).
     public static func consolidationTimeFactor(cv: Double, t: Double, hDr: Double) throws -> Double {
         var rmOut = 0.0
         var rmDetail = rm_geotech_detail()
@@ -975,7 +975,7 @@ public enum Geotech {
         Float(try timeFactorFromDegree(u: Double(u)))
     }
 
-    /// Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor.
+    /// Degree of consolidation at the depth ratio `z_over_h` (0 to 2) and the time factor.
     public static func degreeOfConsolidationAtDepth(zOverH: Double, tv: Double) throws -> Double {
         var rmOut = 0.0
         var rmDetail = rm_geotech_detail()
@@ -1115,7 +1115,7 @@ public enum Geotech {
         Float(try pileBeta(k: Double(k), delta: Double(delta)))
     }
 
-    /// Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m).
+    /// Side resistance by the beta method, N (`sigma_v_eff` in Pa; p and l in m).
     public static func pileBetaSide(beta: Double, sigmaVEff: Double, p: Double, l: Double) throws -> Double {
         var rmOut = 0.0
         var rmDetail = rm_geotech_detail()
@@ -1129,7 +1129,7 @@ public enum Geotech {
         Float(try pileBetaSide(beta: Double(beta), sigmaVEff: Double(sigmaVEff), p: Double(p), l: Double(l)))
     }
 
-    /// Tip resistance, N (area in m2; c and sigma_v_eff in Pa).
+    /// Tip resistance, N (area in m2; c and `sigma_v_eff` in Pa).
     public static func pileTip(area: Double, c: Double, nc: Double, sigmaVEff: Double, nq: Double) throws -> Double {
         var rmOut = 0.0
         var rmDetail = rm_geotech_detail()
@@ -1199,7 +1199,7 @@ public enum Geotech {
         Float(try pileGroupCapacity(n: Double(n), single: Double(single), efficiency: Double(efficiency), block: Double(block)))
     }
 
-    /// Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction.
+    /// Cyclic stress ratio (`sigma_v` and `sigma_v_eff` in Pa), the default `equivalent_stress_fraction`.
     public static func cyclicStressRatio(aMaxOverG: Double, sigmaV: Double, sigmaVEff: Double, rD: Double) throws -> Double {
         var rmOut = 0.0
         var rmDetail = rm_geotech_detail()
