@@ -28,7 +28,7 @@ tests/bearing.rs 4
 tests/liquefaction.rs 2
 tests/pile.rs 2
 tests/settlement.rs 1
-tests/slices.rs 5
+tests/slices.rs 4
 tests/slope.rs 2
 tests/soil.rs 5
 tests/wall.rs 3

@@ -3,7 +3,6 @@
 //! with a fixed seed.
 
 #![expect(
-    clippy::unreadable_literal,
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
@@ -218,8 +217,8 @@ fn monte_carlo_with_fixed_seed() {
     let mut seed = 777_u64;
     let mut rnd = || {
         seed = seed
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         ((seed >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
     };
     let (mut sum, mut sum2, n) = (0.0, 0.0, 4000);
