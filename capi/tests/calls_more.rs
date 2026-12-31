@@ -568,247 +568,195 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     Ok(())
 }
 
+macro_rules! scalar_case {
+    ($key:literal, $c:path, $r:path, [$($i:literal),+]) => {
+        ($key, |x| Ok(both!($c, $r, x, [$($i),+])))
+    };
+}
+
 type ScalarCase = (
     &'static str,
     fn(&[f64]) -> Result<f64, Box<dyn core::error::Error>>,
 );
 const SCALAR_CASES_0: &[ScalarCase] = &[
-    ("magnitude_scaling_factor", |x| {
-        Ok(both!(
-            rm_geotech_magnitude_scaling_factor,
-            liquefaction::magnitude_scaling_factor,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("liquefaction_safety", |x| {
-        Ok(both!(
-            rm_geotech_liquefaction_safety,
-            liquefaction::liquefaction_safety,
-            x,
-            [0, 1, 2]
-        ))
-    }),
+    scalar_case!(
+        "magnitude_scaling_factor",
+        rm_geotech_magnitude_scaling_factor,
+        liquefaction::magnitude_scaling_factor,
+        [0, 1]
+    ),
+    scalar_case!(
+        "liquefaction_safety",
+        rm_geotech_liquefaction_safety,
+        liquefaction::liquefaction_safety,
+        [0, 1, 2]
+    ),
 ];
 
 const SCALAR_CASES_1: &[ScalarCase] = &[
-    ("pile_alpha_side", |x| {
-        Ok(both!(
-            rm_geotech_pile_alpha_side,
-            pile::pile_alpha_side,
-            x,
-            [0, 1, 2, 3]
-        ))
-    }),
-    ("pile_beta", |x| {
-        Ok(both!(rm_geotech_pile_beta, pile::pile_beta, x, [0, 1]))
-    }),
-    ("pile_beta_side", |x| {
-        Ok(both!(
-            rm_geotech_pile_beta_side,
-            pile::pile_beta_side,
-            x,
-            [0, 1, 2, 3]
-        ))
-    }),
-    ("pile_tip", |x| {
-        Ok(both!(
-            rm_geotech_pile_tip,
-            pile::pile_tip,
-            x,
-            [0, 1, 2, 3, 4]
-        ))
-    }),
-    ("pile_allowable_load", |x| {
-        Ok(both!(
-            rm_geotech_pile_allowable_load,
-            pile::pile_allowable_load,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("pile_alpha_transition", |x| {
-        Ok(both!(
-            rm_geotech_pile_alpha_transition,
-            pile::pile_alpha_transition,
-            x,
-            [0, 1, 2, 3]
-        ))
-    }),
-    ("pile_block_capacity", |x| {
-        Ok(both!(
-            rm_geotech_pile_block_capacity,
-            pile::pile_block_capacity,
-            x,
-            [0, 1, 2, 3, 4]
-        ))
-    }),
-    ("pile_group_capacity", |x| {
-        Ok(both!(
-            rm_geotech_pile_group_capacity,
-            pile::pile_group_capacity,
-            x,
-            [0, 1, 2, 3]
-        ))
-    }),
+    scalar_case!(
+        "pile_alpha_side",
+        rm_geotech_pile_alpha_side,
+        pile::pile_alpha_side,
+        [0, 1, 2, 3]
+    ),
+    scalar_case!("pile_beta", rm_geotech_pile_beta, pile::pile_beta, [0, 1]),
+    scalar_case!(
+        "pile_beta_side",
+        rm_geotech_pile_beta_side,
+        pile::pile_beta_side,
+        [0, 1, 2, 3]
+    ),
+    scalar_case!(
+        "pile_tip",
+        rm_geotech_pile_tip,
+        pile::pile_tip,
+        [0, 1, 2, 3, 4]
+    ),
+    scalar_case!(
+        "pile_allowable_load",
+        rm_geotech_pile_allowable_load,
+        pile::pile_allowable_load,
+        [0, 1]
+    ),
+    scalar_case!(
+        "pile_alpha_transition",
+        rm_geotech_pile_alpha_transition,
+        pile::pile_alpha_transition,
+        [0, 1, 2, 3]
+    ),
+    scalar_case!(
+        "pile_block_capacity",
+        rm_geotech_pile_block_capacity,
+        pile::pile_block_capacity,
+        [0, 1, 2, 3, 4]
+    ),
+    scalar_case!(
+        "pile_group_capacity",
+        rm_geotech_pile_group_capacity,
+        pile::pile_group_capacity,
+        [0, 1, 2, 3]
+    ),
 ];
 
 const SCALAR_CASES_2: &[ScalarCase] = &[
-    ("infinite_slope_safety", |x| {
-        Ok(both!(
-            rm_geotech_infinite_slope_safety,
-            slope::infinite_slope_safety,
-            x,
-            [0, 1, 2, 3, 4]
-        ))
-    }),
-    ("infinite_slope_safety_water", |x| {
-        Ok(both!(
-            rm_geotech_infinite_slope_safety_water,
-            slope::infinite_slope_safety_water,
-            x,
-            [0, 1, 2, 3, 4, 5, 6, 7]
-        ))
-    }),
+    scalar_case!(
+        "infinite_slope_safety",
+        rm_geotech_infinite_slope_safety,
+        slope::infinite_slope_safety,
+        [0, 1, 2, 3, 4]
+    ),
+    scalar_case!(
+        "infinite_slope_safety_water",
+        rm_geotech_infinite_slope_safety_water,
+        slope::infinite_slope_safety_water,
+        [0, 1, 2, 3, 4, 5, 6, 7]
+    ),
 ];
 
 const SCALAR_CASES_3: &[ScalarCase] = &[
-    ("point_load_stress", |x| {
-        Ok(both!(
-            rm_geotech_point_load_stress,
-            settlement::point_load_stress,
-            x,
-            [0, 1, 2]
-        ))
-    }),
-    ("line_load_stress", |x| {
-        Ok(both!(
-            rm_geotech_line_load_stress,
-            settlement::line_load_stress,
-            x,
-            [0, 1, 2]
-        ))
-    }),
-    ("strip_load_stress", |x| {
-        Ok(both!(
-            rm_geotech_strip_load_stress,
-            settlement::strip_load_stress,
-            x,
-            [0, 1, 2, 3]
-        ))
-    }),
-    ("circular_load_stress", |x| {
-        Ok(both!(
-            rm_geotech_circular_load_stress,
-            settlement::circular_load_stress,
-            x,
-            [0, 1, 2]
-        ))
-    }),
-    ("circular_load_stress_at", |x| {
-        Ok(both!(
-            rm_geotech_circular_load_stress_at,
-            settlement::circular_load_stress_at,
-            x,
-            [0, 1, 2, 3]
-        ))
-    }),
-    ("rectangular_corner_stress", |x| {
-        Ok(both!(
-            rm_geotech_rectangular_corner_stress,
-            settlement::rectangular_corner_stress,
-            x,
-            [0, 1, 2, 3]
-        ))
-    }),
-    ("rectangular_load_stress", |x| {
-        Ok(both!(
-            rm_geotech_rectangular_load_stress,
-            settlement::rectangular_load_stress,
-            x,
-            [0, 1, 2, 3, 4, 5]
-        ))
-    }),
-    ("primary_consolidation_settlement", |x| {
-        Ok(both!(
-            rm_geotech_primary_consolidation_settlement,
-            settlement::primary_consolidation_settlement,
-            x,
-            [0, 1, 2, 3, 4, 5, 6]
-        ))
-    }),
-    ("consolidation_time_factor", |x| {
-        Ok(both!(
-            rm_geotech_consolidation_time_factor,
-            settlement::consolidation_time_factor,
-            x,
-            [0, 1, 2]
-        ))
-    }),
-    ("degree_of_consolidation", |x| {
-        Ok(both!(
-            rm_geotech_degree_of_consolidation,
-            settlement::degree_of_consolidation,
-            x,
-            [0]
-        ))
-    }),
-    ("time_factor_from_degree", |x| {
-        Ok(both!(
-            rm_geotech_time_factor_from_degree,
-            settlement::time_factor_from_degree,
-            x,
-            [0]
-        ))
-    }),
-    ("degree_of_consolidation_at_depth", |x| {
-        Ok(both!(
-            rm_geotech_degree_of_consolidation_at_depth,
-            settlement::degree_of_consolidation_at_depth,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("degree_of_consolidation_hand", |x| {
-        Ok(both!(
-            rm_geotech_degree_of_consolidation_hand,
-            settlement::degree_of_consolidation_hand,
-            x,
-            [0]
-        ))
-    }),
-    ("immediate_elastic_settlement", |x| {
-        Ok(both!(
-            rm_geotech_immediate_elastic_settlement,
-            settlement::immediate_elastic_settlement,
-            x,
-            [0, 1, 2, 3, 4]
-        ))
-    }),
-    ("corner_influence_factor", |x| {
-        Ok(both!(
-            rm_geotech_corner_influence_factor,
-            settlement::corner_influence_factor,
-            x,
-            [0]
-        ))
-    }),
-    ("centre_influence_factor", |x| {
-        Ok(both!(
-            rm_geotech_centre_influence_factor,
-            settlement::centre_influence_factor,
-            x,
-            [0]
-        ))
-    }),
-    ("secondary_compression_settlement", |x| {
-        Ok(both!(
-            rm_geotech_secondary_compression_settlement,
-            settlement::secondary_compression_settlement,
-            x,
-            [0, 1, 2, 3, 4]
-        ))
-    }),
+    scalar_case!(
+        "point_load_stress",
+        rm_geotech_point_load_stress,
+        settlement::point_load_stress,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "line_load_stress",
+        rm_geotech_line_load_stress,
+        settlement::line_load_stress,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "strip_load_stress",
+        rm_geotech_strip_load_stress,
+        settlement::strip_load_stress,
+        [0, 1, 2, 3]
+    ),
+    scalar_case!(
+        "circular_load_stress",
+        rm_geotech_circular_load_stress,
+        settlement::circular_load_stress,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "circular_load_stress_at",
+        rm_geotech_circular_load_stress_at,
+        settlement::circular_load_stress_at,
+        [0, 1, 2, 3]
+    ),
+    scalar_case!(
+        "rectangular_corner_stress",
+        rm_geotech_rectangular_corner_stress,
+        settlement::rectangular_corner_stress,
+        [0, 1, 2, 3]
+    ),
+    scalar_case!(
+        "rectangular_load_stress",
+        rm_geotech_rectangular_load_stress,
+        settlement::rectangular_load_stress,
+        [0, 1, 2, 3, 4, 5]
+    ),
+    scalar_case!(
+        "primary_consolidation_settlement",
+        rm_geotech_primary_consolidation_settlement,
+        settlement::primary_consolidation_settlement,
+        [0, 1, 2, 3, 4, 5, 6]
+    ),
+    scalar_case!(
+        "consolidation_time_factor",
+        rm_geotech_consolidation_time_factor,
+        settlement::consolidation_time_factor,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "degree_of_consolidation",
+        rm_geotech_degree_of_consolidation,
+        settlement::degree_of_consolidation,
+        [0]
+    ),
+    scalar_case!(
+        "time_factor_from_degree",
+        rm_geotech_time_factor_from_degree,
+        settlement::time_factor_from_degree,
+        [0]
+    ),
+    scalar_case!(
+        "degree_of_consolidation_at_depth",
+        rm_geotech_degree_of_consolidation_at_depth,
+        settlement::degree_of_consolidation_at_depth,
+        [0, 1]
+    ),
+    scalar_case!(
+        "degree_of_consolidation_hand",
+        rm_geotech_degree_of_consolidation_hand,
+        settlement::degree_of_consolidation_hand,
+        [0]
+    ),
+    scalar_case!(
+        "immediate_elastic_settlement",
+        rm_geotech_immediate_elastic_settlement,
+        settlement::immediate_elastic_settlement,
+        [0, 1, 2, 3, 4]
+    ),
+    scalar_case!(
+        "corner_influence_factor",
+        rm_geotech_corner_influence_factor,
+        settlement::corner_influence_factor,
+        [0]
+    ),
+    scalar_case!(
+        "centre_influence_factor",
+        rm_geotech_centre_influence_factor,
+        settlement::centre_influence_factor,
+        [0]
+    ),
+    scalar_case!(
+        "secondary_compression_settlement",
+        rm_geotech_secondary_compression_settlement,
+        settlement::secondary_compression_settlement,
+        [0, 1, 2, 3, 4]
+    ),
 ];
 
 fn invalid_status(status: i32, output: f64, kind: i32, name: &str) {

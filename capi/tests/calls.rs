@@ -1088,271 +1088,224 @@ fn invalid_footing_keeps_output() {
     assert_eq!(ef.b, 1.0);
 }
 
+macro_rules! scalar_case {
+    ($key:literal, $c:path, $r:path, [$($i:literal),+]) => {
+        ($key, |x| Ok(both!($c, $r, x, [$($i),+])))
+    };
+}
+
 type ScalarCase = (
     &'static str,
     fn(&[f64]) -> Result<f64, Box<dyn core::error::Error>>,
 );
 const SCALAR_CASES_0: &[ScalarCase] = &[
-    ("rankine_ka", |x| {
-        Ok(both!(rm_geotech_rankine_ka, wall::rankine_ka, x, [0, 1]))
-    }),
-    ("rankine_kp", |x| {
-        Ok(both!(rm_geotech_rankine_kp, wall::rankine_kp, x, [0, 1]))
-    }),
-    ("rankine_tension_crack_depth", |x| {
-        Ok(both!(
-            rm_geotech_rankine_tension_crack_depth,
-            wall::rankine_tension_crack_depth,
-            x,
-            [0, 1, 2]
-        ))
-    }),
-    ("coulomb_ka", |x| {
-        Ok(both!(
-            rm_geotech_coulomb_ka,
-            wall::coulomb_ka,
-            x,
-            [0, 1, 2, 3]
-        ))
-    }),
-    ("coulomb_kp", |x| {
-        Ok(both!(
-            rm_geotech_coulomb_kp,
-            wall::coulomb_kp,
-            x,
-            [0, 1, 2, 3]
-        ))
-    }),
-    ("at_rest_coefficient", |x| {
-        Ok(both!(
-            rm_geotech_at_rest_coefficient,
-            wall::at_rest_coefficient,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("mononobe_okabe_ka", |x| {
-        Ok(both!(
-            rm_geotech_mononobe_okabe_ka,
-            wall::mononobe_okabe_ka,
-            x,
-            [0, 1, 2, 3, 4, 5]
-        ))
-    }),
-    ("mononobe_okabe_kp", |x| {
-        Ok(both!(
-            rm_geotech_mononobe_okabe_kp,
-            wall::mononobe_okabe_kp,
-            x,
-            [0, 1, 2, 3, 4, 5]
-        ))
-    }),
-    ("mononobe_okabe_force", |x| {
-        Ok(both!(
-            rm_geotech_mononobe_okabe_force,
-            wall::mononobe_okabe_force,
-            x,
-            [0, 1, 2, 3, 4, 5, 6, 7]
-        ))
-    }),
-    ("overturning_safety_factor", |x| {
-        Ok(both!(
-            rm_geotech_overturning_safety_factor,
-            wall::overturning_safety_factor,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("sliding_safety_factor", |x| {
-        Ok(both!(
-            rm_geotech_sliding_safety_factor,
-            wall::sliding_safety_factor,
-            x,
-            [0, 1, 2, 3, 4, 5]
-        ))
-    }),
-    ("eccentricity", |x| {
-        Ok(both!(
-            rm_geotech_eccentricity,
-            wall::eccentricity,
-            x,
-            [0, 1, 2, 3]
-        ))
-    }),
-    ("base_pressure_max", |x| {
-        Ok(both!(
-            rm_geotech_base_pressure_max,
-            wall::base_pressure_max,
-            x,
-            [0, 1, 2]
-        ))
-    }),
-    ("base_pressure_min", |x| {
-        Ok(both!(
-            rm_geotech_base_pressure_min,
-            wall::base_pressure_min,
-            x,
-            [0, 1, 2]
-        ))
-    }),
+    scalar_case!(
+        "rankine_ka",
+        rm_geotech_rankine_ka,
+        wall::rankine_ka,
+        [0, 1]
+    ),
+    scalar_case!(
+        "rankine_kp",
+        rm_geotech_rankine_kp,
+        wall::rankine_kp,
+        [0, 1]
+    ),
+    scalar_case!(
+        "rankine_tension_crack_depth",
+        rm_geotech_rankine_tension_crack_depth,
+        wall::rankine_tension_crack_depth,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "coulomb_ka",
+        rm_geotech_coulomb_ka,
+        wall::coulomb_ka,
+        [0, 1, 2, 3]
+    ),
+    scalar_case!(
+        "coulomb_kp",
+        rm_geotech_coulomb_kp,
+        wall::coulomb_kp,
+        [0, 1, 2, 3]
+    ),
+    scalar_case!(
+        "at_rest_coefficient",
+        rm_geotech_at_rest_coefficient,
+        wall::at_rest_coefficient,
+        [0, 1]
+    ),
+    scalar_case!(
+        "mononobe_okabe_ka",
+        rm_geotech_mononobe_okabe_ka,
+        wall::mononobe_okabe_ka,
+        [0, 1, 2, 3, 4, 5]
+    ),
+    scalar_case!(
+        "mononobe_okabe_kp",
+        rm_geotech_mononobe_okabe_kp,
+        wall::mononobe_okabe_kp,
+        [0, 1, 2, 3, 4, 5]
+    ),
+    scalar_case!(
+        "mononobe_okabe_force",
+        rm_geotech_mononobe_okabe_force,
+        wall::mononobe_okabe_force,
+        [0, 1, 2, 3, 4, 5, 6, 7]
+    ),
+    scalar_case!(
+        "overturning_safety_factor",
+        rm_geotech_overturning_safety_factor,
+        wall::overturning_safety_factor,
+        [0, 1]
+    ),
+    scalar_case!(
+        "sliding_safety_factor",
+        rm_geotech_sliding_safety_factor,
+        wall::sliding_safety_factor,
+        [0, 1, 2, 3, 4, 5]
+    ),
+    scalar_case!(
+        "eccentricity",
+        rm_geotech_eccentricity,
+        wall::eccentricity,
+        [0, 1, 2, 3]
+    ),
+    scalar_case!(
+        "base_pressure_max",
+        rm_geotech_base_pressure_max,
+        wall::base_pressure_max,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "base_pressure_min",
+        rm_geotech_base_pressure_min,
+        wall::base_pressure_min,
+        [0, 1, 2]
+    ),
 ];
 
 const SCALAR_CASES_1: &[ScalarCase] = &[
-    ("void_ratio_from_porosity", |x| {
-        Ok(both!(
-            rm_geotech_void_ratio_from_porosity,
-            soil::void_ratio_from_porosity,
-            x,
-            [0]
-        ))
-    }),
-    ("porosity_from_void_ratio", |x| {
-        Ok(both!(
-            rm_geotech_porosity_from_void_ratio,
-            soil::porosity_from_void_ratio,
-            x,
-            [0]
-        ))
-    }),
-    ("void_ratio_from_volumes", |x| {
-        Ok(both!(
-            rm_geotech_void_ratio_from_volumes,
-            soil::void_ratio_from_volumes,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("porosity_from_volumes", |x| {
-        Ok(both!(
-            rm_geotech_porosity_from_volumes,
-            soil::porosity_from_volumes,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("degree_of_saturation", |x| {
-        Ok(both!(
-            rm_geotech_degree_of_saturation,
-            soil::degree_of_saturation,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("water_content", |x| {
-        Ok(both!(
-            rm_geotech_water_content,
-            soil::water_content,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("saturation_from_water_content", |x| {
-        Ok(both!(
-            rm_geotech_saturation_from_water_content,
-            soil::saturation_from_water_content,
-            x,
-            [0, 1, 2]
-        ))
-    }),
-    ("unit_weight_dry", |x| {
-        Ok(both!(
-            rm_geotech_unit_weight_dry,
-            soil::unit_weight_dry,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("unit_weight_moist", |x| {
-        Ok(both!(
-            rm_geotech_unit_weight_moist,
-            soil::unit_weight_moist,
-            x,
-            [0, 1, 2]
-        ))
-    }),
-    ("unit_weight_saturated", |x| {
-        Ok(both!(
-            rm_geotech_unit_weight_saturated,
-            soil::unit_weight_saturated,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("unit_weight_buoyant", |x| {
-        Ok(both!(
-            rm_geotech_unit_weight_buoyant,
-            soil::unit_weight_buoyant,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("relative_density_value", |x| {
-        Ok(both!(
-            rm_geotech_relative_density_value,
-            soil::relative_density_value,
-            x,
-            [0, 1, 2]
-        ))
-    }),
-    ("effective_vertical_stress", |x| {
-        Ok(both!(
-            rm_geotech_effective_vertical_stress,
-            soil::effective_vertical_stress,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("darcy_velocity", |x| {
-        Ok(both!(
-            rm_geotech_darcy_velocity,
-            soil::darcy_velocity,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("darcy_flow", |x| {
-        Ok(both!(rm_geotech_darcy_flow, soil::darcy_flow, x, [0, 1, 2]))
-    }),
-    ("seepage_velocity", |x| {
-        Ok(both!(
-            rm_geotech_seepage_velocity,
-            soil::seepage_velocity,
-            x,
-            [0, 1, 2]
-        ))
-    }),
-    ("critical_hydraulic_gradient", |x| {
-        Ok(both!(
-            rm_geotech_critical_hydraulic_gradient,
-            soil::critical_hydraulic_gradient,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("exit_gradient_safety", |x| {
-        Ok(both!(
-            rm_geotech_exit_gradient_safety,
-            soil::exit_gradient_safety,
-            x,
-            [0, 1]
-        ))
-    }),
-    ("mohr_coulomb_shear_strength", |x| {
-        Ok(both!(
-            rm_geotech_mohr_coulomb_shear_strength,
-            soil::mohr_coulomb_shear_strength,
-            x,
-            [0, 1, 2]
-        ))
-    }),
-    ("mohr_coulomb_safety", |x| {
-        Ok(both!(
-            rm_geotech_mohr_coulomb_safety,
-            soil::mohr_coulomb_safety,
-            x,
-            [0, 1, 2, 3]
-        ))
-    }),
+    scalar_case!(
+        "void_ratio_from_porosity",
+        rm_geotech_void_ratio_from_porosity,
+        soil::void_ratio_from_porosity,
+        [0]
+    ),
+    scalar_case!(
+        "porosity_from_void_ratio",
+        rm_geotech_porosity_from_void_ratio,
+        soil::porosity_from_void_ratio,
+        [0]
+    ),
+    scalar_case!(
+        "void_ratio_from_volumes",
+        rm_geotech_void_ratio_from_volumes,
+        soil::void_ratio_from_volumes,
+        [0, 1]
+    ),
+    scalar_case!(
+        "porosity_from_volumes",
+        rm_geotech_porosity_from_volumes,
+        soil::porosity_from_volumes,
+        [0, 1]
+    ),
+    scalar_case!(
+        "degree_of_saturation",
+        rm_geotech_degree_of_saturation,
+        soil::degree_of_saturation,
+        [0, 1]
+    ),
+    scalar_case!(
+        "water_content",
+        rm_geotech_water_content,
+        soil::water_content,
+        [0, 1]
+    ),
+    scalar_case!(
+        "saturation_from_water_content",
+        rm_geotech_saturation_from_water_content,
+        soil::saturation_from_water_content,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "unit_weight_dry",
+        rm_geotech_unit_weight_dry,
+        soil::unit_weight_dry,
+        [0, 1]
+    ),
+    scalar_case!(
+        "unit_weight_moist",
+        rm_geotech_unit_weight_moist,
+        soil::unit_weight_moist,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "unit_weight_saturated",
+        rm_geotech_unit_weight_saturated,
+        soil::unit_weight_saturated,
+        [0, 1]
+    ),
+    scalar_case!(
+        "unit_weight_buoyant",
+        rm_geotech_unit_weight_buoyant,
+        soil::unit_weight_buoyant,
+        [0, 1]
+    ),
+    scalar_case!(
+        "relative_density_value",
+        rm_geotech_relative_density_value,
+        soil::relative_density_value,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "effective_vertical_stress",
+        rm_geotech_effective_vertical_stress,
+        soil::effective_vertical_stress,
+        [0, 1]
+    ),
+    scalar_case!(
+        "darcy_velocity",
+        rm_geotech_darcy_velocity,
+        soil::darcy_velocity,
+        [0, 1]
+    ),
+    scalar_case!(
+        "darcy_flow",
+        rm_geotech_darcy_flow,
+        soil::darcy_flow,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "seepage_velocity",
+        rm_geotech_seepage_velocity,
+        soil::seepage_velocity,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "critical_hydraulic_gradient",
+        rm_geotech_critical_hydraulic_gradient,
+        soil::critical_hydraulic_gradient,
+        [0, 1]
+    ),
+    scalar_case!(
+        "exit_gradient_safety",
+        rm_geotech_exit_gradient_safety,
+        soil::exit_gradient_safety,
+        [0, 1]
+    ),
+    scalar_case!(
+        "mohr_coulomb_shear_strength",
+        rm_geotech_mohr_coulomb_shear_strength,
+        soil::mohr_coulomb_shear_strength,
+        [0, 1, 2]
+    ),
+    scalar_case!(
+        "mohr_coulomb_safety",
+        rm_geotech_mohr_coulomb_safety,
+        soil::mohr_coulomb_safety,
+        [0, 1, 2, 3]
+    ),
 ];
 
 fn invalid_scalar_status(status: i32, output: f64, name: &str) {
@@ -1578,7 +1531,7 @@ fn bearing_case_4(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core:
                 g.surcharge
             },
             value,
-            &name,
+            name,
         );
 
         Ok(())
