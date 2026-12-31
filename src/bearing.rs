@@ -11,7 +11,7 @@ use crate::error::Error;
 use crate::exact::ratio;
 use crate::numeric_slope;
 use crate::settings::{Settings, UfcTable52};
-use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind};
+use crate::uncertain::{check_correlation, variance, Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind};
 use core::f64::consts::{FRAC_PI_2, PI};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
@@ -323,75 +323,6 @@ fn run<const N: usize, const K: usize>(
     })
 }
 
-/// Symmetric, unit diagonal, positive semidefinite (Cholesky with a tolerance).
-fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
-    let fail = |reason| UncertainError::BadCorrelation { reason };
-    let tol = 1.0 / 1e9; // exact-ok: tolerance of a matrix test
-    for (i, row) in r.iter().enumerate() {
-        let diagonal = row.get(i).ok_or_else(|| fail("has a diagonal other than 1"))?;
-        if (diagonal - 1.0).abs().partial_cmp(&tol).is_none_or(core::cmp::Ordering::is_gt) {
-            return Err(fail("has a diagonal other than 1"));
-        }
-        for (&entry, other) in row.iter().zip(r).take(i) {
-            let transpose = other.get(i).ok_or_else(|| fail("is not symmetric"))?;
-            if (entry - transpose).abs().partial_cmp(&tol).is_none_or(core::cmp::Ordering::is_gt) {
-                return Err(fail("is not symmetric"));
-            }
-        }
-    }
-    let mut l = [[0.0_f64; N]; N];
-    for (j, row) in r.iter().enumerate() {
-        let (prior, rest) = l.split_at_mut(j);
-        let (diagonal, following) = rest.split_first_mut().ok_or_else(|| fail("is not positive semidefinite"))?;
-        let mut d = *row.get(j).ok_or_else(|| fail("has a diagonal other than 1"))?;
-        for &entry in diagonal.iter().take(prior.len()) {
-            d -= entry * entry;
-        }
-        if d < -tol {
-            return Err(fail("is not positive semidefinite"));
-        }
-        if d <= tol {
-            for (source, lower) in r.iter().skip(j + 1).zip(following) {
-                let mut v = *source.get(j).ok_or_else(|| fail("is not symmetric"))?;
-                for (&a, &b) in lower.iter().zip(diagonal.iter()).take(j) {
-                    v -= a * b;
-                }
-                if v.abs().partial_cmp(&tol).is_none_or(core::cmp::Ordering::is_gt) {
-                    return Err(fail("is not positive semidefinite"));
-                }
-            }
-        } else {
-            let p = libm::sqrt(d);
-            *diagonal.get_mut(j).ok_or_else(|| fail("is not positive semidefinite"))? = p;
-            for (source, lower) in r.iter().skip(j + 1).zip(following) {
-                let mut v = *source.get(j).ok_or_else(|| fail("is not symmetric"))?;
-                for (&a, &b) in lower.iter().zip(diagonal.iter()).take(j) {
-                    v -= a * b;
-                }
-                *lower.get_mut(j).ok_or_else(|| fail("is not positive semidefinite"))? = v / p;
-            }
-        }
-    }
-    Ok(())
-}
-
-/// Sum in the original row-major order, including zero correlations.
-fn variance<const N: usize>(
-    gradient: &[f64],
-    std_devs: &[f64],
-    correlation: Option<&[[f64; N]; N]>,
-) -> f64 {
-    let matrix = correlation.copied().unwrap_or_else(|| {
-        core::array::from_fn(|i| core::array::from_fn(|j| f64::from(i == j)))
-    });
-    let mut var = 0.0;
-    for ((&gi, &si), row) in gradient.iter().zip(std_devs).zip(matrix) {
-        for ((&gj, &sj), r) in gradient.iter().zip(std_devs).zip(row) {
-            var += gi * gj * si * sj * r;
-        }
-    }
-    var
-}
 
 const POS: (f64, f64) = (0.0, f64::INFINITY);
 const FRICTION: (f64, f64) = (0.0, FRAC_PI_2);
