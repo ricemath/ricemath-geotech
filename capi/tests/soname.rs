@@ -51,9 +51,12 @@ fn shared_library() -> Option<PathBuf> {
     let is_musl = cfg!(target_env = "musl");
     let is_cross = target_dir_name.contains('-');
     if is_musl || is_cross {
-        println!(
+        use std::io::Write as _;
+        writeln!(
+            std::io::stdout().lock(),
             "shared C library unavailable for musl or cross-target test; skipping SONAME check"
-        );
+        )
+        .expect("write skip notice");
         return None;
     }
 
@@ -73,7 +76,7 @@ fn shared_library() -> Option<PathBuf> {
     let path = library_candidates(&root)
         .into_iter()
         .find(|path| path.is_file());
-    assert!(path.is_some(), "missing shared library {}", SHORT);
+    assert!(path.is_some(), "missing shared library {SHORT}");
     path
 }
 
