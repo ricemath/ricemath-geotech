@@ -128,3 +128,77 @@ fn c_api_page_keeps_build_details_in_technical_notes() {
     }
     assert!(trailing.is_empty(), "unexpected text after the footer");
 }
+
+fn page() -> String {
+    fs::read_to_string(root().join("docs/pages/functions.md")).expect("function page is readable")
+}
+
+/// Given the function page, when its sections are read, then readers have words and call guidance.
+#[test]
+fn function_page_explains_words_and_call_order() {
+    let text = page();
+    for heading in ["In plain words", "Words to know", "How the parts fit together"] {
+        assert!(text.contains(&format!("\n## {heading}\n")), "missing {heading}");
+    }
+    for label in ["What you can do with it", "Who uses it", "Main topics"] {
+        assert!(text.contains(&format!("**{label}:**")), "missing {label}");
+    }
+    for section in text.split("\n## ").skip(1).filter(|section| {
+        section.starts_with("Module `")
+            || section.starts_with("Slopes (")
+            || section.starts_with("Piles (")
+            || section.starts_with("Liquefaction (")
+            || section.starts_with("Batch calls\n")
+    }) {
+        assert!(section.contains("**How it fits:**"), "missing guidance: {section}");
+    }
+    let (_, glossary) = text.split_once("\n## Words to know\n").expect("glossary");
+    let glossary = glossary.split("\n## ").next().expect("glossary body");
+    assert!(glossary.contains("https://en.wikipedia.org/wiki/"));
+    assert!(text.contains("<abbr title=\""));
+}
+
+/// Given page links, when local destinations are checked, then all call links resolve.
+#[test]
+fn function_page_local_links_resolve() {
+    let text = page();
+    let mut count = 0;
+    for rest in text.split("](#").skip(1) {
+        let (anchor, _) = rest.split_once(')').expect("closed local link");
+        assert!(text.contains(&format!("<a id=\"{anchor}\"></a>")), "missing {anchor}");
+        count += 1;
+    }
+    assert!(count > 0, "page needs function links");
+}
+
+/// Given the page drawings, when their markup is read, then they are local, labelled and passive.
+#[test]
+fn function_page_has_accessible_local_drawings() {
+    let text = page();
+    let mut count = 0;
+    for rest in text.split("![").skip(1) {
+        let (alt, rest) = rest.split_once("](").expect("image alternative text");
+        let (target, _) = rest.split_once(')').expect("image destination");
+        assert!(!alt.trim().is_empty());
+        assert!(target.starts_with("../images/") && target.ends_with(".svg"));
+        let svg = fs::read_to_string(root().join("docs/pages").join(target))
+            .expect("linked SVG is readable");
+        assert!(svg.len() <= 40 * 1024);
+        for required in ["<title", "<desc", "illustration, not to scale"] {
+            assert!(svg.contains(required), "missing {required}");
+        }
+        let lower = svg.to_ascii_lowercase();
+        for forbidden in ["<script", "<foreignobject", "<!entity", "<!doctype", "href=", "url(", "@font-face"] {
+            assert!(!lower.contains(forbidden), "unexpected {forbidden}");
+        }
+        for attribute in svg.split_whitespace().filter_map(|word| word.split_once('=')) {
+            assert!(!attribute.0.to_ascii_lowercase().starts_with("on"));
+            if attribute.0 == "font-size" {
+                let size = attribute.1.trim_matches('"').parse::<u32>().expect("font size in px");
+                assert!(size >= 12);
+            }
+        }
+        count += 1;
+    }
+    assert!((1..=4).contains(&count), "expected one to four drawings");
+}
