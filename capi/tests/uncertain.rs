@@ -396,7 +396,7 @@ fn correlation_row_by_row_changes_the_deviation() -> Result<(), Box<dyn core::er
     // SAFETY: valid buffers.
     // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     {
-        let s0 = 
+        let s0 =
 // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
 unsafe { rm_geotech_pile_beta_propagate(
             v.as_ptr(),
@@ -406,7 +406,7 @@ unsafe { rm_geotech_pile_beta_propagate(
             core::ptr::null_mut(),
             &raw mut d,
         ) };
-        let s1 = 
+        let s1 =
 // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
 unsafe { rm_geotech_pile_beta_propagate(
             v.as_ptr(),
