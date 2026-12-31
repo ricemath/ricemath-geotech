@@ -12,10 +12,7 @@
     clippy::multiple_unsafe_ops_per_block,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
-#![expect(
-    clippy::std_instead_of_core,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
+#![expect(reason = "kept to keep the result bits and the C boundary as they are")]
 #![expect(
     missing_docs,
     reason = "kept to keep the result bits and the C boundary as they are"
@@ -32,12 +29,13 @@
 use core::ffi::{c_char, c_void};
 use core::fmt::Write;
 use core::mem::{align_of, size_of};
+use core::panic::AssertUnwindSafe;
 use core::slice;
 use ricemath_geotech::Error;
 use ricemath_geotech::config::{ConfigError, ConfigErrorKind};
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::uncertain::{Budget, Measured, Uncertain, UncertainError, WarningKind};
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::catch_unwind;
 
 pub const RM_GEOTECH_OK: i32 = 0;
 pub const RM_GEOTECH_ERR_NULL_POINTER: i32 = 1;

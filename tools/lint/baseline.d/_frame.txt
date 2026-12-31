@@ -1,8 +1,8 @@
 # Lint exceptions: path and count. A new exception adds its line.
 capi/src/batch_calls.rs 2
-capi/src/calls.rs 6
+capi/src/calls.rs 5
 capi/src/calls_more.rs 5
-capi/src/lib.rs 6
+capi/src/lib.rs 5
 capi/src/uncertain_calls.rs 3
 capi/tests/batch.rs 2
 capi/tests/calls.rs 10
@@ -32,6 +32,6 @@ tests/slices.rs 4
 tests/slope.rs 2
 tests/soil.rs 5
 tests/wall.rs 3
-wasm/src/lib.rs 2
+wasm/src/lib.rs 1
 wasm/tests/blocks.rs 1
 wasm/tests/native_bits.rs 3

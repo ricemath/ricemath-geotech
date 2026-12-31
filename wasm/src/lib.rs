@@ -6,10 +6,7 @@
 //! The caller gets memory with `rm_wasm_alloc` and gives it back with `rm_wasm_free`. A length that does
 //! not match the block gives an error status and never a trap.
 //! `unsafe` is only at this boundary and each use has a `// SAFETY:` comment.
-#![expect(
-    clippy::std_instead_of_core,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
+#![expect(reason = "kept to keep the result bits and the C boundary as they are")]
 // `rm_wasm_free` only frees a pointer that the registry holds, so a wrong pointer is a status.
 #![expect(
     clippy::not_unsafe_ptr_arg_deref,
@@ -30,8 +27,8 @@ pub const RM_WASM_ERR_BAD_LENGTH: i32 = 65;
 /// Blocks that the caller holds: address to length. A block is 8-byte aligned.
 static BLOCKS: Mutex<BTreeMap<usize, usize>> = Mutex::new(BTreeMap::new());
 
-fn layout(len: usize) -> Option<std::alloc::Layout> {
-    std::alloc::Layout::from_size_align(len.max(1), 8).ok()
+fn layout(len: usize) -> Option<core::alloc::Layout> {
+    core::alloc::Layout::from_size_align(len.max(1), 8).ok()
 }
 
 fn blocks() -> std::sync::MutexGuard<'static, BTreeMap<usize, usize>> {
@@ -44,7 +41,7 @@ fn blocks() -> std::sync::MutexGuard<'static, BTreeMap<usize, usize>> {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_wasm_alloc(len: usize) -> *mut u8 {
     let Some(l) = layout(len) else {
-        return std::ptr::null_mut();
+        return core::ptr::null_mut();
     };
     // SAFETY: the layout has a non-zero size.
     let p = unsafe { std::alloc::alloc_zeroed(l) };

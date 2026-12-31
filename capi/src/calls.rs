@@ -16,7 +16,6 @@
     clippy::doc_markdown,
     clippy::multiple_unsafe_ops_per_block,
     missing_docs,
-    unused_qualifications,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
 use super::*;
@@ -742,7 +741,7 @@ pub unsafe extern "C" fn rm_geotech_retaining_wall_stability(
             // SAFETY: the caller gives `n` readable force records at `forces`; they are aligned (checked).
             let raw = slice::from_raw_parts(forces, n);
             // The record has the field order of the Rust struct; build the Rust values one by one.
-            let fs: std::vec::Vec<wall::WallForce> = raw
+            let fs: Vec<wall::WallForce> = raw
                 .iter()
                 .map(|f| wall::WallForce {
                     vertical: f.vertical,
