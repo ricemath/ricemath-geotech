@@ -129,3 +129,17 @@ fn github_gate_uses_shared_image_and_fetches_tracked_locks() {
     assert!(setup.contains("git ls-files '*Cargo.lock'"));
     assert!(setup.contains("cargo fetch --locked --manifest-path \"$folder/Cargo.toml\""));
 }
+
+#[test]
+fn nuget_workflow_builds_and_publishes_nothing() {
+    let capi = package_name(&manifest("capi/Cargo.toml"));
+    let n = read("nuget.yml");
+    assert!(n.contains(&format!("LIB_CAPI_PACKAGE: {capi}")));
+    assert!(n.contains(&format!("LIB_CAPI_FILE: {}", capi.replace('-', "_"))));
+    assert!(n.contains("bash csharp/pack.sh target/csharp/native"));
+    assert!(n.contains("permissions:\n  contents: read"));
+    assert!(!n.contains("id-token") && !n.contains("nuget push") && !n.contains("NUGET_API_KEY"));
+    for rid in ["linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "win-x64"] {
+        assert!(n.contains(&format!("rid: {rid}")), "nuget.yml lacks {rid}");
+    }
+}
