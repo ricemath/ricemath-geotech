@@ -22,7 +22,7 @@
 )]
 #![expect(
     clippy::missing_safety_doc,
-    reason = "The exported functions are unsafe C entry points whose pointer rules are stated once in the crate documentation."
+    reason = "Each exported C function takes raw pointers, and its pointer rules are in the safety text of the crate documentation."
 )]
 
 use core::ffi::{c_char, c_void};
