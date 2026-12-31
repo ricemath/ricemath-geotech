@@ -9,7 +9,7 @@ fn assigned_ada_functions_have_no_gap() {
         return;
     }
     // Given the Ada package, when coverage is checked, then all assigned C functions are covered.
-    let code = r#"
+    let code = r"
 import importlib.util
 spec = importlib.util.spec_from_file_location('coverage', 'tools/check_language_functions.py')
 m = importlib.util.module_from_spec(spec)
@@ -18,7 +18,7 @@ names = set('critical_hydraulic_gradient_batch darcy_velocity_batch effective_ve
 lost = m.absent(sorted(names), {'ada': m.names(m.ROOT, 'ada')})
 assert not m.check(lost, m.exceptions(m.ROOT), set())
 assert not names & {n for lang, n in m.read_gaps(m.ROOT / m.GAPS) if lang == 'ada'}
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", code])
         .current_dir(root)

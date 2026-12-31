@@ -254,7 +254,9 @@ package body Ricemath_Geotech.Settings is
       end if;
       return Is_Finite (Value);
    exception
-      when Constraint_Error => return False;
+      when Constraint_Error =>
+         Value := 0.0;
+         return False;
    end Parse_Number;
 
    procedure Apply_Yaml (S : in out Settings_Type; Text : String; Item : out Config_Result) is
@@ -271,6 +273,85 @@ package body Ricemath_Geotech.Settings is
       Block_Indent, Base_Indent : Natural := 0;
       Line_Number : Natural := 0;
       Start : Integer := Text'First;
+
+      procedure Save_Entry (K, V : String; Indent : Natural) is
+         Full : constant String := (if Length (Block_Name) /= 0 then To_String (Block_Name) & "." & K else K);
+      begin
+         if V = "" then
+            if Length (Block_Name) /= 0 then
+               Block_Name := To_Unbounded_String (Full);
+            else
+               Block_Name := To_Unbounded_String (K);
+               Block_Indent := Indent;
+            end if;
+            return;
+         end if;
+         if Ada.Strings.Fixed.Count (Full, ".") > 1 then
+            Item.Status := Too_Deep;
+            return;
+         end if;
+         Used := Used + 1;
+         Pending (Used) := (To_Unbounded_String
+            ((if Full = "constants.set" then "constants" else Full)), To_Unbounded_String (V), Line_Number);
+         if V'Length >= 2 and then V (V'First) in '"' | ''' and then V (V'First) = V (V'Last) then
+            Pending (Used).Value := To_Unbounded_String (V (V'First + 1 .. V'Last - 1));
+         elsif V (V'First) in '[' | '{' | '&' | '*' | '!' | '|' | '>' then
+            Item.Status := Not_Supported;
+         end if;
+         for J in 1 .. Used - 1 loop
+            if Pending (J).Key = Pending (Used).Key then
+               Item.Status := Duplicate_Key;
+            end if;
+         end loop;
+      end Save_Entry;
+
+      procedure Section (Content : String; Colon : Natural) is
+      begin
+         Active := False;
+         Block_Name := Null_Unbounded_String;
+         Base_Indent := 0;
+         if Colon /= 0 and then Content (Content'First .. Colon - 1) = "geotech" then
+            if Seen_Section then
+               Item.Status := Duplicate_Section;
+            elsif Trim (Content (Colon + 1 .. Content'Last)) /= "" then
+               Item.Status := Not_Supported;
+            else
+               Active := True;
+               Seen_Section := True;
+            end if;
+         end if;
+      end Section;
+
+      procedure Scan_Content (Content : String; Indent : Natural) is
+         Colon : constant Natural := Ada.Strings.Fixed.Index (Content, ":");
+      begin
+         if Content = "" or else Content = "---" then
+            return;
+         end if;
+         if Indent = 0 and then Content (Content'First) /= ASCII.HT then
+            Section (Content, Colon);
+            return;
+         end if;
+         if not Active then
+            return;
+         end if;
+         if Content (Content'First) = ASCII.HT or else Colon = 0 then
+            Item.Status := (if Content (Content'First) = '-' then Not_Supported else Bad_Syntax);
+            return;
+         end if;
+         if Base_Indent = 0 then
+            Base_Indent := Indent;
+         end if;
+         if Indent <= Block_Indent then
+            Block_Name := Null_Unbounded_String;
+         end if;
+         if Indent > Base_Indent and then Length (Block_Name) = 0 then
+            Item.Status := Too_Deep;
+            return;
+         end if;
+         Save_Entry (Trim (Content (Content'First .. Colon - 1)),
+            Trim (Content (Colon + 1 .. Content'Last)), Indent);
+      end Scan_Content;
 
       procedure Scan (Raw : String) is
          Last : Integer := Raw'Last;
@@ -292,84 +373,9 @@ package body Ricemath_Geotech.Settings is
          while First <= Last and then Raw (First) = ' ' loop
             First := First + 1;
          end loop;
-         if First > Last then
-            return;
+         if First <= Last then
+            Scan_Content (Trim (Raw (First .. Last)), First - Raw'First);
          end if;
-         declare
-            Content : constant String := Trim (Raw (First .. Last));
-            Colon : constant Natural := Ada.Strings.Fixed.Index (Content, ":");
-            Indent : constant Natural := First - Raw'First;
-         begin
-            if Content = "" or else Content = "---" then
-               return;
-            end if;
-            if Indent = 0 and then Content (Content'First) /= ASCII.HT then
-               Active := False;
-               Block_Name := Null_Unbounded_String;
-               Base_Indent := 0;
-               if Colon /= 0 and then Content (Content'First .. Colon - 1) = "geotech" then
-                  if Seen_Section then
-                     Item.Status := Duplicate_Section;
-                  elsif Trim (Content (Colon + 1 .. Content'Last)) /= "" then
-                     Item.Status := Not_Supported;
-                  else
-                     Active := True;
-                     Seen_Section := True;
-                  end if;
-               end if;
-               return;
-            end if;
-            if not Active then
-               return;
-            end if;
-            if Content (Content'First) = ASCII.HT or else Colon = 0 then
-               Item.Status := (if Content (Content'First) = '-' then Not_Supported else Bad_Syntax);
-               return;
-            end if;
-            if Base_Indent = 0 then
-               Base_Indent := Indent;
-            end if;
-            if Indent <= Block_Indent then
-               Block_Name := Null_Unbounded_String;
-            end if;
-            if Indent > Base_Indent and then Length (Block_Name) = 0 then
-               Item.Status := Too_Deep;
-               return;
-            end if;
-            declare
-               K : constant String := Trim (Content (Content'First .. Colon - 1));
-               V : constant String := Trim (Content (Colon + 1 .. Content'Last));
-               Full : constant String := (if Length (Block_Name) /= 0 then To_String (Block_Name) & "." & K else K);
-            begin
-               if V = "" then
-                  if Length (Block_Name) /= 0 then
-                     --  An additional block is rejected when its child is seen.
-                     Block_Name := To_Unbounded_String (Full);
-                  else
-                     Block_Name := To_Unbounded_String (K);
-                     Block_Indent := Indent;
-                  end if;
-                  return;
-               end if;
-               if Ada.Strings.Fixed.Count (Full, ".") > 1 then
-                  Item.Status := Too_Deep;
-                  return;
-               end if;
-               Used := Used + 1;
-               Pending (Used) := (To_Unbounded_String
-                  ((if Full = "constants.set" then "constants" else Full)), To_Unbounded_String (V), Line_Number);
-               if V'Length >= 2 and then V (V'First) in '"' | ''' and then V (V'First) = V (V'Last) then
-                  Pending (Used).Value := To_Unbounded_String (V (V'First + 1 .. V'Last - 1));
-               elsif V (V'First) in '[' | '{' | '&' | '*' | '!' | '|' | '>' then
-                  Item.Status := Not_Supported;
-               end if;
-               for J in 1 .. Used - 1 loop
-                  if Pending (J).Key = Pending (Used).Key then
-                     Item.Status := Duplicate_Key;
-                  end if;
-               end loop;
-            end;
-         end;
       end Scan;
    begin
       Item := (others => <>);
