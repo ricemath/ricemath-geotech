@@ -454,7 +454,7 @@ int32_t rm_geotech_groundwater_bearing_correction(double gamma, double gamma_sat
 /* The same with the settings. */
 int32_t rm_geotech_groundwater_bearing_correction_with(const void* settings, double gamma, double gamma_sat, double df, double b, double dw, rm_geotech_groundwater_correction* out, rm_geotech_detail* detail);
 
-/* Effective footing dimensions B - 2 e_b and L - 2 e_l (m). */
+/* Effective footing dimensions B - 2 `e_b` and L - 2 `e_l` (m). */
 int32_t rm_geotech_effective_footing(double b, double l, double e_b, double e_l, rm_geotech_effective_footing_result* out, rm_geotech_detail* detail);
 
 /* Gross factor of safety. */
@@ -484,10 +484,10 @@ int32_t rm_geotech_rectangular_corner_stress(double q, double b, double l, doubl
 /* Stress under the point (x, y) of a rectangular load b by l, Pa. */
 int32_t rm_geotech_rectangular_load_stress(double q, double b, double l, double x, double y, double z, double* out, rm_geotech_detail* detail);
 
-/* Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa). */
+/* Primary consolidation settlement, m (h in m; sigma0, `d_sigma` and pc in Pa). */
 int32_t rm_geotech_primary_consolidation_settlement(double h, double e0, double cc, double cr, double sigma0, double d_sigma, double pc, double* out, rm_geotech_detail* detail);
 
-/* Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m). */
+/* Time factor cv t / `h_dr^2` (cv in m2/s, t in s, `h_dr` in m). */
 int32_t rm_geotech_consolidation_time_factor(double cv, double t, double h_dr, double* out, rm_geotech_detail* detail);
 
 /* Average degree of consolidation from the time factor (Terzaghi series). */
@@ -496,7 +496,7 @@ int32_t rm_geotech_degree_of_consolidation(double tv, double* out, rm_geotech_de
 /* Time factor from the average degree of consolidation. */
 int32_t rm_geotech_time_factor_from_degree(double u, double* out, rm_geotech_detail* detail);
 
-/* Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor. */
+/* Degree of consolidation at the depth ratio `z_over_h` (0 to 2) and the time factor. */
 int32_t rm_geotech_degree_of_consolidation_at_depth(double z_over_h, double tv, double* out, rm_geotech_detail* detail);
 
 /* Degree of consolidation by the two short hand forms. */
@@ -526,10 +526,10 @@ int32_t rm_geotech_pile_alpha_side(double alpha, double cu, double p, double l, 
 /* The beta factor from the earth pressure coefficient k and the friction angle delta (rad). */
 int32_t rm_geotech_pile_beta(double k, double delta, double* out, rm_geotech_detail* detail);
 
-/* Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m). */
+/* Side resistance by the beta method, N (`sigma_v_eff` in Pa; p and l in m). */
 int32_t rm_geotech_pile_beta_side(double beta, double sigma_v_eff, double p, double l, double* out, rm_geotech_detail* detail);
 
-/* Tip resistance, N (area in m2; c and sigma_v_eff in Pa). */
+/* Tip resistance, N (area in m2; c and `sigma_v_eff` in Pa). */
 int32_t rm_geotech_pile_tip(double area, double c, double nc, double sigma_v_eff, double nq, double* out, rm_geotech_detail* detail);
 
 /* Allowable load from the ultimate load and the factor of safety. */
@@ -544,10 +544,10 @@ int32_t rm_geotech_pile_block_capacity(double b, double l, double z, double side
 /* Capacity of a pile group of n piles, N (the smaller of the single piles and the block). */
 int32_t rm_geotech_pile_group_capacity(double n, double single, double efficiency, double block, double* out, rm_geotech_detail* detail);
 
-/* Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction. */
+/* Cyclic stress ratio (`sigma_v` and `sigma_v_eff` in Pa), the default `equivalent_stress_fraction`. */
 int32_t rm_geotech_cyclic_stress_ratio(double a_max_over_g, double sigma_v, double sigma_v_eff, double r_d, double* out, rm_geotech_detail* detail);
 
-/* Cyclic stress ratio with the settings (equivalent_stress_fraction). */
+/* Cyclic stress ratio with the settings (`equivalent_stress_fraction`). */
 int32_t rm_geotech_cyclic_stress_ratio_with(const void* settings, double a_max_over_g, double sigma_v, double sigma_v_eff, double r_d, double* out, rm_geotech_detail* detail);
 
 /* Magnitude scaling factor (M/7.5)^n. */
