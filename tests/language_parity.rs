@@ -2,10 +2,10 @@
 
 use std::process::Command;
 
-fn python_test(body: &str) {
+fn python_test(body: &str) -> Result<(), Box<dyn std::error::Error>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     if !root.join("tools/check_language_functions.py").is_file() {
-        return; // Repository tooling is absent from an unpacked crate.
+        return Ok(()); // Repository tooling is absent from an unpacked crate.
     }
     let setup = r#"
 import importlib.util
@@ -23,20 +23,22 @@ head = '# Functions of the C header that this language does not have yet. Write 
     let output = Command::new("python3")
         .args(["-I", "-c", &format!("{setup}\n{body}")])
         .current_dir(root)
-        .output()
-        .expect("run the language checker regression test");
+        .output()?;
     assert!(
         output.status.success(),
         "{}{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
+    Ok(())
 }
 
 #[test]
-fn gap_files_preserve_other_languages_and_never_add_lines() {
+fn gap_files_preserve_other_languages_and_never_add_lines() -> Result<(), Box<dyn std::error::Error>>
+{
     // Given two languages missing the same function, when one implements it, then only its file changes.
-    python_test(r#"
+    python_test(
+        r#"
 with tempfile.TemporaryDirectory() as temporary:
     path = pathlib.Path(temporary) / 'tools/language_gaps'
     original = {('java', function), ('java', other), ('go', function)}
@@ -64,13 +66,15 @@ with tempfile.TemporaryDirectory() as temporary:
     assert not list(path.iterdir())
     module.write_gaps(path, original, [])
     assert not list(path.iterdir())
-"#);
+"#,
+    )
 }
 
 #[test]
-fn gap_files_reject_unknown_names_and_legacy_storage() {
+fn gap_files_reject_unknown_names_and_legacy_storage() -> Result<(), Box<dyn std::error::Error>> {
     // Given invalid gap storage, when read or written, then validation fails before any mutation.
-    python_test(r#"
+    python_test(
+        r#"
 with tempfile.TemporaryDirectory() as temporary:
     path = pathlib.Path(temporary) / 'tools/language_gaps'
     path.mkdir(parents=True)
@@ -101,13 +105,15 @@ with tempfile.TemporaryDirectory() as temporary:
         else:
             raise AssertionError('legacy gap storage accepted')
     assert legacy.exists()
-"#);
+"#,
+    )
 }
 
 #[test]
-fn language_gap_cli_keeps_coverage_checks_strict() {
+fn language_gap_cli_keeps_coverage_checks_strict() -> Result<(), Box<dyn std::error::Error>> {
     // Given a gap that sources now implement, when --write runs, then stale gaps disappear only there.
-    python_test(r#"
+    python_test(
+        r#"
 import shutil
 with tempfile.TemporaryDirectory() as temporary:
     root = pathlib.Path(temporary)
@@ -137,13 +143,16 @@ with tempfile.TemporaryDirectory() as temporary:
     assert (go.read_bytes(), go.stat().st_mtime_ns) == before
     (root / 'tools/language_gaps/unknown.txt').write_text(function)
     assert run().returncode != 0
-"#);
+"#,
+    )
 }
 
 #[test]
-fn different_language_completions_merge_without_conflict() {
+fn different_language_completions_merge_without_conflict() -> Result<(), Box<dyn std::error::Error>>
+{
     // Given two language completions of one function, when their commits merge, then both gaps vanish.
-    python_test(r#"
+    python_test(
+        r#"
 import os
 import shutil
 if shutil.which('git') is None:
@@ -176,5 +185,6 @@ with tempfile.TemporaryDirectory() as temporary:
     git('merge', '--no-edit', 'first')
     assert module.read_gaps(path) == initial - {('java', function), ('go', function)}
     assert not git('status', '--porcelain').stdout
-"#);
+"#,
+    )
 }
