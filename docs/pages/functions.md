@@ -71,7 +71,7 @@ These links explain words; they are reading aids, not formula sources.
 - [Shallow footing](https://en.wikipedia.org/wiki/Shallow_foundation) is a foundation that spreads a load near the ground surface.
 - [Surcharge](https://en.wikipedia.org/wiki/Lateral_earth_pressure) is an extra load applied at the soil surface.
 - [Groundwater](https://en.wikipedia.org/wiki/Groundwater) is water below the ground surface in connected pores.
-- [Eccentricity](https://en.wikipedia.org/wiki/Eccentricity_(mathematics)) here means the offset of a resultant load from the centre of a base.
+- [Eccentricity](https://en.wikipedia.org/wiki/Torque) here means the offset of a resultant load from the centre of a base.
 - [Effective footing size](https://en.wikipedia.org/wiki/Bearing_capacity) is the reduced base size used to account for an offset load.
 - [Factor of safety](https://en.wikipedia.org/wiki/Factor_of_safety) compares available resistance with demand.
 - [Ultimate pressure](https://en.wikipedia.org/wiki/Bearing_capacity) is the pressure at the calculated failure limit.
@@ -112,6 +112,7 @@ These links explain words; they are reading aids, not formula sources.
 - [Pile group efficiency](https://en.wikipedia.org/wiki/Deep_foundation) compares group resistance with the sum for separate piles.
 - [Cyclic stress ratio](https://en.wikipedia.org/wiki/Soil_liquefaction) compares earthquake shear stress demand with effective vertical stress.
 - [Magnitude scaling factor](https://en.wikipedia.org/wiki/Soil_liquefaction) adjusts liquefaction resistance for earthquake magnitude.
+- [Uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty) is the spread assigned to a measured value or calculated result.
 - [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation) measures the spread assigned to a value.
 - [Correlation](https://en.wikipedia.org/wiki/Correlation) describes how uncertain inputs vary together.
 - [Gradient](https://en.wikipedia.org/wiki/Gradient) lists how an output changes with each input.
@@ -133,7 +134,7 @@ These links explain words; they are reading aids, not formula sources.
 - **Footings:** use [`groundwater_bearing_correction`](#bearing) and [`effective_footing`](#bearing) where needed, choose one bearing method, then call [`gross_factor_of_safety`](#bearing) or [`net_factor_of_safety`](#bearing).
 - **Walls:** choose [`rankine_ka`](#wall) for its geometry or [`coulomb_ka`](#wall) for wall friction and tilt, then find the load and call [`retaining_wall_stability`](#wall); the earthquake case uses [`mononobe_okabe_force`](#wall).
 - **Settlement:** pass a stress increase from [`rectangular_load_stress`](#settlement) or another load shape to [`primary_consolidation_settlement`](#settlement), alongside the initial stress from [`effective_vertical_stress`](#soil); use [`consolidation_time_factor`](#settlement) before [`degree_of_consolidation`](#settlement).
-- **Slopes:** use [`infinite_slope_safety`](#slope) for a uniform shallow layer, or [`circular_slip_slices`](#slope) before [`fellenius_slices`](#slope) or [`bishop_simplified_slices`](#slope) for a circular slip surface.
+- **Slopes:** use [`infinite_slope_safety`](#slope) for a uniform shallow layer, or [`circle_slices`](#slope) before [`fellenius_slices`](#slope) or [`bishop_simplified_slices`](#slope) for a circular slip surface.
 - **Piles:** combine [`pile_alpha_side`](#pile) or [`pile_beta_side`](#pile) with [`pile_tip`](#pile) through [`pile_total_capacity`](#pile), then call [`pile_allowable_load`](#pile).
 - **Earthquakes:** use total and effective stress from [`layered_vertical_stress`](#soil) in [`cyclic_stress_ratio`](#liquefaction), then pass the demand and a separately supplied resistance to [`liquefaction_safety`](#liquefaction).
 - **Call forms:** use a plain call for a single value, its `_u` form for standard deviations, its `_propagate` form for correlation and derivatives, or a listed [batch call](#batch) for many rows.
@@ -381,7 +382,7 @@ Slices: `fellenius_slices(slices)` (ordinary method), `bishop_simplified_slices(
 
 When not to use this: a slope, pile or earthquake decision for a real site; use a site investigation and the applicable code.
 
-**How it fits:** Use [soil strength and unit weights](#soil) in [`infinite_slope_safety`](#slope), or use [`infinite_slope_safety_water`](#slope) for the stated water-table case. For a circular slip surface, call [`circular_slip_slices`](#slope) before [`fellenius_slices`](#slope) or [`bishop_simplified_slices`](#slope), which are alternatives in the [method of slices](https://en.wikipedia.org/wiki/Method_of_slices). Check the iterative result’s convergence flag before using its factor.
+**How it fits:** Use [soil strength and unit weights](#soil) in [`infinite_slope_safety`](#slope), or use [`infinite_slope_safety_water`](#slope) for the stated water-table case. For a circular slip surface, call [`circle_slices`](#slope) before [`fellenius_slices`](#slope) or [`bishop_simplified_slices`](#slope), which are alternatives in the [method of slices](https://en.wikipedia.org/wiki/Method_of_slices). Check the iterative result’s convergence flag before using its factor.
 
 <a id="pile"></a>
 
@@ -440,7 +441,7 @@ let mut out = [0.0; 2];
 darcy_velocity_batch(&[1e-5, 2e-5], &[0.5, 0.25], &mut out).unwrap();
 ```
 
-**How it fits:** Use [`darcy_velocity_batch`](#batch) in place of repeated [`darcy_velocity`](#soil) calls when inputs are rows of a table. Prepare equal-length input and output slices before this [batch operation](https://en.wikipedia.org/wiki/Batch_processing); inspect each output for its own error.
+**How it fits:** Use [`darcy_velocity_batch`](#batch) in place of repeated [`darcy_velocity`](#soil) calls when inputs are rows of a table. Prepare equal-length input and output slices before this [batch operation](https://en.wikipedia.org/wiki/Batch_processing); check the returned element error and inspect the output slice for invalid values.
 
 ## Excel (Office.js)
 
