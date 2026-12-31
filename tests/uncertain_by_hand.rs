@@ -171,3 +171,175 @@ fn coefficient_forms_have_the_plain_values_and_the_single_forms() {
     assert_eq!(c.kp, coulomb_kp_u(phi, delta, beta, theta).unwrap());
     assert!(rankine_coefficients_u(m(-1.0, 0.0), beta).is_err());
 }
+
+#[test]
+fn uncertainty_sources_use_exact_derivatives() {
+    assert!(!include_str!("../src/bearing.rs").contains("numeric_slope::"));
+    assert!(!include_str!("../src/lib.rs").contains("mod numeric_slope;"));
+}
+
+fn bearing_fields(r: ricemath_geotech::bearing::Bearing) -> [f64; 10] {
+    [
+        r.q_ult, r.term_c, r.term_q, r.term_g, r.nc, r.nq, r.ng, r.pc, r.pq, r.pg,
+    ]
+}
+
+#[test]
+fn table_form_exact_standard_deviations_match_test_only_central_differences() {
+    let s = &Settings::DEFAULT;
+    let table = &UfcTable52::UFC_TABLE_5_2;
+    let mut checked = 0;
+    let mut max_relative_difference = 0.0_f64;
+    for line in include_str!("data/bearing.tsv").lines() {
+        let mut columns = line.split('\t');
+        let (shape, local) = match columns.next().unwrap() {
+            "terzaghi_strip" => (TerzaghiShape::Continuous, false),
+            "terzaghi_square_local" => (TerzaghiShape::Square, true),
+            "terzaghi_circle" => (TerzaghiShape::Circular, false),
+            _ => continue,
+        };
+        let mut values: [f64; 5] = columns
+            .next()
+            .unwrap()
+            .split(';')
+            .map(|v| v.parse::<f64>().unwrap())
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap();
+        // Shift generated oracle points off interpolation knots, including the domain edge.
+        values[4] += core::f64::consts::PI / 1800.0;
+        let plain = |v: [f64; 5]| {
+            bearing_fields(
+                terzaghi_bearing_capacity_table(
+                    s, table, v[0], v[1], v[2], v[3], v[4], shape, local,
+                )
+                .unwrap(),
+            )
+        };
+        for active in 0..=values.len() {
+            let sd: [f64; 5] = core::array::from_fn(|i| {
+                if i == active || active == values.len() {
+                    values[i].abs().max(1.0) / 1000.0
+                } else {
+                    0.0
+                }
+            });
+            let inputs = core::array::from_fn(|i| m(values[i], sd[i]));
+            let got = terzaghi_bearing_capacity_table_u(s, table, inputs, shape, local).unwrap();
+            let mut want = [0.0_f64; 10];
+            for i in 0..values.len() {
+                if sd[i] == 0.0 {
+                    continue;
+                }
+                let h = values[i].abs().max(1.0) / 1e5;
+                let mut right = values;
+                let mut left = values;
+                right[i] += h;
+                left[i] -= h;
+                // Nonnegative inputs at zero need a smooth interior point for this check.
+                if left[i] < 0.0 {
+                    continue;
+                }
+                for (out, (r, l)) in want
+                    .iter_mut()
+                    .zip(plain(right).into_iter().zip(plain(left)))
+                {
+                    *out = out.hypot((r - l) / (2.0 * h) * sd[i]);
+                }
+            }
+            // Zero nominal inputs have a one-sided physical domain; test them separately below.
+            if values.iter().zip(sd).any(|(v, u)| *v == 0.0 && u > 0.0) {
+                continue;
+            }
+            for ((field, expected), nominal) in got.iter().zip(want).zip(plain(values)) {
+                assert_eq!(field.value.to_bits(), nominal.to_bits());
+                near(field.std_dev, expected);
+                if expected > 0.0 {
+                    max_relative_difference =
+                        max_relative_difference.max((field.std_dev / expected - 1.0).abs());
+                }
+            }
+            checked += 1;
+        }
+    }
+    assert!(checked > 0);
+    eprintln!(
+        "{checked} uncertainty cases; maximum relative difference {max_relative_difference:e}"
+    );
+}
+
+#[test]
+fn table_form_knots_require_a_single_derivative_only_for_uncertain_angles() {
+    let s = &Settings::DEFAULT;
+    let table = &UfcTable52::UFC_TABLE_5_2;
+    let phi = f64::from(UfcTable52::DEGREES[1]) * core::f64::consts::PI / 180.0;
+    let inputs = [
+        m(0.0, 0.0),
+        m(1.0, 0.0),
+        m(1.0, 0.0),
+        m(1.0, 0.0),
+        m(phi, phi / 1000.0),
+    ];
+    assert!(matches!(
+        terzaghi_bearing_capacity_table_u(s, table, inputs, TerzaghiShape::Continuous, false),
+        Err(ricemath_geotech::uncertain::UncertainError::Unavailable(_))
+    ));
+    let mut exact_angle = inputs;
+    exact_angle[4] = Measured::exact(phi);
+    let result =
+        terzaghi_bearing_capacity_table_u(s, table, exact_angle, TerzaghiShape::Continuous, false)
+            .unwrap();
+    assert!(result.iter().all(|r| r.std_dev == 0.0));
+}
+
+#[test]
+fn table_form_local_shear_corners_and_smooth_custom_nodes() {
+    let s = &Settings::DEFAULT;
+    let table = &UfcTable52::UFC_TABLE_5_2;
+    let knot = f64::from(UfcTable52::DEGREES[1]) * core::f64::consts::PI / 180.0;
+    let phi = (knot.tan() / s.local_shear_fraction.value()).atan();
+    let inputs = [
+        m(0.0, 0.0),
+        m(1.0, 0.0),
+        m(1.0, 0.0),
+        m(1.0, 0.0),
+        m(phi, phi / 1000.0),
+    ];
+    assert!(matches!(
+        terzaghi_bearing_capacity_table_u(s, table, inputs, TerzaghiShape::Square, true),
+        Err(ricemath_geotech::uncertain::UncertainError::Unavailable(_))
+    ));
+    let mut flat = *table;
+    flat.ng_terzaghi.fill(Measured::exact(1.0));
+    let result =
+        terzaghi_bearing_capacity_table_u(s, &flat, inputs, TerzaghiShape::Square, true).unwrap();
+    assert_eq!(result[6].std_dev, 0.0);
+    assert!(result[0].std_dev > 0.0);
+}
+
+#[test]
+fn table_form_domain_edge_and_calibration_warnings() {
+    let s = &Settings::DEFAULT;
+    let table = &UfcTable52::UFC_TABLE_5_2;
+    let mut inputs = [
+        m(0.0, 0.0),
+        m(1.0, 0.0),
+        m(1.0, 0.0),
+        m(1.0, 0.0),
+        m(0.0, 1.0 / 1000.0),
+    ];
+    let edge =
+        terzaghi_bearing_capacity_table_u(s, table, inputs, TerzaghiShape::Continuous, false)
+            .unwrap();
+    assert!(edge.iter().all(|r| r.std_dev.is_finite()));
+    assert_eq!(edge[0].warning.unwrap().kind, WarningKind::NearLimit);
+    inputs[4] = Measured::exact(table.valid_max_phi + core::f64::consts::PI / 1800.0);
+    let outside =
+        terzaghi_bearing_capacity_table_u(s, table, inputs, TerzaghiShape::Continuous, false)
+            .unwrap();
+    assert_eq!(
+        outside[0].warning.unwrap().kind,
+        WarningKind::OutsideCalibration
+    );
+    assert!(outside.iter().all(|r| r.std_dev == 0.0));
+}

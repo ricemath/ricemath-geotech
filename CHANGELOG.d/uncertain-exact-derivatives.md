@@ -1,0 +1,1 @@
+- Replaced the central-difference derivatives described in the earlier `terzaghi_bearing_capacity_table_u` entry with exact chain-rule derivatives for all ten outputs. Removed the unused numerical slope module. Public signatures and plain results are unchanged; uncertain angles at table corners remain unavailable.
