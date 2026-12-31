@@ -125,7 +125,7 @@ macro_rules! export_u {
             {
                 {
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-unsafe { guard(detail, || {
+{ let call = || {
                     let o = tri!({
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
 unsafe { out_ptr(out) }
@@ -135,7 +135,10 @@ unsafe { out_ptr(out) }
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
 unsafe { report_u(r, o, detail) }
 }
-                }) }
+                };
+// SAFETY: detail is null or a live writable detail record under the export contract.
+unsafe { guard(detail, call) }
+}
 }
             }
         }
@@ -160,7 +163,7 @@ macro_rules! export_u_with {
             {
                 {
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-unsafe { guard(detail, || {
+{ let call = || {
                     let st = tri!({
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
 unsafe { settings_ref(settings) }
@@ -174,7 +177,10 @@ unsafe { out_ptr(out) }
 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
 unsafe { report_u(r, o, detail) }
 }
-                }) }
+                };
+// SAFETY: detail is null or a live writable detail record under the export contract.
+unsafe { guard(detail, call) }
+}
 }
             }
         }
@@ -201,8 +207,8 @@ macro_rules! export_propagate {
             {
                 {
                     // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                    unsafe {
-                        guard(detail, || {
+                    {
+                        let call = || {
                             {
                                 // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
                                 unsafe {
@@ -217,7 +223,9 @@ macro_rules! export_propagate {
                                     )
                                 }
                             }
-                        })
+                        };
+                        // SAFETY: detail is null or a live writable detail record under the export contract.
+                        unsafe { guard(detail, call) }
                     }
                 }
             }
@@ -246,8 +254,8 @@ macro_rules! export_propagate_with {
             {
                 {
                     // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-                    unsafe {
-                        guard(detail, || {
+                    {
+                        let call = || {
                             let st = tri!(
                                 {
                                     // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -269,7 +277,9 @@ macro_rules! export_propagate_with {
                                     )
                                 }
                             }
-                        })
+                        };
+                        // SAFETY: detail is null or a live writable detail record under the export contract.
+                        unsafe { guard(detail, call) }
                     }
                 }
             }
@@ -515,8 +525,8 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_u(
     {
         {
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            unsafe {
-                guard(detail, || {
+            {
+                let call = || {
                     let st = tri!(
                         {
                             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -548,7 +558,9 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_u(
                         // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
                         unsafe { report_u(r, o, detail) }
                     }
-                })
+                };
+                // SAFETY: detail is null or a live writable detail record under the export contract.
+                unsafe { guard(detail, call) }
             }
         }
     }
@@ -575,8 +587,8 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
     {
         {
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            unsafe {
-                guard(detail, || {
+            {
+                let call = || {
                     let st = tri!(
                         {
                             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -608,7 +620,9 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
                             )
                         }
                     }
-                })
+                };
+                // SAFETY: detail is null or a live writable detail record under the export contract.
+                unsafe { guard(detail, call) }
             }
         }
     }

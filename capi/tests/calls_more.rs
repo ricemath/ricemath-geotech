@@ -285,7 +285,7 @@ fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
                 }
             }
             "circle_fellenius" | "circle_bishop" => {
-                let k = *x
+                let k = x
                     .get(11)
                     .ok_or("missing fixture input")?
                     .to_string()
@@ -442,6 +442,7 @@ fn invalid_with_and_set_inputs() -> Result<(), Box<dyn core::error::Error>> {
 }
 #[test]
 fn invalid_slice_inputs() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
     // slices: no slice, a null pointer, a bad Bishop limit, a bad circle
     let one = [rm_geotech_slice {
         weight: 100.0,

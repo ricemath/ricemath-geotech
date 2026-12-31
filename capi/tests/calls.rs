@@ -920,6 +920,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     // One invalid input (NaN) for each scalar call: the status is not 0 and the output is unchanged.
     macro_rules! bad {
         ($c:path, [$($a:expr),+]) => {{
+            let mut out = 7.0;
                     // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
             let st = unsafe { $c($($a,)+ &raw mut out, &raw mut d) };
             invalid_scalar_status(st, out, stringify!($c));
@@ -1023,10 +1024,10 @@ fn invalid_with_calls_keep_output() {
         unsafe { rm_geotech_darcy_seepage(nan, 0.5, 1.0, 0.4, &raw mut sp_out, &raw mut d) },
         0
     );
-    let (t, g) = ([2.0, 3.0], [18000.0, 20000.0]);
 }
 #[test]
 fn invalid_stress_profiles_keep_output() {
+    let (t, g) = ([2.0, 3.0], [18000.0, 20000.0]);
     let nan = f64::NAN;
     let mut d = blank();
     let mut p = rm_geotech_stress_profile {

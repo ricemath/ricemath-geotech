@@ -186,8 +186,8 @@ pub unsafe extern "C" fn rm_geotech_fellenius_slices(
     {
         {
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            unsafe {
-                guard(detail, || {
+            {
+                let call = || {
                     let s = tri!(
                         {
                             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -218,7 +218,9 @@ pub unsafe extern "C" fn rm_geotech_fellenius_slices(
                             }
                         }
                     }
-                })
+                };
+                // SAFETY: detail is null or a live writable detail record under the export contract.
+                unsafe { guard(detail, call) }
             }
         }
     }
@@ -241,8 +243,8 @@ pub unsafe extern "C" fn rm_geotech_bishop_simplified_slices(
     {
         {
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            unsafe {
-                guard(detail, || {
+            {
+                let call = || {
                     let s = tri!(
                         {
                             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -280,7 +282,9 @@ pub unsafe extern "C" fn rm_geotech_bishop_simplified_slices(
                             }
                         }
                     }
-                })
+                };
+                // SAFETY: detail is null or a live writable detail record under the export contract.
+                unsafe { guard(detail, call) }
             }
         }
     }
@@ -311,8 +315,8 @@ pub unsafe extern "C" fn rm_geotech_circle_slices(
     {
         {
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            unsafe {
-                guard(detail, || {
+            {
+                let call = || {
                     if out.is_null() {
                         return {
                             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -342,7 +346,9 @@ pub unsafe extern "C" fn rm_geotech_circle_slices(
                             }
                         }
                     }
-                })
+                };
+                // SAFETY: detail is null or a live writable detail record under the export contract.
+                unsafe { guard(detail, call) }
             }
         }
     }
@@ -415,8 +421,8 @@ pub unsafe extern "C" fn rm_geotech_pile_total_capacity(
     {
         {
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            unsafe {
-                guard(detail, || {
+            {
+                let call = || {
                     if side.is_null() {
                         return {
                             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -457,7 +463,9 @@ pub unsafe extern "C" fn rm_geotech_pile_total_capacity(
                             }
                         }
                     }
-                })
+                };
+                // SAFETY: detail is null or a live writable detail record under the export contract.
+                unsafe { guard(detail, call) }
             }
         }
     }
@@ -507,8 +515,8 @@ pub unsafe extern "C" fn rm_geotech_magnitude_scaling_factor_set(
     {
         {
             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
-            unsafe {
-                guard(detail, || {
+            {
+                let call = || {
                     let key = tri!(
                         {
                             // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
@@ -550,7 +558,9 @@ pub unsafe extern "C" fn rm_geotech_magnitude_scaling_factor_set(
                             }
                         }
                     }
-                })
+                };
+                // SAFETY: detail is null or a live writable detail record under the export contract.
+                unsafe { guard(detail, call) }
             }
         }
     }
