@@ -427,7 +427,7 @@ pub unsafe extern "C" fn rm_geotech_settings_get(
                     o.write(rm_geotech_measured {
                         value: m.value(),
                         std_dev: m.std_dev(),
-                    })
+                    });
                 };
                 RM_GEOTECH_OK
             }
@@ -741,8 +741,10 @@ unsafe fn give_text(
         }
         // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
         let dst = unsafe { slice::from_raw_parts_mut(buf.cast::<u8>(), total) };
-        dst[..s.len()].copy_from_slice(s.as_bytes());
-        dst[s.len()] = 0;
+        if let Some((last, bytes)) = dst.split_last_mut() {
+            bytes.copy_from_slice(s.as_bytes());
+            *last = 0;
+        }
     }
     RM_GEOTECH_OK
 }
@@ -793,12 +795,11 @@ pub unsafe extern "C" fn rm_geotech_settings_yaml(
         }
         // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
         let dst = unsafe { slice::from_raw_parts_mut(buf.cast::<u8>(), total) };
-        let mut w = SliceWriter {
-            buf: &mut dst[..total - 1],
-            pos: 0,
-        };
-        let _ = write!(w, "{}", s.yaml());
-        dst[total - 1] = 0;
+        if let Some((last, bytes)) = dst.split_last_mut() {
+            let mut w = SliceWriter { buf: bytes, pos: 0 };
+            let _ = write!(w, "{}", s.yaml());
+            *last = 0;
+        }
         RM_GEOTECH_OK
     };
     // SAFETY: detail is null or a live writable detail record under the export contract.

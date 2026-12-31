@@ -644,7 +644,7 @@ pub unsafe extern "C" fn rm_geotech_equivalent_permeability(
                     o.write(rm_geotech_equivalent_permeability_result {
                         along: v.along,
                         across: v.across,
-                    })
+                    });
                 };
                 RM_GEOTECH_OK
             }
@@ -884,7 +884,7 @@ pub unsafe extern "C" fn rm_geotech_rankine_lateral_force(
                         force_cut: v.force_cut,
                         has_arm_cut: i32::from(v.arm_cut.is_some()),
                         arm_cut: v.arm_cut.unwrap_or(0.0),
-                    })
+                    });
                 };
                 RM_GEOTECH_OK
             }
@@ -960,7 +960,7 @@ pub unsafe extern "C" fn rm_geotech_retaining_wall_stability(
                         eccentricity: v.eccentricity,
                         q_max: v.q_max,
                         q_min: v.q_min,
-                    })
+                    });
                 };
                 RM_GEOTECH_OK
             }

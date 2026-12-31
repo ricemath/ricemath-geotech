@@ -4,7 +4,7 @@
 use super::{
     ConfigError, ConfigErrorKind, RM_GEOTECH_ERR_MISALIGNED, RM_GEOTECH_ERR_NULL_POINTER,
     RM_GEOTECH_OK, abi_span, align_of, c_char, c_void, cfg_status, error_status, fail, finish,
-    guard, out_ptr, rm_geotech_detail, settings_ref, size_of, slice, text,
+    guard, out_ptr, rm_geotech_detail, settings_ref, slice, text,
 };
 use ricemath_geotech::settings::MsfSet;
 use ricemath_geotech::{liquefaction, pile, settlement, slope};
@@ -266,7 +266,7 @@ pub unsafe extern "C" fn rm_geotech_bishop_simplified_slices(
                         iterations: v.iterations,
                         converged: i32::from(v.converged),
                         low_m_a: i32::from(v.low_m_a),
-                    })
+                    });
                 };
                 RM_GEOTECH_OK
             }
