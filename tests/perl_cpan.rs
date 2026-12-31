@@ -22,3 +22,23 @@ fn cpan_archive_has_metadata_and_an_outside_repository_gate() {
     assert!(step.contains("mktemp -d"));
     assert!(step.contains("make test"));
 }
+
+#[test]
+fn missing_library_reports_install_packages_and_variable() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("perl").is_dir() {
+        eprintln!("perl/ is absent from the Rust crate; loader contract skipped");
+        return;
+    }
+    let output = std::process::Command::new("prove")
+        .args(["-I", "perl/lib", "perl/t/09-loader.t"])
+        .current_dir(root)
+        .output()
+        .expect("Perl loader regression test");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

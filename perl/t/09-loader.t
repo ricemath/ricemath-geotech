@@ -2,20 +2,14 @@ use strict;
 use warnings;
 use Test::More;
 use FindBin qw($Bin);
-use lib "$Bin/../lib";
+use lib "$Bin/../lib", "$Bin/lib";
+use Alien::RiceMath;
 use File::Spec;
 use File::Temp qw(tempdir);
 use File::Copy qw(copy);
 use Math::RiceMath::Geotech::Native;
 
-# Isolate discovery from the host's installed libraries and optional Alien module.
-{
-
-    package Alien::RiceMath;
-    our @paths;
-    sub dynamic_libs { return @paths }
-}
-$INC{'Alien/RiceMath.pm'} = __FILE__;
+# Isolate discovery from installed libraries with the test Alien module.
 my $native = 'Math::RiceMath::Geotech::Native';
 my ($system, @repository, @calls);
 {

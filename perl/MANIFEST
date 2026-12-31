@@ -24,3 +24,4 @@ Changes
 LICENSE
 t/09-loader.t
 t/10-metadata.t
+t/lib/Alien/RiceMath.pm

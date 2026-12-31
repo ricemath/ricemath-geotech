@@ -14,7 +14,7 @@ case $target in /*) ;; *) target=$root/$target ;; esac
 export RICEMATH_GEOTECH_LIB="$target/debug/$library"
 test -f "$RICEMATH_GEOTECH_LIB"
 work=$(mktemp -d)
-# File::Temp removes only the temporary folder made by this step.
+# Remove only the temporary folder made by this step.
 trap 'perl -MFile::Path=remove_tree -e '\''remove_tree($ARGV[0])'\'' "$work"' EXIT HUP INT TERM
 mkdir "$work/build" "$work/unpacked"
 cp -R perl/. "$work/build/"
