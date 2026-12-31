@@ -754,7 +754,6 @@ fn invalid_with_calls_keep_output() {
 #[test]
 fn invalid_stress_profiles_keep_output() {
     let (t, g) = ([2.0, 3.0], [18000.0, 20000.0]);
-    let nan = f64::NAN;
     let mut d = blank();
     let mut p = rm_geotech_stress_profile {
         total: 1.0,
@@ -1078,6 +1077,7 @@ fn invalid_groundwater_keeps_output() {
 }
 #[test]
 fn invalid_footing_keeps_output() {
+    let nan = f64::NAN;
     let mut d = blank();
     let mut ef = rm_geotech_effective_footing_result { b: 1.0, l: 1.0 };
     assert_ne!(
