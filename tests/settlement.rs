@@ -214,20 +214,20 @@ fn numbers_of_the_task() {
     let close = |a: f64, b: f64| assert!((a - b).abs() < 1e-11, "{a} vs {b}");
     close(
         rectangular_corner_stress(1.0, 1.0, 1.0, 1.0).unwrap(),
-        0.17522148257,
+        0.175_221_482_57,
     );
     close(
         rectangular_corner_stress(1.0, 3.0, 3.0, 1.0).unwrap(),
-        0.243939619959,
+        0.243_939_619_959,
     );
-    close(circular_load_stress(1.0, 1.0, 1.0).unwrap(), 0.646446609407);
-    close(degree_of_consolidation(0.197).unwrap(), 0.500338122825);
-    close(degree_of_consolidation(0.848).unwrap(), 0.899978924188);
-    close(corner_influence_factor(1.0).unwrap(), 0.561099852339);
-    close(centre_influence_factor(1.0).unwrap(), 2.0 * 0.561099852339);
+    close(circular_load_stress(1.0, 1.0, 1.0).unwrap(), 0.646_446_609_407);
+    close(degree_of_consolidation(0.197).unwrap(), 0.500_338_122_825);
+    close(degree_of_consolidation(0.848).unwrap(), 0.899_978_924_188);
+    close(corner_influence_factor(1.0).unwrap(), 0.561_099_852_339);
+    close(centre_influence_factor(1.0).unwrap(), 2.0 * 0.561_099_852_339);
     close(
         primary_consolidation_settlement(4.0, 0.8, 0.3, 0.05, 100e3, 100e3, 150e3).unwrap(),
-        0.102858186523,
+        0.102_858_186_523,
     );
 }
 
