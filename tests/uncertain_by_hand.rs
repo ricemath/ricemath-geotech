@@ -291,3 +291,55 @@ fn table_form_knots_require_a_single_derivative_only_for_uncertain_angles() {
             .unwrap();
     assert!(result.iter().all(|r| r.std_dev == 0.0));
 }
+
+#[test]
+fn table_form_local_shear_corners_and_smooth_custom_nodes() {
+    let s = &Settings::DEFAULT;
+    let table = &UfcTable52::UFC_TABLE_5_2;
+    let knot = f64::from(UfcTable52::DEGREES[1]) * core::f64::consts::PI / 180.0;
+    let phi = (knot.tan() / s.local_shear_fraction.value()).atan();
+    let inputs = [
+        m(0.0, 0.0),
+        m(1.0, 0.0),
+        m(1.0, 0.0),
+        m(1.0, 0.0),
+        m(phi, phi / 1000.0),
+    ];
+    assert!(matches!(
+        terzaghi_bearing_capacity_table_u(s, table, inputs, TerzaghiShape::Square, true),
+        Err(ricemath_geotech::uncertain::UncertainError::Unavailable(_))
+    ));
+    let mut flat = *table;
+    flat.ng_terzaghi.fill(Measured::exact(1.0));
+    let result =
+        terzaghi_bearing_capacity_table_u(s, &flat, inputs, TerzaghiShape::Square, true).unwrap();
+    assert_eq!(result[6].std_dev, 0.0);
+    assert!(result[0].std_dev > 0.0);
+}
+
+#[test]
+fn table_form_domain_edge_and_calibration_warnings() {
+    let s = &Settings::DEFAULT;
+    let table = &UfcTable52::UFC_TABLE_5_2;
+    let mut inputs = [
+        m(0.0, 0.0),
+        m(1.0, 0.0),
+        m(1.0, 0.0),
+        m(1.0, 0.0),
+        m(0.0, 1.0 / 1000.0),
+    ];
+    let edge =
+        terzaghi_bearing_capacity_table_u(s, table, inputs, TerzaghiShape::Continuous, false)
+            .unwrap();
+    assert!(edge.iter().all(|r| r.std_dev.is_finite()));
+    assert_eq!(edge[0].warning.unwrap().kind, WarningKind::NearLimit);
+    inputs[4] = Measured::exact(table.valid_max_phi + core::f64::consts::PI / 1800.0);
+    let outside =
+        terzaghi_bearing_capacity_table_u(s, table, inputs, TerzaghiShape::Continuous, false)
+            .unwrap();
+    assert_eq!(
+        outside[0].warning.unwrap().kind,
+        WarningKind::OutsideCalibration
+    );
+    assert!(outside.iter().all(|r| r.std_dev == 0.0));
+}
