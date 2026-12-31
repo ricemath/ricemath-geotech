@@ -84,7 +84,33 @@ fn ada_replay_and_canonical_settings_match_rust() {
     changed
         .set_fraction("constants.planck_constant", 743, 336)
         .expect("valid fraction");
-    for settings in [defaults, changed] {
+    let mut cases = vec![defaults, changed];
+    for offset in 1..=12 {
+        let mut nearby = defaults;
+        let value =
+            f64::from_bits(defaults.constants.gravitational_constant.value().to_bits() + offset);
+        nearby
+            .set(
+                "constants.gravitational_constant",
+                ricemath_geotech::uncertain::Measured::exact(value),
+            )
+            .expect("positive finite neighbor");
+        cases.push(nearby);
+    }
+    let native_default = Command::new("./tests/bin/settings_probe")
+        .current_dir(root.join("ada"))
+        .output()
+        .expect("native default settings");
+    assert!(native_default.status.success());
+    let default_text = String::from_utf8(native_default.stdout).expect("UTF-8 settings");
+    assert_eq!(
+        default_text
+            .split_once('\n')
+            .expect("native default YAML")
+            .1,
+        defaults.yaml().to_string()
+    );
+    for settings in cases {
         let yaml = settings.yaml().to_string();
         let result = Command::new("./tests/bin/settings_probe")
             .arg(&yaml)
