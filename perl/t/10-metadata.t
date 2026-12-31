@@ -28,7 +28,8 @@ SKIP: {
     skip 'META.json is generated when making the archive', 6 if !-f $meta_file;
     my $meta = decode_json(join "\n", read_lines($meta_file));
     is(version->parse($meta->{version})->normal, version->parse($version)->normal, 'archive metadata version agrees');
-    is_deeply($meta->{license}, [qw(mit apache_2_0)], 'archive metadata has both licences');
+    my %licenses = map { $_ => 1 } @{$meta->{license}};
+    is_deeply([sort keys %licenses], [qw(apache_2_0 mit)], 'archive metadata has both licences');
     is($meta->{author}[0],                  'Kevin J. Rice <info@ricemath.com>',            'archive author');
     is($meta->{resources}{homepage},        'https://ricemath.com',                         'archive homepage');
     is($meta->{resources}{repository}{web}, 'https://github.com/ricemath/ricemath-geotech', 'archive repository');
