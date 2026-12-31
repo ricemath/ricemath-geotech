@@ -1,0 +1,1 @@
+- Lint: removed 5 test-file exceptions (unreadable_literal, std_instead_of_core) in soil, wall, slope, pile and liquefaction tests; the baseline is lower; no result bit changed.

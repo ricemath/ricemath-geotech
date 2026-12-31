@@ -3,12 +3,9 @@
 
 #![expect(
     clippy::cognitive_complexity,
-    clippy::std_instead_of_core,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
 #![expect(
-    clippy::unreadable_literal,
-    clippy::many_single_char_names,
     clippy::cast_precision_loss,
     clippy::too_many_lines,
     reason = "kept from the earlier code: the lint fires and the result does not change"
@@ -21,7 +18,7 @@ use ricemath_geotech::uncertain::{Measured, UncertainError, WarningKind};
 use std::fs;
 
 const S: Settings = Settings::DEFAULT;
-const DEG30: f64 = 30.0 * std::f64::consts::PI / 180.0;
+const DEG30: f64 = 30.0 * core::f64::consts::PI / 180.0;
 
 fn rel_ok(got: f64, want: f64, tol: f64) -> bool {
     (got - want).abs() <= tol * want.abs().max(1e-300) || (got == 0.0 && want == 0.0)
@@ -209,18 +206,18 @@ fn reference_values_and_derivatives() {
 fn numbers_of_the_task_at_30_degrees() {
     let t = terzaghi_bearing_capacity(0.0, 0.0, 1.0, 1.0, DEG30, TerzaghiShape::Continuous, false)
         .unwrap();
-    assert!(rel_ok(t.nq, 22.4557416185, 1e-10));
-    assert!(rel_ok(t.nc, 37.1624345974, 1e-10));
+    assert!(rel_ok(t.nq, 22.455_741_618_5, 1e-10));
+    assert!(rel_ok(t.nc, 37.162_434_597_4, 1e-10));
     assert!(rel_ok(t.ng, 20.0, 1e-12), "the node of Table 5-2");
     let m = meyerhof_bearing_capacity(0.0, 0.0, 1.0, 1.0, 1.0, 0.0, DEG30, 0.0).unwrap();
-    assert!(rel_ok(m.nq, 18.4011222187, 1e-10));
-    assert!(rel_ok(m.nc, 30.1396277915, 1e-10));
-    assert!(rel_ok(m.ng, 15.668040821, 1e-9));
+    assert!(rel_ok(m.nq, 18.401_122_218_7, 1e-10));
+    assert!(rel_ok(m.nc, 30.139_627_791_5, 1e-10));
+    assert!(rel_ok(m.ng, 15.668_040_821, 1e-9));
     let h = hansen_bearing_capacity(0.0, 0.0, 1.0, 1.0, 1.0, 0.0, DEG30, 1.0, 0.0, 0.0, 0.0, 0.0)
         .unwrap();
-    assert!(rel_ok(h.nq, 18.4011222187, 1e-10));
-    assert!(rel_ok(h.nc, 30.1396277915, 1e-10));
-    assert!(rel_ok(h.ng, 15.0698138958, 1e-9));
+    assert!(rel_ok(h.nq, 18.401_122_218_7, 1e-10));
+    assert!(rel_ok(h.nc, 30.139_627_791_5, 1e-10));
+    assert!(rel_ok(h.ng, 15.069_813_895_8, 1e-9));
     // A strip, c = 0, q = 18 kPa, g = 18 kN/m^3, B = 2 m, vertical load, no depth factor.
     let s = hansen_bearing_capacity(
         0.0,
@@ -237,13 +234,13 @@ fn numbers_of_the_task_at_30_degrees() {
         0.0,
     )
     .unwrap();
-    assert!(rel_ok(s.q_ult, 602.47685006e3, 1e-10), "{}", s.q_ult);
+    assert!(rel_ok(s.q_ult, 602.476_850_06e3, 1e-10), "{}", s.q_ult);
     assert_eq!(s.q_ult, s.term_c + s.term_q + s.term_g);
 }
 
 #[test]
 fn nc_limit_for_small_phi_is_pi_plus_2() {
-    let want = std::f64::consts::PI + 2.0;
+    let want = core::f64::consts::PI + 2.0;
     for phi in [0.0, 1e-12, 1e-8, 1e-5, 1e-3] {
         let m = meyerhof_bearing_capacity(1.0, 0.0, 1.0, 1.0, 1.0, 0.0, phi, 0.0).unwrap();
         let h = hansen_bearing_capacity(1.0, 0.0, 1.0, 1.0, 1.0, 0.0, phi, 1.0, 0.0, 0.0, 0.0, 0.0)
@@ -255,7 +252,7 @@ fn nc_limit_for_small_phi_is_pi_plus_2() {
         }
     }
     // Terzaghi: 3 pi/2 + 1, continuous across 0.
-    let want_t = 1.5 * std::f64::consts::PI + 1.0;
+    let want_t = 1.5 * core::f64::consts::PI + 1.0;
     let t0 = terzaghi_bearing_capacity(1.0, 0.0, 1.0, 1.0, 0.0, TerzaghiShape::Continuous, false)
         .unwrap();
     let t1 = terzaghi_bearing_capacity(1.0, 0.0, 1.0, 1.0, 1e-9, TerzaghiShape::Continuous, false)
@@ -392,7 +389,7 @@ fn table_5_2_interpolation_in_ln_ng() {
 fn shape_and_inclination_rules() {
     // Meyerhof: no shape factor together with an inclined load.
     let a = meyerhof_bearing_capacity(0.0, 20.0e3, 18.0e3, 2.0, 4.0, 0.0, DEG30, 0.1).unwrap();
-    assert_eq!(a.pq, (1.0 - 2.0 * 0.1 / std::f64::consts::PI).powi(2));
+    assert_eq!(a.pq, (1.0 - 2.0 * 0.1 / core::f64::consts::PI).powi(2));
     let v = meyerhof_bearing_capacity(0.0, 20.0e3, 18.0e3, 2.0, 4.0, 0.0, DEG30, 0.0).unwrap();
     assert!(v.pq > 1.0);
     // Terzaghi shape factors of Table 5-5.
@@ -564,7 +561,7 @@ impl Rng {
         ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
     }
     fn normal(&mut self) -> f64 {
-        (-2.0 * self.uniform().ln()).sqrt() * (2.0 * std::f64::consts::PI * self.uniform()).cos()
+        (-2.0 * self.uniform().ln()).sqrt() * (2.0 * core::f64::consts::PI * self.uniform()).cos()
     }
 }
 

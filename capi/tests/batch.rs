@@ -1,14 +1,13 @@
 //! The batch exports: bits of the plain functions, errors, 4 threads with their own settings.
 #![expect(
     clippy::cast_precision_loss,
-    clippy::std_instead_of_core,
     clippy::undocumented_unsafe_blocks,
     reason = "kept to keep the result bits and the C boundary as they are"
 )]
+use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::soil;
 use ricemath_geotech_capi::*;
-use std::ffi::c_void;
 
 fn blank() -> rm_geotech_detail {
     rm_geotech_detail {
@@ -35,12 +34,12 @@ fn matches_plain_function_bits() {
     let mut d = blank();
     let st = unsafe {
         rm_geotech_unit_weight_dry_batch(
-            std::ptr::from_ref(&s).cast::<c_void>(),
+            core::ptr::from_ref(&s).cast::<c_void>(),
             gs.as_ptr(),
             e.as_ptr(),
             200,
             out.as_mut_ptr(),
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
             &raw mut d,
         )
     };
@@ -80,11 +79,11 @@ fn pointer_and_length_errors_leave_output_unchanged() {
     let mut d = blank();
     let st = unsafe {
         rm_geotech_darcy_velocity_batch(
-            std::ptr::null(),
+            core::ptr::null(),
             a.as_ptr(),
             2,
             out.as_mut_ptr(),
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
             &raw mut d,
         )
     };
@@ -96,7 +95,7 @@ fn pointer_and_length_errors_leave_output_unchanged() {
             a.as_ptr(),
             usize::MAX,
             out.as_mut_ptr(),
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
             &raw mut d,
         )
     };
@@ -106,8 +105,8 @@ fn pointer_and_length_errors_leave_output_unchanged() {
         rm_geotech_void_ratio_from_porosity_batch(
             a.as_ptr(),
             0,
-            std::ptr::null_mut(),
-            std::ptr::null_mut(),
+            core::ptr::null_mut(),
+            core::ptr::null_mut(),
             &raw mut d,
         )
     };
@@ -122,13 +121,13 @@ fn four_threads_own_settings_same_result() {
     let mut d = blank();
     let run = |s: &Settings, out: &mut [f64], d: &mut rm_geotech_detail| unsafe {
         rm_geotech_unit_weight_saturated_batch(
-            std::ptr::from_ref(s).cast::<c_void>(),
+            core::ptr::from_ref(s).cast::<c_void>(),
             gs.as_ptr(),
             e.as_ptr(),
             1000,
             out.as_mut_ptr(),
-            std::ptr::null_mut(),
-            std::ptr::from_mut(d),
+            core::ptr::null_mut(),
+            core::ptr::from_mut(d),
         )
     };
     assert_eq!(run(&s0, &mut want, &mut d), RM_GEOTECH_OK);

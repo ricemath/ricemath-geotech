@@ -1,8 +1,4 @@
 //! Batch calls: bit-identical to the plain functions, lengths, bad elements, length errors.
-#![expect(
-    clippy::cognitive_complexity,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
 use ricemath_geotech::batch::*;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::{Error, soil};
@@ -25,6 +21,13 @@ fn kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
 }
 
+/// Every output element has the bits of the plain function at the same index.
+fn all_same(out: &[f64], plain: impl Fn(usize) -> f64) {
+    for (i, v) in out.iter().enumerate() {
+        assert!(same(*v, plain(i)));
+    }
+}
+
 #[test]
 fn all_functions_equal_plain_bits() {
     let s = Settings::DEFAULT;
@@ -39,68 +42,49 @@ fn all_functions_equal_plain_bits() {
                 .unwrap()
                 .is_none()
         );
-        for i in 0..n {
-            assert!(same(out[i], soil::void_ratio_from_porosity(a[i]).unwrap()));
-        }
+        all_same(&out, |i| soil::void_ratio_from_porosity(a[i]).unwrap());
         assert!(
             effective_vertical_stress_batch(&b, &a, &mut out)
                 .unwrap()
                 .is_none()
         );
-        for i in 0..n {
-            assert!(same(
-                out[i],
-                soil::effective_vertical_stress(b[i], a[i]).unwrap()
-            ));
-        }
+        all_same(&out, |i| {
+            soil::effective_vertical_stress(b[i], a[i]).unwrap()
+        });
         assert!(darcy_velocity_batch(&b, &a, &mut out).unwrap().is_none());
-        for i in 0..n {
-            assert!(same(out[i], soil::darcy_velocity(b[i], a[i]).unwrap()));
-        }
+        all_same(&out, |i| soil::darcy_velocity(b[i], a[i]).unwrap());
         assert!(
             critical_hydraulic_gradient_batch(&b, &a, &mut out)
                 .unwrap()
                 .is_none()
         );
-        for i in 0..n {
-            assert!(same(
-                out[i],
-                soil::critical_hydraulic_gradient(b[i], a[i]).unwrap()
-            ));
-        }
+        all_same(&out, |i| {
+            soil::critical_hydraulic_gradient(b[i], a[i]).unwrap()
+        });
         assert!(
             unit_weight_dry_batch(&s, &b, &a, &mut out)
                 .unwrap()
                 .is_none()
         );
-        for i in 0..n {
-            assert!(same(
-                out[i],
-                soil::unit_weight_dry_with(&s, b[i], a[i]).unwrap()
-            ));
-        }
+        all_same(&out, |i| {
+            soil::unit_weight_dry_with(&s, b[i], a[i]).unwrap()
+        });
         assert!(
             unit_weight_saturated_batch(&s, &b, &a, &mut out)
                 .unwrap()
                 .is_none()
         );
-        for i in 0..n {
-            assert!(same(
-                out[i],
-                soil::unit_weight_saturated_with(&s, b[i], a[i]).unwrap()
-            ));
-        }
+        all_same(&out, |i| {
+            soil::unit_weight_saturated_with(&s, b[i], a[i]).unwrap()
+        });
         assert!(
             mohr_coulomb_shear_strength_batch(&b, &b, &c, &mut out)
                 .unwrap()
                 .is_none()
         );
-        for i in 0..n {
-            assert!(same(
-                out[i],
-                soil::mohr_coulomb_shear_strength(b[i], b[i], c[i]).unwrap()
-            ));
-        }
+        all_same(&out, |i| {
+            soil::mohr_coulomb_shear_strength(b[i], b[i], c[i]).unwrap()
+        });
     }
 }
 

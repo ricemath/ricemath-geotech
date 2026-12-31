@@ -2,24 +2,23 @@
 //! gravity wall.
 #![expect(
     clippy::print_stdout,
-    clippy::unwrap_used,
-    reason = "kept to keep the result bits and the C boundary as they are"
+    reason = "an example prints its result to the terminal"
 )]
 use ricemath_geotech::uncertain::Measured;
 use ricemath_geotech::wall::{
     WallForce, rankine_ka, rankine_ka_u, rankine_lateral_force, retaining_wall_stability,
 };
 
-fn main() {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let phi = 32.0_f64.to_radians();
-    let ka = rankine_ka(phi, 0.0).unwrap();
-    let ka_u = rankine_ka_u(Measured::new(phi, 0.03).unwrap(), Measured::exact(0.0)).unwrap();
+    let ka = rankine_ka(phi, 0.0)?;
+    let ka_u = rankine_ka_u(Measured::new(phi, 0.03)?, Measured::exact(0.0))?;
     println!("Ka = {ka:.4}; with the uncertainty of phi: {ka_u}");
-    let f = rankine_lateral_force(ka, 18.0e3, 4.0, 0.0, 0.0, true).unwrap();
+    let f = rankine_lateral_force(ka, 18.0e3, 4.0, 0.0, 0.0, true)?;
     println!(
         "force {:.0} N/m, acting {:.3} m above the base",
         f.force_kept,
-        f.arm_kept.unwrap()
+        f.arm_kept.ok_or("no arm kept")?
     );
     let forces = [
         WallForce {
@@ -32,12 +31,13 @@ fn main() {
             vertical: 0.0,
             horizontal: f.force_kept,
             arm_x: 0.0,
-            arm_y: f.arm_kept.unwrap(),
+            arm_y: f.arm_kept.ok_or("no arm kept")?,
         },
     ];
-    let r = retaining_wall_stability(&forces, 2.8, 0.5, 0.0, 0.0).unwrap();
+    let r = retaining_wall_stability(&forces, 2.8, 0.5, 0.0, 0.0)?;
     println!(
         "overturning {:.2}, sliding {:.2}, e = {:.3} m, q max = {:.0} Pa",
         r.overturning, r.sliding, r.eccentricity, r.q_max
     );
+    Ok(())
 }

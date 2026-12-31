@@ -1,0 +1,1 @@
+- Add plain-language navigation, a glossary, linked call guidance and accessible foundation drawings to the function page.

@@ -2,19 +2,9 @@
 //! the numbers of the task, errors, warnings and a Monte Carlo check with a fixed seed.
 
 #![expect(
-    clippy::unreadable_literal,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::std_instead_of_core,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::many_single_char_names,
     clippy::float_cmp,
     clippy::cast_precision_loss,
     clippy::too_many_lines,
-    clippy::manual_midpoint,
     reason = "kept from the earlier code: the lint fires and the result does not change"
 )]
 
@@ -209,17 +199,17 @@ fn values_and_derivatives_equal_the_oracle() {
 #[test]
 fn numbers_of_the_task() {
     let w = unit_weights(2.7, 0.6, 0.5).unwrap();
-    assert!((w.dry - 16548.721875).abs() < 1e-6);
+    assert!((w.dry - 16_548.721_875).abs() < 1e-6);
     assert!((w.moist - 18387.46875).abs() < 1e-6);
-    assert!((w.saturated - 20226.215625).abs() < 1e-6);
-    assert!((w.buoyant - 10419.565625).abs() < 1e-6);
+    assert!((w.saturated - 20_226.215_625).abs() < 1e-6);
+    assert!((w.buoyant - 10_419.565_625).abs() < 1e-6);
     let ic = critical_hydraulic_gradient(2.7, 0.6).unwrap();
     assert_eq!(ic, 1.0625);
     assert!((w.buoyant / 9806.65 - ic).abs() < 1e-12);
     assert!((porosity_from_void_ratio(0.6).unwrap() - 0.375).abs() < 1e-15);
     let phi = 30.0_f64.to_radians();
     let tau = mohr_coulomb_shear_strength(10e3, 100e3, phi).unwrap();
-    assert!((tau - 67735.026919).abs() < 1e-5);
+    assert!((tau - 67_735.026_919).abs() < 1e-5);
 }
 
 #[test]
@@ -264,7 +254,7 @@ fn errors_and_flags() {
         bad("effective_stress")
     );
     assert_eq!(
-        mohr_coulomb_shear_strength(0.0, 1.0, std::f64::consts::FRAC_PI_2),
+        mohr_coulomb_shear_strength(0.0, 1.0, core::f64::consts::FRAC_PI_2),
         bad("friction_angle")
     );
     assert_eq!(
@@ -398,7 +388,7 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
-        (-2.0 * a.ln()).sqrt() * (std::f64::consts::TAU * b).cos()
+        (-2.0 * a.ln()).sqrt() * (core::f64::consts::TAU * b).cos()
     }
 }
 
@@ -422,7 +412,7 @@ fn monte_carlo_agrees_with_the_first_order_standard_deviation() {
         a.push(effective_vertical_stress(sigma, u).unwrap());
         // independent inputs
         let k = 1e-5 * (1.0 + 0.02 * rng.normal());
-        let i = 0.5 * (1.0 + 0.02 * rng.normal());
+        let i = f64::midpoint(1.0, 0.02 * rng.normal());
         let area = 2.0 * (1.0 + 0.02 * rng.normal());
         b.push(darcy_flow(k, i, area).unwrap());
         let phi = 0.52 + 0.01 * rng.normal();
