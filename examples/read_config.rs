@@ -2,7 +2,7 @@
 
 #![expect(
     clippy::print_stdout,
-    reason = "kept to keep the result bits and the C boundary as they are"
+    reason = "an example prints its result to the terminal"
 )]
 use ricemath_geotech::settings::Settings;
 

@@ -10,11 +10,11 @@ capi/tests/calls_more.rs 8
 capi/tests/config_cases.rs 8
 capi/tests/soname.rs 1
 capi/tests/uncertain.rs 9
-examples/bearing.rs 3
+examples/bearing.rs 2
 examples/read_config.rs 1
-examples/settlement.rs 2
-examples/soil.rs 2
-examples/wall.rs 2
+examples/settlement.rs 1
+examples/soil.rs 1
+examples/wall.rs 1
 src/bearing.rs 13
 src/config.rs 2
 src/exact.rs 6
