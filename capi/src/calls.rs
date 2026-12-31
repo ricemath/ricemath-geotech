@@ -903,7 +903,7 @@ export_record_with!(
 );
 export_record!(
     rm_geotech_effective_footing,
-    "Effective footing dimensions B - 2 e_b and L - 2 e_l (m).",
+    "Effective footing dimensions B - 2 `e_b` and L - 2 `e_l` (m).",
     bearing::effective_footing,
     [b, l, e_b, e_l],
     rm_geotech_effective_footing_result

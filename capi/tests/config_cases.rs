@@ -1,4 +1,4 @@
-//! Each line of spec/config_cases.tsv through the C calls gives the result of the Rust calls.
+//! Each line of `spec/config_cases.tsv` through the C calls gives the result of the Rust calls.
 #![expect(
     clippy::cognitive_complexity,
     clippy::multiple_unsafe_ops_per_block,

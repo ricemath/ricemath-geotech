@@ -69,7 +69,7 @@ fn rows(file: &str) -> Rows {
 }
 
 /// Rows of the crate that are not exported yet: extra arguments, slice arguments or a record result.
-/// `terzaghi_bearing_capacity` is written by hand in capi/src/uncertain_calls.rs.
+/// `terzaghi_bearing_capacity` is written by hand in `capi/src/uncertain_calls.rs`.
 const OPEN: &[&str] = &[
     "effective_footing_u",
     "effective_footing_propagate",

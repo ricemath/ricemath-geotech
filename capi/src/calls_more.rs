@@ -64,13 +64,13 @@ export_scalar!(
 );
 export_scalar!(
     rm_geotech_primary_consolidation_settlement,
-    "Primary consolidation settlement, m (h in m; sigma0, d_sigma and pc in Pa).",
+    "Primary consolidation settlement, m (h in m; sigma0, `d_sigma` and pc in Pa).",
     settlement::primary_consolidation_settlement,
     [h, e0, cc, cr, sigma0, d_sigma, pc]
 );
 export_scalar!(
     rm_geotech_consolidation_time_factor,
-    "Time factor cv t / h_dr^2 (cv in m2/s, t in s, h_dr in m).",
+    "Time factor cv t / `h_dr^2` (cv in m2/s, t in s, `h_dr` in m).",
     settlement::consolidation_time_factor,
     [cv, t, h_dr]
 );
@@ -88,7 +88,7 @@ export_scalar!(
 );
 export_scalar!(
     rm_geotech_degree_of_consolidation_at_depth,
-    "Degree of consolidation at the depth ratio z_over_h (0 to 2) and the time factor.",
+    "Degree of consolidation at the depth ratio `z_over_h` (0 to 2) and the time factor.",
     settlement::degree_of_consolidation_at_depth,
     [z_over_h, tv]
 );
@@ -303,13 +303,13 @@ export_scalar!(
 );
 export_scalar!(
     rm_geotech_pile_beta_side,
-    "Side resistance by the beta method, N (sigma_v_eff in Pa; p and l in m).",
+    "Side resistance by the beta method, N (`sigma_v_eff` in Pa; p and l in m).",
     pile::pile_beta_side,
     [beta, sigma_v_eff, p, l]
 );
 export_scalar!(
     rm_geotech_pile_tip,
-    "Tip resistance, N (area in m2; c and sigma_v_eff in Pa).",
+    "Tip resistance, N (area in m2; c and `sigma_v_eff` in Pa).",
     pile::pile_tip,
     [area, c, nc, sigma_v_eff, nq]
 );
@@ -377,13 +377,13 @@ pub unsafe extern "C" fn rm_geotech_pile_total_capacity(
 // liquefaction
 export_scalar!(
     rm_geotech_cyclic_stress_ratio,
-    "Cyclic stress ratio (sigma_v and sigma_v_eff in Pa), the default equivalent_stress_fraction.",
+    "Cyclic stress ratio (`sigma_v` and `sigma_v_eff` in Pa), the default `equivalent_stress_fraction`.",
     liquefaction::cyclic_stress_ratio,
     [a_max_over_g, sigma_v, sigma_v_eff, r_d]
 );
 export_scalar_with!(
     rm_geotech_cyclic_stress_ratio_with,
-    "Cyclic stress ratio with the settings (equivalent_stress_fraction).",
+    "Cyclic stress ratio with the settings (`equivalent_stress_fraction`).",
     liquefaction::cyclic_stress_ratio_with,
     [a_max_over_g, sigma_v, sigma_v_eff, r_d]
 );
