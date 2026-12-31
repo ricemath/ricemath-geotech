@@ -20,3 +20,7 @@ t/06-perlcritic.t
 t/lib_path.pl
 t/07-readme.t
 t/08-arrays.t
+Changes
+LICENSE
+t/09-loader.t
+t/10-metadata.t
