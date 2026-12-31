@@ -11,3 +11,5 @@ Rust examples pass; direct page execution exposed toolchain selection outside th
 Clippy passed for the workspace. Checking Python examples, page conventions, part joins and repository hygiene.
 All twelve guide examples and six focused Rust tests pass. Verifying the packaged guide test skips before accessing absent tools or pages.
 Final page checks pass: six guides, twelve Rust/Python examples; formatting, Ruff, Clippy and repository checks pass. Full gate is reserved for review by the task.
+Packaged guide tests pass with an empty PATH and no guide folder. Removed a lint suppression; rerunning the final focused checks.
+Finished: six guides and index, README link, generated examples, gate step and regression tests are complete. Twelve examples, six focused tests, package fallback, Ruff, formatting and workspace Clippy pass; full gate awaits review as instructed.

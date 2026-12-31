@@ -8,10 +8,10 @@ run in fresh interpreters with default settings, without user configuration.
 from __future__ import annotations
 
 import argparse
+import asyncio
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -61,14 +61,21 @@ def examples(page: Path) -> list[tuple[str, str, str]]:
     return result
 
 
-def run(command: list[str], env: dict[str, str], cwd: Path) -> str:
+async def run(command: list[str], env: dict[str, str], cwd: Path) -> str:
     """Run a bounded example or compiler and report failures."""
-    completed = subprocess.run(  # noqa: S603  repository examples and compiler
-        command, cwd=cwd, env=env, capture_output=True, text=True, timeout=30, check=False,
+    process = await asyncio.create_subprocess_exec(
+        *command, cwd=cwd, env=env,
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
     )
-    if completed.returncode:
-        sys.exit(completed.stdout + completed.stderr)
-    return completed.stdout.strip()
+    try:
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=30)
+    except TimeoutError:
+        process.kill()
+        await process.wait()
+        sys.exit("guides: example or compiler exceeded 30 seconds")
+    if process.returncode:
+        sys.exit(stdout.decode() + stderr.decode())
+    return stdout.decode().strip()
 
 
 def rust_library() -> Path:
@@ -101,14 +108,16 @@ def check_pages(pages: list[Path], *, rust_only: bool) -> int:
                     source = cwd / "example.rs"
                     source.write_text(body, encoding="utf-8")
                     binary = cwd / "example"
-                    run([compiler, "--edition=2024", str(source), "--extern",
-                         f"ricemath_geotech={library}", *search, "-o", str(binary)], env, ROOT)
-                    actual = run([str(binary)], env, cwd)
+                    asyncio.run(run([compiler, "--edition=2024", str(source), "--extern",
+                                     f"ricemath_geotech={library}", *search,
+                                     "-o", str(binary)], env, ROOT))
+                    actual = asyncio.run(run([str(binary)], env, cwd))
                 elif rust_only:
                     continue
                 else:
                     prefix = f"import sys\nsys.path.insert(0, {str(ROOT / 'python')!r})\n"
-                    actual = run([sys.executable, "-I", "-c", prefix + body], env, cwd)
+                    actual = asyncio.run(run([sys.executable, "-I", "-c", prefix + body],
+                                             env, cwd))
                 if actual != expected.strip():
                     sys.exit(f"{page.name}: {kind} output mismatch\n"
                              f"actual: {actual}\nexpected: {expected.strip()}")
