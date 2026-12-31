@@ -261,6 +261,7 @@ def dispatch():
 def main():
     sp, bd = spec_and_body()
     out = {ROOT / "ada/src/ricemath_geotech-soil.ads": sp, ROOT / "ada/src/ricemath_geotech-soil.adb": bd}
+    sys.path.insert(0, str(ROOT / "tools"))
     from gen_ada_common import settings_data
     out.update(settings_data(ROOT))
     dsp, dbd = dispatch()
