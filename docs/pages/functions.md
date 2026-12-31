@@ -156,11 +156,13 @@ These links explain words; they are reading aids, not formula sources.
 <a id="types"></a>
 
 The functions of soil mechanics are listed here by module. Python, JavaScript, Fortran and COBOL have the same functions
-(`python/README.md`, `wasm/js/README.md`, `fortran/README.md`, `cobol/README.md`). The types:
+(`python/README.md`, `wasm/js/README.md`, `fortran/README.md`, `cobol/README.md`).
 
 The [COBOL CALL forms](../../cobol/README.md#explicit-settings-and-batch-calls) give argument order,
 storage types and passing modes for explicit settings and batch calls, including the measured
 `cyclic_stress_ratio_with_u` wrapper. Batch arrays and their result storage belong to the caller.
+
+The types:
 
 - `Error`: `OutOfRange { argument }` and `NotFinite { argument }`.
 - `Measured<f64>`: a value and a standard deviation (`new`, `exact`, `value`, `std_dev`).
