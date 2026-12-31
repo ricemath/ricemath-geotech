@@ -5,7 +5,7 @@ use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
-use FFI::CheckLib qw(find_lib);
+use FFI::CheckLib         qw(find_lib);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Exporter              qw(import);
 use Math::RiceMath::Geotech::Error;
@@ -30,10 +30,7 @@ sub _candidates {
     my $perl_dir = File::Spec->catdir($here, (File::Spec->updir) x 4);
     my $root     = File::Spec->catdir($perl_dir, File::Spec->updir);
     my $target   = $ENV{CARGO_TARGET_DIR} // File::Spec->catdir($root, 'target');
-    return (
-        File::Spec->catfile($target,   'release', $name),
-        File::Spec->catfile($target,   'debug',   $name),
-    );
+    return (File::Spec->catfile($target, 'release', $name), File::Spec->catfile($target, 'debug', $name),);
 }
 
 # Alien::RiceMath is optional: an absent or unusable Alien falls through to the system.
@@ -59,7 +56,7 @@ sub _library_path {
 
 sub ffi {
     return $ffi if $ffi;
-    my $path = _library_path();
+    my $path   = _library_path();
     my $loaded = FFI::Platypus->new(api => 2);
     $loaded->lib($path);
     $ffi = $loaded;

@@ -14,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
-        run: nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-geotech-capi
+        run: |
+          cargo fetch --locked
+          nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-geotech-capi
       - name: Install cpanm
         # Find modules and executables when cpanm installs into the local Perl prefix.
         run: |
@@ -30,7 +32,7 @@ jobs:
           cd perl
           perl Makefile.PL
           make distcheck
-          perl -MExtUtils::Manifest -e 'my @bad = ExtUtils::Manifest::fullcheck(); exit scalar @bad'
+          perl -MExtUtils::Manifest -e 'my ($missing, $extra) = ExtUtils::Manifest::fullcheck(); exit(@{$missing} + @{$extra})'
           make dist
           mkdir -p "$RUNNER_TEMP/cpan-dist"
           tar -xzf Math-RiceMath-Geotech-*.tar.gz -C "$RUNNER_TEMP/cpan-dist"

@@ -23,7 +23,7 @@ cp -R perl/. "$work/build/"
     perl Makefile.PL
     make distcheck
     # distcheck reports missing/extra files without reliably returning failure.
-    perl -MExtUtils::Manifest -e 'my @bad = ExtUtils::Manifest::fullcheck(); exit scalar @bad'
+    perl -MExtUtils::Manifest -e 'my ($missing, $extra) = ExtUtils::Manifest::fullcheck(); exit(@{$missing} + @{$extra})'
     make dist
     set -- Math-RiceMath-Geotech-*.tar.gz
     test "$#" -eq 1

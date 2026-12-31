@@ -13,6 +13,8 @@ use Math::RiceMath::Geotech::Arrays;
 
 our $VERSION = 'v0.1.0';
 
+Math::RiceMath::Geotech::Native::ffi();
+
 my %WARNING = (1 => 'near_limit', 2 => 'outside_calibration');
 my $default_settings;
 
