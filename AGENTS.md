@@ -138,3 +138,10 @@ before it that adds the empty module to src/lib.rs.
 A Rust test that reads a joined file gets the text at run time from `python3 -I tools/parts.py --show NAME` (std::process::Command, current_dir CARGO_MANIFEST_DIR); no `include_str!` and no read_to_string of a joined file, because `cargo test --offline` must pass in a fresh clone where `tools/parts.py --write` never ran.
 After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
+
+## The Java jar (java/)
+
+`java/pom.xml` is the Maven file of `com.ricemath:ricemath-geotech`; its version equals the version of Cargo.toml
+(`tools/check_java_version.py`). `.github/workflows/maven.yml` builds the five native libraries, copies them to
+`native/<os>-<arch>/` in the jar and publishes only for a `v` tag. The gate step `tools/gate.d/65-java-jar.sh` builds a jar
+for this platform and replays the reference data from it with no library setting.

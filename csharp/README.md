@@ -10,14 +10,23 @@ versions of the library.
 
 ## Install
 
-You build the library from the source folder. You need the .NET SDK (version 10) and the Rust tool `cargo`.
+Add the package. It holds the C library for each platform, so you install no other library:
+
+```
+dotnet add package RiceMath.Geotech
+```
+
+The package has the native library for Linux (x64, arm64), macOS (x64, arm64) and Windows (x64). It needs .NET 10
+and has no package dependency.
+
+To build from the source folder instead, you need the .NET SDK (version 10) and the Rust tool `cargo`.
 
 1. Build the C library: `cargo build --release -p ricemath-geotech-capi`.
 2. Build the assembly: `dotnet build csharp/Ricemath.Geotech.csproj -c Release`.
 3. In your project, add a reference to the project file: `dotnet add reference <source folder>/csharp/Ricemath.Geotech.csproj`.
 
 The assembly looks for the C library in this order: the file named by the variable `RICEMATH_GEOTECH_LIB`, the
-folder of your program, and the folder `target/release` or `target/debug` above your program. Nullable
+folder of your program, the folder `runtimes/<rid>/native` of the package, and the folder `target/release` or `target/debug` above your program. Nullable
 reference types are on, and the static class `Geotech` has one method for each function.
 
 ## A first call

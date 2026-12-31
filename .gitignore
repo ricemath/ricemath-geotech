@@ -44,3 +44,15 @@ vb/**/obj/
 
 # Copied by wasm/build.sh for the npm archive.
 /wasm/js/NOTICE
+
+# Local Perl distribution build products
+/perl/Makefile
+/perl/MYMETA.*
+/perl/META.json
+/perl/META.yml
+/perl/blib/
+/perl/pm_to_blib
+/perl/Math-RiceMath-Geotech-*
+
+# Native libraries that the Maven workflow copies in before it builds the jar
+/java/src/main/resources/native/

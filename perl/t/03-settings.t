@@ -9,6 +9,9 @@ use File::Temp              qw(tempdir);
 use Math::RiceMath::Geotech qw(:all);
 use Math::RiceMath::Geotech::Settings;
 
+plan skip_all => 'repository spec/ inputs are not shipped in the CPAN archive'
+    if !-d File::Spec->catdir(repo_root(), 'spec');
+
 # Replay spec/config_cases.tsv (read in place).
 sub unescape {
     my ($t) = @_;

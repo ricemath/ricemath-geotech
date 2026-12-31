@@ -9,18 +9,29 @@ which the package calls through its C interface with FFI::Platypus. Units are SI
 
 ## Install
 
-Build the C library from the source folder, then build and test the package:
+Install the Perl package with:
 
-```text
-cargo build --release -p ricemath-geotech-capi
-cd perl
-perl Makefile.PL
-make
-make test
+```sh
+cpanm Math::RiceMath::Geotech
 ```
 
-The package needs Perl 5.20 or newer and the module FFI::Platypus. It looks for the C library in
-`perl/native/`, then in `target/release/` and `target/debug/` of the source folder.
+The package needs Perl 5.20 or newer, FFI::Platypus and FFI::CheckLib. The C library is installed separately.
+Get the source from [ricemath-geotech](https://github.com/ricemath/ricemath-geotech), then build it:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-geotech-capi
+```
+
+Cargo dependencies must already be cached for this offline command. Set `RICEMATH_GEOTECH_LIB` to the full path
+of the built library: `target/release/libricemath_geotech_capi.so` on Linux,
+`target/release/libricemath_geotech_capi.dylib` on macOS, or `target/release/ricemath_geotech_capi.dll` on Windows.
+Alternatively, install the C library in the system library folders, or use `Alien::RiceMath` when it provides
+this library. Alien is optional. Discovery checks `RICEMATH_GEOTECH_LIB`, Alien, system folders through
+FFI::CheckLib, then the repository target release and debug folders (`CARGO_TARGET_DIR` is respected).
+An explicit library path takes precedence; a wrong path produces a load error.
+
+From the source checkout, run `perl Makefile.PL`, `make`, and `make test` in `perl/`.
+Repository replay and header checks run in the project gate and skip with a reason in the CPAN archive.
 
 ## Example
 

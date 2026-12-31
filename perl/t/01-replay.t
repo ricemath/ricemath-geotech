@@ -7,6 +7,9 @@ require "$Bin/lib_path.pl";
 use File::Spec;
 use Math::RiceMath::Geotech qw(:all);
 
+plan skip_all => 'repository tests/ inputs are not shipped in the CPAN archive'
+    if !-d File::Spec->catdir(repo_root(), 'tests');
+
 # Replay the reference files of tests/data (read in place) through the package.
 my $dir = File::Spec->catdir(repo_root(), 'tests', 'data');
 opendir my $dh, $dir or die "cannot open $dir: $!";
