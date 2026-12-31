@@ -557,8 +557,8 @@ pub fn rankine_lateral_force(
 ) -> Result<LateralForce, Error> {
     let v = [k, gamma, h, c, surcharge];
     let mut x = [D::<5>::c(0.0); 5];
-    for i in 0..5 {
-        x[i] = D::var(v[i], i);
+    for (i, (out, &value)) in x.iter_mut().zip(v).enumerate() {
+        *out = D::var(value, i);
     }
     let get = |o| {
         eval_lateral(o, active, &x).map(|r| r.v).and_then(|v| {

@@ -22,7 +22,7 @@ struct Eval<const N: usize> {
     d_gw: f64,
 }
 
-type EvalFn<const N: usize> = fn(&Settings, &[f64; N]) -> Result<Eval<N>, Error>;
+type EvalFn<const N: usize> = fn(&Settings, [f64; N]) -> Result<Eval<N>, Error>;
 
 fn out_of_range(argument: &'static str) -> Error {
     Error::OutOfRange { argument }
@@ -93,7 +93,7 @@ fn propagate<const N: usize>(
     if let Some(r) = correlation {
         check_correlation(r)?;
     }
-    let e = eval(s, values)?;
+    let e = eval(s, *values)?;
     let mut var = input_variance(&e.grad, std_devs, correlation);
     let from_water = e.d_gw * sd_water;
     var += from_water * from_water;
@@ -132,7 +132,7 @@ macro_rules! forms_with {
         /// # Errors
         /// As the plain call, and `OutOfRange` when the unit weight of water is not above 0.
         pub fn $with(settings: &Settings, $($a: f64),+) -> Result<f64, Error> {
-            Ok($eval(settings, &[$($a),+])?.value)
+            Ok($eval(settings, [$($a),+])?.value)
         }
 
         /// The same with a standard deviation for each input and for the settings.
@@ -194,7 +194,7 @@ const FRICTION: (f64, f64) = (0.0, FRAC_PI_2);
 // ---------------------------------------------------------------------------------------------------------
 // Phase relations
 
-fn eval_void_ratio_from_porosity(_: &Settings, v: &[f64; 1]) -> Result<Eval<1>, Error> {
+fn eval_void_ratio_from_porosity(_: &Settings, v: [f64; 1]) -> Result<Eval<1>, Error> {
     let n = v[0];
     if !(n.is_finite() && (0.0..1.0).contains(&n)) {
         return Err(out_of_range("porosity"));
@@ -213,14 +213,14 @@ fn eval_void_ratio_from_porosity(_: &Settings, v: &[f64; 1]) -> Result<Eval<1>, 
 /// assert_eq!(void_ratio_from_porosity(0.5).unwrap(), 1.0);
 /// ```
 pub fn void_ratio_from_porosity(porosity: f64) -> Result<f64, Error> {
-    Ok(eval_void_ratio_from_porosity(&Settings::DEFAULT, &[porosity])?.value)
+    Ok(eval_void_ratio_from_porosity(&Settings::DEFAULT, [porosity])?.value)
 }
 
 forms_plain! {
     void_ratio_from_porosity_u, void_ratio_from_porosity_propagate, eval_void_ratio_from_porosity, 1, [porosity: (0.0, 1.0)]
 }
 
-fn eval_porosity_from_void_ratio(_: &Settings, v: &[f64; 1]) -> Result<Eval<1>, Error> {
+fn eval_porosity_from_void_ratio(_: &Settings, v: [f64; 1]) -> Result<Eval<1>, Error> {
     let e = v[0];
     at_least(e, 0.0, "void_ratio")?;
     let d = 1.0 + e;
@@ -237,15 +237,15 @@ fn eval_porosity_from_void_ratio(_: &Settings, v: &[f64; 1]) -> Result<Eval<1>, 
 /// assert_eq!(porosity_from_void_ratio(1.0).unwrap(), 0.5);
 /// ```
 pub fn porosity_from_void_ratio(void_ratio: f64) -> Result<f64, Error> {
-    Ok(eval_porosity_from_void_ratio(&Settings::DEFAULT, &[void_ratio])?.value)
+    Ok(eval_porosity_from_void_ratio(&Settings::DEFAULT, [void_ratio])?.value)
 }
 
 forms_plain! {
     porosity_from_void_ratio_u, porosity_from_void_ratio_propagate, eval_porosity_from_void_ratio, 1, [void_ratio: POS]
 }
 
-fn eval_void_ratio_from_volumes(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
-    let [vv, vs] = *v;
+fn eval_void_ratio_from_volumes(_: &Settings, v: [f64; 2]) -> Result<Eval<2>, Error> {
+    let [vv, vs] = v;
     at_least(vv, 0.0, "void_volume")?;
     above(vs, 0.0, "solid_volume")?;
     eval_ok(vv / vs, [1.0 / vs, -vv / (vs * vs)], 0.0)
@@ -261,15 +261,15 @@ fn eval_void_ratio_from_volumes(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, E
 /// assert_eq!(void_ratio_from_volumes(0.6, 1.0).unwrap(), 0.6);
 /// ```
 pub fn void_ratio_from_volumes(void_volume: f64, solid_volume: f64) -> Result<f64, Error> {
-    Ok(eval_void_ratio_from_volumes(&Settings::DEFAULT, &[void_volume, solid_volume])?.value)
+    Ok(eval_void_ratio_from_volumes(&Settings::DEFAULT, [void_volume, solid_volume])?.value)
 }
 
 forms_plain! {
     void_ratio_from_volumes_u, void_ratio_from_volumes_propagate, eval_void_ratio_from_volumes, 2, [void_volume: POS, solid_volume: POS]
 }
 
-fn eval_porosity_from_volumes(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
-    let [vv, vt] = *v;
+fn eval_porosity_from_volumes(_: &Settings, v: [f64; 2]) -> Result<Eval<2>, Error> {
+    let [vv, vt] = v;
     at_least(vv, 0.0, "void_volume")?;
     above(vt, 0.0, "total_volume")?;
     if vv > vt {
@@ -288,15 +288,15 @@ fn eval_porosity_from_volumes(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Err
 /// assert_eq!(porosity_from_volumes(0.375, 1.0).unwrap(), 0.375);
 /// ```
 pub fn porosity_from_volumes(void_volume: f64, total_volume: f64) -> Result<f64, Error> {
-    Ok(eval_porosity_from_volumes(&Settings::DEFAULT, &[void_volume, total_volume])?.value)
+    Ok(eval_porosity_from_volumes(&Settings::DEFAULT, [void_volume, total_volume])?.value)
 }
 
 forms_plain! {
     porosity_from_volumes_u, porosity_from_volumes_propagate, eval_porosity_from_volumes, 2, [void_volume: POS, total_volume: POS]
 }
 
-fn eval_degree_of_saturation(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
-    let [vw, vv] = *v;
+fn eval_degree_of_saturation(_: &Settings, v: [f64; 2]) -> Result<Eval<2>, Error> {
+    let [vw, vv] = v;
     at_least(vw, 0.0, "water_volume")?;
     above(vv, 0.0, "void_volume")?;
     if vw > vv {
@@ -316,15 +316,15 @@ fn eval_degree_of_saturation(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Erro
 /// assert_eq!(degree_of_saturation(0.3, 0.6).unwrap(), 0.5);
 /// ```
 pub fn degree_of_saturation(water_volume: f64, void_volume: f64) -> Result<f64, Error> {
-    Ok(eval_degree_of_saturation(&Settings::DEFAULT, &[water_volume, void_volume])?.value)
+    Ok(eval_degree_of_saturation(&Settings::DEFAULT, [water_volume, void_volume])?.value)
 }
 
 forms_plain! {
     degree_of_saturation_u, degree_of_saturation_propagate, eval_degree_of_saturation, 2, [water_volume: POS, void_volume: POS]
 }
 
-fn eval_water_content(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
-    let [mw, ms] = *v;
+fn eval_water_content(_: &Settings, v: [f64; 2]) -> Result<Eval<2>, Error> {
+    let [mw, ms] = v;
     at_least(mw, 0.0, "water_mass")?;
     above(ms, 0.0, "solid_mass")?;
     eval_ok(mw / ms, [1.0 / ms, -mw / (ms * ms)], 0.0)
@@ -340,15 +340,15 @@ fn eval_water_content(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert_eq!(water_content(0.25, 1.0).unwrap(), 0.25);
 /// ```
 pub fn water_content(water_mass: f64, solid_mass: f64) -> Result<f64, Error> {
-    Ok(eval_water_content(&Settings::DEFAULT, &[water_mass, solid_mass])?.value)
+    Ok(eval_water_content(&Settings::DEFAULT, [water_mass, solid_mass])?.value)
 }
 
 forms_plain! {
     water_content_u, water_content_propagate, eval_water_content, 2, [water_mass: POS, solid_mass: POS]
 }
 
-fn eval_saturation_from_water_content(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
-    let [w, gs, e] = *v;
+fn eval_saturation_from_water_content(_: &Settings, v: [f64; 3]) -> Result<Eval<3>, Error> {
+    let [w, gs, e] = v;
     at_least(w, 0.0, "water_content")?;
     above(gs, 0.0, "specific_gravity")?;
     above(e, 0.0, "void_ratio")?;
@@ -393,8 +393,8 @@ fn phase_inputs(gs: f64, e: f64) -> Result<(), Error> {
     at_least(e, 0.0, "void_ratio")
 }
 
-fn eval_unit_weight_dry(s: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
-    let [gs, e] = *v;
+fn eval_unit_weight_dry(s: &Settings, v: [f64; 2]) -> Result<Eval<2>, Error> {
+    let [gs, e] = v;
     phase_inputs(gs, e)?;
     let gw = water(s)?;
     let d = 1.0 + e;
@@ -418,8 +418,8 @@ forms_with! {
     unit_weight_dry_with, unit_weight_dry_u, unit_weight_dry_propagate, eval_unit_weight_dry, 2, [specific_gravity: POS, void_ratio: POS]
 }
 
-fn eval_unit_weight_moist(s: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
-    let [gs, e, sr] = *v;
+fn eval_unit_weight_moist(s: &Settings, v: [f64; 3]) -> Result<Eval<3>, Error> {
+    let [gs, e, sr] = v;
     phase_inputs(gs, e)?;
     at_least(sr, 0.0, "saturation")?;
     if sr > 1.0 {
@@ -455,8 +455,8 @@ forms_with! {
     unit_weight_moist_with, unit_weight_moist_u, unit_weight_moist_propagate, eval_unit_weight_moist, 3, [specific_gravity: POS, void_ratio: POS, saturation: UNIT]
 }
 
-fn eval_unit_weight_saturated(s: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
-    let [gs, e] = *v;
+fn eval_unit_weight_saturated(s: &Settings, v: [f64; 2]) -> Result<Eval<2>, Error> {
+    let [gs, e] = v;
     phase_inputs(gs, e)?;
     let gw = water(s)?;
     let d = 1.0 + e;
@@ -484,9 +484,9 @@ forms_with! {
     unit_weight_saturated_with, unit_weight_saturated_u, unit_weight_saturated_propagate, eval_unit_weight_saturated, 2, [specific_gravity: POS, void_ratio: POS]
 }
 
-fn eval_unit_weight_buoyant(s: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
+fn eval_unit_weight_buoyant(s: &Settings, v: [f64; 2]) -> Result<Eval<2>, Error> {
     let sat = eval_unit_weight_saturated(s, v)?;
-    let [gs, e] = *v;
+    let [gs, e] = v;
     let gw = water(s)?;
     let d = 1.0 + e;
     eval_ok(
@@ -593,8 +593,8 @@ pub fn unit_weights_u(
 // ---------------------------------------------------------------------------------------------------------
 // Relative density
 
-fn eval_relative_density(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
-    let [e, e_max, e_min] = *v;
+fn eval_relative_density(_: &Settings, v: [f64; 3]) -> Result<Eval<3>, Error> {
+    let [e, e_max, e_min] = v;
     at_least(e, 0.0, "void_ratio")?;
     at_least(e_min, 0.0, "e_min")?;
     finite(e_max, "e_max")?;
@@ -615,7 +615,7 @@ fn eval_relative_density(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// # Errors
 /// `OutOfRange` for a negative void ratio or `e_min`, or an `e_max` that is not above `e_min`.
 pub fn relative_density_value(void_ratio: f64, e_max: f64, e_min: f64) -> Result<f64, Error> {
-    Ok(eval_relative_density(&Settings::DEFAULT, &[void_ratio, e_max, e_min])?.value)
+    Ok(eval_relative_density(&Settings::DEFAULT, [void_ratio, e_max, e_min])?.value)
 }
 
 forms_plain! {
@@ -653,8 +653,8 @@ pub fn relative_density(e: f64, e_max: f64, e_min: f64) -> Result<RelativeDensit
 // ---------------------------------------------------------------------------------------------------------
 // Stress
 
-fn eval_effective_vertical_stress(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
-    let [sigma, u] = *v;
+fn eval_effective_vertical_stress(_: &Settings, v: [f64; 2]) -> Result<Eval<2>, Error> {
+    let [sigma, u] = v;
     at_least(sigma, 0.0, "total_stress")?;
     finite(u, "pore_pressure")?;
     eval_ok(sigma - u, [1.0, -1.0], 0.0)
@@ -670,7 +670,7 @@ fn eval_effective_vertical_stress(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>,
 /// assert_eq!(effective_vertical_stress(100e3, 30e3).unwrap(), 70e3);
 /// ```
 pub fn effective_vertical_stress(total_stress: f64, pore_pressure: f64) -> Result<f64, Error> {
-    Ok(eval_effective_vertical_stress(&Settings::DEFAULT, &[total_stress, pore_pressure])?.value)
+    Ok(eval_effective_vertical_stress(&Settings::DEFAULT, [total_stress, pore_pressure])?.value)
 }
 
 forms_plain! {
@@ -760,8 +760,8 @@ pub fn layered_vertical_stress_with(
 // ---------------------------------------------------------------------------------------------------------
 // Seepage
 
-fn eval_darcy_velocity(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
-    let [k, i] = *v;
+fn eval_darcy_velocity(_: &Settings, v: [f64; 2]) -> Result<Eval<2>, Error> {
+    let [k, i] = v;
     above(k, 0.0, "permeability")?;
     finite(i, "gradient")?;
     eval_ok(k * i, [i, k], 0.0)
@@ -777,15 +777,15 @@ fn eval_darcy_velocity(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
 /// assert_eq!(darcy_velocity(1e-5, 0.5).unwrap(), 5e-6);
 /// ```
 pub fn darcy_velocity(permeability: f64, gradient: f64) -> Result<f64, Error> {
-    Ok(eval_darcy_velocity(&Settings::DEFAULT, &[permeability, gradient])?.value)
+    Ok(eval_darcy_velocity(&Settings::DEFAULT, [permeability, gradient])?.value)
 }
 
 forms_plain! {
     darcy_velocity_u, darcy_velocity_propagate, eval_darcy_velocity, 2, [permeability: POS, gradient: ANY]
 }
 
-fn eval_darcy_flow(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
-    let [k, i, area] = *v;
+fn eval_darcy_flow(_: &Settings, v: [f64; 3]) -> Result<Eval<3>, Error> {
+    let [k, i, area] = v;
     above(k, 0.0, "permeability")?;
     finite(i, "gradient")?;
     above(area, 0.0, "area")?;
@@ -802,15 +802,15 @@ fn eval_darcy_flow(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert_eq!(darcy_flow(1e-5, 0.5, 2.0).unwrap(), 1e-5);
 /// ```
 pub fn darcy_flow(permeability: f64, gradient: f64, area: f64) -> Result<f64, Error> {
-    Ok(eval_darcy_flow(&Settings::DEFAULT, &[permeability, gradient, area])?.value)
+    Ok(eval_darcy_flow(&Settings::DEFAULT, [permeability, gradient, area])?.value)
 }
 
 forms_plain! {
     darcy_flow_u, darcy_flow_propagate, eval_darcy_flow, 3, [permeability: POS, gradient: ANY, area: POS]
 }
 
-fn eval_seepage_velocity(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
-    let [k, i, n] = *v;
+fn eval_seepage_velocity(_: &Settings, v: [f64; 3]) -> Result<Eval<3>, Error> {
+    let [k, i, n] = v;
     above(k, 0.0, "permeability")?;
     finite(i, "gradient")?;
     above(n, 0.0, "porosity")?;
@@ -831,7 +831,7 @@ fn eval_seepage_velocity(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
 /// assert_eq!(seepage_velocity(1e-5, 0.5, 0.5).unwrap(), 1e-5);
 /// ```
 pub fn seepage_velocity(permeability: f64, gradient: f64, porosity: f64) -> Result<f64, Error> {
-    Ok(eval_seepage_velocity(&Settings::DEFAULT, &[permeability, gradient, porosity])?.value)
+    Ok(eval_seepage_velocity(&Settings::DEFAULT, [permeability, gradient, porosity])?.value)
 }
 
 forms_plain! {
@@ -945,8 +945,8 @@ pub fn equivalent_permeability(
     }
 }
 
-fn eval_critical_hydraulic_gradient(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
-    let [gs, e] = *v;
+fn eval_critical_hydraulic_gradient(_: &Settings, v: [f64; 2]) -> Result<Eval<2>, Error> {
+    let [gs, e] = v;
     at_least(gs, 1.0, "specific_gravity")?;
     at_least(e, 0.0, "void_ratio")?;
     let d = 1.0 + e;
@@ -965,7 +965,7 @@ fn eval_critical_hydraulic_gradient(_: &Settings, v: &[f64; 2]) -> Result<Eval<2
 /// ```
 pub fn critical_hydraulic_gradient(specific_gravity: f64, void_ratio: f64) -> Result<f64, Error> {
     Ok(
-        eval_critical_hydraulic_gradient(&Settings::DEFAULT, &[specific_gravity, void_ratio])?
+        eval_critical_hydraulic_gradient(&Settings::DEFAULT, [specific_gravity, void_ratio])?
             .value,
     )
 }
@@ -974,8 +974,8 @@ forms_plain! {
     critical_hydraulic_gradient_u, critical_hydraulic_gradient_propagate, eval_critical_hydraulic_gradient, 2, [specific_gravity: (1.0, NO_LIMIT), void_ratio: POS]
 }
 
-fn eval_exit_gradient_safety(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Error> {
-    let [ic, ie] = *v;
+fn eval_exit_gradient_safety(_: &Settings, v: [f64; 2]) -> Result<Eval<2>, Error> {
+    let [ic, ie] = v;
     at_least(ic, 0.0, "critical_gradient")?;
     above(ie, 0.0, "exit_gradient")?;
     eval_ok(ic / ie, [1.0 / ie, -ic / (ie * ie)], 0.0)
@@ -991,7 +991,7 @@ fn eval_exit_gradient_safety(_: &Settings, v: &[f64; 2]) -> Result<Eval<2>, Erro
 /// assert_eq!(exit_gradient_safety(1.0, 0.5).unwrap(), 2.0);
 /// ```
 pub fn exit_gradient_safety(critical_gradient: f64, exit_gradient: f64) -> Result<f64, Error> {
-    Ok(eval_exit_gradient_safety(&Settings::DEFAULT, &[critical_gradient, exit_gradient])?.value)
+    Ok(eval_exit_gradient_safety(&Settings::DEFAULT, [critical_gradient, exit_gradient])?.value)
 }
 
 forms_plain! {
@@ -1001,8 +1001,8 @@ forms_plain! {
 // ---------------------------------------------------------------------------------------------------------
 // Shear strength
 
-fn eval_mohr_coulomb_shear_strength(_: &Settings, v: &[f64; 3]) -> Result<Eval<3>, Error> {
-    let [c, sigma, phi] = *v;
+fn eval_mohr_coulomb_shear_strength(_: &Settings, v: [f64; 3]) -> Result<Eval<3>, Error> {
+    let [c, sigma, phi] = v;
     at_least(c, 0.0, "cohesion")?;
     at_least(sigma, 0.0, "effective_stress")?;
     if !(0.0..FRAC_PI_2).contains(&phi) {
@@ -1039,8 +1039,8 @@ forms_plain! {
     mohr_coulomb_shear_strength_u, mohr_coulomb_shear_strength_propagate, eval_mohr_coulomb_shear_strength, 3, [cohesion: POS, effective_stress: POS, friction_angle: FRICTION]
 }
 
-fn eval_mohr_coulomb_safety(_: &Settings, v: &[f64; 4]) -> Result<Eval<4>, Error> {
-    let [s1, s3, c, phi] = *v;
+fn eval_mohr_coulomb_safety(_: &Settings, v: [f64; 4]) -> Result<Eval<4>, Error> {
+    let [s1, s3, c, phi] = v;
     at_least(s3, 0.0, "minor_stress")?;
     finite(s1, "major_stress")?;
     if s1 <= s3 {
