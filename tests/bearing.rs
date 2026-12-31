@@ -207,18 +207,18 @@ fn reference_values_and_derivatives() {
 fn numbers_of_the_task_at_30_degrees() {
     let t = terzaghi_bearing_capacity(0.0, 0.0, 1.0, 1.0, DEG30, TerzaghiShape::Continuous, false)
         .unwrap();
-    assert!(rel_ok(t.nq, 22.4557416185, 1e-10));
-    assert!(rel_ok(t.nc, 37.1624345974, 1e-10));
+    assert!(rel_ok(t.nq, 22.455_741_618_5, 1e-10));
+    assert!(rel_ok(t.nc, 37.162_434_597_4, 1e-10));
     assert!(rel_ok(t.ng, 20.0, 1e-12), "the node of Table 5-2");
     let m = meyerhof_bearing_capacity(0.0, 0.0, 1.0, 1.0, 1.0, 0.0, DEG30, 0.0).unwrap();
-    assert!(rel_ok(m.nq, 18.4011222187, 1e-10));
-    assert!(rel_ok(m.nc, 30.1396277915, 1e-10));
-    assert!(rel_ok(m.ng, 15.668040821, 1e-9));
+    assert!(rel_ok(m.nq, 18.401_122_218_7, 1e-10));
+    assert!(rel_ok(m.nc, 30.139_627_791_5, 1e-10));
+    assert!(rel_ok(m.ng, 15.668_040_821, 1e-9));
     let h = hansen_bearing_capacity(0.0, 0.0, 1.0, 1.0, 1.0, 0.0, DEG30, 1.0, 0.0, 0.0, 0.0, 0.0)
         .unwrap();
-    assert!(rel_ok(h.nq, 18.4011222187, 1e-10));
-    assert!(rel_ok(h.nc, 30.1396277915, 1e-10));
-    assert!(rel_ok(h.ng, 15.0698138958, 1e-9));
+    assert!(rel_ok(h.nq, 18.401_122_218_7, 1e-10));
+    assert!(rel_ok(h.nc, 30.139_627_791_5, 1e-10));
+    assert!(rel_ok(h.ng, 15.069_813_895_8, 1e-9));
     // A strip, c = 0, q = 18 kPa, g = 18 kN/m^3, B = 2 m, vertical load, no depth factor.
     let s = hansen_bearing_capacity(
         0.0,
@@ -235,7 +235,7 @@ fn numbers_of_the_task_at_30_degrees() {
         0.0,
     )
     .unwrap();
-    assert!(rel_ok(s.q_ult, 602.47685006e3, 1e-10), "{}", s.q_ult);
+    assert!(rel_ok(s.q_ult, 602.476_850_06e3, 1e-10), "{}", s.q_ult);
     assert_eq!(s.q_ult, s.term_c + s.term_q + s.term_g);
 }
 

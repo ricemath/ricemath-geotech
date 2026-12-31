@@ -24,7 +24,7 @@ src/slope.rs 8
 src/soil.rs 6
 src/uncertain.rs 3
 src/wall.rs 5
-tests/bearing.rs 6
+tests/bearing.rs 4
 tests/liquefaction.rs 2
 tests/pile.rs 2
 tests/settlement.rs 3
