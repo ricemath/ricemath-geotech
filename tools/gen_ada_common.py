@@ -48,6 +48,7 @@ def settings_data(root):
             '   Default_Constants : constant Constant_Values := [']
     rows += [f"      {r['field'].title()} => ({ada_real(r['value'])}, {ada_real(r['sd'])})" +
              (',' if i + 1 < len(constants) else '];') for i, r in enumerate(constants)]
+    rows += ['   Constant_Citation : constant String := ' + quote(constants[0]['source'] + ', ' + constants[0]['locator'] + '; read: direct') + ';']
     rows += ['   type Info_Field is (Key, Unit_Name, Citation, Locator, Description);',
              '   type Info_Row is array (Info_Field) of Unbounded_String;',
              '   type Info_Table is array (Positive range <>) of Info_Row;',

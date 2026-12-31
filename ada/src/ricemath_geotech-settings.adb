@@ -191,13 +191,15 @@ package body Ricemath_Geotech.Settings is
       Text : Unbounded_String := To_Unbounded_String
         ("geotech:" & ASCII.LF & "  constants:" & ASCII.LF & "    set: codata2022  # codata2022" & ASCII.LF);
    begin
-      for I in 1 .. Count loop
+      for Position in 1 .. Count loop
          declare
+            I : constant Positive := (if Position <= Constant_Values'Length then Position else
+               Count + Constant_Values'Length + 1 - Position);
             K : constant String := Numeric_Key (I);
             V : constant Measured := Read_Value (S, I);
             Is_Constant : constant Boolean := I <= Constant_Values'Length;
             Name : constant String := (if Is_Constant then "    " & K (11 .. K'Last) else "  " & K);
-            Cite : constant String := (if Is_Constant then "codata2022" else
+            Cite : constant String := (if Is_Constant then Constant_Citation else
                Info (I - Constant_Values'Length + 1, Citation));
          begin
             Append (Text, Name & ": " & Number_Text (V.Value, Is_Constant and then V.Std_Dev = 0.0)

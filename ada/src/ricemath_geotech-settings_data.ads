@@ -10,6 +10,7 @@ package Ricemath_Geotech.Settings_Data is
       Boltzmann_Constant => (1.380649E-23, 0.0),
       Elementary_Charge => (1.602176634E-19, 0.0),
       Stefan_Boltzmann_Constant => (5.6703744191844294E-08, 0.0)];
+   Constant_Citation : constant String := "CODATA 2022 (Mohr, Newell, Taylor, Tiesinga 2024), arXiv:2409.03787, Table XXXII; read: direct";
    type Info_Field is (Key, Unit_Name, Citation, Locator, Description);
    type Info_Row is array (Info_Field) of Unbounded_String;
    type Info_Table is array (Positive range <>) of Info_Row;
