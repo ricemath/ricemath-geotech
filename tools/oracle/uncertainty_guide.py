@@ -23,7 +23,9 @@ def render() -> str:
     sd1, sd2 = total * Decimal(3) / 100, total * Decimal(4) / 100
     value = Decimal(row["value"])
     gradient = list(map(Decimal, row["gradient"].split(";")))
-    sd = sum((g * s) ** 2 for g, s in zip(gradient, (sd1, sd2), strict=True)).sqrt()
+    sd = sum(
+        ((g * s) ** 2 for g, s in zip(gradient, (sd1, sd2), strict=True)), Decimal(0)
+    ).sqrt()
     tokens = {"T": f"{total:.1f}", "P": f"{pore:.1f}", "A": f"{sd1:.1f}", "B": f"{sd2:.1f}"}
     snippets = {
         "rust": """use ricemath_geotech::soil::{

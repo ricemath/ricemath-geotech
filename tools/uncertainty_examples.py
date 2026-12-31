@@ -234,9 +234,7 @@ def spreadsheet(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
             encoding="utf-8",
         )
         return execute(["node", "--no-warnings", str(script)], env, work)
-    statements = []
-    for name, args in calls:
-        statements.append(
+    statements = [
             """{
             xarg a[] = {"""
             + ",".join("{.kind=XA_NUM,.num=" + str(x) + "}" for x in args)
@@ -257,7 +255,8 @@ def spreadsheet(kind: str, body: str, work: Path, env: dict[str, str]) -> str:
             }
             printf("\\n"); rt_ret_free(&r);
         }"""
-        )
+        for name, args in calls
+    ]
     source = work / "xll.c"
     source.write_text(
         '#include "rt.h"\n#include <stdio.h>\n#include <string.h>\n'
