@@ -230,6 +230,11 @@ class Settings:
                                                     ctypes.byref(need), d), d)
         return buf.value.decode("utf-8")
 
+    def validate(self) -> None:
+        """Check the whole set of settings; raise `ConfigError` (or the error of the status) when it is not valid."""
+        d = _detail()
+        self._check(_n.lib.rm_geotech_settings_validate(self._ptr, d), d)
+
     def fingerprint(self) -> int:
         out, d = ctypes.c_uint64(), _detail()
         self._check(_n.lib.rm_geotech_settings_fingerprint(self._ptr, ctypes.byref(out), d), d)

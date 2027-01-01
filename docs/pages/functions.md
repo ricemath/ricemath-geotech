@@ -470,7 +470,13 @@ take ranges. The list with inputs, units and results is in `excel/README.md`.
 ## Other languages
 
 The same functions are in Python (`python/README.md`), JavaScript (`wasm/js/README.md`), Excel (`excel/README.md`), Java (`java/README.md`) Perl (`perl/README.md`) and Ada (`ada/README.md`).
-The Ada library has the modules `soil`, `bearing`, `slope`, `pile`, `liquefaction`, `settlement` and `wall` with the plain, `_with` (where a setting is used), `_table`, `_u` and `_propagate` forms (the `settlement` and `wall` modules have no `_with` or `_table` form); the other modules are open. The array calls (`_batch`) are not in Ada: use a loop.
+The Ada library has the modules `soil`, `bearing`, `slope`, `pile`, `liquefaction`, `settlement` and `wall` with the plain, `_with` (where a setting is used), `_table`, `_u` and `_propagate` forms (the `settlement` and `wall` modules have no `_with` or `_table` form); the other modules are open. The soil batch procedures are listed below; use a loop for other array calls.
+Ada also provides the seven soil batch procedures `Void_Ratio_From_Porosity_Batch`,
+`Effective_Vertical_Stress_Batch`, `Darcy_Velocity_Batch`, `Critical_Hydraulic_Gradient_Batch`,
+`Unit_Weight_Dry_Batch`, `Unit_Weight_Saturated_Batch` and `Mohr_Coulomb_Shear_Strength_Batch`.
+They write caller-supplied arrays and stop at the first scalar error. See `ada/README.md` for their
+array indexing and settings arguments.
+
 The Perl package has the functions with plain number inputs; its page lists them with their units.
 
 ## C#

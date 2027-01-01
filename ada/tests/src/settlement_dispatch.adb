@@ -5,8 +5,6 @@ package body Settlement_Dispatch is
    use Ricemath_Geotech.Settlement;
    pragma Annotate (Gnatcheck, Exempt_On, "Raising_Predefined_Exceptions",
                     "test helper: a table of names; an unknown name stops the test");
-   pragma Annotate (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
-                    "test helper: a table of names; an unknown name stops the test");
 
    function Plain (Name : String; X : Real_Array) return Result is
    begin
@@ -177,5 +175,4 @@ package body Settlement_Dispatch is
    end Measured_Form;
 
    pragma Annotate (Gnatcheck, Exempt_Off, "Raising_Predefined_Exceptions");
-   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 end Settlement_Dispatch;

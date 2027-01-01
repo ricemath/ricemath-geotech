@@ -55,6 +55,7 @@ assert s.get("constants.speed_of_light").value == 299792458\
     and s.get("constants.gravitational_constant").std_dev > 0
 c = s.copy()
 assert c == s and c.fingerprint() == s.fingerprint() and c.fingerprint() != Settings().fingerprint()
+s.validate()  # a valid set passes; the C status is checked by the wrapper
 assert Settings().apply_yaml(s.yaml()) > 0
 with suppress(AttributeError):
     setattr(s, "nonsense", 1)  # noqa: B010

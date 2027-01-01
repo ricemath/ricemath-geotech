@@ -1,0 +1,1 @@
+- Ada: add seven soil batch procedures and native named settings, YAML, metadata and fingerprints; record package-qualified settings names for language coverage.
