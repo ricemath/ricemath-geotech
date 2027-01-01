@@ -10,3 +10,9 @@ It checks two-cell output, scalar inputs, settings, mismatched lengths, empty ra
 negative dimensions and invalid elements. The batch call returns a worksheet error
 when any element is invalid. It does not expose partial C results or the bad index as cells.
 No Rust formulas or C exports change.
+
+Focused validation passed: 187 scalar oracle rows, 41 settings cases and all 254 worksheet
+functions, plus the batch oracle rows reported by the host test. The Windows add-in built
+successfully and all 257 expected exports were present. The generator consistency check,
+language checker and its self-test, README example and generator Ruff check passed.
+The full project gate is reserved for merge tests by the task instructions.
