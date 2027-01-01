@@ -85,6 +85,17 @@ defaults of the library. The text of the file is the format of `docs/pages/setti
 | `RICEMATH.GEOTECH.SETTINGS_YAML(settings)` | The settings in use, written as text. |
 | `RICEMATH.GEOTECH.SETTINGS_DESCRIBE(settings)` | One row for each key: key, value, std_dev and source. |
 
+The functions `SETTINGS_SET`, `SETTINGS_SET_FRACTION`, `SETTINGS_SET_NAMED` and
+`SETTINGS_APPLY_YAML` take the starting settings as their first argument and return new YAML text.
+They leave the supplied settings and the workbook default unchanged. Give that returned text to
+another settings function or to a formula's optional `settings` argument. `SETTINGS_GET` returns
+one row with value and standard deviation. `SETTINGS_FINGERPRINT` returns hexadecimal text to keep
+all 64 bits. `SETTINGS_VALIDATE` returns `valid`, or a cell error. `SETTINGS_INFO` takes a zero-based
+index below `SETTINGS_INFO_COUNT()` and returns the entry's text fields and exact flag in two rows.
+
+The C functions whose names end in `_with` use the base Excel function name and its optional last
+`settings` argument; for example, `unit_weight_dry_with` is `RICEMATH.GEOTECH.UNIT_WEIGHT_DRY`.
+
 An add-in cannot read a file or the environment. Give the text of the file or the lines of the
 variables to the function. In Node.js, `settingsFromFile(path)` and `settingsFromEnvironment()` of
 `excel/src/node.mjs` read them for you.

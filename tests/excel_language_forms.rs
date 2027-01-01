@@ -19,7 +19,7 @@ spec = importlib.util.spec_from_file_location('coverage', 'tools/check_language_
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 lost = module.absent(module.functions(module.ROOT), {'excel': module.names(module.ROOT, 'excel')})
-rows = module.exceptions(module.ROOT)
+rows = [row for row in module.exceptions(module.ROOT) if row[0] == 'excel']
 assert not module.check(lost, rows, set()), module.check(lost, rows, set())
 ",
         ])

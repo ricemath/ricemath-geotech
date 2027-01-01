@@ -129,7 +129,10 @@ for (const line of readFileSync(join(dataDir, "bearing.tsv"), "utf8").trim().spl
   near(profile.effective, profile.total - profile.pore);
 }
 const coverageRows = readFileSync(join(root, "docs", "language-coverage.md"), "utf8").split("\n").filter((r) => r.startsWith("| excel |"));
-assert.equal(coverageRows.length, 8);
+for (const name of ["groundwater_bearing_correction", "layered_vertical_stress", "terzaghi_bearing_capacity",
+  "unit_weight_buoyant", "unit_weight_dry", "unit_weight_moist", "unit_weight_saturated", "unit_weights"]) {
+  assert.ok(coverageRows.some((row) => row.split("|")[2].trim() === `${name}_with`), name);
+}
 for (const row of coverageRows) {
   const match = /the name is RICEMATH\.GEOTECH\.(\w+)/.exec(row);
   assert.ok(match, row);
