@@ -6,3 +6,5 @@ Added fraction fixture replay and metadata specification checks. First focused N
 Implemented all four bindings and generated TypeScript declarations. Fraction setters delegate validation to C; WASM rejects lossy integer conversions before calls.
 Focused WASM API test now passes: generated fraction bits, metadata fields, invalid inputs, and released settings. Gap checker passes with all four entries removed; checking Java and generators next.
 Java settings, replay, coverage, errors, uncertainty, threads, and example tests pass; strict compilation, javadoc, TypeScript, generator checks, and lint pass. Added failure atomicity and repeated metadata memory checks.
+WASM native-bit generator and package tests pass. Repeated fraction and metadata calls preserve allocator state; final replay and Excel consumer checks are running.
+Complete: all four APIs, documentation, declarations, and tests are written. Final Java settings, WASM replay (187 rows and 41 config cases), Excel consumers, TypeScript, generators, lint, and coverage checks pass; full gate remains for merge tests as instructed.
