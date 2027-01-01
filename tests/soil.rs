@@ -470,4 +470,3 @@ fn the_unit_weight_of_water_is_read_from_an_env_line() {
         .unwrap();
     assert_eq!(s.get("unit_weight_water").unwrap().value(), 9810.0);
 }
-
