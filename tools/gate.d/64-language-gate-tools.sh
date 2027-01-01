@@ -16,7 +16,7 @@ check_language_script() {
         echo "language gate: $script ends with status $status, expected 1 when $tool is missing" >&2
         lang_red=1
     fi
-    if ! grep -qxF "MISSING TOOL: $tool" <<<"$out"; then
+    if ! printf '%s\n' "$out" | grep -qxF "MISSING TOOL: $tool"; then
         echo "language gate: $script does not print MISSING TOOL: $tool" >&2
         lang_red=1
     fi
