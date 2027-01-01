@@ -16,7 +16,7 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 names = set('critical_hydraulic_gradient_batch darcy_velocity_batch effective_vertical_stress_batch mohr_coulomb_shear_strength_batch settings_apply_yaml settings_default settings_fingerprint settings_get settings_info settings_info_count settings_set settings_set_fraction settings_set_named settings_validate settings_yaml unit_weight_dry_batch unit_weight_saturated_batch void_ratio_from_porosity_batch'.split())
 lost = m.absent(sorted(names), {'ada': m.names(m.ROOT, 'ada')})
-assert not m.check(lost, m.exceptions(m.ROOT), set())
+assert not m.check(lost, [r for r in m.exceptions(m.ROOT) if r[0] == 'ada' and r[1] in names], set())
 assert not names & {n for lang, n in m.read_gaps(m.ROOT / m.GAPS) if lang == 'ada'}
 ";
     let output = Command::new("python3")
