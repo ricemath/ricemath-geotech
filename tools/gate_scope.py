@@ -333,7 +333,7 @@ def valid(text: str) -> bool:
 
 def test_steps(text: str) -> list[str]:
     """Check actual and synthetic scoped steps, including tests-only changes."""
-    errors = []
+    problems: list[str] = []
     # Given a small gate, when it is scoped, then only selected language steps,
     # their setup dependencies, and repository checks survive, including the final step.
     sample = (
@@ -347,25 +347,26 @@ def test_steps(text: str) -> list[str]:
     )
     for langs in ({"perl"}, {RUST}, set()):
         short, skipped = shorten(sample, langs)
-        want = {"Go: tests", "Swift: final step"}
+        expected = {"Go: tests", "Swift: final step"}
         if "perl" not in langs:
-            want.add("Perl: tests")
+            expected.add("Perl: tests")
         if RUST not in langs:
-            want.add("cargo test (library)")
-        if set(skipped) != want or not valid(short):
-            errors.append(f"synthetic gate {langs}: wrong steps: {skipped}")
+            expected.add("cargo test (library)")
+        if set(skipped) != expected or not valid(short):
+            problems.append(f"synthetic gate {langs}: wrong steps: {skipped}")
     for langs in ({RUST}, set()):
         short, skipped = scoped_gate(text, langs)
         if not valid(short) or any(step_language(t) for t, _ in sections(short)):
-            errors.append(f"{langs}: unrelated language step retained")
+            problems.append(f"{langs}: unrelated language step retained")
         if RUST in langs and "cargo test" in skipped:
-            errors.append("tests-only change omitted Rust tests")
-    return errors
+            problems.append("tests-only change omitted Rust tests")
+    return problems
 
 
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
-    text = GATE.read_text()
+    gate_text = GATE.read_text()
+    text = gate_text
     errors = [
         f"{files}: wrong languages"
         for files, want in (
@@ -430,24 +431,23 @@ def self_test() -> int:
 
 
 def main() -> int:
-    """Write the shorter gate."""
-    if sys.argv[1:] == ["--self-test"]:
+    """Write the shorter gate to the file named on the command line."""
+    args = sys.argv[1:]
+    if args == ["--self-test"]:
         return self_test()
+    base = os.environ.get("SKYBUILD_REVIEW_BASE", "")
     try:
-        langs = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
-        if langs is None or len(sys.argv) != 2:
+        wanted = kept(changed_files(base))
+        if wanted is None or len(args) != 1:
             return WHOLE
-        short, left_out = scoped_gate(GATE.read_text(), langs)
+        short, left_out = scoped_gate(GATE.read_text(), wanted)
     except (OSError, ValueError):
         return WHOLE
-    if not left_out or not valid(short):
+    if not (left_out and valid(short)):
         return WHOLE
-    Path(sys.argv[1]).write_text(short)
-    print(
-        "\n".join(
-            f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', t)[:70]} skipped 0" for t in left_out
-        )
-    )
+    Path(args[0]).write_text(short)
+    for title in left_out:
+        print(f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', title)[:70]} skipped 0")
     return 0
 
 
