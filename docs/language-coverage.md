@@ -18,6 +18,7 @@ is left out for a reason.
 | ada | settings_set_named | the name is Ricemath_Geotech.Settings.Set_Named |
 | ada | settings_validate | the name is Ricemath_Geotech.Settings.Validate |
 | ada | settings_yaml | the name is Ricemath_Geotech.Settings.Yaml |
+| perl | cyclic_stress_ratio_with_u | the C function takes four records (`rm_geotech_measured`) by value, and the Perl FFI layer passes no record by value; `cyclic_stress_ratio` with the option `std_dev` has no settings form in the C library |
 | excel | groundwater_bearing_correction_with | the name is RICEMATH.GEOTECH.GROUNDWATER_BEARING_CORRECTION (optional settings argument) |
 | excel | layered_vertical_stress_with | the name is RICEMATH.GEOTECH.LAYERED_VERTICAL_STRESS (optional settings argument) |
 | excel | terzaghi_bearing_capacity_with | the name is RICEMATH.GEOTECH.TERZAGHI_BEARING_CAPACITY (optional settings argument) |
