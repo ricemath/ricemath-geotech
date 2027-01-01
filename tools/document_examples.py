@@ -11,6 +11,7 @@ import argparse
 import asyncio
 import os
 import re
+import runpy
 import shutil
 import sys
 import tempfile
@@ -45,6 +46,10 @@ def guide_pages(folder: Path) -> list[Path]:
 def examples(page: Path) -> list[tuple[str, str, str]]:
     """Require a displayed result after every supported code block."""
     blocks = FENCES.findall(page.read_text(encoding="utf-8"))
+    if page.name == "numbers-with-an-uncertainty.md":
+        checker = runpy.run_path(str(ROOT / "tools/uncertainty_examples.py"))
+        return [item for item in checker["examples"](page.read_text(encoding="utf-8"))
+                if item[0] in ("rust", "python")]
     result = []
     for pos, (kind, body) in enumerate(blocks):
         if kind == "output":
