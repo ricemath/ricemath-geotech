@@ -6,7 +6,7 @@ Files written (the first line of each says that it is generated):
   excel-xll/src/udf_list.h    one line for each worksheet function (the plain forms and the settings forms)
   excel-xll/src/udf_u_list.h  one line for each uncertain form (`_u` and `_propagate`)
   excel-xll/src/generated.c   the core function of each worksheet function, the table and the exports
-The `_batch` functions have no worksheet form. A function `X_with` is the form of `X` with a settings text.
+The `_batch` functions take equal-length ranges and return a column of results. A function `X_with` is the form of `X` with a settings text.
 Four worksheet functions are by hand in excel-xll/src/rt.c (SETTINGS_FROM_FILE, SETTINGS_FROM_ENV,
 SETTINGS_DESCRIBE, LAST_ERROR); their lines are in the list with the C functions that they use.
 """
@@ -91,12 +91,44 @@ class Gen:
         return len(self.kinds) - 1
 
     def build(self):
+        if self.name.endswith("_batch"):
+            return self.build_batch()
         P = self.params
         self.m_inputs = inputs_of(self.doc) if self.name.endswith("_propagate") else 0
         i = 0
         while i < len(P):
             nxt = P[i + 1] if i + 1 < len(P) else None
             i += self.param(i, nxt) + 1
+        return self
+
+    def build_batch(self):
+        """Bind shared-length input arrays and a caller-owned result buffer."""
+        for typ, name, ptr, const in self.params:
+            if name == "settings":
+                self.p_settings()
+            elif typ == "double" and ptr and const:
+                k = self.ws("r", name)
+                self.decl.append(f"const double *p{k}; size_t n{k};")
+                self.dec.append(f"if (L[{k}].kind == XA_RANGE && (L[{k}].rows <= 0 || L[{k}].cols <= 0 || L[{k}].data == NULL)) return XL_VALUE;")
+                self.dec.append(f"if (!rt_range(&L[{k}], &p{k}, &n{k}) || n{k} == 0 || n{k} > 1048576) return XL_VALUE;")
+                if self.same_as is not None:
+                    self.dec.append(f"if (n{k} != n{self.same_as}) return XL_VALUE;")
+                else:
+                    self.same_as = k
+                self.args.append(f"p{k}")
+            elif name == "len":
+                self.args.append(f"n{self.same_as}")
+            elif name == "out":
+                self.decl.append("double *ob = NULL;")
+                self.alloc.append(f"ob = (double *)calloc(n{self.same_as}, sizeof(double)); if (ob == NULL) {{ rc = XL_VALUE; goto done; }}")
+                self.args.append("ob")
+                self.out.append(("batch", self.same_as))
+            elif name == "bad_index":
+                self.args.append("NULL")
+            elif name == "detail":
+                self.args.append("&d")
+            else:
+                raise SystemExit(f"gen_excel_xll: unknown batch parameter {name}")
         return self
 
     def param(self, i, nxt):
@@ -288,15 +320,18 @@ class Gen:
         L += ["done:"]
         if self.opt_settings:
             L.append("    rt_settings_free(owned);")
-        if any(o[0] == "grad" for o in self.out):
-            L.append("    free(grad);")
-        if any(o[0] == "array" for o in self.out):
-            L.append("    free(oa);")
+        L += self.free_outputs()
         L += ["    return rc;", "}"]
         text_ = "\n".join(L)
         if self.ret != "int32_t":
             text_ = text_.replace("int32_t st = 0;", "int32_t st = 0; double x_ret = 0;")
         return text_, k, nmin, nmax, names
+
+    def free_outputs(self):
+        """Release the temporary result buffers that this wrapper owns."""
+        buffers = {"grad": "grad", "batch": "ob", "array": "oa"}
+        return [f"    free({var});" for kind, var in buffers.items()
+                if any(output[0] == kind for output in self.out)]
 
     def cells_for(self, var, typ):
         return [("str" if f[0] == "char" else "num", f"{var}.{f[1]}") for f in self.structs[typ]]
@@ -312,6 +347,9 @@ class Gen:
                 return ["{ char hex[24]; snprintf(hex, sizeof hex, \"%016llx\", (unsigned long long)o64); rc = rt_ret_text(r, hex); }"]
             if kind == "array":
                 return self.array_result(v)
+            if kind == "batch":
+                return [f"if (!rt_ret_alloc(r, (int)n{v}, 1)) {{ rc = XL_VALUE; goto done; }}",
+                        f"for (i = 0; i < (int)n{v}; i++) rt_set_num(r, i, ob[i]);"]
         return self.row_result(out)
 
     def row_result(self, out):
@@ -344,8 +382,6 @@ def collect(structs, funcs):
     """The worksheet functions: (ws name, core name, use, c names, plain-or-uncertain)."""
     items = []
     for name in funcs:
-        if name.endswith("_batch"):
-            continue
         if name.endswith("_with") and name[:-5] in funcs:
             continue
         c_names = [name] + ([name + "_with"] if name + "_with" in funcs else [])

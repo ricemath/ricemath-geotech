@@ -149,6 +149,19 @@ public final class Settings {
     }
 
     /**
+     * Set an exact fraction by key, with no standard deviation.
+     *
+     * @param key the numeric setting key
+     * @param numerator the signed numerator, with magnitude at most 2^53
+     * @param denominator the positive denominator, at most 2^53
+     * @return this
+     */
+    public Settings setFraction(String key, long numerator, long denominator) {
+        Native.call("settings_set_fraction", this, key, numerator, denominator);
+        return this;
+    }
+
+    /**
      * Set a field from a named set.
      *
      * @param key the key, for example {@code constants}
