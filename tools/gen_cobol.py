@@ -455,7 +455,7 @@ def readme_call_forms(funcs):
                 storage = scalars.get(t, "group in geotech-structs.cpy")
                 if t == "rm_geotech_measured":
                     storage = "group with two COMP-2 fields: value, standard deviation"
-                elif ptr and t == "double" and (n not in ("out",) or name.endswith("_batch")):
+                elif ptr and t == "double" and (n != "out" or name.endswith("_batch")):
                     storage += " array (pass first element)"
             rows.append(f"| `{item}` | {storage} |")
             mode = "REFERENCE" if ptr or t == "rm_geotech_measured" else "VALUE"
