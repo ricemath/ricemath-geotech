@@ -304,10 +304,7 @@ func propagate(s Settings, values, stdDevs []float64, corr [][]float64, names []
 	variance += fromWater * fromWater
 	sd := math.Sqrt(math.Max(variance, 0))
 	if !isFinite(variance) {
-		sd = varianceStdDev(g[:n], stdDevs[:n], corr)
-		for i := n; i < k; i++ {
-			sd = math.Hypot(sd, g[i]*stdDevs[i])
-		}
+		sd = math.Hypot(varianceStdDev(e.grad, stdDevs, corr), fromWater)
 	}
 	if !isFinite(sd) {
 		return Propagated{}, &Error{Kind: KindNotFinite, Argument: "result"}

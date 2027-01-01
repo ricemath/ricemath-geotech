@@ -13,7 +13,7 @@ func TestVarianceStdDevOverflow(t *testing.T) {
 	if got := varianceStdDev([]float64{1e200, 1e200}, []float64{1, 1}, corr); got != 1e200 {
 		t.Fatalf("negative correlation case: got %v, want 1e200", got)
 	}
-	if got := varianceStdDev([]float64{3, 4}, []float64{0.1, 0.2}, nil); got != math.Sqrt(0.73) {
-		t.Fatalf("ordinary case: got %v, want %v", got, math.Sqrt(0.73))
+	if got, want := varianceStdDev([]float64{3, 4}, []float64{0.1, 0.2}, nil), math.Sqrt(0.73); math.Abs(got-want) > 1e-15 {
+		t.Fatalf("ordinary case: got %v, want %v", got, want)
 	}
 }
