@@ -79,6 +79,28 @@ static void replay_batch(const char *name, const xarg *plain, int n, double want
         fail("batch replay", batch_name);
     }
     rt_ret_free(&r);
+    {
+        XLOPER12 ranges[3], excel_cells[3][2];
+        LPXLOPER12 args[3], result;
+        memset(ranges, 0, sizeof ranges);
+        memset(excel_cells, 0, sizeof excel_cells);
+        for (k = 0; k < n; k++) {
+            excel_cells[k][0].xltype = excel_cells[k][1].xltype = xltypeNum;
+            excel_cells[k][0].val.num = excel_cells[k][1].val.num = plain[k].num;
+            ranges[k].xltype = xltypeMulti;
+            ranges[k].val.array.rows = 1;
+            ranges[k].val.array.columns = 2;
+            ranges[k].val.array.lparray = excel_cells[k];
+            args[k] = &ranges[k];
+        }
+        result = xl_call((int)(u - xl_udfs), args, n);
+        if ((result->xltype & 0x0FFF) != xltypeMulti || result->val.array.rows != 2 ||
+            result->val.array.columns != 1 ||
+            !close_to(result->val.array.lparray[1].val.num, want)) {
+            fail("batch Excel range conversion", batch_name);
+        }
+        xlAutoFree12(result);
+    }
     if (u->max_args > n) {
         a[n] = text("geotech:\n");
         rc = u->core(a, n + 1, &r);
