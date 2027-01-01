@@ -272,6 +272,13 @@ assert(strcmp(error_id(@() ricemath.geotech.unit_weights(2.7, 0.6)), 'ricemath:g
 p = ricemath.geotech.pile_total_capacity([100 200], 50);
 assert(p == 350);
 sp = ricemath.geotech.layered_vertical_stress([2; 3], [18000; 19000], 1.5, 4);
+% Given the same layers, when the water setting halves, then only pore pressure halves.
+layer_settings = ricemath.geotech.settings_defaults();
+water = ricemath.geotech.settings_get(layer_settings, 'unit_weight_water');
+layer_settings = ricemath.geotech.settings_set(layer_settings, 'unit_weight_water', water / 2);
+changed = ricemath.geotech.layered_vertical_stress([2; 3], [18000; 19000], 1.5, 4, 'settings', layer_settings);
+assert(changed.total == sp.total && changed.pore == sp.pore / 2);
+assert(changed.effective == changed.total - changed.pore);
 assert(abs(sp.total - (2 * 18000 + 2 * 19000)) < 1e-6 && abs(sp.effective - (sp.total - sp.pore)) < 1e-6);
 ep = ricemath.geotech.equivalent_permeability([1 1], [1e-5 1e-7]);
 assert(ep.along > ep.across && ep.across > 0);
@@ -383,6 +390,29 @@ setenv('RICEMATH_GEOTECH_CONSTANTS__GRAVITATIONAL_CONSTANT', '');
 assert(strcmp(error_id(@() ricemath.geotech.settings_get(s0, 'no.such.key')), 'ricemath:geotech:unknown_key'));
 assert(strcmp(error_id(@() ricemath.geotech.void_ratio_from_porosity(0.4, 'settings', s0)), 'ricemath:geotech:unavailable'));
 
+% Given malformed fractions, when set, then errors preserve the caller's settings.
+before = ricemath.geotech.settings_fingerprint(s0);
+for bad = {NaN, Inf, -Inf, 1i, [], [1 2], '1', 1 / 2, 2^54, ...
+        intmax('int64'), intmin('int64'), int64(2^53) + int64(1)}
+    assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
+        'local_shear_fraction', bad{1}, 1)), 'ricemath:geotech:bad_number'));
+    assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
+        'local_shear_fraction', 1, bad{1})), 'ricemath:geotech:bad_number'));
+end
+for bad_den = [0 -1]
+    assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
+        'local_shear_fraction', 1, bad_den)), 'ricemath:geotech:bad_number'));
+end
+assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
+    'no.such.key', 1, 1)), 'ricemath:geotech:unknown_key'));
+assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
+    'local_shear_fraction', -1, 1)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
+    'local_shear_fraction', 1)), 'Octave:invalid-fun-call'));
+boundary = ricemath.geotech.settings_set_fraction(s0, 'local_shear_fraction', 2^53, 2^53);
+assert(ricemath.geotech.settings_get(boundary, 'local_shear_fraction') == 1);
+assert(strcmp(ricemath.geotech.settings_fingerprint(s0), before));
+
 % --- 7. replay of spec/config_cases.tsv
 lines = strsplit(fileread(fullfile(root, 'spec', 'config_cases.tsv')), "\n");
 cases = 0;
@@ -407,6 +437,19 @@ for j = 1:numel(lines)
     end
     if strcmp(words{1}, 'ok')
         assert(isempty(err_id) && applied == str2double(words{2}), ['case ' c{1}]);
+        % Given an existing fraction case, when set directly, then both input types replay its value.
+        fraction = regexp(text, '([\w.]+):\s*"?([+-]?\d+)/(\d+)"?', 'tokens', 'once');
+        if strcmp(c{2}, 'yaml') && ~isempty(fraction)
+            num = str2double(fraction{2});
+            den = str2double(fraction{3});
+            prior = ricemath.geotech.settings_set(s0, fraction{1}, num / den, abs(num / den) / 10);
+            for integers = {{num, den}, {int64(num), int64(den)}}
+                pair = integers{1};
+                exact = ricemath.geotech.settings_set_fraction(prior, fraction{1}, pair{1}, pair{2});
+                [actual, actual_sd] = ricemath.geotech.settings_get(exact, fraction{1});
+                assert(actual == ricemath.geotech.settings_get(s, fraction{1}) && actual_sd == 0);
+            end
+        end
     else
         want = lower(regexprep(words{2}, '([a-z])([A-Z])', '$1_$2'));
         assert(strcmp(err_id, ['ricemath:geotech:' want]), sprintf('case %s: %s vs %s', c{1}, err_id, want));
