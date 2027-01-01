@@ -27,13 +27,13 @@ our %FORMS = (
 
 # Functions that take one array for each input and give one array: `settings` says that the C function takes settings.
 our %BATCH = (
-    critical_hydraulic_gradient_batch  => {settings => 0, args => [qw(specific_gravity void_ratio)]},
-    darcy_velocity_batch               => {settings => 0, args => [qw(permeability gradient)]},
-    effective_vertical_stress_batch    => {settings => 0, args => [qw(total_stress pore_pressure)]},
-    mohr_coulomb_shear_strength_batch  => {settings => 0, args => [qw(cohesion effective_stress friction_angle)]},
-    unit_weight_dry_batch              => {settings => 1, args => [qw(specific_gravity void_ratio)]},
-    unit_weight_saturated_batch        => {settings => 1, args => [qw(specific_gravity void_ratio)]},
-    void_ratio_from_porosity_batch     => {settings => 0, args => [qw(porosity)]},
+    critical_hydraulic_gradient_batch => {settings => 0, args => [qw(specific_gravity void_ratio)]},
+    darcy_velocity_batch              => {settings => 0, args => [qw(permeability gradient)]},
+    effective_vertical_stress_batch   => {settings => 0, args => [qw(total_stress pore_pressure)]},
+    mohr_coulomb_shear_strength_batch => {settings => 0, args => [qw(cohesion effective_stress friction_angle)]},
+    unit_weight_dry_batch             => {settings => 1, args => [qw(specific_gravity void_ratio)]},
+    unit_weight_saturated_batch       => {settings => 1, args => [qw(specific_gravity void_ratio)]},
+    void_ratio_from_porosity_batch    => {settings => 0, args => [qw(porosity)]},
 );
 our @NAMES = sort(keys %FORMS, keys %BATCH);
 
@@ -318,7 +318,7 @@ sub _batch {
     my ($name, $settings, @args) = @_;
     my $spec = $BATCH{$name};
     my ($opt, @arrays) = _options(\@args, scalar @{$spec->{args}});
-    my @cols = _columns($spec->{args}, \@arrays);
+    my @cols   = _columns($spec->{args}, \@arrays);
     my @packed = map { pack 'd*', @{$_} } @cols;
     my $len    = scalar @{$cols[0]};
     my $out    = "\0" x (8 * $len);
