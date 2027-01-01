@@ -1,21 +1,3 @@
 # Functions of the C header that this language does not have yet. Write them; add no line.
-critical_hydraulic_gradient_batch
-darcy_velocity_batch
-effective_vertical_stress_batch
-mohr_coulomb_shear_strength_batch
 relative_density_propagate
 relative_density_u
-settings_apply_yaml
-settings_default
-settings_fingerprint
-settings_get
-settings_info
-settings_info_count
-settings_set
-settings_set_fraction
-settings_set_named
-settings_validate
-settings_yaml
-unit_weight_dry_batch
-unit_weight_saturated_batch
-void_ratio_from_porosity_batch

@@ -7,6 +7,17 @@ is left out for a reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | settings_apply_yaml | the name is Ricemath_Geotech.Settings.Apply_Yaml |
+| ada | settings_default | the name is Ricemath_Geotech.Settings.Default |
+| ada | settings_fingerprint | the name is Ricemath_Geotech.Settings.Fingerprint |
+| ada | settings_get | the name is Ricemath_Geotech.Settings.Get |
+| ada | settings_info | the name is Ricemath_Geotech.Settings.Info |
+| ada | settings_info_count | the name is Ricemath_Geotech.Settings.Info_Count |
+| ada | settings_set | the name is Ricemath_Geotech.Settings.Set |
+| ada | settings_set_fraction | the name is Ricemath_Geotech.Settings.Set_Fraction |
+| ada | settings_set_named | the name is Ricemath_Geotech.Settings.Set_Named |
+| ada | settings_validate | the name is Ricemath_Geotech.Settings.Validate |
+| ada | settings_yaml | the name is Ricemath_Geotech.Settings.Yaml |
 | excel | groundwater_bearing_correction_with | the name is RICEMATH.GEOTECH.GROUNDWATER_BEARING_CORRECTION (optional settings argument) |
 | excel | layered_vertical_stress_with | the name is RICEMATH.GEOTECH.LAYERED_VERTICAL_STRESS (optional settings argument) |
 | excel | terzaghi_bearing_capacity_with | the name is RICEMATH.GEOTECH.TERZAGHI_BEARING_CAPACITY (optional settings argument) |

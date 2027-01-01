@@ -55,7 +55,49 @@ A `Measured` is a value and a standard deviation: `(2.7, 0.05)`; `Exact (2.7)` h
 
 ## Settings
 
-`Ricemath_Geotech.Settings.Settings_Type` has the fields `Unit_Weight_Water` (9806.65 N/m^3), `Local_Shear_Fraction` (2/3) and `Equivalent_Stress_Fraction` (0.65), each a `Measured`. `Settings.Default` has the defaults. A function that uses a setting has a `_With` form that takes the record first. The record `Settings.Msf_Set` holds the exponent of a named magnitude scaling set (`Settings.Nceer_Lower`, `Settings.Nceer_Upper`). Settings from text, from a file and from the variables `RICEMATH_GEOTECH_*` are not in Ada yet.
+`Ricemath_Geotech.Settings.Settings_Type` has the fields `Unit_Weight_Water` (9806.65 N/m^3), `Local_Shear_Fraction` (2/3) and `Equivalent_Stress_Fraction` (0.65), each a `Measured`. `Settings.Default` has the defaults. A function that uses a setting has a `_With` form that takes the record first. The record `Settings.Msf_Set` holds the exponent of a named magnitude scaling set (`Settings.Nceer_Lower`, `Settings.Nceer_Upper`). Settings text is supported by `Settings.Apply_Yaml`; file and environment loaders are not provided.
+
+### Settings by name and YAML text
+
+`Settings.Default` is the default record. `Settings.Get` and `Settings.Set` read and change a
+numeric key (including the suffix `_sd`). `Settings.Set_Fraction` accepts signed 64-bit integers
+with magnitudes at most 2^53 and a positive denominator. `Settings.Set_Named` selects
+`constants: codata2022`. The `Constants` array holds the physical constants in SI units,
+indexed by `Settings_Data.Constant_Id`.
+
+Each operation returns a `Config_Result`: `Success` or an error, and `Line` for YAML errors.
+A failed write leaves the original record unchanged. `Settings.Validate` checks all numeric fields.
+`Settings.Apply_Yaml` reads the YAML subset described in `spec/settings.md`, including nested
+constants, fractions, quoted values and comments; `Applied` gives the number of applied entries.
+It reads only the text supplied by the caller. File and environment loaders are not provided.
+`Settings.Yaml` writes canonical YAML and `Settings.Fingerprint` returns its 64-bit FNV-1a fingerprint.
+
+`Settings.Info_Count` gives the number of setting descriptions. `Settings.Info (Index, Field)`
+uses one-based indices and fields `Key`, `Unit_Name`, `Citation`, `Locator` and `Description`
+from `Settings_Data`. `Settings.Info_Exact` describes whether the default is exact.
+An out-of-range metadata index returns an empty string and a false exact flag.
+
+### Soil batches
+
+The following procedures are in `Ricemath_Geotech.Soil`. Each input is a `Real_Array`;
+the caller supplies an `in out Real_Array` for `Output`, a `Result` for `Item`, and a
+`Natural` for `Bad_Index`. Water-weight procedures take `Settings_Type` first.
+
+| Procedure | Inputs |
+|---|---|
+| `Void_Ratio_From_Porosity_Batch` | porosity |
+| `Effective_Vertical_Stress_Batch` | total stress, pore pressure |
+| `Darcy_Velocity_Batch` | permeability, gradient |
+| `Critical_Hydraulic_Gradient_Batch` | specific gravity, void ratio |
+| `Unit_Weight_Dry_Batch` | settings, specific gravity, void ratio |
+| `Unit_Weight_Saturated_Batch` | settings, specific gravity, void ratio |
+| `Mohr_Coulomb_Shear_Strength_Batch` | cohesion, effective stress, friction angle |
+
+Arrays may have different lower bounds but must have equal lengths. Empty arrays succeed.
+A length mismatch gives `Out_Of_Range` with argument `length` before writing any output.
+A scalar error stops the batch and preserves the failing output and its suffix; `Bad_Index`
+is the index in the first input array. It is zero on success or a length mismatch.
+Results have the same bits and units as the scalar calls.
 
 ## Functions
 

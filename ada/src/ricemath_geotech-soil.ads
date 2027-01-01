@@ -5,7 +5,7 @@ with Ricemath_Geotech.Soil_Core;
 --  Soil phase relations, effective stress, seepage and shear strength (src/soil.rs).
 --  SI units: m, m^3, kg, N/m^3, Pa, rad. Each function has the plain call, _With when it uses a
 --  setting, _U (a standard deviation for each input) and _Propagate (correlation and gradient).
---  The array calls (_batch) are not in Ada: use a loop.
+--  Batch procedures stop at the first error and retain the output suffix.
 package Ricemath_Geotech.Soil is
 
    subtype Settings_Type is Settings.Settings_Type;
@@ -158,6 +158,27 @@ package Ricemath_Geotech.Soil is
    function Mohr_Coulomb_Safety_Propagate (Values, Std_Dev : Real_Array) return Uncertain_Result;
    function Mohr_Coulomb_Safety_Propagate (Values, Std_Dev : Real_Array; Correlation : Matrix)
      return Uncertain_Result;
+
+   procedure Void_Ratio_From_Porosity_Batch (Porosity : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural);
+
+   procedure Unit_Weight_Dry_Batch (S : Settings_Type; Specific_Gravity : Real_Array; Void_Ratio : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural);
+
+   procedure Unit_Weight_Saturated_Batch (S : Settings_Type; Specific_Gravity : Real_Array; Void_Ratio : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural);
+
+   procedure Effective_Vertical_Stress_Batch (Total_Stress : Real_Array; Pore_Pressure : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural);
+
+   procedure Darcy_Velocity_Batch (Permeability : Real_Array; Gradient : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural);
+
+   procedure Critical_Hydraulic_Gradient_Batch (Specific_Gravity : Real_Array; Void_Ratio : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural);
+
+   procedure Mohr_Coulomb_Shear_Strength_Batch (Cohesion : Real_Array; Effective_Stress : Real_Array; Friction_Angle : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural);
 
    --  unit_weights: the four unit weights; the first bad input gives the status.
    function Unit_Weights (Gs, E, Sr : Real) return Unit_Weights_Result;
