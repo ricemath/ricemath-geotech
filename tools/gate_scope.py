@@ -74,13 +74,13 @@ END = re.compile(
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL) or name in TEXT_FILES:
+    if name in TEXT_FILES or name.startswith(NEUTRAL):
         return ""
     if name.startswith("tests/"):
         return RUST
     if name.startswith("tools/gate.d/"):
-        path = ROOT / name
-        return part_owner(path.read_text()) if path.is_file() else None
+        gate_part = ROOT / name
+        return part_owner(gate_part.read_text()) if gate_part.is_file() else None
     matches = []
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
@@ -100,22 +100,34 @@ def owner(name: str) -> str | None:
 
 def part_owner(text: str) -> str | None:
     """Return the single language named by every step of a changed gate part."""
-    titles = [match[1] for line in text.splitlines() if (match := STEP.match(line))]
-    owners = {step_language(title) for title in titles}
-    return owners.pop() if len(owners) == 1 and None not in owners else None
+    found = set()
+    for line in text.splitlines():
+        hit = STEP.match(line)
+        if hit:
+            found.add(step_language(hit[1]))
+    if len(found) != 1:
+        return None
+    (only,) = found
+    return only
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
-    owners = [owner(name) for name in changed]
-    if not changed or None in owners:
+    if not changed:
         return None
-    langs = {str(x) for x in owners if x}
+    langs: set[str] = set()
+    for name in changed:
+        who = owner(name)
+        if who is None:
+            return None
+        if who:
+            langs.add(who)
     # Include consumers of the changed language, then all prerequisites transitively.
     for _ in NEEDS:
-        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+        langs.update(lang for lang, needed in NEEDS.items() if langs.intersection(needed))
     for _ in NEEDS:
-        langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
+        for lang in list(langs):
+            langs.update(NEEDS.get(lang, ()))
     return langs
 
 
@@ -154,40 +166,42 @@ def sections(text: str) -> list[tuple[str, str]]:
 
 
 def split_setup(title: str, body: str) -> list[tuple[str, str]]:
-    """Return the step and, as a part with no title, the lines at its end that only set names."""
-    lines = body.splitlines(keepends=True)
+    """Split a step from the trailing lines that only set names (they become a title-less part)."""
+    rows = body.splitlines(keepends=True)
+
+    def cut(at: int) -> tuple[str, str]:
+        return "".join(rows[:at]), "".join(rows[at:])
+
     # Setup can include an if-block (for example an Ada PATH or Go cache probe).
-    for at in range(2, len(lines)):
-        if (
-            lines[at - 1].strip() and not lines[at - 1].lstrip().startswith("#")
-        ) or not re.match(r"(?:export )?[A-Za-z_]\w*=", lines[at]):
+    for at in range(2, len(rows)):
+        before = rows[at - 1]
+        blank_or_comment = not before.strip() or before.lstrip().startswith("#")
+        starts_setup = re.match(r"(?:export )?[A-Za-z_]\w*=", rows[at])
+        if not (blank_or_comment and starts_setup):
             continue
-        step, setup = "".join(lines[:at]), "".join(lines[at:])
-        if (
-            (PATH.search(setup) or "()" in setup or assignments_only(setup))
-            and valid(step)
-            and valid(setup)
-        ):
-            return [(title, step), ("", setup)]
-    at = len(lines)
-    while at > 1 and SETUP.match(lines[at - 1]):
+        head, tail = cut(at)
+        sets_only = PATH.search(tail) or "()" in tail or assignments_only(tail)
+        if sets_only and valid(head) and valid(tail):
+            return [(title, head), ("", tail)]
+    at = len(rows)
+    while at > 1 and SETUP.match(rows[at - 1]):
         at -= 1
-    step, setup = "".join(lines[:at]), "".join(lines[at:])
-    if title and setup.strip() and valid(step) and valid(setup):
-        return [(title, step), ("", setup)]
+    head, tail = cut(at)
+    if title and tail.strip() and valid(head) and valid(tail):
+        return [(title, head), ("", tail)]
     return [(title, body)]
 
 
 def assignments_only(text: str) -> bool:
     """Recognize setup assignments, including values quoted across several lines."""
-    block = ""
+    pending: list[str] = []
     for line in text.splitlines(keepends=True):
-        if not block and not SETUP.match(line):
+        if not pending and not SETUP.match(line):
             return False
-        block += line
-        if valid(block):
-            block = ""
-    return not block
+        pending.append(line)
+        if valid("".join(pending)):
+            pending.clear()
+    return not pending
 
 
 def names(body: str) -> set[str]:
@@ -201,21 +215,25 @@ def names(body: str) -> set[str]:
 
 def uses(later: str, name: str) -> bool:
     """Tell whether the later lines use the name before they set it again."""
-    use = re.search(
+    first_use = re.search(
         rf"\$\{{?{name}\b|(?:^|[;&|(!]|\b(?:if|then|do|else)\b)\s*{name}(?![\w=+(-])",
         later,
         re.MULTILINE,
     )
-    again = re.search(
+    if not first_use:
+        return False
+    reset = re.search(
         rf"(?:^|[;)])\s*(?:export\s+)?{name}(?:=|\s*\(\))", later, re.MULTILINE
     )
-    return bool(use and not (again and again.end() < use.start()))
+    return not (reset and reset.end() < first_use.start())
 
 
 def folders(body: str) -> set[str]:
     """Return the build folders that the lines name, for example target/wasm."""
-    named = set(re.findall(r"\btarget/([\w.-]+)", body)) - {"release", "debug", "gate"}
-    return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
+    plain = {"release", "debug", "gate"}
+    found = {m for m in re.findall(r"\btarget/([\w.-]+)", body) if m not in plain}
+    found.update(re.findall(r"--target[ =]([\w.-]+)", body))
+    return found
 
 
 def step_language(title: str) -> str | None:
@@ -270,19 +288,18 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
 def scoped_gate(text: str, langs: set[str]) -> tuple[str, list[str]]:
     """Scope the main gate and each sourced part without changing the merge gate."""
     short, left_out = shorten(text, langs)
-    loop = re.compile(
+    loop_re = re.compile(
         r"^for part in tools/gate\.d/\[0-9\]\[0-9\]-\*\.sh; do\n.*?^done$",
         re.MULTILINE | re.DOTALL,
     )
-    if not loop.search(short):
-        message = "gate part loop is not recognized"
-        raise ValueError(message)
-    parts = []
+    if not loop_re.search(short):
+        raise ValueError("gate part loop is not recognized")  # noqa: TRY003
+    inline = ""
     for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
         body, skipped = shorten(path.read_text(), langs)
-        parts.append(f"(\n:\n{body}\n)\n")
-        left_out.extend(skipped)
-    return loop.sub(lambda _: "".join(parts), short), left_out
+        inline += f"(\n:\n{body}\n)\n"
+        left_out += skipped
+    return loop_re.sub(lambda _: inline, short), left_out
 
 
 async def _run(program: str, *args: str, text: str = "") -> tuple[int, str]:
