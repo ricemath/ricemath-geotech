@@ -202,7 +202,7 @@ number. The option hash goes last.
 | `pile_total_capacity` | `\@side`, tip | N | total capacity (N) |
 | `magnitude_scaling_factor_set` | m, key (`nceer_msf_lower`, `nceer_msf_upper`) | - | factor |
 
-The `_batch` calls of the C library are not in the package: call the function in a loop.
+The `_batch` functions (`darcy_velocity_batch`, `critical_hydraulic_gradient_batch`, `effective_vertical_stress_batch`, `mohr_coulomb_shear_strength_batch`, `unit_weight_dry_batch`, `unit_weight_saturated_batch`, `void_ratio_from_porosity_batch`) take one array reference for each input and give an array reference; the settings forms go with the option `settings`. `Settings->validate` checks that all settings are in range.
 
 ```perl
 use Math::RiceMath::Geotech qw(circle_slices fellenius_slices bishop_simplified_slices);
