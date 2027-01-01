@@ -73,6 +73,7 @@ _sig("rm_geotech_settings_apply_env_text", [_p, _cp, _sz, ctypes.POINTER(_sz), _
 _sig("rm_geotech_settings_apply_env_var",
      [_p, _cp, _sz, _cp, _sz, ctypes.POINTER(_i32), _dp])
 _sig("rm_geotech_settings_yaml", [_p, ctypes.c_char_p, _sz, ctypes.POINTER(_sz), _dp])
+_sig("rm_geotech_settings_validate", [_p, _dp])
 _sig("rm_geotech_settings_fingerprint", [_p, ctypes.POINTER(ctypes.c_uint64), _dp])
 _sig("rm_geotech_settings_info_count", [], _sz)
 _sig("rm_geotech_settings_info", [_sz, _i32, ctypes.c_char_p, _sz, ctypes.POINTER(_sz),

@@ -1,0 +1,1 @@
+- Python: `Settings.validate()` (`settings_validate`) and the seven `_batch` names are listed in the package; the language gap list is shorter.
