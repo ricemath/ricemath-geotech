@@ -91,5 +91,10 @@ __all__ = [
     "void_ratio_from_porosity_batch",
 ]
 assert __all__ == [f"{_b}_batch" for _b in sorted(_BATCH)]
-for _base, (_names, _ws) in sorted(_BATCH.items()):
-    globals()[f"{_base}_batch"] = _make(_base, _names, _ws)
+critical_hydraulic_gradient_batch = _make("critical_hydraulic_gradient", *_BATCH["critical_hydraulic_gradient"])
+darcy_velocity_batch = _make("darcy_velocity", *_BATCH["darcy_velocity"])
+effective_vertical_stress_batch = _make("effective_vertical_stress", *_BATCH["effective_vertical_stress"])
+mohr_coulomb_shear_strength_batch = _make("mohr_coulomb_shear_strength", *_BATCH["mohr_coulomb_shear_strength"])
+unit_weight_dry_batch = _make("unit_weight_dry", *_BATCH["unit_weight_dry"])
+unit_weight_saturated_batch = _make("unit_weight_saturated", *_BATCH["unit_weight_saturated"])
+void_ratio_from_porosity_batch = _make("void_ratio_from_porosity", *_BATCH["void_ratio_from_porosity"])
