@@ -7,6 +7,13 @@ is left out for a reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| r | critical_hydraulic_gradient_batch | the name is `critical_hydraulic_gradient`; numeric vector inputs are recycled |
+| r | darcy_velocity_batch | the name is `darcy_velocity`; numeric vector inputs are recycled |
+| r | effective_vertical_stress_batch | the name is `effective_vertical_stress`; numeric vector inputs are recycled |
+| r | mohr_coulomb_shear_strength_batch | the name is `mohr_coulomb_shear_strength`; numeric vector inputs are recycled |
+| r | unit_weight_dry_batch | the name is `unit_weight_dry`; numeric vector inputs are recycled |
+| r | unit_weight_saturated_batch | the name is `unit_weight_saturated`; numeric vector inputs are recycled |
+| r | void_ratio_from_porosity_batch | the name is `void_ratio_from_porosity`; numeric vector inputs are recycled |
 | go | critical_hydraulic_gradient_batch | the pure Go package has no foreign call to amortise: a batch call of the C library exists to cross the boundary once for an array, and Go code calls the scalar function `CriticalHydraulicGradient` in a loop |
 | go | darcy_velocity_batch | the pure Go package has no foreign call to amortise: a batch call of the C library exists to cross the boundary once for an array, and Go code calls the scalar function `DarcyVelocity` in a loop |
 | go | effective_vertical_stress_batch | the pure Go package has no foreign call to amortise: a batch call of the C library exists to cross the boundary once for an array, and Go code calls the scalar function `EffectiveVerticalStress` in a loop |
