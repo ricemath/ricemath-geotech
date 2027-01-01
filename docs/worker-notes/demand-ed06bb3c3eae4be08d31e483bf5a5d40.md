@@ -3,3 +3,5 @@ I will keep the task scope and acceptance criteria, correcting the guide and its
 I will run focused tests and the packaged-crate test; the whole gate is reserved for merge tests.
 The existing test launcher selected an unsupported collect-only option; retrying with --full. Added an isolated no-default-features regression to reproduce the retained compile failure.
 The regression failed with the exact E0277 conversions reported in review (5.97 s). Changed the generator to return UncertainError and regenerated the page; running all four focused Rust tests.
+All four focused Rust tests passed in 6.40 s. Both oracle freshness checks passed; now checking the unpacked crate and the language example runner.
+The Rust-only guide runner passed all seven examples. The all-language runner needs the C boundary built first; building that prerequisite. python3 has no ruff module; checking for the standalone lint tool.
