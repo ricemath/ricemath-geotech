@@ -49,8 +49,41 @@ public final class SettingsTest {
             cases++;
         }
         Check.ok(cases >= 41, "only " + cases + " config cases");
+        fractions();
         other();
         System.out.println("java settings: " + cases + " config cases");
+    }
+
+    // Given generated exact fractions, when setFraction runs, then values replay bit for bit.
+    private static void fractions() throws Exception {
+        Settings s = Settings.defaults();
+        for (String line : Files.readAllLines(Check.root().resolve("tests/fixtures/exact_numbers.tsv"))) {
+            String[] c = line.split("\\t");
+            if (c[0].equals("id") || c[1].equals("-")) {
+                continue;
+            }
+            long num = Long.parseLong(c[1]);
+            long den = Long.parseLong(c[2]);
+            if (num < 0) {
+                continue; // This setting requires a positive value.
+            }
+            s.set("unit_weight_water", s.get("unit_weight_water").value(), 1.0);
+            Check.ok(s.setFraction("unit_weight_water", num, den) == s, "fraction chaining");
+            Measured value = s.get("unit_weight_water");
+            Check.ok(Double.doubleToRawLongBits(value.value()) == Long.parseUnsignedLong(c[3], 16), c[0]);
+            Check.ok(value.stdDev() == 0.0, "fraction clears standard deviation");
+        }
+        long before = s.fingerprint();
+        long[][] invalid = {{1, 0}, {1, -1}, {Long.MAX_VALUE, 1}, {1, Long.MAX_VALUE}};
+        for (long[] fraction : invalid) {
+            try {
+                s.setFraction("unit_weight_water", fraction[0], fraction[1]);
+                Check.ok(false, "invalid fraction accepted");
+            } catch (GeotechException e) {
+                Check.ok(e.kind().equals("BadNumber"), e.kind());
+            }
+            Check.ok(s.fingerprint() == before, "failed fraction changes nothing");
+        }
     }
 
     private static void other() throws Exception {

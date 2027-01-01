@@ -97,6 +97,48 @@ s.validate();
 for (const t of [s, s2, s3]) t.free();
 assert.throws(() => s.get("unit_weight_water"), /freed/);
 
+// Given generated fractions, when setFraction runs, then the f64 bits and exactness replay.
+const fractions = new g.Settings();
+for (const line of readFileSync(join(root, "tests/fixtures/exact_numbers.tsv"), "utf8").trim().split("\n").slice(1)) {
+  const [id, num, den, bits] = line.split("\t");
+  if (num === "-" || BigInt(num) < 0n) continue;
+  fractions.set("unit_weight_water", fractions.get("unit_weight_water").value, 1);
+  assert.equal(fractions.setFraction("unit_weight_water", BigInt(num), BigInt(den)), fractions);
+  const value = fractions.get("unit_weight_water");
+  const bytes = new DataView(new ArrayBuffer(8));
+  bytes.setFloat64(0, value.value);
+  assert.equal(bytes.getBigUint64(0).toString(16).padStart(16, "0"), bits, id);
+  assert.equal(value.stdDev, 0);
+}
+const fractionFingerprint = fractions.fingerprint();
+for (const [num, den] of [[1n, 0n], [1n, -1n], [(1n << 63n) - 1n, 1n], [1n, (1n << 63n) - 1n]]) {
+  assert.throws(() => fractions.setFraction("unit_weight_water", num, den), (e) => e.kind === "CfgBadNumber");
+  assert.equal(fractions.fingerprint(), fractionFingerprint);
+}
+assert.throws(() => fractions.setFraction("unit_weight_water", 1, 3n), TypeError);
+assert.throws(() => fractions.setFraction("unit_weight_water", 1n << 64n, 1n), RangeError);
+fractions.free();
+assert.throws(() => fractions.setFraction("unit_weight_water", 1n, 3n), /freed/);
+
+// Given the settings registry, when metadata is read, then every field matches the specification.
+const metadata = readFileSync(join(root, "spec/settings.tsv"), "utf8").trim().split("\n")
+  .filter((line) => line && !line.startsWith("#")).map((line) => line.split("\t"));
+const columns = metadata.shift();
+assert.equal(g.Settings.infoCount(), metadata.length);
+for (const [index, row] of metadata.entries()) {
+  const expected = Object.fromEntries(columns.map((name, i) => [name, row[i]]));
+  const info = g.Settings.info(index);
+  assert.equal(info.key, expected.key);
+  assert.equal(info.unit, expected.unit);
+  assert.equal(info.citation, expected.citation);
+  assert.equal(info.locator, expected.locator);
+  assert.equal(info.exact, expected.exact === "true");
+  assert.equal(typeof info.text, "string");
+}
+assert.throws(() => g.Settings.info(g.Settings.infoCount()), (e) => e.kind === "BadIndex");
+assert.throws(() => g.Settings.info(-1), RangeError);
+assert.throws(() => g.Settings.info(0.5), RangeError);
+
 // Memory goes back after each call, also after an error: the next block is at the same place.
 const x = g.wasmExports();
 const probe = () => { const p = x.rm_wasm_alloc(8); x.rm_wasm_free(p, 8); return p; };
