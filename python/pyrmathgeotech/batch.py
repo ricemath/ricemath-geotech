@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import ctypes
 from array import array
-from typing import Any, Callable, cast
+from collections.abc import Callable
+from typing import Any, cast
 
 from . import _native as _n
 from .errors import from_status
