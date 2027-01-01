@@ -180,6 +180,18 @@ package body Ricemath_Geotech.Uncertainty is
          end loop;
          return Scale * Sqrt (Real'Max (Scaled, 0.0));
       end Standard_Deviation;
+
+      function Combined_Standard_Deviation (A, B, C : Real) return Real is
+         Scale : constant Real := Real'Max (abs A, Real'Max (abs B, abs C));
+      begin
+         if Scale = 0.0 then
+            return 0.0;
+         end if;
+         if not Is_Finite (Scale) then
+            return Real'Last;
+         end if;
+         return Scale * Sqrt ((A / Scale) ** 2 + (B / Scale) ** 2 + (C / Scale) ** 2);
+      end Combined_Standard_Deviation;
       SD_Water : constant Real := S.Unit_Weight_Water.Std_Dev;
    begin
       if N = 0 or else N > Max_Inputs or else Std_Dev'Length /= N or else Limits'Length /= N then
@@ -223,7 +235,11 @@ package body Ricemath_Geotech.Uncertainty is
       From_Water := E.D_Gw * SD_Water;
       From_Local := E.D_Local * S.Local_Shear_Fraction.Std_Dev;
       Var := Var + From_Water * From_Water + From_Local * From_Local;
-      Std := Standard_Deviation (E.Grad);
+      if Is_Finite (Var) then
+         Std := Sqrt (Real'Max (Var, 0.0));
+      else
+         Std := Combined_Standard_Deviation (Standard_Deviation (E.Grad), From_Water, From_Local);
+      end if;
       if E.Has_Seam then
          declare
             SD_G : constant Real := Standard_Deviation (E.Seam_G_Grad);
