@@ -419,6 +419,52 @@ def first_sentence(doc):
     return doc.split(". ")[0].rstrip(".").replace("|", "/") if doc else "-"
 
 
+def readme_call_forms(funcs):
+    """Document the settings, batch and explicit-settings CALL forms with their ABI types."""
+    rows = [
+        "### Explicit settings and batch calls", "",
+        "Use the following CALL forms with the copybooks above. Items named `ARG-...` are",
+        "caller storage: declare them with the types below and fill the inputs before the call.",
+        "For an array, pass its first element and allocate at least `len` (or `n`) elements;",
+        "the lengths count elements. A batch result has `len` elements; `bad_index` is a",
+        "zero-based index on error. Text lengths count bytes and exclude a terminating zero.",
+        "Initialize `GT-SETTINGS-BUF` with `rm_geotech_settings_default` before using it.",
+        "`GT-STATUS` and `GT-DETAIL` report success or the error as described above.", "",
+    ]
+    scalars = {
+        "double": "COMP-2", "size_t": "PIC 9(18) COMP-5",
+        "int32_t": "PIC S9(9) COMP-5", "int64_t": "PIC S9(18) COMP-5",
+        "uint64_t": "PIC 9(18) COMP-5", "char": "PIC X of the byte length",
+    }
+    for name, _ret, params, doc in funcs:
+        if not (name.endswith(("_with", "_batch")) or name == "cyclic_stress_ratio_with_u"
+                or name in ("settings_fingerprint", "settings_set_fraction",
+                            "settings_set_named", "settings_validate")):
+            continue
+        rows += [f"#### `{name}`", "", first_sentence(doc) + ".", "",
+                 "| Item | Storage |", "| --- | --- |"]
+        args = []
+        for t, n, ptr, _const in map(split_param, params):
+            if n == "settings":
+                item, storage = "GT-SETTINGS-BUF", "settings block"
+            elif t.startswith("rm_geotech_") and ptr:
+                item = "GT-" + cname(t.removeprefix(PREFIX))
+                storage = "group in geotech-structs.cpy"
+            else:
+                item = "ARG-" + cname(n)
+                storage = scalars.get(t, "group in geotech-structs.cpy")
+                if t == "rm_geotech_measured":
+                    storage = "group with two COMP-2 fields: value, standard deviation"
+                elif ptr and t == "double" and (n != "out" or name.endswith("_batch")):
+                    storage += " array (pass first element)"
+            rows.append(f"| `{item}` | {storage} |")
+            mode = "REFERENCE" if ptr or t == "rm_geotech_measured" else "VALUE"
+            args.append(f"    BY {mode} {item}")
+        rows += ["", "```cobol", f'CALL "{cw_name(name, params)}" USING', *args,
+                 "    RETURNING GT-STATUS", "END-CALL", "```", ""]
+    return "\n".join(rows)
+
+
 def readme_table(funcs):
     groups = {}
     for name, _ret, params, doc in funcs:
@@ -441,7 +487,7 @@ def readme_table(funcs):
         spec_unit = units_of(base)
         rows.append(f"| `{base}` | {', '.join(ins) or '-'} | {first_sentence(g['doc'])} | {spec_unit} | "
                     f"{', '.join(g['forms'])} |")
-    return "\n".join(rows)
+    return "\n".join(rows) + "\n\n" + readme_call_forms(funcs)
 
 
 def check_readme(text):
