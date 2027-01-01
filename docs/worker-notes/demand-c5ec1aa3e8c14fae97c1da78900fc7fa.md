@@ -3,3 +3,4 @@ Document existing alternate names or implement missing bindings with focused rep
 Regenerate language gaps and run focused checks; the launcher runs the whole gate.
 Confirmed all four reported APIs need bindings; Java metadata already exists outside task gaps. Preparing fraction setters and WASM metadata with replay tests.
 Added fraction fixture replay and metadata specification checks. First focused Node run failed because the WASM artifact is absent; building offline artifacts next.
+Implemented all four bindings and generated TypeScript declarations. Fraction setters delegate validation to C; WASM rejects lossy integer conversions before calls.

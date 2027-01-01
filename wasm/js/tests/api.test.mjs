@@ -132,7 +132,7 @@ for (const [index, row] of metadata.entries()) {
   assert.equal(info.unit, expected.unit);
   assert.equal(info.citation, expected.citation);
   assert.equal(info.locator, expected.locator);
-  assert.equal(info.exact, expected.exact === "true");
+  assert.equal(info.exact, expected.sd === "0" || expected.kind === "set");
   assert.equal(typeof info.text, "string");
 }
 assert.throws(() => g.Settings.info(g.Settings.infoCount()), (e) => e.kind === "BadIndex");
