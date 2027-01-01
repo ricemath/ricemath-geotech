@@ -404,7 +404,7 @@ pub(crate) fn variance<const N: usize>(
             scaled += (gi * si / scale) * (gj * sj / scale) * r;
         }
     }
-    scaled * scale * scale
+    scale * libm::sqrt(scaled.max(0.0))
 }
 
 /// Standard deviation from correlated inputs, retaining a finite result after variance overflow.
@@ -464,7 +464,7 @@ mod overflow_tests {
     fn ordinary_variance_keeps_its_result() {
         assert_eq!(
             standard_deviation::<2>(&[3.0, 4.0], &[0.1, 0.2], None),
-            0.8544003745317532
+            0.854_400_374_531_753_2
         );
     }
 }
