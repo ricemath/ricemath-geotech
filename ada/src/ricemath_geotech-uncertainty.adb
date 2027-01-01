@@ -125,15 +125,61 @@ package body Ricemath_Geotech.Uncertainty is
          for I in 1 .. N loop
             for J in 1 .. N loop
                if Has_Corr then
-                  Sum := Sum + G (I) * G (J) * Std_Dev (Std_Dev'First + I - 1) * Std_Dev (Std_Dev'First + J - 1)
-                    * Correlation (Correlation'First (1) + I - 1, Correlation'First (2) + J - 1);
+                  declare
+                     SI : constant Real := Std_Dev (Std_Dev'First + I - 1);
+                     SJ : constant Real := Std_Dev (Std_Dev'First + J - 1);
+                     R  : constant Real := Correlation (Correlation'First (1) + I - 1,
+                                                         Correlation'First (2) + J - 1);
+                  begin
+                     if SI /= 0.0 and then SJ /= 0.0 and then R /= 0.0 then
+                        Sum := Sum + G (I) * G (J) * SI * SJ * R;
+                     end if;
+                  end;
                elsif I = J then
-                  Sum := Sum + G (I) * G (J) * Std_Dev (Std_Dev'First + I - 1) * Std_Dev (Std_Dev'First + J - 1);
+                  declare
+                     SI : constant Real := Std_Dev (Std_Dev'First + I - 1);
+                  begin
+                     if SI /= 0.0 then
+                        Sum := Sum + G (I) * G (J) * SI * SI;
+                     end if;
+                  end;
                end if;
             end loop;
          end loop;
          return Sum;
       end Variance;
+
+      function Standard_Deviation (G : Gradient_Array) return Real is
+         Var : constant Real := Variance (G);
+         Scale : Real := 0.0;
+         Scaled : Real := 0.0;
+      begin
+         if Is_Finite (Var) then
+            return Sqrt (Real'Max (Var, 0.0));
+         end if;
+         for I in 1 .. N loop
+            Scale := Real'Max (Scale, abs (G (I) * Std_Dev (Std_Dev'First + I - 1)));
+         end loop;
+         if not Is_Finite (Scale) then
+            return Real'Last;
+         end if;
+         for I in 1 .. N loop
+            for J in 1 .. N loop
+               declare
+                  SI : constant Real := Std_Dev (Std_Dev'First + I - 1);
+                  SJ : constant Real := Std_Dev (Std_Dev'First + J - 1);
+                  R  : constant Real := (if Has_Corr then
+                    Correlation (Correlation'First (1) + I - 1, Correlation'First (2) + J - 1)
+                    else (if I = J then 1.0 else 0.0));
+               begin
+                  if SI /= 0.0 and then SJ /= 0.0 and then R /= 0.0 then
+                     Scaled := Scaled + (G (I) * SI / Scale) * (G (J) * SJ / Scale) * R;
+                  end if;
+               end;
+            end loop;
+         end loop;
+         return Scale * Sqrt (Real'Max (Scaled, 0.0));
+      end Standard_Deviation;
       SD_Water : constant Real := S.Unit_Weight_Water.Std_Dev;
    begin
       if N = 0 or else N > Max_Inputs or else Std_Dev'Length /= N or else Limits'Length /= N then
@@ -177,14 +223,14 @@ package body Ricemath_Geotech.Uncertainty is
       From_Water := E.D_Gw * SD_Water;
       From_Local := E.D_Local * S.Local_Shear_Fraction.Std_Dev;
       Var := Var + From_Water * From_Water + From_Local * From_Local;
-      Std := Sqrt (Real'Max (Var, 0.0));
+      Std := Standard_Deviation (E.Grad);
       if E.Has_Seam then
          declare
-            SD_G : constant Real := Sqrt (Real'Max (Variance (E.Seam_G_Grad), 0.0));
+            SD_G : constant Real := Standard_Deviation (E.Seam_G_Grad);
          begin
             if SD_G > 0.0 and then abs E.Seam_G <= 2.0 * SD_G then
                declare
-                  Alt    : constant Real := Sqrt (Real'Max (Variance (E.Seam_Alt_Grad), 0.0));
+                  Alt    : constant Real := Standard_Deviation (E.Seam_Alt_Grad);
                   Larger : constant Real := Real'Max (Std, Alt);
                begin
                   if E.Seam_Step <= Larger * (1.0 / 100.0) then
