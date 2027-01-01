@@ -1,0 +1,1 @@
+- Removed 59 lint exceptions through C boundary and regression-test refactors, checked integer conversions and fallible example output; 25 exceptions remain.

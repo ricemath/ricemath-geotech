@@ -1,9 +1,4 @@
 //! The batch exports: bits of the plain functions, errors, 4 threads with their own settings.
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::undocumented_unsafe_blocks,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
 use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::soil;
@@ -20,9 +15,9 @@ fn blank() -> rm_geotech_detail {
     }
 }
 
-fn data(n: usize) -> (Vec<f64>, Vec<f64>) {
-    let gs = (0..n).map(|i| 2.5 + (i % 7) as f64 * 0.05).collect();
-    let e = (0..n).map(|i| 0.3 + (i % 11) as f64 * 0.07).collect();
+fn data(n: u32) -> (Vec<f64>, Vec<f64>) {
+    let gs = (0..n).map(|i| 2.5 + f64::from(i % 7) * 0.05).collect();
+    let e = (0..n).map(|i| 0.3 + f64::from(i % 11) * 0.07).collect();
     (gs, e)
 }
 
@@ -32,6 +27,7 @@ fn matches_plain_function_bits() {
     let (gs, e) = data(200);
     let mut out = vec![0.0; 200];
     let mut d = blank();
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_unit_weight_dry_batch(
             core::ptr::from_ref(&s).cast::<c_void>(),
@@ -57,6 +53,7 @@ fn invalid_element_gives_status_and_index() {
     let mut out = [0.0; 3];
     let mut bad = 99usize;
     let mut d = blank();
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_critical_hydraulic_gradient_batch(
             gs.as_ptr(),
@@ -77,6 +74,7 @@ fn pointer_and_length_errors_leave_output_unchanged() {
     let a = [1.0, 2.0];
     let mut out = [7.0, 7.0];
     let mut d = blank();
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_darcy_velocity_batch(
             core::ptr::null(),
@@ -89,6 +87,7 @@ fn pointer_and_length_errors_leave_output_unchanged() {
     };
     assert_eq!(st, RM_GEOTECH_ERR_NULL_POINTER);
     assert_eq!(out, [7.0, 7.0]);
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_darcy_velocity_batch(
             a.as_ptr(),
@@ -101,6 +100,7 @@ fn pointer_and_length_errors_leave_output_unchanged() {
     };
     assert_eq!(st, RM_GEOTECH_ERR_LENGTH);
     assert_eq!(out, [7.0, 7.0]);
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_void_ratio_from_porosity_batch(
             a.as_ptr(),
@@ -119,6 +119,7 @@ fn four_threads_own_settings_same_result() {
     let s0 = Settings::DEFAULT;
     let mut want = vec![0.0; 1000];
     let mut d = blank();
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let run = |s: &Settings, out: &mut [f64], d: &mut rm_geotech_detail| unsafe {
         rm_geotech_unit_weight_saturated_batch(
             core::ptr::from_ref(s).cast::<c_void>(),

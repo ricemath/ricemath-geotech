@@ -2,10 +2,9 @@
 //! (tests/data/settlement.tsv), the numbers of the task, errors, warnings and a Monte Carlo check with a
 //! fixed seed.
 
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "Test counts and indices are small, so each cast to f64 is exact; a Monte Carlo mean needs the f64 count."
-)]
+#[path = "support/lint_integers.rs"]
+mod lint_integers;
+use lint_integers::exact_u53;
 
 use ricemath_geotech::Error;
 use ricemath_geotech::settlement::*;
@@ -403,7 +402,7 @@ impl Rng {
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+        exact_u53((z ^ (z >> 31)) >> 11) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next().max(1e-300), self.next());
@@ -411,7 +410,7 @@ impl Rng {
     }
 }
 
-fn mc_sd(n: usize, f: impl Fn(&mut Rng) -> f64) -> f64 {
+fn mc_sd(n: u32, f: impl Fn(&mut Rng) -> f64) -> f64 {
     let mut rng = Rng(12345);
     let (mut s, mut s2) = (0.0, 0.0);
     for _ in 0..n {
@@ -419,8 +418,8 @@ fn mc_sd(n: usize, f: impl Fn(&mut Rng) -> f64) -> f64 {
         s += v;
         s2 += v * v;
     }
-    let mean = s / n as f64;
-    (s2 / n as f64 - mean * mean).sqrt()
+    let mean = s / f64::from(n);
+    (s2 / f64::from(n) - mean * mean).sqrt()
 }
 
 #[test]

@@ -58,6 +58,8 @@ def _functions(text):
     fn = re.compile(r"((?:///[^\n]*\n)*)#\[unsafe\(no_mangle\)\]\npub (?:unsafe )?extern \"C\" fn (rm_geotech_\w+)\((.*?)\)\s*->\s*(\w+)\s*\{", re.DOTALL)
     for m in fn.finditer(text):
         doc = " ".join(l[3:].strip() for l in m.group(1).splitlines())
+        # Rust pointer contracts supplement the existing C header contract.
+        doc = doc.split("# Safety", 1)[0].strip()
         args = [a.strip() for a in m.group(3).split(",") if a.strip()]
         params = [field(*[x.strip() for x in a.split(":", 1)]) for a in args]
         out.append(f"/* {doc} */")

@@ -1,10 +1,9 @@
 //! Tests of the module `slope`: reference values from `tools/oracle/slope.py` (tests/data/slope.tsv),
 //! the number of the task, errors and a Monte Carlo check with a fixed seed.
 
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "Test counts and indices are small, so each cast to f64 is exact; a Monte Carlo mean needs the f64 count."
-)]
+#[path = "support/lint_integers.rs"]
+mod lint_integers;
+use lint_integers::exact_u53;
 
 use ricemath_geotech::Error;
 use ricemath_geotech::slope::*;
@@ -141,7 +140,7 @@ fn monte_carlo_with_fixed_seed() {
         s = s
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((s >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
+        (exact_u53(s >> 11) + 0.5) / 9_007_199_254_740_992.0
     };
     let (mut sum, mut sum2, n) = (0.0, 0.0, 20000);
     for _ in 0..n {
