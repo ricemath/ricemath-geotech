@@ -58,6 +58,11 @@ variables `RICEMATH_GEOTECH_*`, and no other file. The parser is the one of the 
 - `set_default_settings(x)` replaces the default of the package; it gives back the old one.
 - `settings_get(x, key)`, `settings_set(x, key, value, std_dev)` and `settings_yaml(x)` read, change and write.
 - `describe_settings(x)` says which number is in use, with unit, citation and origin.
+- `settings_set_fraction(x, key, num, den)` returns a changed copy with an exact fraction and zero
+  standard deviation. Both integers must have absolute value at most `2^53`; the denominator must be positive.
+- `settings_validate(x)` checks every setting and returns invisible `TRUE`, or signals a settings error.
+- `settings_fingerprint(x)` returns the C library's FNV-1a fingerprint as 16 lowercase hexadecimal digits,
+  preserving all 64 bits. It identifies settings and is not a security hash.
 
 ## Functions
 
@@ -83,7 +88,18 @@ same length and at least one element; if not, the call signals a `ricemath_geote
 | `pile_total_capacity` | `side`, `tip` | N | total capacity (N) |
 | `magnitude_scaling_factor_set` | `m`, `set_key` ("nceer_msf_lower", "nceer_msf_upper") | - | factor |
 
-The `_batch` calls of the C library are not in the package: the plain functions take vectors.
+The `_batch` calls of the C library have these R names. Each takes numeric vectors and recycles shorter inputs;
+an empty input gives an empty result. The first invalid row signals a condition with its 1-based `index`.
+
+| C function without prefix | R function |
+| --- | --- |
+| `critical_hydraulic_gradient_batch` | `critical_hydraulic_gradient` |
+| `darcy_velocity_batch` | `darcy_velocity` |
+| `effective_vertical_stress_batch` | `effective_vertical_stress` |
+| `mohr_coulomb_shear_strength_batch` | `mohr_coulomb_shear_strength` |
+| `unit_weight_dry_batch` | `unit_weight_dry` |
+| `unit_weight_saturated_batch` | `unit_weight_saturated` |
+| `void_ratio_from_porosity_batch` | `void_ratio_from_porosity` |
 
 ```r
 s <- circle_slices(5, 0.5, 2, 8, 8, -2, 6, 18000, 5000, 0.5, 0, 6)

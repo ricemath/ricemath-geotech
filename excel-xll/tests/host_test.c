@@ -8,6 +8,7 @@
 #include "xll.h"
 
 static int failures;
+static int batch_rows;
 
 static void fail(const char *what, const char *name)
 {
@@ -52,6 +53,132 @@ static int close_to(double got, double want)
     return fabs(got - want) <= 1e-9 * fabs(want) + 1e-300;
 }
 
+/* Given a soil oracle row, the batch form must replay it as a column range. */
+static void replay_batch(const char *name, const xarg *plain, int n, double want)
+{
+    char batch_name[128];
+    const xl_udf *u;
+    xarg a[4];
+    double cells[3][2];
+    xret r;
+    int k, rc;
+    snprintf(batch_name, sizeof batch_name, "%s_batch", name);
+    u = find(batch_name);
+    if (u == NULL) return;
+    batch_rows++;
+    for (k = 0; k < n; k++) {
+        memset(&a[k], 0, sizeof a[k]);
+        cells[k][0] = cells[k][1] = plain[k].num;
+        a[k].kind = XA_RANGE;
+        a[k].rows = 1;
+        a[k].cols = 2;
+        a[k].data = cells[k];
+    }
+    rt_ret_init(&r);
+    rc = u->core(a, n, &r);
+    if (rc != XL_OK || r.rows != 2 || r.cols != 1 ||
+        !close_to(r.cells[0].num, want) || !close_to(r.cells[1].num, want)) {
+        fail("batch replay", batch_name);
+    }
+    rt_ret_free(&r);
+    {
+        XLOPER12 ranges[3], excel_cells[3][2];
+        LPXLOPER12 args[3], result;
+        memset(ranges, 0, sizeof ranges);
+        memset(excel_cells, 0, sizeof excel_cells);
+        for (k = 0; k < n; k++) {
+            excel_cells[k][0].xltype = excel_cells[k][1].xltype = xltypeNum;
+            excel_cells[k][0].val.num = excel_cells[k][1].val.num = plain[k].num;
+            ranges[k].xltype = xltypeMulti;
+            ranges[k].val.array.rows = 1;
+            ranges[k].val.array.columns = 2;
+            ranges[k].val.array.lparray = excel_cells[k];
+            args[k] = &ranges[k];
+        }
+        result = xl_call((int)(u - xl_udfs), args, n);
+        if ((result->xltype & 0x0FFF) != xltypeMulti || result->val.array.rows != 2 ||
+            result->val.array.columns != 1 ||
+            !close_to(result->val.array.lparray[1].val.num, want)) {
+            fail("batch Excel range conversion", batch_name);
+        }
+        xlAutoFree12(result);
+    }
+    if (u->max_args > n) {
+        a[n] = text("geotech:\n");
+        rc = u->core(a, n + 1, &r);
+        if (rc != XL_OK || r.rows != 2 || !close_to(r.cells[1].num, want)) {
+            fail("batch settings", batch_name);
+        }
+        rt_ret_free(&r);
+        {
+            char settings[128];
+            const xl_udf *scalar = find(name);
+            xarg single[4];
+            double changed;
+            for (k = 0; k < n; k++) single[k] = plain[k];
+            snprintf(settings, sizeof settings, "geotech:\n  unit_weight_water: %.17g\n", want);
+            single[n] = a[n] = text(settings);
+            rc = scalar->core(single, n + 1, &r);
+            if (rc != XL_OK) {
+                fail("batch reference settings", batch_name);
+            } else {
+                changed = r.cells[0].num;
+                rt_ret_free(&r);
+                rc = u->core(a, n + 1, &r);
+                if (rc != XL_OK || r.rows != 2 || !close_to(r.cells[1].num, changed)) {
+                    fail("batch changed settings", batch_name);
+                }
+            }
+            rt_ret_free(&r);
+        }
+    }
+    if (n > 1) {
+        a[n - 1].cols = 1;
+        rc = u->core(a, n, &r);
+        if (rc != XL_VALUE) fail("batch length mismatch", batch_name);
+        rt_ret_free(&r);
+        a[n - 1].cols = 2;
+    }
+    cells[0][1] = NAN;
+    rc = u->core(a, n, &r);
+    if (rc != XL_NUM) fail("batch invalid element", batch_name);
+    rt_ret_free(&r);
+    cells[0][1] = plain[0].num;
+    a[0].rows = 0;
+    rc = u->core(a, n, &r);
+    if (rc != XL_VALUE) fail("batch empty range", batch_name);
+    rt_ret_free(&r);
+    a[0].rows = -1;
+    rc = u->core(a, n, &r);
+    if (rc != XL_VALUE) fail("batch negative range", batch_name);
+    rt_ret_free(&r);
+    a[0].rows = a[0].cols = -1;
+    rc = u->core(a, n, &r);
+    if (rc != XL_VALUE) fail("batch negative dimensions", batch_name);
+    rt_ret_free(&r);
+    a[0].rows = 1048577;
+    a[0].cols = 1;
+    rc = u->core(a, n, &r);
+    if (rc != XL_VALUE) fail("batch too large", batch_name);
+    rt_ret_free(&r);
+    rc = u->core(plain, n, &r);
+    if (rc != XL_OK || r.rows != 1 || r.cols != 1 || !close_to(r.cells[0].num, want)) {
+        fail("batch scalar input", batch_name);
+    }
+    rt_ret_free(&r);
+}
+
+static void batch_coverage(void)
+{
+    const char *names[] = {"critical_hydraulic_gradient_batch", "darcy_velocity_batch",
+        "effective_vertical_stress_batch", "mohr_coulomb_shear_strength_batch",
+        "unit_weight_dry_batch", "unit_weight_saturated_batch", "void_ratio_from_porosity_batch"};
+    size_t k;
+    for (k = 0; k < sizeof names / sizeof names[0]; k++) {
+        if (find(names[k]) == NULL) fail("batch coverage", names[k]);
+    }
+}
+
 static void replay_file(const char *root, const char *file, int *done, int *skipped)
 {
     char path[512], line[65536];
@@ -88,6 +215,7 @@ static void replay_file(const char *root, const char *file, int *done, int *skip
         if (rc != XL_OK || r.rows * r.cols < 1 || !close_to(r.cells[0].num, strtod(value, NULL))) {
             fail("replay", name);
         }
+        replay_batch(name, a, n, strtod(value, NULL));
         (*done)++;
         rt_ret_free(&r);
     }
@@ -261,10 +389,11 @@ int main(int argc, char **argv)
         return 2;
     }
     for (k = 0; k < sizeof files / sizeof files[0]; k++) replay_file(argv[1], files[k], &done, &skipped);
+    batch_coverage();
     invalid_all();
     settings_cases(argv[1], &cases);
     wrapper_checks();
-    printf("replayed %d rows (%d not scalar), %d settings cases, %d functions, %d failures\n", done, skipped, cases,
-           xl_udf_count, failures);
-    return failures != 0 || done == 0 || cases == 0;
+    printf("replayed %d rows (%d not scalar), %d batch rows, %d settings cases, %d functions, %d failures\n",
+           done, skipped, batch_rows, cases, xl_udf_count, failures);
+    return failures != 0 || done == 0 || batch_rows == 0 || cases == 0;
 }

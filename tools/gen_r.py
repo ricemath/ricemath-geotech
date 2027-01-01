@@ -15,6 +15,7 @@ HEADER = ROOT / "capi" / "include" / "ricemath_geotech.h"
 SKIP_SUFFIX = ("_batch", "_u", "_propagate", "_with")
 HAND_EXPORTS = ["settings", "settings_from_file", "settings_from_env", "set_default_settings",
                 "settings_yaml", "describe_settings", "settings_get", "settings_set",
+                "settings_set_fraction", "settings_validate", "settings_fingerprint",
                 "ricemath_geotech_error",
                 # hand-written in r/R/arrays.R and r/src/arrays.c: arrays, texts, choices and records
                 "layered_vertical_stress", "equivalent_permeability", "rankine_lateral_force",

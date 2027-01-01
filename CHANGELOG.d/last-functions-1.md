@@ -1,0 +1,1 @@
+- Add Java and JavaScript settings fraction setters and JavaScript settings metadata, with generated-fraction replay and metadata tests.

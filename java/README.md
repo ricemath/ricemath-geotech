@@ -132,6 +132,8 @@ forms: `name(...)` uses the default settings of the process, and `name(settings,
 - `Settings.fromEnvironment()` reads the variables `RICEMATH_GEOTECH_*` of the process on top of the defaults.
   `Settings.fromEnvironment(map)` reads them from a map. A `.env` text is read with `applyEnvText(text)`.
 - `settings.get(key)`, `settings.set(key, value, stdDev)` and `settings.setNamed(key, setKey)` read and change one key.
+- `settings.setFraction(key, numerator, denominator)` sets an exact fraction with `long` arguments and clears its standard deviation.
+  The numerator magnitude and the positive denominator are at most 2^53. Invalid inputs throw and leave settings unchanged.
 - `Settings.setDefault(settings)` sets the settings that the calls without a settings argument use.
   `Settings.getDefault()` gives them.
 - `settings.yaml()` gives all settings as text and `settings.writeYaml(path)` writes them to a file.

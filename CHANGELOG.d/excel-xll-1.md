@@ -1,0 +1,1 @@
+- Excel XLL: expose the seven soil batch calls as worksheet range functions, with soil oracle replay and range validation tests.
