@@ -12,7 +12,7 @@ addpath(fullfile(root, 'matlab'));
 checks = 0;
 
 % Given the C fraction setter, when called through MATLAB, then its public form exists.
-assert(exist(fullfile(root, matlab, +ricemath, +geotech, settings_set_fraction.m), file) == 2);
+assert(exist(fullfile(root, 'matlab', '+ricemath', '+geotech', 'settings_set_fraction.m'), 'file') == 2);
 
 
 % --- 1. coverage: every function of the C header is in the package, or the test stops and names it
