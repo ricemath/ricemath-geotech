@@ -1,0 +1,1 @@
+- The Python wheel and the Go module carry the NOTICE file; a gate step compares their licence files with the root files.

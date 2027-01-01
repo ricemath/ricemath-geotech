@@ -139,3 +139,45 @@ fn wrong_uncertainty_output_is_rejected() {
     );
     assert!(String::from_utf8_lossy(&output.stdout).contains("wrong displayed output rejected"));
 }
+
+/// Given Swift's many generated calls, when the guide builds, then one frontend compiles them.
+#[test]
+fn swift_guide_compiles_in_one_frontend() {
+    if !root().join("tools").is_dir() {
+        return;
+    }
+    let output = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r"
+import runpy
+from pathlib import Path
+
+checker = runpy.run_path('tools/uncertainty_examples.py')
+check = checker['check']
+globals_ = check.__globals__
+globals_['examples'] = lambda text: [('swift', 'import RiceMathGeotech\n', 'matched')]
+globals_['HELPERS']['rust_library'] = lambda: Path('unused.rlib')
+commands = []
+def execute(command, env, cwd):
+    commands.append(command)
+    return '' if command[0] == 'swiftc' else 'matched'
+globals_['execute'] = execute
+check(rust_only=False, language='swift')
+assert '-whole-module-optimization' in commands[0], commands[0]
+assert '-num-threads' in commands[0], commands[0]
+threads = commands[0].index('-num-threads')
+assert commands[0][threads + 1] == '2', commands[0]
+",
+        ])
+        .current_dir(root())
+        .output()
+        .expect("inspect the Swift compiler invocation without compiling generated wrappers");
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
