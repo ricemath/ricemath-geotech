@@ -11,6 +11,9 @@ addpath(here);
 addpath(fullfile(root, 'matlab'));
 checks = 0;
 
+% Given the C fraction setter, when called through MATLAB, then its public form exists.
+assert(exist(fullfile(root, 'matlab', '+ricemath', '+geotech', 'settings_set_fraction.m'), 'file') == 2);
+
 
 % --- 1. coverage: every function of the C header is in the package, or the test stops and names it
 header = fileread(fullfile(root, 'capi', 'include', 'ricemath_geotech.h'));
@@ -84,6 +87,11 @@ end
 
 % --- 2. replay of the reference data
 compared = 0;
+max_relative_error = 0;
+batch_names = {'critical_hydraulic_gradient', 'darcy_velocity', 'effective_vertical_stress', ...
+    'mohr_coulomb_shear_strength', 'unit_weight_dry', 'unit_weight_saturated', 'void_ratio_from_porosity'};
+batch_replayed = zeros(size(batch_names));
+csr_replayed = 0;
 files = dir(fullfile(root, 'tests', 'data', '*.tsv'));
 for i = 1:numel(files)
     lines = strsplit(fileread(fullfile(files(i).folder, files(i).name)), "\n");
@@ -95,38 +103,84 @@ for i = 1:numel(files)
         a = str2double(strsplit(f{2}, ';'));
         want = str2double(f{3});
         info = ricemath_geotech_mex('arity', f{1});
+        opts = {};
+        is_csr = strcmp(f{1}, 'cyclic_stress_ratio');
+        if is_csr && numel(a) == info(1) + 1
+            % The oracle includes the equivalent-stress setting before the four inputs.
+            setting_sd = a(1) / 10;
+            settings = ricemath.geotech.settings_set(ricemath.geotech.settings_defaults(), ...
+                'equivalent_stress_fraction', a(1), setting_sd);
+            opts = {'settings', settings};
+            a = a(2:end);
+        end
         if isnan(want) || numel(a) ~= info(1)
             continue
         end
         c = num2cell(a);
-        got = ricemath.geotech.(f{1})(c{:});
+        got = ricemath.geotech.(f{1})(c{:}, opts{:});
         assert(abs(got - want) <= 1e-9 * max(abs(want), 1e-300), sprintf('%s %s: %.17g vs %.17g', files(i).name, f{1}, got, want));
+        max_relative_error = max(max_relative_error, abs(got - want) / max(abs(want), 1e-300));
+        % Given an oracle row, when passed as arrays, then both elements retain its result.
+        k = find(strcmp(batch_names, f{1}), 1);
+        if ~isempty(k)
+            arrays = cellfun(@(v) [v v; v v], c, 'UniformOutput', false);
+            batched = ricemath.geotech.(f{1})(arrays{:});
+            assert(isequal(size(batched), [2 2]));
+            assert(all(abs(batched(:) - want) <= 1e-9 * max(abs(want), 1e-300)));
+            if numel(arrays) > 1
+                arrays{end} = arrays{end}(1);
+                assert(isequal(ricemath.geotech.(f{1})(arrays{:}), batched));
+                arrays{end} = zeros(1, 3);
+                assert(strcmp(error_id(@() ricemath.geotech.(f{1})(arrays{:})), 'ricemath:geotech:length'));
+            end
+            batch_replayed(k) = batch_replayed(k) + 1;
+        end
+        if info(2) && ~is_csr
+            % Halving the water unit weight must halve each phase-relation result.
+            settings = ricemath.geotech.settings_defaults();
+            water = ricemath.geotech.settings_get(settings, 'unit_weight_water');
+            settings = ricemath.geotech.settings_set(settings, 'unit_weight_water', water / 2);
+            changed = ricemath.geotech.(f{1})(c{:}, 'settings', settings);
+            assert(abs(changed - want / 2) <= 1e-9 * max(abs(want), 1e-300));
+        elseif is_csr
+            % Given setting uncertainty, when two outputs are requested, then the oracle derivative propagates it.
+            measured = cellfun(@(v) ricemath.geotech.measured(v, 0), c, 'UniformOutput', false);
+            [value, uncertainty] = ricemath.geotech.(f{1})(measured{:}, opts{:});
+            gradient = str2double(strsplit(f{4}, ';'));
+            assert(abs(value - want) <= 1e-9 * abs(want));
+            assert(abs(uncertainty.std_dev - abs(gradient(1)) * setting_sd) <= 1e-9 * abs(want));
+            csr_replayed = csr_replayed + 1;
+        end
         compared = compared + 1;
     end
 end
 assert(compared >= 50, sprintf('only %d reference rows compared', compared));
+assert(all(batch_replayed > 0) && csr_replayed > 0, 'an array or CSR alias has no oracle replay');
 fprintf('replay: %d reference rows\n', compared);
+fprintf('replay maximum relative error: %.3g\n', max_relative_error);
+fprintf('array aliases: %d; CSR settings rows: %d\n', numel(batch_names), csr_replayed);
 
 % --- 2b. replay of the reference data for the functions with arrays, choices and records
 % Each row of tests/data/ names a number of one function; here is the function and the field that gives it.
 fld = @(s, k) s.(k);
+defaults = ricemath.geotech.settings_defaults();
 col = @(a) reshape(a, 6, [])';
 slices = @(a) {a(1:6:end)', a(2:6:end)', a(3:6:end)', a(4:6:end)', a(5:6:end)', a(6:6:end)'};
 cs = @(a) ricemath.geotech.circle_slices(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9), a(10), a(11), a(12));
 rowmap = {
-    'terzaghi_strip', 5, @(a) fld(ricemath.geotech.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'continuous', 0), 'q_ult')
+    'terzaghi_strip', 5, @(a) fld(ricemath.geotech.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'continuous', 0, 'settings', defaults, 'calibration', 'ufc_table_5_2'), 'q_ult')
     'terzaghi_square_local', 5, @(a) fld(ricemath.geotech.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'square', 1), 'q_ult')
     'terzaghi_circle', 5, @(a) fld(ricemath.geotech.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'circular', 0), 'q_ult')
     'meyerhof', 8, @(a) fld(ricemath.geotech.meyerhof_bearing_capacity(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8)), 'q_ult')
     'general', 10, @(a) fld(ricemath.geotech.general_bearing_capacity(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9), a(10)), 'q_ult')
-    'groundwater_surcharge', 5, @(a) fld(ricemath.geotech.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5)), 'surcharge')
-    'groundwater_weight', 5, @(a) fld(ricemath.geotech.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5)), 'weight')
+    'groundwater_surcharge', 5, @(a) fld(ricemath.geotech.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5), 'settings', defaults), 'surcharge')
+    'groundwater_weight', 5, @(a) fld(ricemath.geotech.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5), 'settings', defaults), 'weight')
     'effective_footing_b', 4, @(a) fld(ricemath.geotech.effective_footing(a(1), a(2), a(3), a(4)), 'b')
     'effective_footing_l', 4, @(a) fld(ricemath.geotech.effective_footing(a(1), a(2), a(3), a(4)), 'l')
-    'unit_weight_dry', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0), 'dry')
-    'unit_weight_moist', 3, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), a(3)), 'moist')
-    'unit_weight_saturated', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0), 'saturated')
-    'unit_weight_buoyant', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0), 'buoyant')
+    'unit_weight_dry', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0, 'settings', defaults), 'dry')
+    'unit_weight_moist', 3, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), a(3), 'settings', defaults), 'moist')
+    'unit_weight_saturated', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0, 'settings', defaults), 'saturated')
+    'unit_weight_buoyant', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0, 'settings', defaults), 'buoyant')
     'relative_density_value', 3, @(a) fld(ricemath.geotech.relative_density(a(1), a(2), a(3)), 'value')
     'darcy_velocity', 2, @(a) fld(ricemath.geotech.darcy_seepage(a(1), a(2), 1, 0.5), 'velocity')
     'darcy_flow', 3, @(a) fld(ricemath.geotech.darcy_seepage(a(1), a(2), a(3), 0.5), 'flow')
@@ -224,6 +278,13 @@ assert(strcmp(error_id(@() ricemath.geotech.unit_weights(2.7, 0.6)), 'ricemath:g
 p = ricemath.geotech.pile_total_capacity([100 200], 50);
 assert(p == 350);
 sp = ricemath.geotech.layered_vertical_stress([2; 3], [18000; 19000], 1.5, 4);
+% Given the same layers, when the water setting halves, then only pore pressure halves.
+layer_settings = ricemath.geotech.settings_defaults();
+water = ricemath.geotech.settings_get(layer_settings, 'unit_weight_water');
+layer_settings = ricemath.geotech.settings_set(layer_settings, 'unit_weight_water', water / 2);
+changed = ricemath.geotech.layered_vertical_stress([2; 3], [18000; 19000], 1.5, 4, 'settings', layer_settings);
+assert(changed.total == sp.total && changed.pore == sp.pore / 2);
+assert(changed.effective == changed.total - changed.pore);
 assert(abs(sp.total - (2 * 18000 + 2 * 19000)) < 1e-6 && abs(sp.effective - (sp.total - sp.pore)) < 1e-6);
 ep = ricemath.geotech.equivalent_permeability([1 1], [1e-5 1e-7]);
 assert(ep.along > ep.across && ep.across > 0);
@@ -335,9 +396,33 @@ setenv('RICEMATH_GEOTECH_CONSTANTS__GRAVITATIONAL_CONSTANT', '');
 assert(strcmp(error_id(@() ricemath.geotech.settings_get(s0, 'no.such.key')), 'ricemath:geotech:unknown_key'));
 assert(strcmp(error_id(@() ricemath.geotech.void_ratio_from_porosity(0.4, 'settings', s0)), 'ricemath:geotech:unavailable'));
 
+% Given malformed fractions, when set, then errors preserve the caller's settings.
+before = ricemath.geotech.settings_fingerprint(s0);
+for bad = {NaN, Inf, -Inf, 1i, [], [1 2], '1', 1 / 2, 2^54, ...
+        intmax('int64'), intmin('int64'), int64(2^53) + int64(1)}
+    assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
+        'local_shear_fraction', bad{1}, 1)), 'ricemath:geotech:bad_number'));
+    assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
+        'local_shear_fraction', 1, bad{1})), 'ricemath:geotech:bad_number'));
+end
+for bad_den = [0 -1]
+    assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
+        'local_shear_fraction', 1, bad_den)), 'ricemath:geotech:bad_number'));
+end
+assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
+    'no.such.key', 1, 1)), 'ricemath:geotech:unknown_key'));
+assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
+    'local_shear_fraction', -1, 1)), 'ricemath:geotech:out_of_range'));
+assert(strcmp(error_id(@() ricemath_geotech_mex('settings_set_fraction', s0, ...
+    'local_shear_fraction', 1)), 'ricemath:geotech:length'));
+boundary = ricemath.geotech.settings_set_fraction(s0, 'local_shear_fraction', 2^53, 2^53);
+assert(ricemath.geotech.settings_get(boundary, 'local_shear_fraction') == 1);
+assert(strcmp(ricemath.geotech.settings_fingerprint(s0), before));
+
 % --- 7. replay of spec/config_cases.tsv
 lines = strsplit(fileread(fullfile(root, 'spec', 'config_cases.tsv')), "\n");
 cases = 0;
+fraction_replayed = 0;
 for j = 1:numel(lines)
     if isempty(lines{j}) || lines{j}(1) == '#'
         continue
@@ -359,6 +444,20 @@ for j = 1:numel(lines)
     end
     if strcmp(words{1}, 'ok')
         assert(isempty(err_id) && applied == str2double(words{2}), ['case ' c{1}]);
+        % Given an existing fraction case, when set directly, then both input types replay its value.
+        fraction = regexp(text, '([\w.]+):\s*"?([+-]?\d+)/(\d+)"?', 'tokens', 'once');
+        if strcmp(c{2}, 'yaml') && ~isempty(fraction)
+            num = str2double(fraction{2});
+            den = str2double(fraction{3});
+            prior = ricemath.geotech.settings_set(s0, fraction{1}, num / den, abs(num / den) / 10);
+            for integers = {{num, den}, {int64(num), int64(den)}}
+                pair = integers{1};
+                exact = ricemath.geotech.settings_set_fraction(prior, fraction{1}, pair{1}, pair{2});
+                [actual, actual_sd] = ricemath.geotech.settings_get(exact, fraction{1});
+                assert(actual == ricemath.geotech.settings_get(s, fraction{1}) && actual_sd == 0);
+                fraction_replayed = fraction_replayed + 1;
+            end
+        end
     else
         want = lower(regexprep(words{2}, '([a-z])([A-Z])', '$1_$2'));
         assert(strcmp(err_id, ['ricemath:geotech:' want]), sprintf('case %s: %s vs %s', c{1}, err_id, want));
@@ -375,5 +474,7 @@ for j = 1:numel(lines)
     cases = cases + 1;
 end
 assert(cases >= 41, sprintf('only %d config cases', cases));
+assert(fraction_replayed >= 6, 'fraction setter cases were not replayed');
 fprintf('config cases: %d\n', cases);
+fprintf('fraction setter replays: %d\n', fraction_replayed);
 fprintf('matlab tests passed\n');
