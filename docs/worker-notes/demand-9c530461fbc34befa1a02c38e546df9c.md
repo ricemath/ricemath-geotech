@@ -4,3 +4,4 @@ Update only the R task paths and generated gap list; preserve core formulas.
 Run focused checks; the session forbids invoking the whole gate.
 Inspection: seven batch operations already use vectorized plain R names with replay tests; three settings exports need wrappers. Next add focused tests before implementation.
 - 2027-01-01T01:20:58Z launcher: no commit for 68 s; 165 s elapsed. Files changed so far: docs/worker-notes/demand-9c530461fbc34befa1a02c38e546df9c.md, tests/r_language_gaps.rs.
+The new Rust coverage regression failed on the missing exports as expected; existing parity tests passed. Added settings adapters, R validation, vector-name exceptions and replay assertions; building the C boundary next.
