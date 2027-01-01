@@ -340,6 +340,15 @@ words of the function.
 - `RICEMATH.GEOTECH.SETTINGS_FROM_ENV(env_text)`: The settings after the variables RICEMATH_GEOTECH_*, as config text (YAML).
 - `RICEMATH.GEOTECH.SETTINGS_SET_DEFAULT(settings)`: Use these settings for each later call that has no settings argument. Empty: back to the library defaults.
 - `RICEMATH.GEOTECH.SETTINGS_DESCRIBE(settings)`: One row for each key: key, value, standard deviation and source.
+- `RICEMATH.GEOTECH.SETTINGS_APPLY_YAML(settings, text)`: Apply YAML text to the supplied settings; return the resulting settings text.
+- `RICEMATH.GEOTECH.SETTINGS_FINGERPRINT(settings)`: The 64-bit settings fingerprint as hexadecimal text, without rounding.
+- `RICEMATH.GEOTECH.SETTINGS_GET(settings, key)`: One row: value and standard deviation of a numeric key.
+- `RICEMATH.GEOTECH.SETTINGS_SET(settings, key, value, std_dev)`: Set a numeric key and return settings text; omitted standard deviation means zero.
+- `RICEMATH.GEOTECH.SETTINGS_SET_FRACTION(settings, key, numerator, denominator)`: Set an exact fraction and return settings text; integer magnitudes are at most 2^53 and the denominator is positive.
+- `RICEMATH.GEOTECH.SETTINGS_SET_NAMED(settings, key, set_key)`: Select a named set and return settings text.
+- `RICEMATH.GEOTECH.SETTINGS_VALIDATE(settings)`: Return valid when the settings pass validation; otherwise return a cell error.
+- `RICEMATH.GEOTECH.SETTINGS_INFO_COUNT()`: The number of settings description entries.
+- `RICEMATH.GEOTECH.SETTINGS_INFO(index)`: A zero-based settings description entry: header row then key, unit, citation, locator, text and exact flag.
 <!-- /functions -->
 
 ## Release notes

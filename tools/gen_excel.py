@@ -33,6 +33,32 @@ SETTINGS_FUNCTIONS = [
      "Use these settings for each later call that has no settings argument. Empty: back to the library defaults."),
     ("SETTINGS_DESCRIBE", [SETTINGS_ARG],
      "One row for each key: key, value, standard deviation and source."),
+
+    ("SETTINGS_APPLY_YAML", [dict(SETTINGS_ARG, optional=False),
+                              {"name": "text", "type": "string", "optional": False}],
+     "Apply YAML text to the supplied settings; return the resulting settings text."),
+    ("SETTINGS_FINGERPRINT", [SETTINGS_ARG], "The 64-bit settings fingerprint as hexadecimal text, without rounding."),
+    ("SETTINGS_GET", [dict(SETTINGS_ARG, optional=False),
+                      {"name": "key", "type": "string", "optional": False}],
+     "One row: value and standard deviation of a numeric key."),
+    ("SETTINGS_SET", [dict(SETTINGS_ARG, optional=False),
+                      {"name": "key", "type": "string", "optional": False},
+                      {"name": "value", "type": "number", "optional": False},
+                      {"name": "std_dev", "type": "number", "optional": True}],
+     "Set a numeric key and return settings text; omitted standard deviation means zero."),
+    ("SETTINGS_SET_FRACTION", [dict(SETTINGS_ARG, optional=False),
+                               {"name": "key", "type": "string", "optional": False},
+                               {"name": "numerator", "type": "number", "optional": False},
+                               {"name": "denominator", "type": "number", "optional": False}],
+     "Set an exact fraction and return settings text; integer magnitudes are at most 2^53 and the denominator is positive."),
+    ("SETTINGS_SET_NAMED", [dict(SETTINGS_ARG, optional=False),
+                            {"name": "key", "type": "string", "optional": False},
+                            {"name": "set_key", "type": "string", "optional": False}],
+     "Select a named set and return settings text."),
+    ("SETTINGS_VALIDATE", [SETTINGS_ARG], "Return valid when the settings pass validation; otherwise return a cell error."),
+    ("SETTINGS_INFO_COUNT", [], "The number of settings description entries."),
+    ("SETTINGS_INFO", [{"name": "index", "type": "number", "optional": False}],
+     "A zero-based settings description entry: header row then key, unit, citation, locator, text and exact flag."),
 ]
 
 
@@ -102,7 +128,8 @@ def build_defs(table, structs):
 def meta(defs):
     out = [meta_one(d["id"], d["doc"], d["args"], d["result"]) for d in defs]
     for fid, args, doc in SETTINGS_FUNCTIONS:
-        out.append(meta_one(fid, doc, args, "table" if fid == "SETTINGS_DESCRIBE" else "string"))
+        out.append(meta_one(fid, doc, args, "table" if fid in ("SETTINGS_DESCRIBE", "SETTINGS_GET", "SETTINGS_INFO") else
+                            "number" if fid == "SETTINGS_INFO_COUNT" else "string"))
     return out
 
 
