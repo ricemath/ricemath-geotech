@@ -9,7 +9,7 @@
     clippy::format_push_string,
     clippy::multiple_unsafe_ops_per_block,
     clippy::too_many_lines,
-    reason = "kept to keep the result bits and the C boundary as they are"
+    reason = "The fixed replay format requires formatted text, and its exhaustive export dispatch keeps all ABI cases together."
 )]
 use core::ptr::null_mut;
 use ricemath_geotech_wasm::*;

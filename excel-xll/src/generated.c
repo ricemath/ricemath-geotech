@@ -245,6 +245,180 @@ static int core_settings_info(const xarg *a, int na, xret *r)
 done:
     return rc;
 }
+static int core_void_ratio_from_porosity_batch(const xarg *a, int na, xret *r)
+{
+    xarg L[1]; int i, rc = XL_OK; int32_t st = 0; rm_geotech_detail d;
+    const double *p0; size_t n0;
+    double *ob = NULL;
+    memset(&d, 0, sizeof d); (void)st; (void)rc;
+    if (na > 1) return XL_VALUE;
+    for (i = 0; i < 1; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
+    for (i = 0; i < 1; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }
+    st = rm_geotech_void_ratio_from_porosity_batch(p0, n0, ob, NULL, &d);
+    if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
+    if (!rt_ret_alloc(r, (int)n0, 1)) { rc = XL_VALUE; goto done; }
+    for (i = 0; i < (int)n0; i++) rt_set_num(r, i, ob[i]);
+done:
+    free(ob);
+    return rc;
+}
+static int core_effective_vertical_stress_batch(const xarg *a, int na, xret *r)
+{
+    xarg L[2]; int i, rc = XL_OK; int32_t st = 0; rm_geotech_detail d;
+    const double *p0; size_t n0;
+    const double *p1; size_t n1;
+    double *ob = NULL;
+    memset(&d, 0, sizeof d); (void)st; (void)rc;
+    if (na > 2) return XL_VALUE;
+    for (i = 0; i < 2; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
+    for (i = 0; i < 2; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
+    if (n1 != n0) return XL_VALUE;
+    ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }
+    st = rm_geotech_effective_vertical_stress_batch(p0, p1, n0, ob, NULL, &d);
+    if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
+    if (!rt_ret_alloc(r, (int)n0, 1)) { rc = XL_VALUE; goto done; }
+    for (i = 0; i < (int)n0; i++) rt_set_num(r, i, ob[i]);
+done:
+    free(ob);
+    return rc;
+}
+static int core_darcy_velocity_batch(const xarg *a, int na, xret *r)
+{
+    xarg L[2]; int i, rc = XL_OK; int32_t st = 0; rm_geotech_detail d;
+    const double *p0; size_t n0;
+    const double *p1; size_t n1;
+    double *ob = NULL;
+    memset(&d, 0, sizeof d); (void)st; (void)rc;
+    if (na > 2) return XL_VALUE;
+    for (i = 0; i < 2; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
+    for (i = 0; i < 2; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
+    if (n1 != n0) return XL_VALUE;
+    ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }
+    st = rm_geotech_darcy_velocity_batch(p0, p1, n0, ob, NULL, &d);
+    if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
+    if (!rt_ret_alloc(r, (int)n0, 1)) { rc = XL_VALUE; goto done; }
+    for (i = 0; i < (int)n0; i++) rt_set_num(r, i, ob[i]);
+done:
+    free(ob);
+    return rc;
+}
+static int core_critical_hydraulic_gradient_batch(const xarg *a, int na, xret *r)
+{
+    xarg L[2]; int i, rc = XL_OK; int32_t st = 0; rm_geotech_detail d;
+    const double *p0; size_t n0;
+    const double *p1; size_t n1;
+    double *ob = NULL;
+    memset(&d, 0, sizeof d); (void)st; (void)rc;
+    if (na > 2) return XL_VALUE;
+    for (i = 0; i < 2; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
+    for (i = 0; i < 2; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
+    if (n1 != n0) return XL_VALUE;
+    ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }
+    st = rm_geotech_critical_hydraulic_gradient_batch(p0, p1, n0, ob, NULL, &d);
+    if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
+    if (!rt_ret_alloc(r, (int)n0, 1)) { rc = XL_VALUE; goto done; }
+    for (i = 0; i < (int)n0; i++) rt_set_num(r, i, ob[i]);
+done:
+    free(ob);
+    return rc;
+}
+static int core_unit_weight_dry_batch(const xarg *a, int na, xret *r)
+{
+    xarg L[3]; int i, rc = XL_OK; int32_t st = 0; rm_geotech_detail d;
+    const double *p0; size_t n0;
+    const double *p1; size_t n1;
+    double *ob = NULL;
+    void *sp = NULL, *owned = NULL;
+    memset(&d, 0, sizeof d); (void)st; (void)rc;
+    if (na > 3) return XL_VALUE;
+    for (i = 0; i < 3; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
+    for (i = 0; i < 2; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
+    if (n1 != n0) return XL_VALUE;
+    if (!rt_settings_arg(&L[2], &sp, &owned)) return rt_map(RM_GEOTECH_ERR_CFG_BAD_SYNTAX, &rt_last_detail);
+    ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }
+    st = rm_geotech_unit_weight_dry_batch(sp, p0, p1, n0, ob, NULL, &d);
+    if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
+    if (!rt_ret_alloc(r, (int)n0, 1)) { rc = XL_VALUE; goto done; }
+    for (i = 0; i < (int)n0; i++) rt_set_num(r, i, ob[i]);
+done:
+    rt_settings_free(owned);
+    free(ob);
+    return rc;
+}
+static int core_unit_weight_saturated_batch(const xarg *a, int na, xret *r)
+{
+    xarg L[3]; int i, rc = XL_OK; int32_t st = 0; rm_geotech_detail d;
+    const double *p0; size_t n0;
+    const double *p1; size_t n1;
+    double *ob = NULL;
+    void *sp = NULL, *owned = NULL;
+    memset(&d, 0, sizeof d); (void)st; (void)rc;
+    if (na > 3) return XL_VALUE;
+    for (i = 0; i < 3; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
+    for (i = 0; i < 2; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
+    if (n1 != n0) return XL_VALUE;
+    if (!rt_settings_arg(&L[2], &sp, &owned)) return rt_map(RM_GEOTECH_ERR_CFG_BAD_SYNTAX, &rt_last_detail);
+    ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }
+    st = rm_geotech_unit_weight_saturated_batch(sp, p0, p1, n0, ob, NULL, &d);
+    if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
+    if (!rt_ret_alloc(r, (int)n0, 1)) { rc = XL_VALUE; goto done; }
+    for (i = 0; i < (int)n0; i++) rt_set_num(r, i, ob[i]);
+done:
+    rt_settings_free(owned);
+    free(ob);
+    return rc;
+}
+static int core_mohr_coulomb_shear_strength_batch(const xarg *a, int na, xret *r)
+{
+    xarg L[3]; int i, rc = XL_OK; int32_t st = 0; rm_geotech_detail d;
+    const double *p0; size_t n0;
+    const double *p1; size_t n1;
+    const double *p2; size_t n2;
+    double *ob = NULL;
+    memset(&d, 0, sizeof d); (void)st; (void)rc;
+    if (na > 3) return XL_VALUE;
+    for (i = 0; i < 3; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
+    for (i = 0; i < 3; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
+    if (n1 != n0) return XL_VALUE;
+    if (L[2].kind == XA_RANGE && (L[2].rows <= 0 || L[2].cols <= 0 || L[2].data == NULL)) return XL_VALUE;
+    if (!rt_range(&L[2], &p2, &n2) || n2 == 0 || n2 > 1048576) return XL_VALUE;
+    if (n2 != n0) return XL_VALUE;
+    ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }
+    st = rm_geotech_mohr_coulomb_shear_strength_batch(p0, p1, p2, n0, ob, NULL, &d);
+    if (st != RM_GEOTECH_OK) { rc = rt_map(st, &d); goto done; }
+    if (!rt_ret_alloc(r, (int)n0, 1)) { rc = XL_VALUE; goto done; }
+    for (i = 0; i < (int)n0; i++) rt_set_num(r, i, ob[i]);
+done:
+    free(ob);
+    return rc;
+}
 static int core_layered_vertical_stress(const xarg *a, int na, xret *r)
 {
     xarg L[5]; int i, rc = XL_OK; int32_t st = 0; rm_geotech_detail d;
@@ -6033,6 +6207,13 @@ const xl_udf xl_udfs[] = {
     {"settings_validate", "SETTINGS_VALIDATE", "", 0, 0, core_settings_validate, "", "", "Check that all settings are in their ranges."},
     {"settings_info_count", "SETTINGS_INFO_COUNT", "", 0, 0, core_settings_info_count, "", "", "The number of entries of the settings description."},
     {"settings_info", "SETTINGS_INFO", "ii", 2, 2, core_settings_info, "", "index,field", "One text of the entry index of the settings description (RM_GEOTECH_INFO_*), with a final zero byte."},
+    {"void_ratio_from_porosity_batch", "VOID_RATIO_FROM_POROSITY_BATCH", "r", 1, 1, core_void_ratio_from_porosity_batch, "", "porosity", "Void ratio from the porosity for len elements."},
+    {"effective_vertical_stress_batch", "EFFECTIVE_VERTICAL_STRESS_BATCH", "rr", 2, 2, core_effective_vertical_stress_batch, "", "total_stress,pore_pressure", "Effective vertical stress for len elements."},
+    {"darcy_velocity_batch", "DARCY_VELOCITY_BATCH", "rr", 2, 2, core_darcy_velocity_batch, "", "permeability,gradient", "Darcy velocity for len elements."},
+    {"critical_hydraulic_gradient_batch", "CRITICAL_HYDRAULIC_GRADIENT_BATCH", "rr", 2, 2, core_critical_hydraulic_gradient_batch, "", "specific_gravity,void_ratio", "Critical hydraulic gradient for len elements."},
+    {"unit_weight_dry_batch", "UNIT_WEIGHT_DRY_BATCH", "rro", 2, 3, core_unit_weight_dry_batch, "", "specific_gravity,void_ratio,settings", "Dry unit weight for len elements, with settings."},
+    {"unit_weight_saturated_batch", "UNIT_WEIGHT_SATURATED_BATCH", "rro", 2, 3, core_unit_weight_saturated_batch, "", "specific_gravity,void_ratio,settings", "Saturated unit weight for len elements, with settings."},
+    {"mohr_coulomb_shear_strength_batch", "MOHR_COULOMB_SHEAR_STRENGTH_BATCH", "rrr", 3, 3, core_mohr_coulomb_shear_strength_batch, "", "cohesion,effective_stress,friction_angle", "Mohr-Coulomb shear strength for len elements."},
     {"layered_vertical_stress layered_vertical_stress_with", "LAYERED_VERTICAL_STRESS", "rrnno", 4, 5, core_layered_vertical_stress, "", "thickness,unit_weight,water_depth,z,settings", "The same with the settings of the caller."},
     {"equivalent_permeability", "EQUIVALENT_PERMEABILITY", "rr", 2, 2, core_equivalent_permeability, "", "thickness,k", "Permeability along and across n layers (thickness m, k m/s)."},
     {"rankine_lateral_force", "RANKINE_LATERAL_FORCE", "nnnnni", 6, 6, core_rankine_lateral_force, "", "k,gamma,h,c,surcharge,active", "Rankine lateral pressures and forces."},
@@ -6266,7 +6447,7 @@ const xl_udf xl_udfs[] = {
     {"cyclic_stress_ratio_with_u", "CYCLIC_STRESS_RATIO_WITH_U", "nnnnnnnno", 8, 9, core_cyclic_stress_ratio_with_u, "", "a_max_over_g,a_max_over_g_sd,sigma_v,sigma_v_sd,sigma_v_eff,sigma_v_eff_sd,r_d,r_d_sd,settings", "_u form of cyclic_stress_ratio_with; the standard deviation of the setting counts."},
     {"cyclic_stress_ratio_propagate", "CYCLIC_STRESS_RATIO_PROPAGATE", "rrr", 2, 3, core_cyclic_stress_ratio_propagate, "", "values,std_devs,correlation", "_propagate form of cyclic_stress_ratio: 5 inputs, the first is equivalent_stress_fraction; correlation has 5x5 numbers or is null; gradient has 5 numbers or is null."},
 };
-const int xl_udf_count = 247;
+const int xl_udf_count = 254;
 
 XLL_EXPORT LPXLOPER12 xl_SETTINGS_SIZE(void) { LPXLOPER12 ps[1] = {NULL}; return xl_call(0, ps, 0); }
 XLL_EXPORT LPXLOPER12 xl_SETTINGS_ALIGN(void) { LPXLOPER12 ps[1] = {NULL}; return xl_call(1, ps, 0); }
@@ -6283,238 +6464,245 @@ XLL_EXPORT LPXLOPER12 xl_SETTINGS_FINGERPRINT(void) { LPXLOPER12 ps[1] = {NULL};
 XLL_EXPORT LPXLOPER12 xl_SETTINGS_VALIDATE(void) { LPXLOPER12 ps[1] = {NULL}; return xl_call(12, ps, 0); }
 XLL_EXPORT LPXLOPER12 xl_SETTINGS_INFO_COUNT(void) { LPXLOPER12 ps[1] = {NULL}; return xl_call(13, ps, 0); }
 XLL_EXPORT LPXLOPER12 xl_SETTINGS_INFO(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(14, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_LAYERED_VERTICAL_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(15, ps, 5); }
-XLL_EXPORT LPXLOPER12 xl_EQUIVALENT_PERMEABILITY(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(16, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_RANKINE_LATERAL_FORCE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(17, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_RETAINING_WALL_STABILITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(18, ps, 5); }
-XLL_EXPORT LPXLOPER12 xl_TERZAGHI_BEARING_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(19, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_TERZAGHI_BEARING_CAPACITY_TABLE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8) { LPXLOPER12 ps[9] = {p0, p1, p2, p3, p4, p5, p6, p7, p8}; return xl_call(20, ps, 9); }
-XLL_EXPORT LPXLOPER12 xl_FELLENIUS_SLICES(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(21, ps, 1); }
-XLL_EXPORT LPXLOPER12 xl_BISHOP_SIMPLIFIED_SLICES(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(22, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_CIRCLE_SLICES(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(23, ps, 12); }
-XLL_EXPORT LPXLOPER12 xl_PILE_TOTAL_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(24, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_MAGNITUDE_SCALING_FACTOR_SET(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(25, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_POROSITY(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(26, ps, 1); }
-XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOID_RATIO(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(27, ps, 1); }
-XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_VOLUMES(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(28, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOLUMES(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(29, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_SATURATION(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(30, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_WATER_CONTENT(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(31, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_SATURATION_FROM_WATER_CONTENT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(32, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_DRY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(33, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_MOIST(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(34, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_SATURATED(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(35, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_BUOYANT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(36, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHTS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(37, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_RELATIVE_DENSITY_VALUE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(38, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_RELATIVE_DENSITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(39, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_EFFECTIVE_VERTICAL_STRESS(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(40, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_DARCY_VELOCITY(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(41, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_DARCY_FLOW(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(42, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_SEEPAGE_VELOCITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(43, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_DARCY_SEEPAGE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(44, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_CRITICAL_HYDRAULIC_GRADIENT(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(45, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_EXIT_GRADIENT_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(46, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SHEAR_STRENGTH(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(47, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(48, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_RANKINE_KA(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(49, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_RANKINE_KP(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(50, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_RANKINE_COEFFICIENTS(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(51, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_RANKINE_TENSION_CRACK_DEPTH(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(52, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_COULOMB_KA(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(53, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_COULOMB_KP(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(54, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_COULOMB_COEFFICIENTS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(55, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_AT_REST_COEFFICIENT(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(56, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KA(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(57, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KP(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(58, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_FORCE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(59, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_OVERTURNING_SAFETY_FACTOR(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(60, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_SLIDING_SAFETY_FACTOR(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(61, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_ECCENTRICITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(62, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MAX(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(63, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MIN(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(64, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_MEYERHOF_BEARING_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(65, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_HANSEN_BEARING_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(66, ps, 12); }
-XLL_EXPORT LPXLOPER12 xl_GENERAL_BEARING_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(67, ps, 10); }
-XLL_EXPORT LPXLOPER12 xl_GROUNDWATER_BEARING_CORRECTION(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(68, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_EFFECTIVE_FOOTING(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(69, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_GROSS_FACTOR_OF_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(70, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_NET_FACTOR_OF_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(71, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_POINT_LOAD_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(72, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_LINE_LOAD_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(73, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_STRIP_LOAD_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(74, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(75, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS_AT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(76, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_CORNER_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(77, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_LOAD_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(78, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_PRIMARY_CONSOLIDATION_SETTLEMENT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6) { LPXLOPER12 ps[7] = {p0, p1, p2, p3, p4, p5, p6}; return xl_call(79, ps, 7); }
-XLL_EXPORT LPXLOPER12 xl_CONSOLIDATION_TIME_FACTOR(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(80, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(81, ps, 1); }
-XLL_EXPORT LPXLOPER12 xl_TIME_FACTOR_FROM_DEGREE(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(82, ps, 1); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_AT_DEPTH(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(83, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_HAND(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(84, ps, 1); }
-XLL_EXPORT LPXLOPER12 xl_IMMEDIATE_ELASTIC_SETTLEMENT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(85, ps, 5); }
-XLL_EXPORT LPXLOPER12 xl_CORNER_INFLUENCE_FACTOR(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(86, ps, 1); }
-XLL_EXPORT LPXLOPER12 xl_CENTRE_INFLUENCE_FACTOR(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(87, ps, 1); }
-XLL_EXPORT LPXLOPER12 xl_SECONDARY_COMPRESSION_SETTLEMENT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(88, ps, 5); }
-XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(89, ps, 5); }
-XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY_WATER(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(90, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_SIDE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(91, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_PILE_BETA(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(92, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_PILE_BETA_SIDE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(93, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_PILE_TIP(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(94, ps, 5); }
-XLL_EXPORT LPXLOPER12 xl_PILE_ALLOWABLE_LOAD(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(95, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_TRANSITION(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(96, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_PILE_BLOCK_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(97, ps, 5); }
-XLL_EXPORT LPXLOPER12 xl_PILE_GROUP_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(98, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_CYCLIC_STRESS_RATIO(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(99, ps, 5); }
-XLL_EXPORT LPXLOPER12 xl_MAGNITUDE_SCALING_FACTOR(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(100, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_LIQUEFACTION_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(101, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_SETTINGS_FROM_FILE(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(102, ps, 1); }
-XLL_EXPORT LPXLOPER12 xl_SETTINGS_FROM_ENV(void) { LPXLOPER12 ps[1] = {NULL}; return xl_call(103, ps, 0); }
-XLL_EXPORT LPXLOPER12 xl_SETTINGS_DESCRIBE(void) { LPXLOPER12 ps[1] = {NULL}; return xl_call(104, ps, 0); }
-XLL_EXPORT LPXLOPER12 xl_LAST_ERROR(void) { LPXLOPER12 ps[1] = {NULL}; return xl_call(105, ps, 0); }
-XLL_EXPORT LPXLOPER12 xl_TERZAGHI_BEARING_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12) { LPXLOPER12 ps[13] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12}; return xl_call(106, ps, 13); }
-XLL_EXPORT LPXLOPER12 xl_TERZAGHI_BEARING_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(107, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_POROSITY_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(108, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_POROSITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(109, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOID_RATIO_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(110, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOID_RATIO_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(111, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_VOLUMES_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(112, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_VOLUMES_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(113, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOLUMES_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(114, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOLUMES_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(115, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_SATURATION_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(116, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_SATURATION_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(117, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_WATER_CONTENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(118, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_WATER_CONTENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(119, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_SATURATION_FROM_WATER_CONTENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(120, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_SATURATION_FROM_WATER_CONTENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(121, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_RELATIVE_DENSITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(122, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_RELATIVE_DENSITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(123, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_EFFECTIVE_VERTICAL_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(124, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_EFFECTIVE_VERTICAL_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(125, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_DARCY_VELOCITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(126, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_DARCY_VELOCITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(127, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_DARCY_FLOW_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(128, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_DARCY_FLOW_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(129, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_SEEPAGE_VELOCITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(130, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_SEEPAGE_VELOCITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(131, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_CRITICAL_HYDRAULIC_GRADIENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(132, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_CRITICAL_HYDRAULIC_GRADIENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(133, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_EXIT_GRADIENT_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(134, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_EXIT_GRADIENT_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(135, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SHEAR_STRENGTH_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(136, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SHEAR_STRENGTH_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(137, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(138, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(139, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_RANKINE_KA_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(140, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_RANKINE_KA_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(141, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_RANKINE_KP_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(142, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_RANKINE_KP_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(143, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_RANKINE_TENSION_CRACK_DEPTH_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(144, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_RANKINE_TENSION_CRACK_DEPTH_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(145, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_COULOMB_KA_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(146, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_COULOMB_KA_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(147, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_COULOMB_KP_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(148, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_COULOMB_KP_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(149, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_AT_REST_COEFFICIENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(150, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_AT_REST_COEFFICIENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(151, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KA_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(152, ps, 12); }
-XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KA_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(153, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KP_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(154, ps, 12); }
-XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KP_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(155, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_FORCE_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13, LPXLOPER12 p14, LPXLOPER12 p15) { LPXLOPER12 ps[16] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15}; return xl_call(156, ps, 16); }
-XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_FORCE_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(157, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_OVERTURNING_SAFETY_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(158, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_OVERTURNING_SAFETY_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(159, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_SLIDING_SAFETY_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(160, ps, 12); }
-XLL_EXPORT LPXLOPER12 xl_SLIDING_SAFETY_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(161, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_ECCENTRICITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(162, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_ECCENTRICITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(163, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MAX_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(164, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MAX_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(165, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MIN_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(166, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MIN_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(167, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_POINT_LOAD_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(168, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_POINT_LOAD_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(169, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_LINE_LOAD_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(170, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_LINE_LOAD_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(171, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_STRIP_LOAD_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(172, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_STRIP_LOAD_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(173, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(174, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(175, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS_AT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(176, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS_AT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(177, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_CORNER_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(178, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_CORNER_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(179, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_LOAD_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(180, ps, 12); }
-XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_LOAD_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(181, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_PRIMARY_CONSOLIDATION_SETTLEMENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13) { LPXLOPER12 ps[14] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13}; return xl_call(182, ps, 14); }
-XLL_EXPORT LPXLOPER12 xl_PRIMARY_CONSOLIDATION_SETTLEMENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(183, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_CONSOLIDATION_TIME_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(184, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_CONSOLIDATION_TIME_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(185, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(186, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(187, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_TIME_FACTOR_FROM_DEGREE_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(188, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_TIME_FACTOR_FROM_DEGREE_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(189, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_AT_DEPTH_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(190, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_AT_DEPTH_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(191, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_HAND_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(192, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_HAND_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(193, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_IMMEDIATE_ELASTIC_SETTLEMENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(194, ps, 10); }
-XLL_EXPORT LPXLOPER12 xl_IMMEDIATE_ELASTIC_SETTLEMENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(195, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_CORNER_INFLUENCE_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(196, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_CORNER_INFLUENCE_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(197, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_CENTRE_INFLUENCE_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(198, ps, 2); }
-XLL_EXPORT LPXLOPER12 xl_CENTRE_INFLUENCE_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(199, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_SECONDARY_COMPRESSION_SETTLEMENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(200, ps, 10); }
-XLL_EXPORT LPXLOPER12 xl_SECONDARY_COMPRESSION_SETTLEMENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(201, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(202, ps, 10); }
-XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(203, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY_WATER_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13, LPXLOPER12 p14, LPXLOPER12 p15) { LPXLOPER12 ps[16] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15}; return xl_call(204, ps, 16); }
-XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY_WATER_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(205, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_SIDE_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(206, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_SIDE_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(207, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_PILE_BETA_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(208, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_PILE_BETA_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(209, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_PILE_BETA_SIDE_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(210, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_PILE_BETA_SIDE_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(211, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_PILE_TIP_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(212, ps, 10); }
-XLL_EXPORT LPXLOPER12 xl_PILE_TIP_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(213, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_PILE_ALLOWABLE_LOAD_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(214, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_PILE_ALLOWABLE_LOAD_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(215, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_TRANSITION_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(216, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_TRANSITION_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(217, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_PILE_BLOCK_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(218, ps, 10); }
-XLL_EXPORT LPXLOPER12 xl_PILE_BLOCK_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(219, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_PILE_GROUP_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(220, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_PILE_GROUP_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(221, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_MAGNITUDE_SCALING_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(222, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_MAGNITUDE_SCALING_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(223, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_LIQUEFACTION_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(224, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_LIQUEFACTION_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(225, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_MEYERHOF_BEARING_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13, LPXLOPER12 p14, LPXLOPER12 p15) { LPXLOPER12 ps[16] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15}; return xl_call(226, ps, 16); }
-XLL_EXPORT LPXLOPER12 xl_MEYERHOF_BEARING_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(227, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_HANSEN_BEARING_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13, LPXLOPER12 p14, LPXLOPER12 p15, LPXLOPER12 p16, LPXLOPER12 p17, LPXLOPER12 p18, LPXLOPER12 p19, LPXLOPER12 p20, LPXLOPER12 p21, LPXLOPER12 p22, LPXLOPER12 p23) { LPXLOPER12 ps[24] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23}; return xl_call(228, ps, 24); }
-XLL_EXPORT LPXLOPER12 xl_HANSEN_BEARING_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(229, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_GENERAL_BEARING_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13, LPXLOPER12 p14, LPXLOPER12 p15, LPXLOPER12 p16, LPXLOPER12 p17, LPXLOPER12 p18, LPXLOPER12 p19) { LPXLOPER12 ps[20] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19}; return xl_call(230, ps, 20); }
-XLL_EXPORT LPXLOPER12 xl_GENERAL_BEARING_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(231, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_GROSS_FACTOR_OF_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(232, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_GROSS_FACTOR_OF_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(233, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_NET_FACTOR_OF_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(234, ps, 6); }
-XLL_EXPORT LPXLOPER12 xl_NET_FACTOR_OF_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(235, ps, 3); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_DRY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(236, ps, 5); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_DRY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(237, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_MOIST_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6) { LPXLOPER12 ps[7] = {p0, p1, p2, p3, p4, p5, p6}; return xl_call(238, ps, 7); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_MOIST_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(239, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_SATURATED_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(240, ps, 5); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_SATURATED_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(241, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_BUOYANT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(242, ps, 5); }
-XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_BUOYANT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(243, ps, 4); }
-XLL_EXPORT LPXLOPER12 xl_CYCLIC_STRESS_RATIO_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(244, ps, 8); }
-XLL_EXPORT LPXLOPER12 xl_CYCLIC_STRESS_RATIO_WITH_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8) { LPXLOPER12 ps[9] = {p0, p1, p2, p3, p4, p5, p6, p7, p8}; return xl_call(245, ps, 9); }
-XLL_EXPORT LPXLOPER12 xl_CYCLIC_STRESS_RATIO_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(246, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_POROSITY_BATCH(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(15, ps, 1); }
+XLL_EXPORT LPXLOPER12 xl_EFFECTIVE_VERTICAL_STRESS_BATCH(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(16, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_DARCY_VELOCITY_BATCH(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(17, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_CRITICAL_HYDRAULIC_GRADIENT_BATCH(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(18, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_DRY_BATCH(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(19, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_SATURATED_BATCH(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(20, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SHEAR_STRENGTH_BATCH(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(21, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_LAYERED_VERTICAL_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(22, ps, 5); }
+XLL_EXPORT LPXLOPER12 xl_EQUIVALENT_PERMEABILITY(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(23, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_RANKINE_LATERAL_FORCE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(24, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_RETAINING_WALL_STABILITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(25, ps, 5); }
+XLL_EXPORT LPXLOPER12 xl_TERZAGHI_BEARING_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(26, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_TERZAGHI_BEARING_CAPACITY_TABLE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8) { LPXLOPER12 ps[9] = {p0, p1, p2, p3, p4, p5, p6, p7, p8}; return xl_call(27, ps, 9); }
+XLL_EXPORT LPXLOPER12 xl_FELLENIUS_SLICES(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(28, ps, 1); }
+XLL_EXPORT LPXLOPER12 xl_BISHOP_SIMPLIFIED_SLICES(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(29, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_CIRCLE_SLICES(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(30, ps, 12); }
+XLL_EXPORT LPXLOPER12 xl_PILE_TOTAL_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(31, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_MAGNITUDE_SCALING_FACTOR_SET(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(32, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_POROSITY(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(33, ps, 1); }
+XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOID_RATIO(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(34, ps, 1); }
+XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_VOLUMES(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(35, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOLUMES(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(36, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_SATURATION(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(37, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_WATER_CONTENT(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(38, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_SATURATION_FROM_WATER_CONTENT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(39, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_DRY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(40, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_MOIST(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(41, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_SATURATED(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(42, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_BUOYANT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(43, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHTS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(44, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_RELATIVE_DENSITY_VALUE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(45, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_RELATIVE_DENSITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(46, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_EFFECTIVE_VERTICAL_STRESS(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(47, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_DARCY_VELOCITY(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(48, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_DARCY_FLOW(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(49, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_SEEPAGE_VELOCITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(50, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_DARCY_SEEPAGE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(51, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_CRITICAL_HYDRAULIC_GRADIENT(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(52, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_EXIT_GRADIENT_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(53, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SHEAR_STRENGTH(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(54, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(55, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_RANKINE_KA(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(56, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_RANKINE_KP(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(57, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_RANKINE_COEFFICIENTS(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(58, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_RANKINE_TENSION_CRACK_DEPTH(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(59, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_COULOMB_KA(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(60, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_COULOMB_KP(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(61, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_COULOMB_COEFFICIENTS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(62, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_AT_REST_COEFFICIENT(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(63, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KA(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(64, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KP(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(65, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_FORCE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(66, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_OVERTURNING_SAFETY_FACTOR(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(67, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_SLIDING_SAFETY_FACTOR(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(68, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_ECCENTRICITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(69, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MAX(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(70, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MIN(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(71, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_MEYERHOF_BEARING_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(72, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_HANSEN_BEARING_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(73, ps, 12); }
+XLL_EXPORT LPXLOPER12 xl_GENERAL_BEARING_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(74, ps, 10); }
+XLL_EXPORT LPXLOPER12 xl_GROUNDWATER_BEARING_CORRECTION(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(75, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_EFFECTIVE_FOOTING(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(76, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_GROSS_FACTOR_OF_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(77, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_NET_FACTOR_OF_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(78, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_POINT_LOAD_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(79, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_LINE_LOAD_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(80, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_STRIP_LOAD_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(81, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(82, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS_AT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(83, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_CORNER_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(84, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_LOAD_STRESS(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(85, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_PRIMARY_CONSOLIDATION_SETTLEMENT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6) { LPXLOPER12 ps[7] = {p0, p1, p2, p3, p4, p5, p6}; return xl_call(86, ps, 7); }
+XLL_EXPORT LPXLOPER12 xl_CONSOLIDATION_TIME_FACTOR(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(87, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(88, ps, 1); }
+XLL_EXPORT LPXLOPER12 xl_TIME_FACTOR_FROM_DEGREE(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(89, ps, 1); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_AT_DEPTH(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(90, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_HAND(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(91, ps, 1); }
+XLL_EXPORT LPXLOPER12 xl_IMMEDIATE_ELASTIC_SETTLEMENT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(92, ps, 5); }
+XLL_EXPORT LPXLOPER12 xl_CORNER_INFLUENCE_FACTOR(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(93, ps, 1); }
+XLL_EXPORT LPXLOPER12 xl_CENTRE_INFLUENCE_FACTOR(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(94, ps, 1); }
+XLL_EXPORT LPXLOPER12 xl_SECONDARY_COMPRESSION_SETTLEMENT(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(95, ps, 5); }
+XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(96, ps, 5); }
+XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY_WATER(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(97, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_SIDE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(98, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_PILE_BETA(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(99, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_PILE_BETA_SIDE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(100, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_PILE_TIP(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(101, ps, 5); }
+XLL_EXPORT LPXLOPER12 xl_PILE_ALLOWABLE_LOAD(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(102, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_TRANSITION(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(103, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_PILE_BLOCK_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(104, ps, 5); }
+XLL_EXPORT LPXLOPER12 xl_PILE_GROUP_CAPACITY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(105, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_CYCLIC_STRESS_RATIO(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(106, ps, 5); }
+XLL_EXPORT LPXLOPER12 xl_MAGNITUDE_SCALING_FACTOR(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(107, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_LIQUEFACTION_SAFETY(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(108, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_SETTINGS_FROM_FILE(LPXLOPER12 p0) { LPXLOPER12 ps[1] = {p0}; return xl_call(109, ps, 1); }
+XLL_EXPORT LPXLOPER12 xl_SETTINGS_FROM_ENV(void) { LPXLOPER12 ps[1] = {NULL}; return xl_call(110, ps, 0); }
+XLL_EXPORT LPXLOPER12 xl_SETTINGS_DESCRIBE(void) { LPXLOPER12 ps[1] = {NULL}; return xl_call(111, ps, 0); }
+XLL_EXPORT LPXLOPER12 xl_LAST_ERROR(void) { LPXLOPER12 ps[1] = {NULL}; return xl_call(112, ps, 0); }
+XLL_EXPORT LPXLOPER12 xl_TERZAGHI_BEARING_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12) { LPXLOPER12 ps[13] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12}; return xl_call(113, ps, 13); }
+XLL_EXPORT LPXLOPER12 xl_TERZAGHI_BEARING_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(114, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_POROSITY_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(115, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_POROSITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(116, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOID_RATIO_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(117, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOID_RATIO_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(118, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_VOLUMES_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(119, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_VOID_RATIO_FROM_VOLUMES_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(120, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOLUMES_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(121, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_POROSITY_FROM_VOLUMES_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(122, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_SATURATION_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(123, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_SATURATION_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(124, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_WATER_CONTENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(125, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_WATER_CONTENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(126, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_SATURATION_FROM_WATER_CONTENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(127, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_SATURATION_FROM_WATER_CONTENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(128, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_RELATIVE_DENSITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(129, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_RELATIVE_DENSITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(130, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_EFFECTIVE_VERTICAL_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(131, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_EFFECTIVE_VERTICAL_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(132, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_DARCY_VELOCITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(133, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_DARCY_VELOCITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(134, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_DARCY_FLOW_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(135, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_DARCY_FLOW_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(136, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_SEEPAGE_VELOCITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(137, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_SEEPAGE_VELOCITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(138, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_CRITICAL_HYDRAULIC_GRADIENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(139, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_CRITICAL_HYDRAULIC_GRADIENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(140, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_EXIT_GRADIENT_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(141, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_EXIT_GRADIENT_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(142, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SHEAR_STRENGTH_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(143, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SHEAR_STRENGTH_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(144, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(145, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_MOHR_COULOMB_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(146, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_RANKINE_KA_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(147, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_RANKINE_KA_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(148, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_RANKINE_KP_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(149, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_RANKINE_KP_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(150, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_RANKINE_TENSION_CRACK_DEPTH_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(151, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_RANKINE_TENSION_CRACK_DEPTH_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(152, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_COULOMB_KA_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(153, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_COULOMB_KA_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(154, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_COULOMB_KP_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(155, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_COULOMB_KP_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(156, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_AT_REST_COEFFICIENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(157, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_AT_REST_COEFFICIENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(158, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KA_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(159, ps, 12); }
+XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KA_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(160, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KP_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(161, ps, 12); }
+XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_KP_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(162, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_FORCE_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13, LPXLOPER12 p14, LPXLOPER12 p15) { LPXLOPER12 ps[16] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15}; return xl_call(163, ps, 16); }
+XLL_EXPORT LPXLOPER12 xl_MONONOBE_OKABE_FORCE_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(164, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_OVERTURNING_SAFETY_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(165, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_OVERTURNING_SAFETY_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(166, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_SLIDING_SAFETY_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(167, ps, 12); }
+XLL_EXPORT LPXLOPER12 xl_SLIDING_SAFETY_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(168, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_ECCENTRICITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(169, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_ECCENTRICITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(170, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MAX_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(171, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MAX_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(172, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MIN_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(173, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_BASE_PRESSURE_MIN_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(174, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_POINT_LOAD_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(175, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_POINT_LOAD_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(176, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_LINE_LOAD_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(177, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_LINE_LOAD_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(178, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_STRIP_LOAD_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(179, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_STRIP_LOAD_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(180, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(181, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(182, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS_AT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(183, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_CIRCULAR_LOAD_STRESS_AT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(184, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_CORNER_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(185, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_CORNER_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(186, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_LOAD_STRESS_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11) { LPXLOPER12 ps[12] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11}; return xl_call(187, ps, 12); }
+XLL_EXPORT LPXLOPER12 xl_RECTANGULAR_LOAD_STRESS_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(188, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_PRIMARY_CONSOLIDATION_SETTLEMENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13) { LPXLOPER12 ps[14] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13}; return xl_call(189, ps, 14); }
+XLL_EXPORT LPXLOPER12 xl_PRIMARY_CONSOLIDATION_SETTLEMENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(190, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_CONSOLIDATION_TIME_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(191, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_CONSOLIDATION_TIME_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(192, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(193, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(194, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_TIME_FACTOR_FROM_DEGREE_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(195, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_TIME_FACTOR_FROM_DEGREE_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(196, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_AT_DEPTH_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(197, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_AT_DEPTH_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(198, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_HAND_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(199, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_DEGREE_OF_CONSOLIDATION_HAND_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(200, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_IMMEDIATE_ELASTIC_SETTLEMENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(201, ps, 10); }
+XLL_EXPORT LPXLOPER12 xl_IMMEDIATE_ELASTIC_SETTLEMENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(202, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_CORNER_INFLUENCE_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(203, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_CORNER_INFLUENCE_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(204, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_CENTRE_INFLUENCE_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1) { LPXLOPER12 ps[2] = {p0, p1}; return xl_call(205, ps, 2); }
+XLL_EXPORT LPXLOPER12 xl_CENTRE_INFLUENCE_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(206, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_SECONDARY_COMPRESSION_SETTLEMENT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(207, ps, 10); }
+XLL_EXPORT LPXLOPER12 xl_SECONDARY_COMPRESSION_SETTLEMENT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(208, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(209, ps, 10); }
+XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(210, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY_WATER_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13, LPXLOPER12 p14, LPXLOPER12 p15) { LPXLOPER12 ps[16] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15}; return xl_call(211, ps, 16); }
+XLL_EXPORT LPXLOPER12 xl_INFINITE_SLOPE_SAFETY_WATER_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(212, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_SIDE_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(213, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_SIDE_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(214, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_PILE_BETA_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(215, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_PILE_BETA_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(216, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_PILE_BETA_SIDE_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(217, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_PILE_BETA_SIDE_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(218, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_PILE_TIP_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(219, ps, 10); }
+XLL_EXPORT LPXLOPER12 xl_PILE_TIP_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(220, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_PILE_ALLOWABLE_LOAD_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(221, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_PILE_ALLOWABLE_LOAD_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(222, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_TRANSITION_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(223, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_PILE_ALPHA_TRANSITION_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(224, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_PILE_BLOCK_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9) { LPXLOPER12 ps[10] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9}; return xl_call(225, ps, 10); }
+XLL_EXPORT LPXLOPER12 xl_PILE_BLOCK_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(226, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_PILE_GROUP_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(227, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_PILE_GROUP_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(228, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_MAGNITUDE_SCALING_FACTOR_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(229, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_MAGNITUDE_SCALING_FACTOR_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(230, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_LIQUEFACTION_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(231, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_LIQUEFACTION_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(232, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_MEYERHOF_BEARING_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13, LPXLOPER12 p14, LPXLOPER12 p15) { LPXLOPER12 ps[16] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15}; return xl_call(233, ps, 16); }
+XLL_EXPORT LPXLOPER12 xl_MEYERHOF_BEARING_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(234, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_HANSEN_BEARING_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13, LPXLOPER12 p14, LPXLOPER12 p15, LPXLOPER12 p16, LPXLOPER12 p17, LPXLOPER12 p18, LPXLOPER12 p19, LPXLOPER12 p20, LPXLOPER12 p21, LPXLOPER12 p22, LPXLOPER12 p23) { LPXLOPER12 ps[24] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23}; return xl_call(235, ps, 24); }
+XLL_EXPORT LPXLOPER12 xl_HANSEN_BEARING_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(236, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_GENERAL_BEARING_CAPACITY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8, LPXLOPER12 p9, LPXLOPER12 p10, LPXLOPER12 p11, LPXLOPER12 p12, LPXLOPER12 p13, LPXLOPER12 p14, LPXLOPER12 p15, LPXLOPER12 p16, LPXLOPER12 p17, LPXLOPER12 p18, LPXLOPER12 p19) { LPXLOPER12 ps[20] = {p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, p19}; return xl_call(237, ps, 20); }
+XLL_EXPORT LPXLOPER12 xl_GENERAL_BEARING_CAPACITY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(238, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_GROSS_FACTOR_OF_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(239, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_GROSS_FACTOR_OF_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(240, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_NET_FACTOR_OF_SAFETY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5) { LPXLOPER12 ps[6] = {p0, p1, p2, p3, p4, p5}; return xl_call(241, ps, 6); }
+XLL_EXPORT LPXLOPER12 xl_NET_FACTOR_OF_SAFETY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(242, ps, 3); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_DRY_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(243, ps, 5); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_DRY_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(244, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_MOIST_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6) { LPXLOPER12 ps[7] = {p0, p1, p2, p3, p4, p5, p6}; return xl_call(245, ps, 7); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_MOIST_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(246, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_SATURATED_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(247, ps, 5); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_SATURATED_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(248, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_BUOYANT_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4) { LPXLOPER12 ps[5] = {p0, p1, p2, p3, p4}; return xl_call(249, ps, 5); }
+XLL_EXPORT LPXLOPER12 xl_UNIT_WEIGHT_BUOYANT_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3) { LPXLOPER12 ps[4] = {p0, p1, p2, p3}; return xl_call(250, ps, 4); }
+XLL_EXPORT LPXLOPER12 xl_CYCLIC_STRESS_RATIO_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7) { LPXLOPER12 ps[8] = {p0, p1, p2, p3, p4, p5, p6, p7}; return xl_call(251, ps, 8); }
+XLL_EXPORT LPXLOPER12 xl_CYCLIC_STRESS_RATIO_WITH_U(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2, LPXLOPER12 p3, LPXLOPER12 p4, LPXLOPER12 p5, LPXLOPER12 p6, LPXLOPER12 p7, LPXLOPER12 p8) { LPXLOPER12 ps[9] = {p0, p1, p2, p3, p4, p5, p6, p7, p8}; return xl_call(252, ps, 9); }
+XLL_EXPORT LPXLOPER12 xl_CYCLIC_STRESS_RATIO_PROPAGATE(LPXLOPER12 p0, LPXLOPER12 p1, LPXLOPER12 p2) { LPXLOPER12 ps[3] = {p0, p1, p2}; return xl_call(253, ps, 3); }
 
 const xl_export xl_exports[] = {
     {"xl_SETTINGS_SIZE", (void *)xl_SETTINGS_SIZE},
@@ -6532,6 +6720,13 @@ const xl_export xl_exports[] = {
     {"xl_SETTINGS_VALIDATE", (void *)xl_SETTINGS_VALIDATE},
     {"xl_SETTINGS_INFO_COUNT", (void *)xl_SETTINGS_INFO_COUNT},
     {"xl_SETTINGS_INFO", (void *)xl_SETTINGS_INFO},
+    {"xl_VOID_RATIO_FROM_POROSITY_BATCH", (void *)xl_VOID_RATIO_FROM_POROSITY_BATCH},
+    {"xl_EFFECTIVE_VERTICAL_STRESS_BATCH", (void *)xl_EFFECTIVE_VERTICAL_STRESS_BATCH},
+    {"xl_DARCY_VELOCITY_BATCH", (void *)xl_DARCY_VELOCITY_BATCH},
+    {"xl_CRITICAL_HYDRAULIC_GRADIENT_BATCH", (void *)xl_CRITICAL_HYDRAULIC_GRADIENT_BATCH},
+    {"xl_UNIT_WEIGHT_DRY_BATCH", (void *)xl_UNIT_WEIGHT_DRY_BATCH},
+    {"xl_UNIT_WEIGHT_SATURATED_BATCH", (void *)xl_UNIT_WEIGHT_SATURATED_BATCH},
+    {"xl_MOHR_COULOMB_SHEAR_STRENGTH_BATCH", (void *)xl_MOHR_COULOMB_SHEAR_STRENGTH_BATCH},
     {"xl_LAYERED_VERTICAL_STRESS", (void *)xl_LAYERED_VERTICAL_STRESS},
     {"xl_EQUIVALENT_PERMEABILITY", (void *)xl_EQUIVALENT_PERMEABILITY},
     {"xl_RANKINE_LATERAL_FORCE", (void *)xl_RANKINE_LATERAL_FORCE},

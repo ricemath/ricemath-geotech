@@ -198,3 +198,8 @@ The COBOL package (`cobol/`) has the same settings. A program calls `rm_geotech_
 `_set`, `_get`, `_apply_yaml`, `_apply_env_text`, `_apply_env_var`, `_yaml` and `_info` of the C library
 with the settings block `GT-SETTINGS-BUF`; the parser is the one of the C library. The cases of
 `spec/config_cases.tsv` give the same results as in the other languages. See cobol/README.md.
+`rm_geotech_settings_set_fraction` sets an exact ratio with signed 64-bit numerator and denominator;
+`rm_geotech_settings_set_named` selects a named set. `rm_geotech_settings_validate` checks the block,
+and `rm_geotech_settings_fingerprint` writes its unsigned 64-bit fingerprint. The
+[COBOL CALL forms](../../cobol/README.md#explicit-settings-and-batch-calls) show argument order,
+storage types and passing modes for these calls and the functions that take explicit settings.

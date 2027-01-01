@@ -92,6 +92,15 @@ settings.applyYaml(readFileSync("geotech.yml", "utf8"));
 settings.applyEnvText(Object.entries(process.env).map(([k, v]) => `${k}=${v}`).join("\n"));
 ```
 
+`settings.setFraction(key, numerator, denominator)` sets an exact fraction and clears its standard deviation.
+Both integers are `bigint`; the numerator magnitude and the positive denominator are at most 2^53.
+For example, `settings.setFraction("local_shear_fraction", 2n, 3n)` sets the local shear fraction.
+Invalid inputs throw and leave settings unchanged.
+
+`Settings.infoCount()` gives the number of entries in the settings description.
+`Settings.info(index)` gives one entry as `{key, unit, citation, locator, text, exact}`.
+The index starts at zero; an index outside the registry throws. The `exact` flag describes the default value.
+
 ## Errors and memory
 
 A failed call throws `GeotechError` with `kind` (for example `OutOfRange`, `NotFinite`, `CfgUnknownKey`), `argument`,

@@ -332,6 +332,44 @@ export class Settings {
     });
     return this;
   }
+  /** Set an exact fraction through the C parser; bigint arguments preserve signed 64-bit inputs. */
+  setFraction(key, numerator, denominator) {
+    for (const value of [numerator, denominator]) {
+      if (typeof value !== "bigint") throw new TypeError("fraction arguments must be bigint");
+      if (BigInt.asIntN(64, value) !== value) throw new RangeError("fraction argument exceeds signed 64-bit range");
+    }
+    withFrame("rm_geotech_settings_set_fraction", (f, d) => {
+      const [kp, kl] = f.text(key);
+      return [this._live(), kp, kl, numerator, denominator, d];
+    });
+    return this;
+  }
+  /** The number of entries in the settings description. */
+  static infoCount() { return need().rm_geotech_settings_info_count(); }
+  /** Read all description fields and the default exactness for one registry index. */
+  static info(index) {
+    if (!Number.isInteger(index) || index < 0 || index > 0xffffffff) throw new RangeError("invalid settings index");
+    const f = new Frame();
+    try {
+      const np = f.alloc(4);
+      const ep = f.alloc(4);
+      const d = f.alloc(STRUCTS.detail.size);
+      const out = {};
+      for (const [field, name] of ["key", "unit", "citation", "locator", "text"].entries()) {
+        const status = need().rm_geotech_settings_info(index, field, 0, 0, np, ep, d);
+        if (status !== 10) fail(f, status || 2, d, 0);
+        const n = f.dv().getUint32(np, true);
+        const buf = f.alloc(n);
+        const filled = x.rm_geotech_settings_info(index, field, buf, n, np, ep, d);
+        if (filled !== 0) fail(f, filled, d, 0);
+        out[name] = dec.decode(new Uint8Array(x.memory.buffer, buf, f.dv().getUint32(np, true) - 1));
+      }
+      out.exact = f.dv().getInt32(ep, true) !== 0;
+      return out;
+    } finally {
+      f.done();
+    }
+  }
   setNamed(key, setKey) {
     withFrame("rm_geotech_settings_set_named", (f, d) => {
       const [kp, kl] = f.text(key);

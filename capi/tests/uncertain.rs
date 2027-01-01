@@ -1,18 +1,6 @@
 //! The C calls with uncertainty: the table against the public functions of the crate, the reference files
 //! replayed with the bits of the Rust call, each warning and each case that is not available once, and an
 //! exact input that gives the value of the plain call.
-#![expect(
-    clippy::assert_is_empty,
-    clippy::indexing_slicing,
-    clippy::manual_assert_eq,
-    clippy::multiple_unsafe_ops_per_block,
-    unused_qualifications,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::float_cmp,
-    reason = "The C calls must return the exact result bits of the Rust functions, so the tests compare floats with =="
-)]
 use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::uncertain::UncertainError;
@@ -62,8 +50,13 @@ fn rows(file: &str) -> Rows {
         .skip(1)
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            let x = f[1].split(';').map(str::parse).collect::<Result<_, _>>()?;
-            Ok((f[0].to_string(), x))
+            let x = f
+                .get(1)
+                .ok_or("missing arguments")?
+                .split(';')
+                .map(str::parse)
+                .collect::<Result<_, _>>()?;
+            Ok((f.first().ok_or("missing name")?.to_string(), x))
         })
         .collect()
 }
@@ -174,14 +167,14 @@ fn reference_files_replay_with_rust_bits() -> Result<(), Box<dyn core::error::Er
         for (name, inputs) in rows(file)? {
             let pname = format!("{name}_propagate");
             let sds: Vec<f64> = inputs.iter().map(|v| v.abs() * 0.01).collect();
-            let Some(reference) = ricemath_geotech_capi::rust_reference(&pname, &inputs, &sds)
-            else {
+            let Some(reference) = rust_reference(&pname, &inputs, &sds) else {
                 continue;
             };
             let mut out = blank_u();
             let mut grad = [0.0; MAX_INPUTS];
             let mut d = blank();
-            // SAFETY: the buffers are valid for the sizes of the row.
+
+            // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
             let status = unsafe {
                 c_propagate(
                     &pname,
@@ -206,7 +199,8 @@ fn reference_files_replay_with_rust_bits() -> Result<(), Box<dyn core::error::Er
                     // The `_u` form has the same output as the `_propagate` form without correlation.
                     let ms: Vec<_> = inputs.iter().zip(&sds).map(|(v, s)| m(*v, *s)).collect();
                     let mut ou = blank_u();
-                    // SAFETY: valid buffers.
+
+                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                     let su = unsafe { c_u(&pname, &ms, &raw mut ou, &raw mut d) }
                         .ok_or("unknown call")?;
                     assert_eq!(su, RM_GEOTECH_OK);
@@ -254,7 +248,8 @@ fn every_row_is_replayed_at_least_once() -> Result<(), Box<dyn core::error::Erro
 fn warning_near_limit_is_a_field_not_an_error() {
     let mut out = blank_u();
     let mut d = blank();
-    // SAFETY: valid buffers.
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let s = unsafe {
         rm_geotech_point_load_stress_u(
             m(1000.0, 0.0),
@@ -274,7 +269,8 @@ fn warning_outside_calibration_is_a_field_not_an_error() {
     let settings = Settings::DEFAULT;
     let mut out = blank_u();
     let mut d = blank();
-    // SAFETY: valid buffers; the settings block is a `Settings` value.
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let s = unsafe {
         rm_geotech_terzaghi_bearing_capacity_u(
             (&raw const settings).cast::<c_void>(),
@@ -296,7 +292,8 @@ fn warning_outside_calibration_is_a_field_not_an_error() {
     let v = [0.0, 1.0, 1.0, 1.0, 55.0_f64.to_radians()];
     let sd = [0.0; 5];
     let mut g = [0.0; 5];
-    // SAFETY: valid buffers.
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let s = unsafe {
         rm_geotech_terzaghi_bearing_capacity_propagate(
             (&raw const settings).cast::<c_void>(),
@@ -322,10 +319,11 @@ fn not_available_has_its_own_status_and_the_reason() -> Result<(), Box<dyn core:
     let mut d = blank();
     // SAFETY: valid buffers.
     let s =
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_degree_of_consolidation_hand_u(m(t, 0.001), &raw mut out, &raw mut d) };
     assert_eq!(s, RM_GEOTECH_ERR_UNAVAILABLE);
     assert_eq!(d.kind, RM_GEOTECH_ERR_UNAVAILABLE);
-    assert!(!text(&d.reason).is_empty());
+    assert_ne!(text(&d.reason), "");
     assert_eq!(out.warning_kind, -1, "output unchanged");
     let e = settlement::degree_of_consolidation_hand_u(ricemath_geotech::uncertain::Measured::new(
         t, 0.001,
@@ -335,6 +333,7 @@ fn not_available_has_its_own_status_and_the_reason() -> Result<(), Box<dyn core:
     // A standard deviation of 0 is available.
     // SAFETY: valid buffers.
     let s =
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_degree_of_consolidation_hand_u(m(t, 0.0), &raw mut out, &raw mut d) };
     assert_eq!(s, RM_GEOTECH_OK);
     Ok(())
@@ -343,7 +342,8 @@ fn not_available_has_its_own_status_and_the_reason() -> Result<(), Box<dyn core:
 fn bad_input_has_the_status_of_its_kind() {
     let mut out = blank_u();
     let mut d = blank();
-    // SAFETY: valid buffers.
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let s = unsafe { rm_geotech_pile_beta_u(m(1.0, 0.0), m(0.5, -1.0), &raw mut out, &raw mut d) };
     assert_eq!(s, RM_GEOTECH_ERR_BAD_STD_DEV);
     assert_eq!(text(&d.argument), "delta");
@@ -351,7 +351,8 @@ fn bad_input_has_the_status_of_its_kind() {
     let v = [1.0, 0.5];
     let sd = [0.1, 0.1];
     let c = [1.0, 0.5, 0.2, 1.0];
-    // SAFETY: valid buffers.
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let s = unsafe {
         rm_geotech_pile_beta_propagate(
             v.as_ptr(),
@@ -365,10 +366,12 @@ fn bad_input_has_the_status_of_its_kind() {
     assert_eq!(s, RM_GEOTECH_ERR_BAD_CORRELATION);
     assert_eq!(out.warning_kind, -1, "output unchanged");
     // Out of range value, and null pointers.
-    // SAFETY: valid buffers.
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let s = unsafe { rm_geotech_pile_beta_u(m(-1.0, 0.0), m(0.5, 0.0), &raw mut out, &raw mut d) };
     assert_eq!(s, RM_GEOTECH_ERR_OUT_OF_RANGE);
-    // SAFETY: the null pointers are the case under test.
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let s = unsafe {
         rm_geotech_pile_beta_propagate(
             core::ptr::null(),
@@ -390,36 +393,42 @@ fn correlation_row_by_row_changes_the_deviation() -> Result<(), Box<dyn core::er
     let mut b = blank_u();
     let mut d = blank();
     let c = [1.0, 0.8, 0.8, 1.0];
-    // SAFETY: valid buffers.
-    unsafe {
-        let s0 = rm_geotech_pile_beta_propagate(
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    {
+        let s0 =
+// SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
+unsafe { rm_geotech_pile_beta_propagate(
             v.as_ptr(),
             sd.as_ptr(),
             core::ptr::null(),
             &raw mut a,
             core::ptr::null_mut(),
             &raw mut d,
-        );
-        let s1 = rm_geotech_pile_beta_propagate(
+        ) };
+        let s1 =
+// SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
+unsafe { rm_geotech_pile_beta_propagate(
             v.as_ptr(),
             sd.as_ptr(),
             c.as_ptr(),
             &raw mut b,
             core::ptr::null_mut(),
             &raw mut d,
-        );
+        ) };
         assert_eq!((s0, s1), (0, 0));
     }
     let r = pile::pile_beta_propagate(&v, &sd, Some(&[[1.0, 0.8], [0.8, 1.0]]))?;
     same(b.std_dev, r.output.std_dev, "correlated");
-    assert!(a.std_dev != b.std_dev);
+    assert_ne!(a.std_dev.to_bits(), b.std_dev.to_bits());
     Ok(())
 }
 #[test]
 fn exact_input_gives_the_value_of_the_plain_call() -> Result<(), Box<dyn core::error::Error>> {
     let mut out = blank_u();
     let mut d = blank();
-    // SAFETY: valid buffers.
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     unsafe {
         assert_eq!(
             rm_geotech_pile_tip_u(
@@ -439,11 +448,12 @@ fn exact_input_gives_the_value_of_the_plain_call() -> Result<(), Box<dyn core::e
         pile::pile_tip(0.1, 50e3, 9.0, 10e3, 5.0)?,
         "pile_tip",
     );
-    assert_eq!(out.std_dev, 0.0);
+    assert_eq!(out.std_dev.to_bits(), 0.0_f64.to_bits());
     assert_eq!(out.warning_kind, RM_GEOTECH_WARN_NONE);
     // With settings.
     let settings = Settings::DEFAULT;
-    // SAFETY: valid buffers; the settings block is a `Settings` value.
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     unsafe {
         assert_eq!(
             rm_geotech_unit_weight_dry_u(
@@ -466,7 +476,8 @@ fn exact_input_gives_the_value_of_the_plain_call() -> Result<(), Box<dyn core::e
     for (name, inputs) in rows("liquefaction")? {
         if name == "liquefaction_safety" {
             let ms: Vec<_> = inputs.iter().map(|v| m(*v, 0.0)).collect();
-            // SAFETY: valid buffers.
+
+            // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
             let s = unsafe {
                 c_u(
                     "liquefaction_safety_propagate",
@@ -495,7 +506,8 @@ fn cyclic_stress_ratio_forms_match_rust() -> Result<(), Box<dyn core::error::Err
     let sp = (&raw const settings).cast::<c_void>();
     let mut out = blank_u();
     let mut d = blank();
-    // SAFETY: valid buffers; the settings block is a `Settings` value.
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     unsafe {
         assert_eq!(
             rm_geotech_cyclic_stress_ratio_with_u(
@@ -515,11 +527,12 @@ fn cyclic_stress_ratio_forms_match_rust() -> Result<(), Box<dyn core::error::Err
         liquefaction::cyclic_stress_ratio_with(&settings, 0.2, 100e3, 60e3, 0.9)?,
         "csr",
     );
-    assert_eq!(out.std_dev, 0.0);
+    assert_eq!(out.std_dev.to_bits(), 0.0_f64.to_bits());
     let v = [0.65, 0.2, 100e3, 60e3, 0.9];
     let sd = [0.0, 0.02, 1e3, 1e3, 0.05];
     let mut g = [0.0; 5];
-    // SAFETY: valid buffers.
+
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let s = unsafe {
         rm_geotech_cyclic_stress_ratio_propagate(
             v.as_ptr(),
