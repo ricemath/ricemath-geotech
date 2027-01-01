@@ -8,6 +8,7 @@
 #include "xll.h"
 
 static int failures;
+static int batch_rows;
 
 static void fail(const char *what, const char *name)
 {
@@ -64,6 +65,7 @@ static void replay_batch(const char *name, const xarg *plain, int n, double want
     snprintf(batch_name, sizeof batch_name, "%s_batch", name);
     u = find(batch_name);
     if (u == NULL) return;
+    batch_rows++;
     for (k = 0; k < n; k++) {
         memset(&a[k], 0, sizeof a[k]);
         cells[k][0] = cells[k][1] = plain[k].num;
@@ -391,7 +393,7 @@ int main(int argc, char **argv)
     invalid_all();
     settings_cases(argv[1], &cases);
     wrapper_checks();
-    printf("replayed %d rows (%d not scalar), %d settings cases, %d functions, %d failures\n", done, skipped, cases,
-           xl_udf_count, failures);
-    return failures != 0 || done == 0 || cases == 0;
+    printf("replayed %d rows (%d not scalar), %d batch rows, %d settings cases, %d functions, %d failures\n",
+           done, skipped, batch_rows, cases, xl_udf_count, failures);
+    return failures != 0 || done == 0 || batch_rows == 0 || cases == 0;
 }
