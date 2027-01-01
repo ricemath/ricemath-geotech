@@ -404,7 +404,7 @@ pub(crate) fn variance<const N: usize>(
             scaled += (gi * si / scale) * (gj * sj / scale) * r;
         }
     }
-    scale * libm::sqrt(scaled.max(0.0))
+    scaled * scale * scale
 }
 
 /// Standard deviation from correlated inputs, retaining a finite result after variance overflow.
