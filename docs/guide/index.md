@@ -1,8 +1,9 @@
 # Task guides
 
 Start with the task you want to do.
-Each guide shows the same calculation in Rust and Python.
+The calculation guides show Rust and Python; the uncertainty guide covers each package.
 
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md).
 - [Calculate effective stress](calculate-effective-stress.md).
 - [Calculate seepage flow](calculate-seepage-flow.md).
 - [Calculate shear strength](calculate-shear-strength.md).
@@ -20,7 +21,7 @@ Each guide shows the same calculation in Rust and Python.
 | What is Ka for a retaining wall? Rankine active pressure? | [Active coefficient](find-active-earth-pressure.md): `rankine_ka` |
 | How far does a soil layer compress? Primary consolidation? | [Settlement](estimate-consolidation-settlement.md): `primary_consolidation_settlement` |
 | How do I change pore volume fraction into e? | [Void ratio](convert-porosity-to-void-ratio.md): `void_ratio_from_porosity` |
-| How do I use numbers with an uncertainty? | [Python uncertainty example](../../python/README.md#the-same-call-with-an-uncertainty) and [Rust forms](../pages/functions.md) |
+| How do I use numbers with an uncertainty? | [Numbers with an uncertainty](numbers-with-an-uncertainty.md) |
 
 See the [function list](../pages/functions.md) for other tasks.
 The [settings page](../pages/settings.md) explains adjustable constants.

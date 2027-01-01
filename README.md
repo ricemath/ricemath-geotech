@@ -46,6 +46,7 @@ shear strength: 67735.0 Pa
 ## Functions
 
 The list of all functions, with their units and settings, is in [docs/pages/functions.md](docs/pages/functions.md). Worked calculations are in [Worked examples](docs/pages/examples.md).
+For [numbers with an uncertainty](https://github.com/ricemath/ricemath-geotech/blob/main/docs/guide/numbers-with-an-uncertainty.md), see the uncertainty guide.
 For worked tasks in Rust and Python, see the [task guides](docs/guide/index.md).
 
 ## Why

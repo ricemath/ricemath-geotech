@@ -7,6 +7,14 @@ is left out for a reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | groundwater_bearing_correction_with | the name is RICEMATH.GEOTECH.GROUNDWATER_BEARING_CORRECTION (optional settings argument) |
+| excel | layered_vertical_stress_with | the name is RICEMATH.GEOTECH.LAYERED_VERTICAL_STRESS (optional settings argument) |
+| excel | terzaghi_bearing_capacity_with | the name is RICEMATH.GEOTECH.TERZAGHI_BEARING_CAPACITY (optional settings argument) |
+| excel | unit_weight_buoyant_with | the name is RICEMATH.GEOTECH.UNIT_WEIGHT_BUOYANT (optional settings argument) |
+| excel | unit_weight_dry_with | the name is RICEMATH.GEOTECH.UNIT_WEIGHT_DRY (optional settings argument) |
+| excel | unit_weight_moist_with | the name is RICEMATH.GEOTECH.UNIT_WEIGHT_MOIST (optional settings argument) |
+| excel | unit_weight_saturated_with | the name is RICEMATH.GEOTECH.UNIT_WEIGHT_SATURATED (optional settings argument) |
+| excel | unit_weights_with | the name is RICEMATH.GEOTECH.UNIT_WEIGHTS (optional settings argument) |
 | r | critical_hydraulic_gradient_batch | the name is `critical_hydraulic_gradient`; numeric vector inputs are recycled |
 | r | darcy_velocity_batch | the name is `darcy_velocity`; numeric vector inputs are recycled |
 | r | effective_vertical_stress_batch | the name is `effective_vertical_stress`; numeric vector inputs are recycled |

@@ -47,9 +47,12 @@ for (const n of names) {
   assert.ok(id in table, `header function ${n}: no Excel function ${id}`);
   assert.ok(metaIds.has(id), `header function ${n}: ${id} is not in functions.json`);
 }
+for (const id of Object.keys(table)) assert.ok(metaIds.has(id), `registered ${id} has no metadata`);
 for (const id of metaIds) assert.ok(id in table, `functions.json lists ${id}, which is not registered`);
 for (const id of ["SETTINGS_DEFAULT", "SETTINGS_YAML", "SETTINGS_FROM_FILE", "SETTINGS_FROM_ENV",
-  "SETTINGS_SET_DEFAULT", "SETTINGS_DESCRIBE"]) assert.ok(id in table, id);
+  "SETTINGS_SET_DEFAULT", "SETTINGS_DESCRIBE", "SETTINGS_APPLY_YAML", "SETTINGS_FINGERPRINT",
+  "SETTINGS_GET", "SETTINGS_SET", "SETTINGS_SET_FRACTION", "SETTINGS_SET_NAMED",
+  "SETTINGS_VALIDATE", "SETTINGS_INFO_COUNT", "SETTINGS_INFO"]) assert.ok(id in table, id);
 // A function with a `_u` or `_propagate` form in the header has the Excel form.
 for (const n of names.filter((x) => x.endsWith("_u"))) assert.ok(`${n.slice(0, -2).toUpperCase()}_U` in table, n);
 for (const n of names.filter((x) => x.endsWith("_propagate"))) assert.ok(n.toUpperCase() in table, n);
@@ -85,6 +88,58 @@ for (const file of readdirSync(dataDir).filter((f) => f.endsWith(".tsv")).sort()
   }
 }
 assert.ok(compared >= 50, `only ${compared} reference rows compared`);
+
+// Given the settings aliases, when called with default settings, then they replay the oracle records too.
+const defaultsForReplay = await call("SETTINGS_DEFAULT");
+const recordOf = (result) => Object.fromEntries(result[0].map((key, i) => [key, result[1][i]]));
+for (const line of readFileSync(join(dataDir, "bearing.tsv"), "utf8").trim().split("\n")) {
+  const [name, inputs, expected] = line.split("\t");
+  const args = inputs.split(";").map(Number);
+  if (name.startsWith("terzaghi_")) {
+    const shape = name.includes("square") ? 1 : name.includes("circle") ? 2 : 0;
+    const local = name.includes("local") ? 1 : 0;
+    const result = recordOf(await call("TERZAGHI_BEARING_CAPACITY", ...args, shape, local, defaultsForReplay));
+    near(result.q_ult, Number(expected));
+  } else if (name.startsWith("groundwater_")) {
+    const result = recordOf(await call("GROUNDWATER_BEARING_CORRECTION", ...args, defaultsForReplay));
+    near(result[name === "groundwater_surcharge" ? "surcharge" : "weight"], Number(expected));
+  }
+}
+const soilRows = readFileSync(join(dataDir, "soil.tsv"), "utf8").trim().split("\n").slice(1).map((r) => r.split("\t"));
+for (const [name, inputs, expected] of soilRows.filter((r) => r[0].startsWith("unit_weight_"))) {
+  const args = inputs.split(";").map(Number);
+  near(await call(name.toUpperCase(), ...args, defaultsForReplay), Number(expected));
+}
+for (const [, inputs] of soilRows.filter((r) => r[0] === "unit_weight_moist")) {
+  const args = inputs.split(";").map(Number);
+  const record = recordOf(await call("UNIT_WEIGHTS", ...args, defaultsForReplay));
+  for (const field of ["dry", "moist", "saturated", "buoyant"]) {
+    const scalarArgs = field === "moist" ? args : args.slice(0, 2);
+    near(record[field], await call(`UNIT_WEIGHT_${field.toUpperCase()}`, ...scalarArgs, defaultsForReplay));
+  }
+}
+// A single-layer profile uses the dimensions and weights of the generated bearing rows.
+for (const line of readFileSync(join(dataDir, "bearing.tsv"), "utf8").trim().split("\n")) {
+  const [name, inputs] = line.split("\t");
+  if (name !== "groundwater_surcharge") continue;
+  const [gamma, , depth, , waterDepth] = inputs.split(";").map(Number);
+  const profile = recordOf(await call("LAYERED_VERTICAL_STRESS", [[depth]], [[gamma]], waterDepth, depth, defaultsForReplay));
+  near(profile.total, gamma * depth);
+  near(profile.pore, Math.max(0, depth - waterDepth) * (await call("SETTINGS_GET", defaultsForReplay, "unit_weight_water"))[0][0]);
+  near(profile.effective, profile.total - profile.pore);
+}
+const coverageRows = readFileSync(join(root, "docs", "language-coverage.md"), "utf8").split("\n").filter((r) => r.startsWith("| excel |"));
+for (const name of ["groundwater_bearing_correction", "layered_vertical_stress", "terzaghi_bearing_capacity",
+  "unit_weight_buoyant", "unit_weight_dry", "unit_weight_moist", "unit_weight_saturated", "unit_weights"]) {
+  assert.ok(coverageRows.some((row) => row.split("|")[2].trim() === `${name}_with`), name);
+}
+for (const row of coverageRows) {
+  const match = /the name is RICEMATH\.GEOTECH\.(\w+)/.exec(row);
+  assert.ok(match, row);
+  const def = FUNCTIONS.find((d) => d.id === match[1]);
+  assert.ok(def?.args.some((a) => a.name === "settings" && a.optional), row);
+}
+
 
 // One invalid input for each function: a wrong type names the argument, and gives #VALUE!.
 const sample = (a) => (a.type === "number" ? 1 : a.type === "string" ? "a" : a.type === "settings" ? undefined : [[1]]);
@@ -170,6 +225,42 @@ assert.ok(rows.some((r) => r[0] === "constants.speed_of_light" && r[1] === 29979
 const withSd = await call("CYCLIC_STRESS_RATIO_WITH_U", 0.3, 5e4, 3e4, 0.9, 0.05, 1e3, 1e3, 0.05, [["equivalent_stress_fraction", 0.65, 0.05]]);
 assert.ok(withSd[0][1] > 0);
 
+// Given worksheet settings operations, when they run, then inputs stay unchanged and outputs compose.
+assert.equal(await call("SETTINGS_FINGERPRINT", withWater), fp);
+assert.equal(await call("SETTINGS_VALIDATE", fromFile), "valid");
+assert.deepEqual(await call("SETTINGS_GET", rows.slice(1).filter((r) => r[0] === "unit_weight_water").map((r) => r.slice(0, 3)), "unit_weight_water"), [water.slice(1, 3)]);
+const changed = await call("SETTINGS_SET", defaultYaml, ...water.slice(0, 3));
+assert.deepEqual(await call("SETTINGS_GET", changed, water[0]), [water.slice(1, 3)]);
+assert.equal(await call("SETTINGS_APPLY_YAML", defaultYaml, withWater), fromFile);
+assert.equal(await call("SETTINGS_YAML", defaultYaml), defaultYaml);
+assert.equal(await call("SETTINGS_SET_NAMED", defaultYaml, "constants", "codata2022"), defaultYaml);
+await rejects(call("SETTINGS_GET", defaultYaml, "unknown"), "invalidValue", /CfgUnknownKey/);
+await rejects(call("SETTINGS_SET", defaultYaml, water[0], -1), "invalidValue", /CfgOutOfRange/);
+await rejects(call("SETTINGS_SET", defaultYaml, water[0], water[1], -1), "invalidValue");
+await rejects(call("SETTINGS_SET_NAMED", defaultYaml, "constants", "unknown"), "invalidValue", /CfgUnknownSet/);
+await rejects(call("SETTINGS_APPLY_YAML", defaultYaml, "geotech:\n  unknown: 1\n"), "invalidValue", /CfgUnknownKey/);
+for (const bad of [0, -1, 1.5, Infinity, NaN, 2 ** 54]) {
+  await rejects(call("SETTINGS_SET_FRACTION", defaultYaml, "local_shear_fraction", 1, bad), "invalidValue");
+}
+await rejects(call("SETTINGS_SET_FRACTION", defaultYaml, "local_shear_fraction", 1.5, 2), "invalidValue");
+await rejects(call("SETTINGS_SET_FRACTION", defaultYaml, "unknown", 1, 2), "invalidValue");
+await rejects(call("SETTINGS_GET", defaultYaml, 1), "invalidValue", /key/);
+await rejects(call("SETTINGS_SET", defaultYaml, water[0], "x"), "invalidValue", /value/);
+// The metadata is read from the loaded C interface, including the exact flag and every text field.
+const settingSpec = readFileSync(join(root, "spec", "settings.tsv"), "utf8").trim().split("\n").slice(1).map((r) => r.split("\t"));
+assert.equal(await call("SETTINGS_INFO_COUNT"), settingSpec.length);
+for (const [index, fields] of settingSpec.entries()) {
+  const info = await call("SETTINGS_INFO", index);
+  assert.deepEqual(info[0], ["key", "unit", "citation", "locator", "text", "exact"]);
+  assert.deepEqual(info[1], [fields[0], fields[4], fields[7], fields[8], fields[9], fields[3] === "0"]);
+}
+for (const index of [-1, 1.5, NaN, settingSpec.length]) {
+  await rejects(call("SETTINGS_INFO", index), "invalidValue", /index/);
+}
+assert.equal(meta.find((m) => m.id === "SETTINGS_GET").result.dimensionality, "matrix");
+assert.equal(meta.find((m) => m.id === "SETTINGS_INFO").result.dimensionality, "matrix");
+assert.equal(meta.find((m) => m.id === "SETTINGS_INFO_COUNT").result.dimensionality, "scalar");
+
 // spec/config_cases.tsv: the same cases as the other languages.
 const unescape = (s) => s.replaceAll("\\n", "\n").replaceAll("\\r", "\r").replaceAll("\\t", "\t");
 let cases = 0;
@@ -183,6 +274,15 @@ for (const line of readFileSync(join(root, "spec", "config_cases.tsv"), "utf8").
   if (words[0] === "ok") {
     assert.equal(applyText(form, text).count, Number(words[1]), id);
     const yaml = await call(id2, text);
+    if (form === "yaml") {
+      assert.equal(await call("SETTINGS_APPLY_YAML", defaultYaml, text), yaml, id);
+      for (const match of text.matchAll(/^ +([a-z_][a-z0-9_.]*): (-?\d+)\/(\d+)$/gm)) {
+        const [, key, numerator, denominator] = match;
+        const result = await call("SETTINGS_SET_FRACTION", defaultYaml, key, Number(numerator), Number(denominator));
+        assert.deepEqual(await call("SETTINGS_GET", result, key), [[Number(numerator) / Number(denominator), 0]], id);
+      }
+    }
+    assert.equal(await call("SETTINGS_VALIDATE", yaml), "valid", id);
     const got = new Map(describeRows(yaml).slice(1).map((r) => [r[0], [r[1], r[2]]]));
     for (const check of (c[4] ?? "").split(";").filter(Boolean)) {
       const [key, vs] = check.split("=");
