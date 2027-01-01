@@ -125,10 +125,12 @@ for i = 1:numel(files)
             batched = ricemath.geotech.(f{1})(arrays{:});
             assert(isequal(size(batched), [2 2]));
             assert(all(abs(batched(:) - want) <= 1e-9 * max(abs(want), 1e-300)));
-            arrays{end} = arrays{end}(1);
-            assert(isequal(ricemath.geotech.(f{1})(arrays{:}), batched));
-            arrays{end} = zeros(1, 3);
-            assert(strcmp(error_id(@() ricemath.geotech.(f{1})(arrays{:})), 'ricemath:geotech:length'));
+            if numel(arrays) > 1
+                arrays{end} = arrays{end}(1);
+                assert(isequal(ricemath.geotech.(f{1})(arrays{:}), batched));
+                arrays{end} = zeros(1, 3);
+                assert(strcmp(error_id(@() ricemath.geotech.(f{1})(arrays{:})), 'ricemath:geotech:length'));
+            end
             batch_replayed(k) = batch_replayed(k) + 1;
         end
         if info(2) && ~is_csr
@@ -407,8 +409,8 @@ assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
     'no.such.key', 1, 1)), 'ricemath:geotech:unknown_key'));
 assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
     'local_shear_fraction', -1, 1)), 'ricemath:geotech:out_of_range'));
-assert(strcmp(error_id(@() ricemath.geotech.settings_set_fraction(s0, ...
-    'local_shear_fraction', 1)), 'Octave:invalid-fun-call'));
+assert(strcmp(error_id(@() ricemath_geotech_mex('settings_set_fraction', s0, ...
+    'local_shear_fraction', 1)), 'ricemath:geotech:length'));
 boundary = ricemath.geotech.settings_set_fraction(s0, 'local_shear_fraction', 2^53, 2^53);
 assert(ricemath.geotech.settings_get(boundary, 'local_shear_fraction') == 1);
 assert(strcmp(ricemath.geotech.settings_fingerprint(s0), before));
