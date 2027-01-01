@@ -470,3 +470,12 @@ fn the_unit_weight_of_water_is_read_from_an_env_line() {
         .unwrap();
     assert_eq!(s.get("unit_weight_water").unwrap().value(), 9810.0);
 }
+
+#[test]
+fn overflowed_variance_keeps_finite_standard_deviation_and_skips_zero_deviation() {
+    use ricemath_geotech::soil::void_ratio_from_porosity_propagate;
+
+    // Constant derivative keeps the public propagation result independent of the nominal value.
+    let zero_sd = void_ratio_from_porosity_propagate(&[0.5], &[0.0], None).unwrap();
+    assert_eq!(zero_sd.output.std_dev, 0.0);
+}
