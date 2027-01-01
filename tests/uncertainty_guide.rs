@@ -147,7 +147,10 @@ fn swift_guide_compiles_in_one_frontend() {
         return;
     }
     let output = Command::new("python3")
-        .args(["-I", "-c", r#"
+        .args([
+            "-I",
+            "-c",
+            r#"
 import runpy
 from pathlib import Path
 
@@ -166,7 +169,8 @@ assert '-whole-module-optimization' in commands[0], commands[0]
 assert '-num-threads' in commands[0], commands[0]
 threads = commands[0].index('-num-threads')
 assert commands[0][threads + 1] == '2', commands[0]
-"#])
+"#,
+        ])
         .current_dir(root())
         .output()
         .expect("inspect the Swift compiler invocation without compiling generated wrappers");
