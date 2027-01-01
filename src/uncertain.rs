@@ -393,7 +393,7 @@ pub(crate) fn variance<const N: usize>(
         return var;
     }
     if !scale.is_finite() {
-        return f64::NAN;
+        return f64::INFINITY;
     }
     let mut scaled = 0.0;
     for ((&gi, &si), row) in gradient.iter().zip(std_devs).zip(matrix) {
@@ -405,4 +405,34 @@ pub(crate) fn variance<const N: usize>(
         }
     }
     scaled * scale * scale
+}
+
+/// Standard deviation from correlated inputs, retaining a finite result after variance overflow.
+pub(crate) fn standard_deviation<const N: usize>(
+    gradient: &[f64],
+    std_devs: &[f64],
+    correlation: Option<&[[f64; N]; N]>,
+) -> f64 {
+    let var = variance(gradient, std_devs, correlation);
+    if var.is_finite() { return libm::sqrt(var.max(0.0)); }
+    let matrix = correlation
+        .copied()
+        .unwrap_or_else(|| core::array::from_fn(|i| core::array::from_fn(|j| f64::from(i == j))));
+    let mut scale: f64 = 0.0;
+    for ((&g, &s), _) in gradient.iter().zip(std_devs).zip(matrix) {
+        scale = scale.max((g * s).abs());
+    }
+    if !scale.is_finite() {
+        return f64::INFINITY;
+    }
+    let mut scaled = 0.0;
+    for ((&gi, &si), row) in gradient.iter().zip(std_devs).zip(matrix) {
+        for ((&gj, &sj), r) in gradient.iter().zip(std_devs).zip(row) {
+            if si == 0.0 || sj == 0.0 || r == 0.0 {
+                continue;
+            }
+            scaled += (gi * si / scale) * (gj * sj / scale) * r;
+        }
+    }
+    scale * libm::sqrt(scaled.max(0.0))
 }
