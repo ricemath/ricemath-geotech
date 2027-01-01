@@ -209,7 +209,11 @@ pub(crate) fn propagate<const N: usize>(
         }));
     }
     let var = variance(&r.d, std_devs, correlation);
-    let std_dev = if var.is_finite() { libm::sqrt(var.max(0.0)) } else { standard_deviation(&r.d, std_devs, correlation) };
+    let std_dev = if var.is_finite() {
+        libm::sqrt(var.max(0.0))
+    } else {
+        standard_deviation(&r.d, std_devs, correlation)
+    };
     let mut warning = None;
     for (((&value, &sd), &(lo, hi)), &name) in values.iter().zip(std_devs).zip(limits).zip(names) {
         if value - 2.0 * sd < lo || value + 2.0 * sd > hi {

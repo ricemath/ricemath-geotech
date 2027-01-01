@@ -141,6 +141,9 @@ func runBearing(n int, values, stdDevs []float64, corr [][]float64, names []stri
 		variance += (g[i] * stdDevs[i]) * (g[i] * stdDevs[i])
 	}
 	sd := math.Sqrt(math.Max(variance, 0))
+	if !isFinite(variance) {
+		sd = varianceStdDev(g, stdDevs, corr)
+	}
 	if !isFinite(sd) {
 		return Propagated{}, &Error{Kind: KindNotFinite, Argument: "result"}
 	}

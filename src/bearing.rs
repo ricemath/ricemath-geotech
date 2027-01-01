@@ -295,7 +295,11 @@ fn run<const N: usize, const K: usize>(
     for (&gradient, &sd) in g.iter().zip(std_devs).skip(N) {
         var += (gradient * sd) * (gradient * sd);
     }
-    let std_dev = if var.is_finite() { libm::sqrt(var.max(0.0)) } else { standard_deviation(&g, std_devs, correlation) };
+    let std_dev = if var.is_finite() {
+        libm::sqrt(var.max(0.0))
+    } else {
+        standard_deviation(&g, std_devs, correlation)
+    };
     if !std_dev.is_finite() {
         return Err(Error::NotFinite { argument: "result" }.into());
     }
@@ -1487,7 +1491,11 @@ pub fn effective_footing_propagate(
     }
     let sd = |g: [f64; 4]| {
         let var = variance(&g, std_devs, correlation);
-        if var.is_finite() { libm::sqrt(var.max(0.0)) } else { standard_deviation(&g, std_devs, correlation) }
+        if var.is_finite() {
+            libm::sqrt(var.max(0.0))
+        } else {
+            standard_deviation(&g, std_devs, correlation)
+        }
     };
     let gb = [1.0, 0.0, -2.0, 0.0];
     let gl = [0.0, 1.0, 0.0, -2.0];

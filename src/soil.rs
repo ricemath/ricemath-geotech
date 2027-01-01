@@ -99,7 +99,11 @@ fn propagate<const N: usize>(
     let mut var = input_variance(&e.grad, std_devs, correlation);
     let from_water = e.d_gw * sd_water;
     var += from_water * from_water;
-    let std_dev = if var.is_finite() { libm::sqrt(var.max(0.0)) } else { standard_deviation(&e.grad, std_devs, correlation) };
+    let std_dev = if var.is_finite() {
+        libm::sqrt(var.max(0.0))
+    } else {
+        standard_deviation(&e.grad, std_devs, correlation)
+    };
     if !std_dev.is_finite() {
         return Err(Error::NotFinite { argument: "result" }.into());
     }

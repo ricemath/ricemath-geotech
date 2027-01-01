@@ -414,7 +414,9 @@ pub(crate) fn standard_deviation<const N: usize>(
     correlation: Option<&[[f64; N]; N]>,
 ) -> f64 {
     let var = variance(gradient, std_devs, correlation);
-    if var.is_finite() { return libm::sqrt(var.max(0.0)); }
+    if var.is_finite() {
+        return libm::sqrt(var.max(0.0));
+    }
     let matrix = correlation
         .copied()
         .unwrap_or_else(|| core::array::from_fn(|i| core::array::from_fn(|j| f64::from(i == j))));
@@ -443,17 +445,26 @@ mod overflow_tests {
 
     #[test]
     fn zero_deviation_skips_overflowing_gradient_products() {
-        assert_eq!(standard_deviation::<2>(&[1e200, 1.0], &[0.0, 1.0], None), 1.0);
+        assert_eq!(
+            standard_deviation::<2>(&[1e200, 1.0], &[0.0, 1.0], None),
+            1.0
+        );
     }
 
     #[test]
     fn negative_correlation_cancels_large_terms_after_scaling() {
         let correlation = [[1.0, -0.5], [-0.5, 1.0]];
-        assert_eq!(standard_deviation(&[1e200, 1e200], &[1.0, 1.0], Some(&correlation)), 1e200);
+        assert_eq!(
+            standard_deviation(&[1e200, 1e200], &[1.0, 1.0], Some(&correlation)),
+            1e200
+        );
     }
 
     #[test]
     fn ordinary_variance_keeps_its_result() {
-        assert_eq!(standard_deviation::<2>(&[3.0, 4.0], &[0.1, 0.2], None), 0.8544003745317532);
+        assert_eq!(
+            standard_deviation::<2>(&[3.0, 4.0], &[0.1, 0.2], None),
+            0.8544003745317532
+        );
     }
 }
