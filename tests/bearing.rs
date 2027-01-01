@@ -3,7 +3,7 @@
 
 #![expect(
     clippy::cognitive_complexity,
-    reason = "kept to keep the result bits and the C boundary as they are"
+    reason = "The fixed table regression groups exceed the complexity threshold when their case macros expand."
 )]
 #![expect(
     clippy::cast_precision_loss,

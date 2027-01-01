@@ -132,3 +132,40 @@ fn completed_core_exceptions_have_specific_reasons() -> Result<(), Box<dyn core:
     }
     Ok(())
 }
+
+/// Given the C regression tests, when their source is checked, then no lint suppression remains.
+#[test]
+fn c_regression_tests_have_no_lint_exceptions() -> Result<(), Box<dyn core::error::Error>> {
+    for name in ["calls", "calls_more", "uncertain", "config_cases", "batch"] {
+        let source = fs::read_to_string(root().join(format!("capi/tests/{name}.rs")))?;
+        assert!(!source.contains(&["#", "![", "expect("].concat()), "{name}");
+    }
+    Ok(())
+}
+
+#[path = "support/lint_integers.rs"]
+mod lint_integers;
+
+/// Given generated integer boundaries through 2^53, conversion preserves the correctly rounded bits.
+#[test]
+fn fixed_seed_integer_conversion_preserves_bits() -> Result<(), Box<dyn core::error::Error>> {
+    for exponent in 0..=53 {
+        let power = 1_u64 << exponent;
+        for value in [power.saturating_sub(1), power, (power + 1).min(1_u64 << 53)] {
+            let reference = value.to_string().parse::<f64>()?;
+            assert_eq!(
+                lint_integers::exact_u53(value).to_bits(),
+                reference.to_bits()
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Given Rust pointer contracts, the generated C header retains its established descriptions.
+#[test]
+fn c_header_keeps_its_established_descriptions() -> Result<(), Box<dyn core::error::Error>> {
+    let header = fs::read_to_string(root().join("capi/include/ricemath_geotech.h"))?;
+    assert!(!header.contains("# Safety"));
+    Ok(())
+}

@@ -1,20 +1,11 @@
 //! The plain calls and the calls with settings of the modules `settlement`, `slope`, `pile` and
 //! `liquefaction`. The rules of `calls.rs` hold here too. `tools/gen_capi.py` reads the macro lines.
 
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::wildcard_imports,
-        reason = "kept to keep the result bits and the C boundary as they are"
-    )
-)]
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::multiple_unsafe_ops_per_block,
-    missing_docs,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-use super::*;
+use super::{
+    ConfigError, ConfigErrorKind, RM_GEOTECH_ERR_MISALIGNED, RM_GEOTECH_ERR_NULL_POINTER,
+    RM_GEOTECH_OK, abi_span, align_of, c_char, c_void, cfg_status, error_status, fail, finish,
+    guard, out_ptr, rm_geotech_detail, settings_ref, slice, text,
+};
 use ricemath_geotech::settings::MsfSet;
 use ricemath_geotech::{liquefaction, pile, settlement, slope};
 
@@ -142,11 +133,17 @@ export_scalar!(
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct rm_geotech_slice {
+    /// Weight.
     pub weight: f64,
+    /// Width.
     pub width: f64,
+    /// Alpha.
     pub alpha: f64,
+    /// U.
     pub u: f64,
+    /// C.
     pub c: f64,
+    /// Phi.
     pub phi: f64,
 }
 
@@ -167,9 +164,13 @@ const _: () = {
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct rm_geotech_bishop_outcome {
+    /// Factor.
     pub factor: f64,
+    /// Iterations.
     pub iterations: u32,
+    /// Converged.
     pub converged: i32,
+    /// Low m a.
     pub low_m_a: i32,
 }
 
@@ -185,6 +186,9 @@ unsafe fn slices_ref<'a>(p: *const rm_geotech_slice, n: usize) -> Result<&'a [sl
 }
 
 /// Safety factor of the ordinary method of slices (Fellenius) for `n` slices.
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_fellenius_slices(
     slices: *const rm_geotech_slice,
@@ -192,26 +196,39 @@ pub unsafe extern "C" fn rm_geotech_fellenius_slices(
     out: *mut f64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(slices_ref(slices, n), detail);
-            let o = tri!(out_ptr(out), detail);
-            match slope::fellenius_slices(s) {
-                Ok(v) => {
-                    o.write(v);
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (st, d) = error_status(&e);
-                    finish(st, d, detail)
-                }
+    let call = || {
+        let s = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { slices_ref(slices, n) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_ptr(out) },
+            detail
+        );
+        match slope::fellenius_slices(s) {
+            Ok(v) => {
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { o.write(v) };
+                RM_GEOTECH_OK
             }
-        })
-    }
+            Err(e) => {
+                let (st, d) = error_status(&e);
+
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { finish(st, d, detail) }
+            }
+        }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 /// Safety factor of the simplified Bishop method for `n` slices (iteration limit and tolerance).
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_bishop_simplified_slices(
     slices: *const rm_geotech_slice,
@@ -221,31 +238,46 @@ pub unsafe extern "C" fn rm_geotech_bishop_simplified_slices(
     out: *mut rm_geotech_bishop_outcome,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(slices_ref(slices, n), detail);
-            let o = tri!(out_ptr(out), detail);
-            match slope::bishop_simplified_slices(s, max_iterations, tolerance) {
-                Ok(v) => {
+    let call = || {
+        let s = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { slices_ref(slices, n) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_ptr(out) },
+            detail
+        );
+        match slope::bishop_simplified_slices(s, max_iterations, tolerance) {
+            Ok(v) => {
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe {
                     o.write(rm_geotech_bishop_outcome {
                         factor: v.factor,
                         iterations: v.iterations,
                         converged: i32::from(v.converged),
                         low_m_a: i32::from(v.low_m_a),
                     });
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (st, d) = error_status(&e);
-                    finish(st, d, detail)
-                }
+                };
+                RM_GEOTECH_OK
             }
-        })
-    }
+            Err(e) => {
+                let (st, d) = error_status(&e);
+
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { finish(st, d, detail) }
+            }
+        }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 /// Cut a circle under a straight slope into `n` slices in the buffer of the caller (angles in rad).
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_circle_slices(
     height: f64,
@@ -263,28 +295,32 @@ pub unsafe extern "C" fn rm_geotech_circle_slices(
     n: usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            if out.is_null() {
-                return fail(RM_GEOTECH_ERR_NULL_POINTER, detail);
+    let call = || {
+        if out.is_null() {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) };
+        }
+        if (out as usize) % align_of::<rm_geotech_slice>() != 0 {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) };
+        }
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        let buf = unsafe { slice::from_raw_parts_mut(out.cast::<slope::Slice>(), n) };
+        match slope::circle_slices(
+            height, beta, xc, yc, radius, x_left, x_right, gamma, c, phi, ru, buf,
+        ) {
+            Ok(()) => RM_GEOTECH_OK,
+            Err(e) => {
+                let (st, d) = error_status(&e);
+
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { finish(st, d, detail) }
             }
-            if (out as usize) % align_of::<rm_geotech_slice>() != 0 {
-                return fail(RM_GEOTECH_ERR_MISALIGNED, detail);
-            }
-            // SAFETY: the caller gives `n` writable slices at `out`; the layout is that of `Slice`.
-            let buf = slice::from_raw_parts_mut(out.cast::<slope::Slice>(), n);
-            match slope::circle_slices(
-                height, beta, xc, yc, radius, x_left, x_right, gamma, c, phi, ru, buf,
-            ) {
-                Ok(()) => RM_GEOTECH_OK,
-                Err(e) => {
-                    let (st, d) = error_status(&e);
-                    finish(st, d, detail)
-                }
-            }
-        })
-    }
+        }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -339,6 +375,9 @@ export_scalar!(
 );
 
 /// Total capacity: the sum of `n` side resistances (N) and the tip resistance (N).
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_pile_total_capacity(
     side: *const f64,
@@ -347,30 +386,39 @@ pub unsafe extern "C" fn rm_geotech_pile_total_capacity(
     out: *mut f64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            if side.is_null() {
-                return fail(RM_GEOTECH_ERR_NULL_POINTER, detail);
+    let call = || {
+        if side.is_null() {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_NULL_POINTER, detail) };
+        }
+        if (side as usize) % align_of::<f64>() != 0 {
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            return unsafe { fail(RM_GEOTECH_ERR_MISALIGNED, detail) };
+        }
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_ptr(out) },
+            detail
+        );
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        let s = unsafe { slice::from_raw_parts(side, n) };
+        match pile::pile_total_capacity(s, tip) {
+            Ok(v) => {
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { o.write(v) };
+                RM_GEOTECH_OK
             }
-            if (side as usize) % align_of::<f64>() != 0 {
-                return fail(RM_GEOTECH_ERR_MISALIGNED, detail);
+            Err(e) => {
+                let (st, d) = error_status(&e);
+
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { finish(st, d, detail) }
             }
-            let o = tri!(out_ptr(out), detail);
-            // SAFETY: the caller gives `n` readable doubles at `side`; aligned (checked).
-            let s = slice::from_raw_parts(side, n);
-            match pile::pile_total_capacity(s, tip) {
-                Ok(v) => {
-                    o.write(v);
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (st, d) = error_status(&e);
-                    finish(st, d, detail)
-                }
-            }
-        })
-    }
+        }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -402,6 +450,9 @@ export_scalar!(
 
 /// Magnitude scaling factor with a named exponent set given by its key (a text). An unknown key gives
 /// `RM_GEOTECH_ERR_CFG_UNKNOWN_SET`.
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_magnitude_scaling_factor_set(
     m: f64,
@@ -410,32 +461,42 @@ pub unsafe extern "C" fn rm_geotech_magnitude_scaling_factor_set(
     out: *mut f64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let key = tri!(text(set_key, set_key_len), detail);
-            let o = tri!(out_ptr(out), detail);
-            let Some(set) = MsfSet::by_key(key) else {
-                return cfg_status(
-                    &ConfigError {
-                        kind: ConfigErrorKind::UnknownSet,
-                        line: 0,
-                        start: 0,
-                        end: set_key_len as u32,
-                    },
-                    detail,
-                );
-            };
-            match liquefaction::magnitude_scaling_factor_set(m, &set) {
-                Ok(v) => {
-                    o.write(v);
-                    RM_GEOTECH_OK
-                }
-                Err(e) => {
-                    let (st, d) = error_status(&e);
-                    finish(st, d, detail)
-                }
+    let call = || {
+        let key = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { text(set_key, set_key_len) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_ptr(out) },
+            detail
+        );
+        let Some(set) = MsfSet::by_key(key) else {
+            return cfg_status(
+                &ConfigError {
+                    kind: ConfigErrorKind::UnknownSet,
+                    line: 0,
+                    start: 0,
+                    end: abi_span(set_key_len),
+                },
+                detail,
+            );
+        };
+        match liquefaction::magnitude_scaling_factor_set(m, &set) {
+            Ok(v) => {
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { o.write(v) };
+                RM_GEOTECH_OK
             }
-        })
-    }
+            Err(e) => {
+                let (st, d) = error_status(&e);
+
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { finish(st, d, detail) }
+            }
+        }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }

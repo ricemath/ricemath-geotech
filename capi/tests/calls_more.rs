@@ -1,18 +1,6 @@
 //! The C calls of the modules settlement, slope, pile and liquefaction: the reference files
 //! (tests/data/*.tsv) through the exports give the bits of the Rust calls; each call has an invalid input;
 //! a changed setting changes a `_with` result as in Rust.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::cognitive_complexity,
-    clippy::indexing_slicing,
-    clippy::undocumented_unsafe_blocks,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::too_many_lines,
-    reason = "Each C-call case table is checked in one test function so its rows stay together."
-)]
 use core::ffi::c_void;
 use ricemath_geotech::settings::Settings;
 use ricemath_geotech::slope::{self, Slice};
@@ -41,8 +29,13 @@ fn rows(file: &str) -> Rows {
         .skip(1)
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            let x = f[1].split(';').map(str::parse).collect::<Result<_, _>>()?;
-            Ok((f[0].to_string(), x))
+            let x = f
+                .get(1)
+                .ok_or("missing arguments")?
+                .split(';')
+                .map(str::parse)
+                .collect::<Result<_, _>>()?;
+            Ok((f.first().ok_or("missing name")?.to_string(), x))
         })
         .collect()
 }
@@ -59,10 +52,12 @@ macro_rules! both {
     ($c:path, $r:path, $x:expr, [$($i:literal),+]) => {{
         let mut out = f64::NAN;
         let mut d = blank();
-        let st = unsafe { $c($($x[$i],)+ &raw mut out, &raw mut d) };
-        let want = $r($($x[$i]),+).unwrap();
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe { $c($(*$x.get($i).ok_or("missing argument")?,)+ &raw mut out, &raw mut d) };
+        let want = $r($(*$x.get($i).ok_or("missing argument")?),+).unwrap();
         assert_eq!(st, RM_GEOTECH_OK, "{} {:?}", stringify!($c), $x);
         same(out, want, stringify!($c));
+        want
     }};
 }
 
@@ -73,18 +68,40 @@ macro_rules! invalid {
         let mut d = blank();
         let args = [f64::NAN; $n];
         let st = invalid!(@call $c, args, out, d, $n);
-        assert_ne!(st, RM_GEOTECH_OK, "{}", stringify!($c));
-        assert_eq!(out, 12345.0, "{}", stringify!($c));
-        assert_ne!(d.kind, 0, "{}", stringify!($c));
+        invalid_status(st, out, d.kind, stringify!($c));
     }};
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 1) => { unsafe { $c($a[0], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 2) => { unsafe { $c($a[0], $a[1], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 3) => { unsafe { $c($a[0], $a[1], $a[2], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 4) => { unsafe { $c($a[0], $a[1], $a[2], $a[3], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 5) => { unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 6) => { unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 7) => { unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], $a[6], &raw mut $o, &raw mut $d) } };
-    (@call $c:path, $a:ident, $o:ident, $d:ident, 8) => { unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], $a[6], $a[7], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 1) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 2) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 3) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 4) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], $a[3], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 5) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 6) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 7) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], $a[6], &raw mut $o, &raw mut $d) } };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    (@call $c:path, $a:ident, $o:ident, $d:ident, 8) => {
+ // SAFETY: arguments are values and the output pointers refer to live locals.
+ unsafe { $c($a[0], $a[1], $a[2], $a[3], $a[4], $a[5], $a[6], $a[7], &raw mut $o, &raw mut $d) } };
 }
 
 fn to_c(s: &[Slice]) -> Vec<rm_geotech_slice> {
@@ -100,15 +117,20 @@ fn to_c(s: &[Slice]) -> Vec<rm_geotech_slice> {
         .collect()
 }
 
-fn slices_of(x: &[f64]) -> Vec<Slice> {
+fn slices_of(x: &[f64]) -> Result<Vec<Slice>, &'static str> {
     x.chunks(6)
-        .map(|c| Slice {
-            weight: c[0],
-            width: c[1],
-            alpha: c[2],
-            u: c[3],
-            c: c[4],
-            phi: c[5],
+        .map(|c| {
+            let [weight, width, alpha, u, c, phi] = c else {
+                return Err("incomplete slice fixture");
+            };
+            Ok(Slice {
+                weight: *weight,
+                width: *width,
+                alpha: *alpha,
+                u: *u,
+                c: *c,
+                phi: *phi,
+            })
         })
         .collect()
 }
@@ -118,108 +140,14 @@ fn settlement_reference_rows_through_the_exports() -> Result<(), Box<dyn core::e
     let mut n = 0;
     for (name, x) in rows("settlement")? {
         match name.as_str() {
-            "point_load_stress" => both!(
-                rm_geotech_point_load_stress,
-                settlement::point_load_stress,
-                x,
-                [0, 1, 2]
-            ),
-            "line_load_stress" => both!(
-                rm_geotech_line_load_stress,
-                settlement::line_load_stress,
-                x,
-                [0, 1, 2]
-            ),
-            "strip_load_stress" => both!(
-                rm_geotech_strip_load_stress,
-                settlement::strip_load_stress,
-                x,
-                [0, 1, 2, 3]
-            ),
-            "circular_load_stress" => both!(
-                rm_geotech_circular_load_stress,
-                settlement::circular_load_stress,
-                x,
-                [0, 1, 2]
-            ),
-            "circular_load_stress_at" => both!(
-                rm_geotech_circular_load_stress_at,
-                settlement::circular_load_stress_at,
-                x,
-                [0, 1, 2, 3]
-            ),
-            "rectangular_corner_stress" => both!(
-                rm_geotech_rectangular_corner_stress,
-                settlement::rectangular_corner_stress,
-                x,
-                [0, 1, 2, 3]
-            ),
-            "rectangular_load_stress" => both!(
-                rm_geotech_rectangular_load_stress,
-                settlement::rectangular_load_stress,
-                x,
-                [0, 1, 2, 3, 4, 5]
-            ),
-            "primary_consolidation_settlement" => both!(
-                rm_geotech_primary_consolidation_settlement,
-                settlement::primary_consolidation_settlement,
-                x,
-                [0, 1, 2, 3, 4, 5, 6]
-            ),
-            "consolidation_time_factor" => both!(
-                rm_geotech_consolidation_time_factor,
-                settlement::consolidation_time_factor,
-                x,
-                [0, 1, 2]
-            ),
-            "degree_of_consolidation" => both!(
-                rm_geotech_degree_of_consolidation,
-                settlement::degree_of_consolidation,
-                x,
-                [0]
-            ),
-            "time_factor_from_degree" => both!(
-                rm_geotech_time_factor_from_degree,
-                settlement::time_factor_from_degree,
-                x,
-                [0]
-            ),
-            "degree_of_consolidation_at_depth" => both!(
-                rm_geotech_degree_of_consolidation_at_depth,
-                settlement::degree_of_consolidation_at_depth,
-                x,
-                [0, 1]
-            ),
-            "degree_of_consolidation_hand" => both!(
-                rm_geotech_degree_of_consolidation_hand,
-                settlement::degree_of_consolidation_hand,
-                x,
-                [0]
-            ),
-            "immediate_elastic_settlement" => both!(
-                rm_geotech_immediate_elastic_settlement,
-                settlement::immediate_elastic_settlement,
-                x,
-                [0, 1, 2, 3, 4]
-            ),
-            "corner_influence_factor" => both!(
-                rm_geotech_corner_influence_factor,
-                settlement::corner_influence_factor,
-                x,
-                [0]
-            ),
-            "centre_influence_factor" => both!(
-                rm_geotech_centre_influence_factor,
-                settlement::centre_influence_factor,
-                x,
-                [0]
-            ),
-            "secondary_compression_settlement" => both!(
-                rm_geotech_secondary_compression_settlement,
-                settlement::secondary_compression_settlement,
-                x,
-                [0, 1, 2, 3, 4]
-            ),
+            _ if SETTLEMENT_CASES.iter().any(|(key, _)| *key == name) => {
+                let (_, call) = SETTLEMENT_CASES
+                    .iter()
+                    .find(|(key, _)| *key == name)
+                    .ok_or("missing scalar case")?;
+                call(&x)?;
+            }
+
             _ => continue,
         }
         n += 1;
@@ -233,62 +161,28 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports()
     let mut n = 0;
     for (name, x) in rows("slope")? {
         match name.as_str() {
-            "infinite_slope_safety" => both!(
-                rm_geotech_infinite_slope_safety,
-                slope::infinite_slope_safety,
-                x,
-                [0, 1, 2, 3, 4]
-            ),
-            "infinite_slope_safety_water" => both!(
-                rm_geotech_infinite_slope_safety_water,
-                slope::infinite_slope_safety_water,
-                x,
-                [0, 1, 2, 3, 4, 5, 6, 7]
-            ),
+            _ if SLOPE_CASES.iter().any(|(key, _)| *key == name) => {
+                let (_, call) = SLOPE_CASES
+                    .iter()
+                    .find(|(key, _)| *key == name)
+                    .ok_or("missing scalar case")?;
+                call(&x)?;
+            }
+
             _ => continue,
         }
         n += 1;
     }
     for (name, x) in rows("pile")? {
         match name.as_str() {
-            "pile_alpha_side" => both!(
-                rm_geotech_pile_alpha_side,
-                pile::pile_alpha_side,
-                x,
-                [0, 1, 2, 3]
-            ),
-            "pile_beta" => both!(rm_geotech_pile_beta, pile::pile_beta, x, [0, 1]),
-            "pile_beta_side" => both!(
-                rm_geotech_pile_beta_side,
-                pile::pile_beta_side,
-                x,
-                [0, 1, 2, 3]
-            ),
-            "pile_tip" => both!(rm_geotech_pile_tip, pile::pile_tip, x, [0, 1, 2, 3, 4]),
-            "pile_allowable_load" => both!(
-                rm_geotech_pile_allowable_load,
-                pile::pile_allowable_load,
-                x,
-                [0, 1]
-            ),
-            "pile_alpha_transition" => both!(
-                rm_geotech_pile_alpha_transition,
-                pile::pile_alpha_transition,
-                x,
-                [0, 1, 2, 3]
-            ),
-            "pile_block_capacity" => both!(
-                rm_geotech_pile_block_capacity,
-                pile::pile_block_capacity,
-                x,
-                [0, 1, 2, 3, 4]
-            ),
-            "pile_group_capacity" => both!(
-                rm_geotech_pile_group_capacity,
-                pile::pile_group_capacity,
-                x,
-                [0, 1, 2, 3]
-            ),
+            _ if PILE_CASES.iter().any(|(key, _)| *key == name) => {
+                let (_, call) = PILE_CASES
+                    .iter()
+                    .find(|(key, _)| *key == name)
+                    .ok_or("missing scalar case")?;
+                call(&x)?;
+            }
+
             _ => continue,
         }
         n += 1;
@@ -296,9 +190,17 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports()
     let s = Settings::DEFAULT;
     for (name, x) in rows("liquefaction")? {
         match name.as_str() {
+            _ if LIQUEFACTION_CASES.iter().any(|(key, _)| *key == name) => {
+                let (_, call) = LIQUEFACTION_CASES
+                    .iter()
+                    .find(|(key, _)| *key == name)
+                    .ok_or("missing scalar case")?;
+                call(&x)?;
+            }
+
             // the first input is the equivalent stress fraction (the default 0.65)
             "cyclic_stress_ratio" => {
-                assert_eq!(x[0], 0.65);
+                assert_eq!(*x.first().ok_or("missing fixture input")?, 0.65);
                 both!(
                     rm_geotech_cyclic_stress_ratio,
                     liquefaction::cyclic_stress_ratio,
@@ -307,13 +209,14 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports()
                 );
                 let mut out = f64::NAN;
                 let mut d = blank();
+                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_cyclic_stress_ratio_with(
                         core::ptr::from_ref(&s).cast::<c_void>(),
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
                         &raw mut out,
                         &raw mut d,
                     )
@@ -321,22 +224,16 @@ fn slope_pile_liquefaction_reference_rows_through_the_exports()
                 assert_eq!(st, RM_GEOTECH_OK);
                 same(
                     out,
-                    liquefaction::cyclic_stress_ratio_with(&s, x[1], x[2], x[3], x[4])?,
+                    liquefaction::cyclic_stress_ratio_with(
+                        &s,
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
+                    )?,
                     "csr_with",
                 );
             }
-            "magnitude_scaling_factor" => both!(
-                rm_geotech_magnitude_scaling_factor,
-                liquefaction::magnitude_scaling_factor,
-                x,
-                [0, 1]
-            ),
-            "liquefaction_safety" => both!(
-                rm_geotech_liquefaction_safety,
-                liquefaction::liquefaction_safety,
-                x,
-                [0, 1, 2]
-            ),
             _ => continue,
         }
         n += 1;
@@ -350,11 +247,12 @@ fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     for (name, x) in rows("slices")? {
         match name.as_str() {
             "fellenius_slices" | "bishop_simplified_slices" => {
-                let rs = slices_of(&x);
+                let rs = slices_of(&x)?;
                 let cs = to_c(&rs);
                 let mut d = blank();
                 if name == "fellenius_slices" {
                     let mut out = f64::NAN;
+                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                     let st = unsafe {
                         rm_geotech_fellenius_slices(cs.as_ptr(), cs.len(), &raw mut out, &raw mut d)
                     };
@@ -367,6 +265,7 @@ fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
                         converged: 9,
                         low_m_a: 9,
                     };
+                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                     let st = unsafe {
                         rm_geotech_bishop_simplified_slices(
                             cs.as_ptr(),
@@ -386,33 +285,7 @@ fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
                 }
             }
             "circle_fellenius" | "circle_bishop" => {
-                let k = x[11] as usize;
-                let mut rs = vec![Slice::default(); k];
-                slope::circle_slices(
-                    x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], &mut rs,
-                )?;
-                let mut cs = vec![rm_geotech_slice::default(); k];
-                let mut d = blank();
-                let st = unsafe {
-                    rm_geotech_circle_slices(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
-                        x[5],
-                        x[6],
-                        x[7],
-                        x[8],
-                        x[9],
-                        x[10],
-                        cs.as_mut_ptr(),
-                        k,
-                        &raw mut d,
-                    )
-                };
-                assert_eq!(st, RM_GEOTECH_OK);
-                assert_eq!(cs, to_c(&rs));
+                circle_row(&x)?;
             }
             _ => continue,
         }
@@ -422,7 +295,7 @@ fn slice_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     Ok(())
 }
 #[test]
-fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn core::error::Error>> {
+fn invalid_inputs_give_a_status_and_leave_the_output() {
     invalid!(rm_geotech_point_load_stress, 3);
     invalid!(rm_geotech_line_load_stress, 3);
     invalid!(rm_geotech_strip_load_stress, 4);
@@ -453,13 +326,16 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
     invalid!(rm_geotech_cyclic_stress_ratio, 4);
     invalid!(rm_geotech_magnitude_scaling_factor, 2);
     invalid!(rm_geotech_liquefaction_safety, 3);
-
+}
+#[test]
+fn invalid_with_and_set_inputs() -> Result<(), Box<dyn core::error::Error>> {
     let mut out = 12345.0_f64;
     let mut d = blank();
     let s = Settings::DEFAULT;
     let sp = core::ptr::from_ref(&s).cast::<c_void>();
     // _with call: a null settings pointer, an invalid value
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_cyclic_stress_ratio_with(
                 core::ptr::null(),
@@ -474,6 +350,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
         RM_GEOTECH_ERR_NULL_POINTER
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_cyclic_stress_ratio_with(
                 sp,
@@ -488,6 +365,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
         RM_GEOTECH_OK
     );
     // a key of a set: an unknown key, a value outside the set, a null key
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = |m: f64, k: &str, o: &mut f64, d: &mut rm_geotech_detail| unsafe {
         rm_geotech_magnitude_scaling_factor_set(m, k.as_ptr().cast(), k.len(), o, d)
     };
@@ -497,6 +375,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
     );
     assert_ne!(st(8.0, "nceer_msf_upper", &mut out, &mut d), RM_GEOTECH_OK);
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_magnitude_scaling_factor_set(
                 6.0,
@@ -514,6 +393,12 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
         liquefaction::magnitude_scaling_factor(6.0, -2.56)?,
         "msf set",
     );
+
+    Ok(())
+}
+#[test]
+fn invalid_slice_inputs() {
+    let mut d = blank();
     // slices: no slice, a null pointer, a bad Bishop limit, a bad circle
     let one = [rm_geotech_slice {
         weight: 100.0,
@@ -525,10 +410,12 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
     }];
     let mut o = 12345.0_f64;
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_fellenius_slices(one.as_ptr(), 0, &raw mut o, &raw mut d) },
         RM_GEOTECH_OK
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_fellenius_slices(core::ptr::null(), 1, &raw mut o, &raw mut d) },
         RM_GEOTECH_ERR_NULL_POINTER
     );
@@ -539,6 +426,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
         low_m_a: 7,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_bishop_simplified_slices(one.as_ptr(), 1, 0, 1e-9, &raw mut bo, &raw mut d)
         },
@@ -546,8 +434,13 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
     );
     assert_eq!((bo.iterations, bo.converged), (7, 7));
     assert_eq!(o, 12345.0);
+}
+#[test]
+fn invalid_circle_inputs() {
+    let mut d = blank();
     let mut buf = [rm_geotech_slice::default(); 4];
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_circle_slices(
                 -5.0,
@@ -569,6 +462,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
         RM_GEOTECH_OK
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_circle_slices(
                 5.0,
@@ -589,21 +483,29 @@ fn invalid_inputs_give_a_status_and_leave_the_output() -> Result<(), Box<dyn cor
         },
         RM_GEOTECH_ERR_NULL_POINTER
     );
+}
+#[test]
+fn pile_total_pointer_and_values() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
+    let mut o = 12345.0;
     // pile total: no pointer, a NaN side
     let nan = [f64::NAN];
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_pile_total_capacity(core::ptr::null(), 1, 1.0, &raw mut o, &raw mut d)
         },
         RM_GEOTECH_ERR_NULL_POINTER
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_pile_total_capacity(nan.as_ptr(), 1, 1.0, &raw mut o, &raw mut d) }
             == RM_GEOTECH_OK,
         pile::pile_total_capacity(&nan, 1.0).is_ok()
     );
     let two = [1.0e5, 2.0e5];
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_pile_total_capacity(two.as_ptr(), 2, 5e4, &raw mut o, &raw mut d) },
         RM_GEOTECH_OK
     );
@@ -616,6 +518,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     let call = |s: &Settings| {
         let mut out = f64::NAN;
         let mut d = blank();
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         let st = unsafe {
             rm_geotech_cyclic_stress_ratio_with(
                 core::ptr::from_ref(s).cast(),
@@ -634,6 +537,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     let mut plain_c = f64::NAN;
     let mut d = blank();
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_cyclic_stress_ratio(0.2, 1e5, 6e4, 0.95, &raw mut plain_c, &raw mut d)
         },
@@ -641,6 +545,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     );
     same(plain, plain_c, "default settings equal the plain call");
     let key = "equivalent_stress_fraction";
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_settings_set(
             core::ptr::from_mut(&mut s).cast(),
@@ -660,5 +565,140 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         "changed setting",
     );
     assert!((changed / plain - 0.5 / 0.65).abs() < 1e-12);
+    Ok(())
+}
+
+macro_rules! scalar_table {
+    ($table:ident; $($key:literal => ($c:path, $r:path, [$($i:literal),+]);)+) => {
+        const $table: &[ScalarCase] = &[
+            $(($key, |x| Ok(both!($c, $r, x, [$($i),+]))),)+
+        ];
+    };
+}
+
+type ScalarCase = (
+    &'static str,
+    fn(&[f64]) -> Result<f64, Box<dyn core::error::Error>>,
+);
+scalar_table! { LIQUEFACTION_CASES;
+
+        "magnitude_scaling_factor" => (rm_geotech_magnitude_scaling_factor, liquefaction::magnitude_scaling_factor, [0, 1]);
+
+        "liquefaction_safety" => (rm_geotech_liquefaction_safety, liquefaction::liquefaction_safety, [0, 1, 2]);
+}
+
+scalar_table! { PILE_CASES;
+
+        "pile_alpha_side" => (rm_geotech_pile_alpha_side, pile::pile_alpha_side, [0, 1, 2, 3]);
+    "pile_beta" => (rm_geotech_pile_beta, pile::pile_beta, [0, 1]);
+
+        "pile_beta_side" => (rm_geotech_pile_beta_side, pile::pile_beta_side, [0, 1, 2, 3]);
+
+        "pile_tip" => (rm_geotech_pile_tip, pile::pile_tip, [0, 1, 2, 3, 4]);
+
+        "pile_allowable_load" => (rm_geotech_pile_allowable_load, pile::pile_allowable_load, [0, 1]);
+
+        "pile_alpha_transition" => (rm_geotech_pile_alpha_transition, pile::pile_alpha_transition, [0, 1, 2, 3]);
+
+        "pile_block_capacity" => (rm_geotech_pile_block_capacity, pile::pile_block_capacity, [0, 1, 2, 3, 4]);
+
+        "pile_group_capacity" => (rm_geotech_pile_group_capacity, pile::pile_group_capacity, [0, 1, 2, 3]);
+}
+
+scalar_table! { SLOPE_CASES;
+
+        "infinite_slope_safety" => (rm_geotech_infinite_slope_safety, slope::infinite_slope_safety, [0, 1, 2, 3, 4]);
+
+        "infinite_slope_safety_water" => (rm_geotech_infinite_slope_safety_water, slope::infinite_slope_safety_water, [0, 1, 2, 3, 4, 5, 6, 7]);
+}
+
+scalar_table! { SETTLEMENT_CASES;
+
+        "point_load_stress" => (rm_geotech_point_load_stress, settlement::point_load_stress, [0, 1, 2]);
+
+        "line_load_stress" => (rm_geotech_line_load_stress, settlement::line_load_stress, [0, 1, 2]);
+
+        "strip_load_stress" => (rm_geotech_strip_load_stress, settlement::strip_load_stress, [0, 1, 2, 3]);
+
+        "circular_load_stress" => (rm_geotech_circular_load_stress, settlement::circular_load_stress, [0, 1, 2]);
+
+        "circular_load_stress_at" => (rm_geotech_circular_load_stress_at, settlement::circular_load_stress_at, [0, 1, 2, 3]);
+
+        "rectangular_corner_stress" => (rm_geotech_rectangular_corner_stress, settlement::rectangular_corner_stress, [0, 1, 2, 3]);
+
+        "rectangular_load_stress" => (rm_geotech_rectangular_load_stress, settlement::rectangular_load_stress, [0, 1, 2, 3, 4, 5]);
+
+        "primary_consolidation_settlement" => (rm_geotech_primary_consolidation_settlement, settlement::primary_consolidation_settlement, [0, 1, 2, 3, 4, 5, 6]);
+
+        "consolidation_time_factor" => (rm_geotech_consolidation_time_factor, settlement::consolidation_time_factor, [0, 1, 2]);
+
+        "degree_of_consolidation" => (rm_geotech_degree_of_consolidation, settlement::degree_of_consolidation, [0]);
+
+        "time_factor_from_degree" => (rm_geotech_time_factor_from_degree, settlement::time_factor_from_degree, [0]);
+
+        "degree_of_consolidation_at_depth" => (rm_geotech_degree_of_consolidation_at_depth, settlement::degree_of_consolidation_at_depth, [0, 1]);
+
+        "degree_of_consolidation_hand" => (rm_geotech_degree_of_consolidation_hand, settlement::degree_of_consolidation_hand, [0]);
+
+        "immediate_elastic_settlement" => (rm_geotech_immediate_elastic_settlement, settlement::immediate_elastic_settlement, [0, 1, 2, 3, 4]);
+
+        "corner_influence_factor" => (rm_geotech_corner_influence_factor, settlement::corner_influence_factor, [0]);
+
+        "centre_influence_factor" => (rm_geotech_centre_influence_factor, settlement::centre_influence_factor, [0]);
+
+        "secondary_compression_settlement" => (rm_geotech_secondary_compression_settlement, settlement::secondary_compression_settlement, [0, 1, 2, 3, 4]);
+}
+
+fn invalid_status(status: i32, output: f64, kind: i32, name: &str) {
+    assert_ne!(status, RM_GEOTECH_OK, "{name}");
+    assert_eq!(output.to_bits(), 12345.0_f64.to_bits(), "{name}");
+    assert_ne!(kind, 0, "{name}");
+}
+
+fn circle_row(x: &[f64]) -> Result<(), Box<dyn core::error::Error>> {
+    let k = x
+        .get(11)
+        .ok_or("missing fixture input")?
+        .to_string()
+        .parse::<usize>()?;
+    let mut rs = vec![Slice::default(); k];
+    slope::circle_slices(
+        *x.first().ok_or("missing fixture input")?,
+        *x.get(1).ok_or("missing fixture input")?,
+        *x.get(2).ok_or("missing fixture input")?,
+        *x.get(3).ok_or("missing fixture input")?,
+        *x.get(4).ok_or("missing fixture input")?,
+        *x.get(5).ok_or("missing fixture input")?,
+        *x.get(6).ok_or("missing fixture input")?,
+        *x.get(7).ok_or("missing fixture input")?,
+        *x.get(8).ok_or("missing fixture input")?,
+        *x.get(9).ok_or("missing fixture input")?,
+        *x.get(10).ok_or("missing fixture input")?,
+        &mut rs,
+    )?;
+    let mut cs = vec![rm_geotech_slice::default(); k];
+    let mut d = blank();
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+    let st = unsafe {
+        rm_geotech_circle_slices(
+            *x.first().ok_or("missing fixture input")?,
+            *x.get(1).ok_or("missing fixture input")?,
+            *x.get(2).ok_or("missing fixture input")?,
+            *x.get(3).ok_or("missing fixture input")?,
+            *x.get(4).ok_or("missing fixture input")?,
+            *x.get(5).ok_or("missing fixture input")?,
+            *x.get(6).ok_or("missing fixture input")?,
+            *x.get(7).ok_or("missing fixture input")?,
+            *x.get(8).ok_or("missing fixture input")?,
+            *x.get(9).ok_or("missing fixture input")?,
+            *x.get(10).ok_or("missing fixture input")?,
+            cs.as_mut_ptr(),
+            k,
+            &raw mut d,
+        )
+    };
+    assert_eq!(st, RM_GEOTECH_OK);
+    assert_eq!(cs, to_c(&rs));
+
     Ok(())
 }

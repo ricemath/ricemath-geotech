@@ -2,12 +2,9 @@
 //! `tools/oracle/slices.py` (tests/data/slices.tsv), the one-slice limit, errors, and a Monte Carlo check
 //! with a fixed seed.
 
-#![expect(
-    clippy::cast_precision_loss,
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "Test loop counters are far below 2^52, so each cast to f64 is exact and no value is truncated or negative."
-)]
+#[path = "support/lint_integers.rs"]
+mod lint_integers;
+use lint_integers::exact_u53;
 
 use ricemath_geotech::Error;
 use ricemath_geotech::slope::*;
@@ -71,7 +68,7 @@ fn reference_values_and_gradients() {
                 (u.value, Some(flat(&g)))
             }
             name @ ("circle_fellenius" | "circle_bishop") => {
-                let mut s = vec![Slice::default(); x[11] as usize];
+                let mut s = vec![Slice::default(); x[11].to_string().parse::<usize>().unwrap()];
                 circle_slices(
                     x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], &mut s,
                 )
@@ -218,7 +215,7 @@ fn monte_carlo_with_fixed_seed() {
         seed = seed
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((seed >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
+        (exact_u53(seed >> 11) + 0.5) / 9_007_199_254_740_992.0
     };
     let (mut sum, mut sum2, n) = (0.0, 0.0, 4000);
     for _ in 0..n {
