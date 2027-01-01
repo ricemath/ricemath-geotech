@@ -5,3 +5,4 @@ The existing test launcher selected an unsupported collect-only option; retrying
 The regression failed with the exact E0277 conversions reported in review (5.97 s). Changed the generator to return UncertainError and regenerated the page; running all four focused Rust tests.
 All four focused Rust tests passed in 6.40 s. Both oracle freshness checks passed; now checking the unpacked crate and the language example runner.
 The Rust-only guide runner passed all seven examples. The all-language runner needs the C boundary built first; building that prerequisite. python3 has no ruff module; checking for the standalone lint tool.
+The packaged crate passed all four tests, with explicit skips for absent repository-only folders. Built the C boundary; Rust and Python uncertainty outputs match. Running the existing guide integration tests and focused lint checks.
