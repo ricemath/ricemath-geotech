@@ -500,3 +500,9 @@ Excel XLL: each function of this page is also a worksheet function `RICEMATH.GEO
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-geotech/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-geotech/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+The XLL batch forms `CRITICAL_HYDRAULIC_GRADIENT_BATCH`, `DARCY_VELOCITY_BATCH`,
+`EFFECTIVE_VERTICAL_STRESS_BATCH`, `MOHR_COULOMB_SHEAR_STRENGTH_BATCH`, `UNIT_WEIGHT_DRY_BATCH`,
+`UNIT_WEIGHT_SATURATED_BATCH` and `VOID_RATIO_FROM_POROSITY_BATCH` take equal-length ranges and
+return a column of results. An invalid element gives an error for the whole call.
+See `excel-xll/README.md` for the range limits and optional settings.

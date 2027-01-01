@@ -38,6 +38,14 @@ It gives the value, the standard deviation, the warning kind and the warning inp
 `_PROPAGATE` takes a range of values, a range of standard deviations and, optionally, the correlation matrix
 (row by row). It gives a first row with the result and a second row with the gradient.
 
+## Batch ranges
+
+The seven `_BATCH` functions take one range per input. Ranges must have the same number of cells;
+values are read row by row and returned as a single column. A single number is a one-cell range.
+The maximum result length is 1,048,576 cells. Empty ranges, larger ranges and unequal lengths give
+`#VALUE!`. If any element is invalid, the call gives `#NUM!`; no partial result is returned.
+`UNIT_WEIGHT_DRY_BATCH` and `UNIT_WEIGHT_SATURATED_BATCH` take an optional last settings text.
+
 ## Settings
 
 A function that uses a constant of a paper takes an optional last argument: a settings text (YAML). Without it,
@@ -83,6 +91,7 @@ text and `SETTINGS_DESCRIBE()` lists each setting with its unit and source.
 | `RICEMATH.GEOTECH.COULOMB_KP_PROPAGATE` | - | _propagate form of wall::coulomb_kp_propagate: 4 inputs; correlation has 4x4 numbers row by row or is null; gradient has 4 numbers or is null. |
 | `RICEMATH.GEOTECH.COULOMB_KP_U` | - | _u form of wall::coulomb_kp_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.CRITICAL_HYDRAULIC_GRADIENT` | - | Critical hydraulic gradient. |
+| `RICEMATH.GEOTECH.CRITICAL_HYDRAULIC_GRADIENT_BATCH` | specific_gravity, void_ratio (ranges) | Critical hydraulic gradients, dimensionless. |
 | `RICEMATH.GEOTECH.CRITICAL_HYDRAULIC_GRADIENT_PROPAGATE` | - | _propagate form of soil::critical_hydraulic_gradient_propagate: 2 inputs; correlation has 2x2 numbers row by row or is null; gradient has 2 numbers or is null. |
 | `RICEMATH.GEOTECH.CRITICAL_HYDRAULIC_GRADIENT_U` | - | _u form of soil::critical_hydraulic_gradient_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.CYCLIC_STRESS_RATIO` | - | Cyclic stress ratio with the settings (equivalent_stress_fraction). |
@@ -94,6 +103,7 @@ text and `SETTINGS_DESCRIBE()` lists each setting with its unit and source.
 | `RICEMATH.GEOTECH.DARCY_FLOW_U` | - | _u form of soil::darcy_flow_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.DARCY_SEEPAGE` | - | Darcy velocity, flow and seepage velocity. |
 | `RICEMATH.GEOTECH.DARCY_VELOCITY` | - | Darcy velocity, m/s. |
+| `RICEMATH.GEOTECH.DARCY_VELOCITY_BATCH` | permeability, gradient (ranges) | Darcy velocities, m/s. |
 | `RICEMATH.GEOTECH.DARCY_VELOCITY_PROPAGATE` | - | _propagate form of soil::darcy_velocity_propagate: 2 inputs; correlation has 2x2 numbers row by row or is null; gradient has 2 numbers or is null. |
 | `RICEMATH.GEOTECH.DARCY_VELOCITY_U` | - | _u form of soil::darcy_velocity_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.DEGREE_OF_CONSOLIDATION` | - | Average degree of consolidation from the time factor (Terzaghi series). |
@@ -113,6 +123,7 @@ text and `SETTINGS_DESCRIBE()` lists each setting with its unit and source.
 | `RICEMATH.GEOTECH.ECCENTRICITY_U` | - | _u form of wall::eccentricity_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.EFFECTIVE_FOOTING` | - | Effective footing dimensions B - 2 e_b and L - 2 e_l (m). |
 | `RICEMATH.GEOTECH.EFFECTIVE_VERTICAL_STRESS` | - | Effective vertical stress, Pa. |
+| `RICEMATH.GEOTECH.EFFECTIVE_VERTICAL_STRESS_BATCH` | total_stress, pore_pressure (ranges) | Effective vertical stresses, Pa. |
 | `RICEMATH.GEOTECH.EFFECTIVE_VERTICAL_STRESS_PROPAGATE` | - | _propagate form of soil::effective_vertical_stress_propagate: 2 inputs; correlation has 2x2 numbers row by row or is null; gradient has 2 numbers or is null. |
 | `RICEMATH.GEOTECH.EFFECTIVE_VERTICAL_STRESS_U` | - | _u form of soil::effective_vertical_stress_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.EQUIVALENT_PERMEABILITY` | - | Permeability along and across n layers (thickness m, k m/s). |
@@ -158,6 +169,7 @@ text and `SETTINGS_DESCRIBE()` lists each setting with its unit and source.
 | `RICEMATH.GEOTECH.MOHR_COULOMB_SAFETY_PROPAGATE` | - | _propagate form of soil::mohr_coulomb_safety_propagate: 4 inputs; correlation has 4x4 numbers row by row or is null; gradient has 4 numbers or is null. |
 | `RICEMATH.GEOTECH.MOHR_COULOMB_SAFETY_U` | - | _u form of soil::mohr_coulomb_safety_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.MOHR_COULOMB_SHEAR_STRENGTH` | - | Mohr-Coulomb shear strength, Pa. |
+| `RICEMATH.GEOTECH.MOHR_COULOMB_SHEAR_STRENGTH_BATCH` | cohesion, effective_stress, friction_angle (ranges) | Shear strengths, Pa; friction angles in rad. |
 | `RICEMATH.GEOTECH.MOHR_COULOMB_SHEAR_STRENGTH_PROPAGATE` | - | _propagate form of soil::mohr_coulomb_shear_strength_propagate: 3 inputs; correlation has 3x3 numbers row by row or is null; gradient has 3 numbers or is null. |
 | `RICEMATH.GEOTECH.MOHR_COULOMB_SHEAR_STRENGTH_U` | - | _u form of soil::mohr_coulomb_shear_strength_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.MONONOBE_OKABE_FORCE` | - | Mononobe-Okabe active force, N/m. |
@@ -279,15 +291,18 @@ text and `SETTINGS_DESCRIBE()` lists each setting with its unit and source.
 | `RICEMATH.GEOTECH.UNIT_WEIGHT_BUOYANT_PROPAGATE` | - | _propagate form of soil::unit_weight_buoyant_propagate: 2 inputs; correlation has 2x2 numbers row by row or is null; gradient has 2 numbers or is null. |
 | `RICEMATH.GEOTECH.UNIT_WEIGHT_BUOYANT_U` | - | _u form of soil::unit_weight_buoyant_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.UNIT_WEIGHT_DRY` | - | Dry unit weight, N/m3, with the settings. |
+| `RICEMATH.GEOTECH.UNIT_WEIGHT_DRY_BATCH` | specific_gravity, void_ratio, [settings] (ranges) | Dry unit weights, N/m3. |
 | `RICEMATH.GEOTECH.UNIT_WEIGHT_DRY_PROPAGATE` | - | _propagate form of soil::unit_weight_dry_propagate: 2 inputs; correlation has 2x2 numbers row by row or is null; gradient has 2 numbers or is null. |
 | `RICEMATH.GEOTECH.UNIT_WEIGHT_DRY_U` | - | _u form of soil::unit_weight_dry_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.UNIT_WEIGHT_MOIST` | - | Moist unit weight, N/m3, with the settings. |
 | `RICEMATH.GEOTECH.UNIT_WEIGHT_MOIST_PROPAGATE` | - | _propagate form of soil::unit_weight_moist_propagate: 3 inputs; correlation has 3x3 numbers row by row or is null; gradient has 3 numbers or is null. |
 | `RICEMATH.GEOTECH.UNIT_WEIGHT_MOIST_U` | - | _u form of soil::unit_weight_moist_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.UNIT_WEIGHT_SATURATED` | - | Saturated unit weight, N/m3, with the settings. |
+| `RICEMATH.GEOTECH.UNIT_WEIGHT_SATURATED_BATCH` | specific_gravity, void_ratio, [settings] (ranges) | Saturated unit weights, N/m3. |
 | `RICEMATH.GEOTECH.UNIT_WEIGHT_SATURATED_PROPAGATE` | - | _propagate form of soil::unit_weight_saturated_propagate: 2 inputs; correlation has 2x2 numbers row by row or is null; gradient has 2 numbers or is null. |
 | `RICEMATH.GEOTECH.UNIT_WEIGHT_SATURATED_U` | - | _u form of soil::unit_weight_saturated_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.VOID_RATIO_FROM_POROSITY` | - | Void ratio from the porosity. |
+| `RICEMATH.GEOTECH.VOID_RATIO_FROM_POROSITY_BATCH` | porosity (ranges) | Void ratios, dimensionless. |
 | `RICEMATH.GEOTECH.VOID_RATIO_FROM_POROSITY_PROPAGATE` | - | _propagate form of soil::void_ratio_from_porosity_propagate: 1 inputs; correlation has 1x1 numbers row by row or is null; gradient has 1 numbers or is null. |
 | `RICEMATH.GEOTECH.VOID_RATIO_FROM_POROSITY_U` | - | _u form of soil::void_ratio_from_porosity_u: a value and a standard deviation for each input. |
 | `RICEMATH.GEOTECH.VOID_RATIO_FROM_VOLUMES` | - | Void ratio from the void and solid volumes, m3. |
