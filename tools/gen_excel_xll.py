@@ -320,17 +320,18 @@ class Gen:
         L += ["done:"]
         if self.opt_settings:
             L.append("    rt_settings_free(owned);")
-        if any(o[0] == "grad" for o in self.out):
-            L.append("    free(grad);")
-        if any(o[0] == "batch" for o in self.out):
-            L.append("    free(ob);")
-        if any(o[0] == "array" for o in self.out):
-            L.append("    free(oa);")
+        L += self.free_outputs()
         L += ["    return rc;", "}"]
         text_ = "\n".join(L)
         if self.ret != "int32_t":
             text_ = text_.replace("int32_t st = 0;", "int32_t st = 0; double x_ret = 0;")
         return text_, k, nmin, nmax, names
+
+    def free_outputs(self):
+        """Release the temporary result buffers that this wrapper owns."""
+        buffers = {"grad": "grad", "batch": "ob", "array": "oa"}
+        return [f"    free({var});" for kind, var in buffers.items()
+                if any(output[0] == kind for output in self.out)]
 
     def cells_for(self, var, typ):
         return [("str" if f[0] == "char" else "num", f"{var}.{f[1]}") for f in self.structs[typ]]
