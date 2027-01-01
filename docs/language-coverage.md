@@ -7,6 +7,13 @@ is left out for a reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| r | critical_hydraulic_gradient_batch | the name is `critical_hydraulic_gradient`; numeric vector inputs are recycled |
+| r | darcy_velocity_batch | the name is `darcy_velocity`; numeric vector inputs are recycled |
+| r | effective_vertical_stress_batch | the name is `effective_vertical_stress`; numeric vector inputs are recycled |
+| r | mohr_coulomb_shear_strength_batch | the name is `mohr_coulomb_shear_strength`; numeric vector inputs are recycled |
+| r | unit_weight_dry_batch | the name is `unit_weight_dry`; numeric vector inputs are recycled |
+| r | unit_weight_saturated_batch | the name is `unit_weight_saturated`; numeric vector inputs are recycled |
+| r | void_ratio_from_porosity_batch | the name is `void_ratio_from_porosity`; numeric vector inputs are recycled |
 
 tools/language_gaps/LANGUAGE.txt: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`.

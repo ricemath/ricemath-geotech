@@ -151,3 +151,48 @@ describe_settings <- function(x = settings(default = TRUE), as_list = FALSE) {
   }))
   paste0(paste(lines, collapse = "\n"), "\n")
 }
+
+.check_settings <- function(x) {
+  if (!inherits(x, "ricemath_geotech_settings")) {
+    stop(ricemath_geotech_error("BadType", "x", "a settings object is needed"))
+  }
+}
+
+#' @rdname settings-functions
+#' @export
+settings_set_fraction <- function(x, key, num, den) {
+  .check_settings(x)
+  if (!is.character(key) || length(key) != 1L || is.na(key)) {
+    stop(ricemath_geotech_error("BadType", "key", "one settings key is needed"))
+  }
+  for (name in c("num", "den")) {
+    value <- if (name == "num") num else den
+    if (!is.numeric(value) || length(value) != 1L || !is.finite(value) ||
+        abs(value) > 2^53 || value != trunc(value)) {
+      stop(ricemath_geotech_error("BadNumber", name, "one exact integer with absolute value at most 2^53 is needed"))
+    }
+  }
+  r <- .Call(rmg_settings_set_fraction, x$block, key, num, den)
+  if (!is.null(r[[2]])) .raise(r[[2]], 0L)
+  out <- .make_settings(r[[1]], x$origin)
+  out$origin[[key]] <- "program"
+  out
+}
+
+#' @rdname settings-functions
+#' @export
+settings_validate <- function(x = settings(default = TRUE)) {
+  .check_settings(x)
+  error <- .Call(rmg_settings_validate, x$block)
+  if (!is.null(error)) .raise(error, 0L)
+  invisible(TRUE)
+}
+
+#' @rdname settings-functions
+#' @export
+settings_fingerprint <- function(x = settings(default = TRUE)) {
+  .check_settings(x)
+  result <- .Call(rmg_settings_fingerprint, x$block)
+  if (is.list(result)) .raise(result, 0L)
+  result
+}
