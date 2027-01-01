@@ -42,7 +42,7 @@ fn perl_search_path_prepends_local_modules_and_preserves_inherited_paths() {
         perl_search_paths(Some(OsStr::new("local-home")), None),
         [Path::new("local-home").join("perl5/lib/perl5")]
     );
-    assert!(perl_search_paths(None, None).is_empty());
+    assert_eq!(perl_search_paths(None, None), Vec::<PathBuf>::new());
 }
 
 #[test]
