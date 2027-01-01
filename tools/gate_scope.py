@@ -293,7 +293,8 @@ def scoped_gate(text: str, langs: set[str]) -> tuple[str, list[str]]:
         re.MULTILINE | re.DOTALL,
     )
     if not loop_re.search(short):
-        raise ValueError("gate part loop is not recognized")
+        msg = "gate part loop is not recognized"
+        raise ValueError(msg)
     inline = ""
     for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
         body, skipped = shorten(path.read_text(), langs)
