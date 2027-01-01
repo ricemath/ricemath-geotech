@@ -89,6 +89,55 @@ for (const file of readdirSync(dataDir).filter((f) => f.endsWith(".tsv")).sort()
 }
 assert.ok(compared >= 50, `only ${compared} reference rows compared`);
 
+// Given the settings aliases, when called with default settings, then they replay the oracle records too.
+const defaultsForReplay = await call("SETTINGS_DEFAULT");
+const recordOf = (result) => Object.fromEntries(result[0].map((key, i) => [key, result[1][i]]));
+for (const line of readFileSync(join(dataDir, "bearing.tsv"), "utf8").trim().split("\n")) {
+  const [name, inputs, expected] = line.split("\t");
+  const args = inputs.split(";").map(Number);
+  if (name.startsWith("terzaghi_")) {
+    const shape = name.includes("square") ? 1 : name.includes("circle") ? 2 : 0;
+    const local = name.includes("local") ? 1 : 0;
+    const result = recordOf(await call("TERZAGHI_BEARING_CAPACITY", ...args, shape, local, defaultsForReplay));
+    near(result.q_ult, Number(expected));
+  } else if (name.startsWith("groundwater_")) {
+    const result = recordOf(await call("GROUNDWATER_BEARING_CORRECTION", ...args, defaultsForReplay));
+    near(result[name === "groundwater_surcharge" ? "surcharge" : "weight"], Number(expected));
+  }
+}
+const soilRows = readFileSync(join(dataDir, "soil.tsv"), "utf8").trim().split("\n").slice(1).map((r) => r.split("\t"));
+for (const [name, inputs, expected] of soilRows.filter((r) => r[0].startsWith("unit_weight_"))) {
+  const args = inputs.split(";").map(Number);
+  near(await call(name.toUpperCase(), ...args, defaultsForReplay), Number(expected));
+}
+for (const [, inputs] of soilRows.filter((r) => r[0] === "unit_weight_moist")) {
+  const args = inputs.split(";").map(Number);
+  const record = recordOf(await call("UNIT_WEIGHTS", ...args, defaultsForReplay));
+  for (const field of ["dry", "moist", "saturated", "buoyant"]) {
+    const scalarArgs = field === "moist" ? args : args.slice(0, 2);
+    near(record[field], await call(`UNIT_WEIGHT_${field.toUpperCase()}`, ...scalarArgs, defaultsForReplay));
+  }
+}
+// A single-layer profile uses the dimensions and weights of the generated bearing rows.
+for (const line of readFileSync(join(dataDir, "bearing.tsv"), "utf8").trim().split("\n")) {
+  const [name, inputs] = line.split("\t");
+  if (name !== "groundwater_surcharge") continue;
+  const [gamma, , depth, , waterDepth] = inputs.split(";").map(Number);
+  const profile = recordOf(await call("LAYERED_VERTICAL_STRESS", [[depth]], [[gamma]], waterDepth, depth, defaultsForReplay));
+  near(profile.total, gamma * depth);
+  near(profile.pore, Math.max(0, depth - waterDepth) * (await call("SETTINGS_GET", defaultsForReplay, "unit_weight_water"))[0][0]);
+  near(profile.effective, profile.total - profile.pore);
+}
+const coverageRows = readFileSync(join(root, "docs", "language-coverage.md"), "utf8").split("\n").filter((r) => r.startsWith("| excel |"));
+assert.equal(coverageRows.length, 8);
+for (const row of coverageRows) {
+  const match = /the name is RICEMATH\.GEOTECH\.(\w+)/.exec(row);
+  assert.ok(match, row);
+  const def = FUNCTIONS.find((d) => d.id === match[1]);
+  assert.ok(def?.args.some((a) => a.name === "settings" && a.optional), row);
+}
+
+
 // One invalid input for each function: a wrong type names the argument, and gives #VALUE!.
 const sample = (a) => (a.type === "number" ? 1 : a.type === "string" ? "a" : a.type === "settings" ? undefined : [[1]]);
 for (const def of FUNCTIONS) {

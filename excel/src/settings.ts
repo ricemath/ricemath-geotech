@@ -144,7 +144,7 @@ export const SETTINGS_FUNCTIONS: Record<string, (...args: Arg[]) => Promise<Out>
     return [[value.value, value.stdDev]];
   })),
   SETTINGS_SET: (settings, key, value, stdDev) => guarded(() => withSettings(settings, (s) => {
-    s.set(textArg("key", key), numberArg("value", value), stdDev === undefined ? 0 : numberArg("std_dev", stdDev));
+    s.set(textArg("key", key), numberArg("value", value), (stdDev === undefined || stdDev === null || stdDev === "") ? 0 : numberArg("std_dev", stdDev));
     return s.yaml();
   })),
   SETTINGS_SET_NAMED: (settings, key, setKey) => guarded(() => withSettings(settings, (s) => {
