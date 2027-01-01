@@ -85,6 +85,17 @@ defaults of the library. The text of the file is the format of `docs/pages/setti
 | `RICEMATH.GEOTECH.SETTINGS_YAML(settings)` | The settings in use, written as text. |
 | `RICEMATH.GEOTECH.SETTINGS_DESCRIBE(settings)` | One row for each key: key, value, std_dev and source. |
 
+The functions `SETTINGS_SET`, `SETTINGS_SET_FRACTION`, `SETTINGS_SET_NAMED` and
+`SETTINGS_APPLY_YAML` take the starting settings as their first argument and return new YAML text.
+They leave the supplied settings and the workbook default unchanged. Give that returned text to
+another settings function or to a formula's optional `settings` argument. `SETTINGS_GET` returns
+one row with value and standard deviation. `SETTINGS_FINGERPRINT` returns hexadecimal text to keep
+all 64 bits. `SETTINGS_VALIDATE` returns `valid`, or a cell error. `SETTINGS_INFO` takes a zero-based
+index below `SETTINGS_INFO_COUNT()` and returns the entry's text fields and exact flag in two rows.
+
+The C functions whose names end in `_with` use the base Excel function name and its optional last
+`settings` argument; for example, `unit_weight_dry_with` is `RICEMATH.GEOTECH.UNIT_WEIGHT_DRY`.
+
 An add-in cannot read a file or the environment. Give the text of the file or the lines of the
 variables to the function. In Node.js, `settingsFromFile(path)` and `settingsFromEnvironment()` of
 `excel/src/node.mjs` read them for you.
@@ -340,6 +351,15 @@ words of the function.
 - `RICEMATH.GEOTECH.SETTINGS_FROM_ENV(env_text)`: The settings after the variables RICEMATH_GEOTECH_*, as config text (YAML).
 - `RICEMATH.GEOTECH.SETTINGS_SET_DEFAULT(settings)`: Use these settings for each later call that has no settings argument. Empty: back to the library defaults.
 - `RICEMATH.GEOTECH.SETTINGS_DESCRIBE(settings)`: One row for each key: key, value, standard deviation and source.
+- `RICEMATH.GEOTECH.SETTINGS_APPLY_YAML(settings, text)`: Apply YAML text to the supplied settings; return the resulting settings text.
+- `RICEMATH.GEOTECH.SETTINGS_FINGERPRINT(settings)`: The 64-bit settings fingerprint as hexadecimal text, without rounding.
+- `RICEMATH.GEOTECH.SETTINGS_GET(settings, key)`: One row: value and standard deviation of a numeric key.
+- `RICEMATH.GEOTECH.SETTINGS_SET(settings, key, value, std_dev)`: Set a numeric key and return settings text; omitted standard deviation means zero.
+- `RICEMATH.GEOTECH.SETTINGS_SET_FRACTION(settings, key, numerator, denominator)`: Set an exact fraction and return settings text; integer magnitudes are at most 2^53 and the denominator is positive.
+- `RICEMATH.GEOTECH.SETTINGS_SET_NAMED(settings, key, set_key)`: Select a named set and return settings text.
+- `RICEMATH.GEOTECH.SETTINGS_VALIDATE(settings)`: Return valid when the settings pass validation; otherwise return a cell error.
+- `RICEMATH.GEOTECH.SETTINGS_INFO_COUNT()`: The number of settings description entries.
+- `RICEMATH.GEOTECH.SETTINGS_INFO(index)`: A zero-based settings description entry: header row then key, unit, citation, locator, text and exact flag.
 <!-- /functions -->
 
 ## Release notes

@@ -9914,6 +9914,244 @@
    "result": {
     "dimensionality": "matrix"
    }
+  },
+  {
+   "description": "Apply YAML text to the supplied settings; return the resulting settings text.",
+   "id": "SETTINGS_APPLY_YAML",
+   "name": "SETTINGS_APPLY_YAML",
+   "options": {
+    "cancelable": false,
+    "requiresAddress": false,
+    "stream": false
+   },
+   "parameters": [
+    {
+     "description": "Optional. Text of a settings file, or a range of key, value and standard deviation.",
+     "dimensionality": "matrix",
+     "name": "settings"
+    },
+    {
+     "description": "text",
+     "dimensionality": "scalar",
+     "name": "text",
+     "type": "string"
+    }
+   ],
+   "result": {
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "description": "The 64-bit settings fingerprint as hexadecimal text, without rounding.",
+   "id": "SETTINGS_FINGERPRINT",
+   "name": "SETTINGS_FINGERPRINT",
+   "options": {
+    "cancelable": false,
+    "requiresAddress": false,
+    "stream": false
+   },
+   "parameters": [
+    {
+     "description": "Optional. Text of a settings file, or a range of key, value and standard deviation.",
+     "dimensionality": "matrix",
+     "name": "settings",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "description": "One row: value and standard deviation of a numeric key.",
+   "id": "SETTINGS_GET",
+   "name": "SETTINGS_GET",
+   "options": {
+    "cancelable": false,
+    "requiresAddress": false,
+    "stream": false
+   },
+   "parameters": [
+    {
+     "description": "Optional. Text of a settings file, or a range of key, value and standard deviation.",
+     "dimensionality": "matrix",
+     "name": "settings"
+    },
+    {
+     "description": "key",
+     "dimensionality": "scalar",
+     "name": "key",
+     "type": "string"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
+  },
+  {
+   "description": "Set a numeric key and return settings text; omitted standard deviation means zero.",
+   "id": "SETTINGS_SET",
+   "name": "SETTINGS_SET",
+   "options": {
+    "cancelable": false,
+    "requiresAddress": false,
+    "stream": false
+   },
+   "parameters": [
+    {
+     "description": "Optional. Text of a settings file, or a range of key, value and standard deviation.",
+     "dimensionality": "matrix",
+     "name": "settings"
+    },
+    {
+     "description": "key",
+     "dimensionality": "scalar",
+     "name": "key",
+     "type": "string"
+    },
+    {
+     "description": "value",
+     "dimensionality": "scalar",
+     "name": "value",
+     "type": "number"
+    },
+    {
+     "description": "std_dev",
+     "dimensionality": "scalar",
+     "name": "std_dev",
+     "optional": true,
+     "type": "number"
+    }
+   ],
+   "result": {
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "description": "Set an exact fraction and return settings text; integer magnitudes are at most 2^53 and the denominator is positive.",
+   "id": "SETTINGS_SET_FRACTION",
+   "name": "SETTINGS_SET_FRACTION",
+   "options": {
+    "cancelable": false,
+    "requiresAddress": false,
+    "stream": false
+   },
+   "parameters": [
+    {
+     "description": "Optional. Text of a settings file, or a range of key, value and standard deviation.",
+     "dimensionality": "matrix",
+     "name": "settings"
+    },
+    {
+     "description": "key",
+     "dimensionality": "scalar",
+     "name": "key",
+     "type": "string"
+    },
+    {
+     "description": "numerator",
+     "dimensionality": "scalar",
+     "name": "numerator",
+     "type": "number"
+    },
+    {
+     "description": "denominator",
+     "dimensionality": "scalar",
+     "name": "denominator",
+     "type": "number"
+    }
+   ],
+   "result": {
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "description": "Select a named set and return settings text.",
+   "id": "SETTINGS_SET_NAMED",
+   "name": "SETTINGS_SET_NAMED",
+   "options": {
+    "cancelable": false,
+    "requiresAddress": false,
+    "stream": false
+   },
+   "parameters": [
+    {
+     "description": "Optional. Text of a settings file, or a range of key, value and standard deviation.",
+     "dimensionality": "matrix",
+     "name": "settings"
+    },
+    {
+     "description": "key",
+     "dimensionality": "scalar",
+     "name": "key",
+     "type": "string"
+    },
+    {
+     "description": "set_key",
+     "dimensionality": "scalar",
+     "name": "set_key",
+     "type": "string"
+    }
+   ],
+   "result": {
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "description": "Return valid when the settings pass validation; otherwise return a cell error.",
+   "id": "SETTINGS_VALIDATE",
+   "name": "SETTINGS_VALIDATE",
+   "options": {
+    "cancelable": false,
+    "requiresAddress": false,
+    "stream": false
+   },
+   "parameters": [
+    {
+     "description": "Optional. Text of a settings file, or a range of key, value and standard deviation.",
+     "dimensionality": "matrix",
+     "name": "settings",
+     "optional": true
+    }
+   ],
+   "result": {
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "description": "The number of settings description entries.",
+   "id": "SETTINGS_INFO_COUNT",
+   "name": "SETTINGS_INFO_COUNT",
+   "options": {
+    "cancelable": false,
+    "requiresAddress": false,
+    "stream": false
+   },
+   "parameters": [],
+   "result": {
+    "dimensionality": "scalar"
+   }
+  },
+  {
+   "description": "A zero-based settings description entry: header row then key, unit, citation, locator, text and exact flag.",
+   "id": "SETTINGS_INFO",
+   "name": "SETTINGS_INFO",
+   "options": {
+    "cancelable": false,
+    "requiresAddress": false,
+    "stream": false
+   },
+   "parameters": [
+    {
+     "description": "index",
+     "dimensionality": "scalar",
+     "name": "index",
+     "type": "number"
+    }
+   ],
+   "result": {
+    "dimensionality": "matrix"
+   }
   }
  ]
 }
