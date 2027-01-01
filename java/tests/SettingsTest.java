@@ -74,6 +74,15 @@ public final class SettingsTest {
             Check.ok(value.stdDev() == 0.0, "fraction clears standard deviation");
         }
         long before = s.fingerprint();
+        for (String key : new String[] {"no.such.key", "local_shear_fraction"}) {
+            try {
+                s.setFraction(key, 2, 1);
+                Check.ok(false, "invalid key or setting range accepted");
+            } catch (GeotechException e) {
+                Check.ok(e.kind().equals(key.equals("no.such.key") ? "UnknownKey" : "OutOfRange"), e.kind());
+            }
+            Check.ok(s.fingerprint() == before, "failed fraction changes nothing");
+        }
         long[][] invalid = {{1, 0}, {1, -1}, {Long.MAX_VALUE, 1}, {1, Long.MAX_VALUE}};
         for (long[] fraction : invalid) {
             try {

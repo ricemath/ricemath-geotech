@@ -9,6 +9,8 @@ import * as g from "../index.mjs";
 const dir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(dir, "..", "..");
 assert.throws(() => g.voidRatioFromPorosity(0.4), /init/);
+assert.throws(() => g.Settings.infoCount(), /init/);
+assert.throws(() => g.Settings.info(0), /init/);
 await g.init(readFileSync(join(dir, "ricemath_geotech.wasm")));
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${a} vs ${b}`);
 
@@ -115,8 +117,11 @@ for (const [num, den] of [[1n, 0n], [1n, -1n], [(1n << 63n) - 1n, 1n], [1n, (1n 
   assert.throws(() => fractions.setFraction("unit_weight_water", num, den), (e) => e.kind === "CfgBadNumber");
   assert.equal(fractions.fingerprint(), fractionFingerprint);
 }
+assert.throws(() => fractions.setFraction("no.such.key", 1n, 3n), (e) => e.kind === "CfgUnknownKey");
+assert.throws(() => fractions.setFraction("local_shear_fraction", 2n, 1n), (e) => e.kind === "CfgOutOfRange");
 assert.throws(() => fractions.setFraction("unit_weight_water", 1, 3n), TypeError);
 assert.throws(() => fractions.setFraction("unit_weight_water", 1n << 64n, 1n), RangeError);
+assert.equal(fractions.fingerprint(), fractionFingerprint);
 fractions.free();
 assert.throws(() => fractions.setFraction("unit_weight_water", 1n, 3n), /freed/);
 
@@ -138,6 +143,8 @@ for (const [index, row] of metadata.entries()) {
 assert.throws(() => g.Settings.info(g.Settings.infoCount()), (e) => e.kind === "BadIndex");
 assert.throws(() => g.Settings.info(-1), RangeError);
 assert.throws(() => g.Settings.info(0.5), RangeError);
+assert.throws(() => g.Settings.info(2 ** 32), RangeError);
+assert.throws(() => g.Settings.info(NaN), RangeError);
 
 // Memory goes back after each call, also after an error: the next block is at the same place.
 const x = g.wasmExports();
@@ -149,7 +156,12 @@ for (let i = 0; i < 2000; i++) {
   try { g.voidRatioFromPorosity(2); } catch {}
   try { g.mohrCoulombShearStrengthBatch({ cohesion: [1], effective_stress: [3, 4], friction_angle: [0.5] }); } catch {}
   try { g.Settings.fromYaml("bad"); } catch {}
-  new g.Settings().free();
+  g.Settings.info(i % g.Settings.infoCount());
+  try { g.Settings.info(g.Settings.infoCount()); } catch {}
+  const exactSettings = new g.Settings();
+  exactSettings.setFraction("local_shear_fraction", 2n, 3n);
+  try { exactSettings.setFraction("local_shear_fraction", 1n, 0n); } catch {}
+  exactSettings.free();
 }
 assert.equal(probe(), before);
 assert.equal(x.memory.buffer.byteLength, pages);
