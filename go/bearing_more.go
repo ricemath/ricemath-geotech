@@ -198,7 +198,10 @@ func EffectiveFootingPropagate(values, stdDevs []float64, corr [][]float64) (Eff
 				variance += g[i] * g[j] * stdDevs[i] * stdDevs[j] * r
 			}
 		}
-		return math.Sqrt(math.Max(variance, 0))
+		if isFinite(variance) {
+			return math.Sqrt(math.Max(variance, 0))
+		}
+		return varianceStdDev(g[:], stdDevs, corr)
 	}
 	gb, gl := [4]float64{1, 0, -2, 0}, [4]float64{0, 1, 0, -2}
 	return EffectiveFootingPropagated{

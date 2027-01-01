@@ -11,7 +11,7 @@ use crate::error::Error;
 use crate::settings::Settings;
 use crate::uncertain::{
     Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind, check_correlation,
-    variance as input_variance,
+    standard_deviation, variance as input_variance,
 };
 use core::f64::consts::FRAC_PI_2;
 
@@ -99,7 +99,14 @@ fn propagate<const N: usize>(
     let mut var = input_variance(&e.grad, std_devs, correlation);
     let from_water = e.d_gw * sd_water;
     var += from_water * from_water;
-    let std_dev = libm::sqrt(var.max(0.0));
+    let std_dev = if var.is_finite() {
+        libm::sqrt(var.max(0.0))
+    } else {
+        libm::hypot(
+            standard_deviation(&e.grad, std_devs, correlation),
+            from_water,
+        )
+    };
     if !std_dev.is_finite() {
         return Err(Error::NotFinite { argument: "result" }.into());
     }

@@ -187,6 +187,52 @@ func CheckCorrelation(r [][]float64) error {
 	return nil
 }
 
+// varianceStdDev keeps the ordinary ordered sum when it is finite, and rescales after overflow.
+func varianceStdDev(gradient, stdDevs []float64, correlation [][]float64) float64 {
+	variance := 0.0
+	scale := 0.0
+	for i, gi := range gradient {
+		for j, gj := range gradient {
+			r := 0.0
+			switch {
+			case correlation != nil:
+				r = correlation[i][j]
+			case i == j:
+				r = 1
+			}
+			if stdDevs[i] == 0 || stdDevs[j] == 0 || r == 0 {
+				continue
+			}
+			variance += gi * gj * stdDevs[i] * stdDevs[j] * r
+			scale = math.Max(scale, math.Abs(gi*stdDevs[i]))
+			scale = math.Max(scale, math.Abs(gj*stdDevs[j]))
+		}
+	}
+	if isFinite(variance) {
+		return math.Sqrt(math.Max(variance, 0))
+	}
+	if !isFinite(scale) {
+		return math.Inf(1)
+	}
+	scaled := 0.0
+	for i, gi := range gradient {
+		for j, gj := range gradient {
+			r := 0.0
+			switch {
+			case correlation != nil:
+				r = correlation[i][j]
+			case i == j:
+				r = 1
+			}
+			if stdDevs[i] == 0 || stdDevs[j] == 0 || r == 0 {
+				continue
+			}
+			scaled += (gi * stdDevs[i] / scale) * (gj * stdDevs[j] / scale) * r
+		}
+	}
+	return scale * math.Sqrt(math.Max(scaled, 0))
+}
+
 // Limit is the range of an input, for the note near_limit.
 type Limit struct{ Lo, Hi float64 }
 
@@ -257,6 +303,9 @@ func propagate(s Settings, values, stdDevs []float64, corr [][]float64, names []
 	fromWater := e.dGw * sdWater
 	variance += fromWater * fromWater
 	sd := math.Sqrt(math.Max(variance, 0))
+	if !isFinite(variance) {
+		sd = math.Hypot(varianceStdDev(e.grad, stdDevs, corr), fromWater)
+	}
 	if !isFinite(sd) {
 		return Propagated{}, &Error{Kind: KindNotFinite, Argument: "result"}
 	}

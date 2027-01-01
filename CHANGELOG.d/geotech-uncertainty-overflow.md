@@ -1,0 +1,1 @@
+- Uncertainty standard deviations now retain finite results when correlated variance terms overflow.

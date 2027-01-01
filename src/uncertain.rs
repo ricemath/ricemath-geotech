@@ -369,7 +369,7 @@ pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(),
     Ok(())
 }
 
-/// Sum in the original row-major order, including zero correlations.
+/// Sum in the original row-major order, preserving finite results and rescaling only after overflow.
 pub(crate) fn variance<const N: usize>(
     gradient: &[f64],
     std_devs: &[f64],
@@ -379,10 +379,92 @@ pub(crate) fn variance<const N: usize>(
         .copied()
         .unwrap_or_else(|| core::array::from_fn(|i| core::array::from_fn(|j| f64::from(i == j))));
     let mut var = 0.0;
+    let mut scale: f64 = 0.0;
     for ((&gi, &si), row) in gradient.iter().zip(std_devs).zip(matrix) {
         for ((&gj, &sj), r) in gradient.iter().zip(std_devs).zip(row) {
+            if si == 0.0 || sj == 0.0 || r == 0.0 {
+                continue;
+            }
             var += gi * gj * si * sj * r;
+            scale = scale.max((gi * si).abs()).max((gj * sj).abs());
         }
     }
-    var
+    if var.is_finite() {
+        return var;
+    }
+    if !scale.is_finite() {
+        return f64::INFINITY;
+    }
+    let mut scaled = 0.0;
+    for ((&gi, &si), row) in gradient.iter().zip(std_devs).zip(matrix) {
+        for ((&gj, &sj), r) in gradient.iter().zip(std_devs).zip(row) {
+            if si == 0.0 || sj == 0.0 || r == 0.0 {
+                continue;
+            }
+            scaled += (gi * si / scale) * (gj * sj / scale) * r;
+        }
+    }
+    scaled * scale * scale
+}
+
+/// Standard deviation from correlated inputs, retaining a finite result after variance overflow.
+pub(crate) fn standard_deviation<const N: usize>(
+    gradient: &[f64],
+    std_devs: &[f64],
+    correlation: Option<&[[f64; N]; N]>,
+) -> f64 {
+    let var = variance(gradient, std_devs, correlation);
+    if var.is_finite() {
+        return libm::sqrt(var.max(0.0));
+    }
+    let matrix = correlation
+        .copied()
+        .unwrap_or_else(|| core::array::from_fn(|i| core::array::from_fn(|j| f64::from(i == j))));
+    let mut scale: f64 = 0.0;
+    for ((&g, &s), _) in gradient.iter().zip(std_devs).zip(matrix) {
+        scale = scale.max((g * s).abs());
+    }
+    if !scale.is_finite() {
+        return f64::INFINITY;
+    }
+    let mut scaled = 0.0;
+    for ((&gi, &si), row) in gradient.iter().zip(std_devs).zip(matrix) {
+        for ((&gj, &sj), r) in gradient.iter().zip(std_devs).zip(row) {
+            if si == 0.0 || sj == 0.0 || r == 0.0 {
+                continue;
+            }
+            scaled += (gi * si / scale) * (gj * sj / scale) * r;
+        }
+    }
+    scale * libm::sqrt(scaled.max(0.0))
+}
+
+#[cfg(test)]
+mod overflow_tests {
+    use super::standard_deviation;
+
+    #[test]
+    fn zero_deviation_skips_overflowing_gradient_products() {
+        assert_eq!(
+            standard_deviation::<2>(&[1e200, 1.0], &[0.0, 1.0], None),
+            1.0
+        );
+    }
+
+    #[test]
+    fn negative_correlation_cancels_large_terms_after_scaling() {
+        let correlation = [[1.0, -0.5], [-0.5, 1.0]];
+        assert_eq!(
+            standard_deviation(&[1e200, 1e200], &[1.0, 1.0], Some(&correlation)),
+            1e200
+        );
+    }
+
+    #[test]
+    fn ordinary_variance_keeps_its_result() {
+        assert_eq!(
+            standard_deviation::<2>(&[3.0, 4.0], &[0.1, 0.2], None),
+            0.854_400_374_531_753_2
+        );
+    }
 }

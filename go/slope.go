@@ -134,6 +134,8 @@ func slicesUncertain(slices, stdDevs, gradient []Slice, value, denominator float
 		return Uncertain{}, outOfRange("gradient")
 	}
 	variance := 0.0
+	allGradient := make([]float64, 0, len(slices)*6)
+	allStdDevs := make([]float64, 0, len(slices)*6)
 	for i, s := range slices {
 		sd := stdDevs[i].array()
 		for _, v := range sd {
@@ -146,6 +148,8 @@ func slicesUncertain(slices, stdDevs, gradient []Slice, value, denominator float
 		for k := 0; k < 6; k++ {
 			g[k] = (dr[k] - value*dd[k]) / denominator / fPartial
 			variance += g[k] * g[k] * sd[k] * sd[k]
+			allGradient = append(allGradient, g[k])
+			allStdDevs = append(allStdDevs, sd[k])
 			if !isFinite(g[k]) {
 				return Uncertain{}, &UncertainError{Kind: UncertainUnavailable, Reason: "the derivative is not finite at this point"}
 			}
@@ -154,7 +158,11 @@ func slicesUncertain(slices, stdDevs, gradient []Slice, value, denominator float
 			gradient[i] = sliceOf(g)
 		}
 	}
-	out := Uncertain{Value: value, StdDev: math.Sqrt(variance)}
+	stdDev := math.Sqrt(variance)
+	if !isFinite(variance) {
+		stdDev = varianceStdDev(allGradient, allStdDevs, nil)
+	}
+	out := Uncertain{Value: value, StdDev: stdDev}
 	if lowMa {
 		out.Warning = &Warning{Kind: NearLimit, Input: "alpha"}
 	}

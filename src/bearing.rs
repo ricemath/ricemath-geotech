@@ -12,7 +12,7 @@ use crate::exact::ratio;
 use crate::settings::{Settings, UfcTable52};
 use crate::uncertain::{
     Measured, Propagated, Uncertain, UncertainError, Warning, WarningKind, check_correlation,
-    variance,
+    standard_deviation, variance,
 };
 use core::f64::consts::{FRAC_PI_2, PI};
 use core::ops::{Add, Div, Mul, Neg, Sub};
@@ -295,7 +295,17 @@ fn run<const N: usize, const K: usize>(
     for (&gradient, &sd) in g.iter().zip(std_devs).skip(N) {
         var += (gradient * sd) * (gradient * sd);
     }
-    let std_dev = libm::sqrt(var.max(0.0));
+    let std_dev = if var.is_finite() {
+        libm::sqrt(var.max(0.0))
+    } else {
+        let input_std_dev = standard_deviation(&g[..N], &std_devs[..N], correlation);
+        g.iter()
+            .zip(std_devs)
+            .skip(N)
+            .fold(input_std_dev, |total, (&gradient, &sd)| {
+                libm::hypot(total, gradient * sd)
+            })
+    };
     if !std_dev.is_finite() {
         return Err(Error::NotFinite { argument: "result" }.into());
     }
@@ -1487,7 +1497,11 @@ pub fn effective_footing_propagate(
     }
     let sd = |g: [f64; 4]| {
         let var = variance(&g, std_devs, correlation);
-        libm::sqrt(var.max(0.0))
+        if var.is_finite() {
+            libm::sqrt(var.max(0.0))
+        } else {
+            standard_deviation(&g, std_devs, correlation)
+        }
     };
     let gb = [1.0, 0.0, -2.0, 0.0];
     let gl = [0.0, 1.0, 0.0, -2.0];
