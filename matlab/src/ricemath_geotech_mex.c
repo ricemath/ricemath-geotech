@@ -369,6 +369,24 @@ static void op_propagate(int nlhs, mxArray** plhs, int nrhs, const mxArray** prh
     if (nlhs > 4) plhs[4] = grad;
 }
 
+/* Keep integer inputs intact until the C library validates the exact fraction. */
+static int64_t fraction_integer(const mxArray* a, const char* arg) {
+    if (mxIsComplex(a) || mxGetNumberOfElements(a) != 1) {
+        fail_arg("bad_number", arg, "one real integer is needed");
+    }
+    if (mxIsInt64(a)) {
+        return *(const int64_t*)mxGetData(a);
+    }
+    if (!mxIsDouble(a)) {
+        fail_arg("bad_number", arg, "a double or int64 integer is needed");
+    }
+    double v = mxGetScalar(a);
+    if (!isfinite(v) || v != floor(v) || fabs(v) > 0x1p53) {
+        fail_arg("bad_number", arg, "an exact integer of magnitude at most 2^53 is needed");
+    }
+    return (int64_t)v;
+}
+
 static void op_settings(const char* op, int nlhs, mxArray** plhs, int nrhs, const mxArray** prhs) {
     rm_geotech_detail d;
     memset(&d, 0, sizeof d);
@@ -432,6 +450,14 @@ static void op_settings(const char* op, int nlhs, mxArray** plhs, int nrhs, cons
         char* key = text_of(prhs[2], "key");
         double sd = nrhs > 4 ? mxGetScalar(prhs[4]) : 0.0;
         st = rm_geotech_settings_set(p, key, strlen(key), mxGetScalar(prhs[3]), sd, &d);
+        if (st) fail(st, &d, "");
+        plhs[0] = settings_out(p);
+    } else if (strcmp(op, "settings_set_fraction") == 0) {
+        need_args(nrhs, 5, op);
+        char* key = text_of(prhs[2], "key");
+        int64_t num = fraction_integer(prhs[3], "num");
+        int64_t den = fraction_integer(prhs[4], "den");
+        st = rm_geotech_settings_set_fraction(p, key, strlen(key), num, den, &d);
         if (st) fail(st, &d, "");
         plhs[0] = settings_out(p);
     } else if (strcmp(op, "settings_set_named") == 0) {
