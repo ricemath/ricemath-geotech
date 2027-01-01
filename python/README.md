@@ -58,6 +58,7 @@ print(g.unit_weight_dry(2.65, 0.6, settings=s))
 The settings file is a `.yml` file with the section `geotech:`. Read it with `Settings.from_file(path)`
 or set `RICEMATH_CONFIG=<path>`. A variable `RICEMATH_GEOTECH_<KEY>` or a line of a `.env` file
 (`load_env_file`) overrides the file; an attribute set in the program overrides all.
+`Settings.validate()` checks the whole set (`settings_validate` of the C library) and raises an error when it is not valid.
 
 ```python
 from pathlib import Path

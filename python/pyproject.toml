@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Python interface of ricemath-geotech: formulas for soil mechanics with settings from ricemath.yml, .env and the environment."
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 dependencies = []
 
 [project.urls]

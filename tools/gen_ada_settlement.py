@@ -79,7 +79,7 @@ def spec_and_body():
     return "\n".join(sp) + "\n", "\n".join(bd) + "\n"
 
 
-_RULES = ("Raising_Predefined_Exceptions", "Metrics_Cyclomatic_Complexity")
+_RULES = ("Raising_Predefined_Exceptions",)
 _REASON = "test helper: a table of names; an unknown name stops the test"
 EXEMPT_ON = [
     line

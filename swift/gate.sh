@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Gate of the Swift package: generated files, build, tests, example. A missing swift is the only reason for SKIPPED.
+# Gate of the Swift package: generated files, build, tests, example. A missing swift stops the gate.
 set -euo pipefail
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 root="$PWD"
 python3 -I tools/gen_swift.py --check

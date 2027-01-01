@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ctypes
 from array import array
+from collections.abc import Callable
 from typing import Any, cast
 
 from . import _native as _n
@@ -48,8 +49,8 @@ def to_array(name: str, column: object) -> array[float]:
     return array("d", view.tolist())
 
 
-def _make(base: str, names: tuple[str, ...], with_settings: bool):
-    def fn(*columns, settings: Settings | None = None) -> array:
+def _make(base: str, names: tuple[str, ...], with_settings: bool) -> Callable[..., array[float]]:
+    def fn(*columns: object, settings: Settings | None = None) -> array[float]:
         if len(columns) != len(names):
             raise TypeError(f"{base}_batch takes {len(names)} columns ({', '.join(names)}), "
                             f"not {len(columns)}")
@@ -81,6 +82,20 @@ def _make(base: str, names: tuple[str, ...], with_settings: bool):
     return fn
 
 
-__all__ = [f"{_b}_batch" for _b in sorted(_BATCH)]
-for _base, (_names, _ws) in sorted(_BATCH.items()):
-    globals()[f"{_base}_batch"] = _make(_base, _names, _ws)
+__all__ = [
+    "critical_hydraulic_gradient_batch",
+    "darcy_velocity_batch",
+    "effective_vertical_stress_batch",
+    "mohr_coulomb_shear_strength_batch",
+    "unit_weight_dry_batch",
+    "unit_weight_saturated_batch",
+    "void_ratio_from_porosity_batch",
+]
+assert __all__ == [f"{_b}_batch" for _b in sorted(_BATCH)]
+critical_hydraulic_gradient_batch: Callable[..., array[float]] = _make("critical_hydraulic_gradient", *_BATCH["critical_hydraulic_gradient"])
+darcy_velocity_batch: Callable[..., array[float]] = _make("darcy_velocity", *_BATCH["darcy_velocity"])
+effective_vertical_stress_batch: Callable[..., array[float]] = _make("effective_vertical_stress", *_BATCH["effective_vertical_stress"])
+mohr_coulomb_shear_strength_batch: Callable[..., array[float]] = _make("mohr_coulomb_shear_strength", *_BATCH["mohr_coulomb_shear_strength"])
+unit_weight_dry_batch: Callable[..., array[float]] = _make("unit_weight_dry", *_BATCH["unit_weight_dry"])
+unit_weight_saturated_batch: Callable[..., array[float]] = _make("unit_weight_saturated", *_BATCH["unit_weight_saturated"])
+void_ratio_from_porosity_batch: Callable[..., array[float]] = _make("void_ratio_from_porosity", *_BATCH["void_ratio_from_porosity"])

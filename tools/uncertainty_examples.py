@@ -406,6 +406,11 @@ def check(
                 execute(
                     [
                         "swiftc",
+                        # Parse the generated wrappers once instead of once per source file.
+                        "-whole-module-optimization",
+                        "-Onone",
+                        "-num-threads",
+                        "2",
                         "-module-cache-path",
                         str(work / "module-cache"),
                         "-I",

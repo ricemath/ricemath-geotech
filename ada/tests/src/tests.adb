@@ -5,6 +5,7 @@ with AUnit.Run;
 with AUnit.Test_Suites;
 with Bearing_Tests;
 with Coverage_Tests;
+with Language_Gaps_Tests;
 with Scalar_Tests;
 with Slices_Tests;
 with Settlement_Tests;
@@ -25,6 +26,7 @@ procedure Tests is
       S.Add_Test (new Wall_Tests.Test);
       S.Add_Test (new Settlement_Tests.Test);
       S.Add_Test (new Coverage_Tests.Test);
+      S.Add_Test (new Language_Gaps_Tests.Test);
       return S;
    end Suite;
 
