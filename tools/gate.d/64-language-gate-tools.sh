@@ -1,5 +1,5 @@
 # Step: the Kotlin, PHP, Swift and Visual Basic gate scripts stop when their tool is not installed.
-step "Language gate scripts: a missing tool stops the script"
+printf '\n== %s\n' "Language gate scripts: a missing tool stops the script"
 root="$(pwd)"
 tools_dir="$root/target/language-gate-tools/bin"
 mkdir -p "$tools_dir"
