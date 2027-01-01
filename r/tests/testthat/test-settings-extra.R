@@ -36,7 +36,7 @@ test_that("fraction settings replay generated exact numbers without changing the
 test_that("fraction settings reject invalid arguments atomically", {
   s <- settings()
   before <- settings_yaml(s)
-  bad <- list(numeric(), c(1, 2), NA_real_, Inf, NaN, 1 / 2, 2^54, "1")
+  bad <- list(numeric(), c(1, 2), NA_real_, Inf, NaN, 1 / 2, 2^54, "1", 1 + 1i)
   for (value in bad) {
     expect_error(settings_set_fraction(s, "unit_weight_water", value, 1),
                  class = "ricemath_geotech_error")

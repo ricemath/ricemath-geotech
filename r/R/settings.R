@@ -167,7 +167,7 @@ settings_set_fraction <- function(x, key, num, den) {
   }
   for (name in c("num", "den")) {
     value <- if (name == "num") num else den
-    if (!is.numeric(value) || length(value) != 1L || !is.finite(value) ||
+    if (!(is.double(value) || is.integer(value)) || length(value) != 1L || !is.finite(value) ||
         abs(value) > 2^53 || value != trunc(value)) {
       stop(ricemath_geotech_error("BadNumber", name, "one exact integer with absolute value at most 2^53 is needed"))
     }
