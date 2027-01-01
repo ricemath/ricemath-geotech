@@ -7,6 +7,7 @@ is left out for a reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| perl | cyclic_stress_ratio_with_u | the C function takes four records (`rm_geotech_measured`) by value, and the Perl FFI layer passes no record by value; `cyclic_stress_ratio` with the option `std_dev` has no settings form in the C library |
 
 tools/language_gaps/LANGUAGE.txt: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`.

@@ -24,7 +24,18 @@ our %FORMS = (
     pile_total_capacity          => {with => 0, propagate => 0, table => 0},
     magnitude_scaling_factor_set => {with => 0, propagate => 0, table => 0},
 );
-our @NAMES = sort keys %FORMS;
+
+# Functions that take one array for each input and give one array: `settings` says that the C function takes settings.
+our %BATCH = (
+    critical_hydraulic_gradient_batch  => {settings => 0, args => [qw(specific_gravity void_ratio)]},
+    darcy_velocity_batch               => {settings => 0, args => [qw(permeability gradient)]},
+    effective_vertical_stress_batch    => {settings => 0, args => [qw(total_stress pore_pressure)]},
+    mohr_coulomb_shear_strength_batch  => {settings => 0, args => [qw(cohesion effective_stress friction_angle)]},
+    unit_weight_dry_batch              => {settings => 1, args => [qw(specific_gravity void_ratio)]},
+    unit_weight_saturated_batch        => {settings => 1, args => [qw(specific_gravity void_ratio)]},
+    void_ratio_from_porosity_batch     => {settings => 0, args => [qw(porosity)]},
+);
+our @NAMES = sort(keys %FORMS, keys %BATCH);
 
 my %SHAPE   = (continuous => 0, square => 1, circular => 2);
 my %WARNING = (1 => 'near_limit', 2 => 'outside_calibration');
@@ -301,6 +312,35 @@ sub magnitude_scaling_factor_set {
     );
     return unpack 'd', $out;
 }
+
+# Run a function on arrays of the same length; the result is an array reference. The first bad element stops the call.
+sub _batch {
+    my ($name, $settings, @args) = @_;
+    my $spec = $BATCH{$name};
+    my ($opt, @arrays) = _options(\@args, scalar @{$spec->{args}});
+    my @cols = _columns($spec->{args}, \@arrays);
+    my @packed = map { pack 'd*', @{$_} } @cols;
+    my $len    = scalar @{$cols[0]};
+    my $out    = "\0" x (8 * $len);
+    my $bad    = "\0" x 8;
+    my $s      = $spec->{settings} ? ($opt->{settings} // $settings->()) : undef;
+    _call(
+        $name,
+        [($spec->{settings} ? 'opaque' : ()), (('opaque') x @cols), 'size_t', 'opaque', 'opaque'],
+        ($spec->{settings} ? $s->ptr : ()),
+        (map { addr(\$_) } @packed),
+        $len, addr(\$out), addr(\$bad)
+    );
+    return [unpack "d$len", $out];
+}
+
+sub critical_hydraulic_gradient_batch { return _batch('critical_hydraulic_gradient_batch', @_) }
+sub darcy_velocity_batch              { return _batch('darcy_velocity_batch',              @_) }
+sub effective_vertical_stress_batch   { return _batch('effective_vertical_stress_batch',   @_) }
+sub mohr_coulomb_shear_strength_batch { return _batch('mohr_coulomb_shear_strength_batch', @_) }
+sub unit_weight_dry_batch             { return _batch('unit_weight_dry_batch',             @_) }
+sub unit_weight_saturated_batch       { return _batch('unit_weight_saturated_batch',       @_) }
+sub void_ratio_from_porosity_batch    { return _batch('void_ratio_from_porosity_batch',    @_) }
 
 # Put each function into the package `$target`; `$settings` gives the default settings object.
 sub install {

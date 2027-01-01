@@ -170,6 +170,15 @@ sub fingerprint {
     return unpack 'Q', $out;
 }
 
+# Check that all settings are in their ranges; an error object is thrown when one is not.
+sub validate {
+    my ($self) = @_;
+    my $detail = new_detail();
+    my $status = fn('settings_validate', qw(opaque opaque))->($self->{ptr}, addr(\$detail));
+    check($status, $detail);
+    return 1;
+}
+
 sub copy {
     my ($self) = @_;
     my $s = ref($self)->new;

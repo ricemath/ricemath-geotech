@@ -53,7 +53,7 @@ def forms(structs, funcs):
                       and all(p.startswith(("const double*", "const void*", "rm_geotech_uncertain*",
                                             "double*", "rm_geotech_detail*")) for p in prop[1]))
         out[sym] = {"args": names, "out": out_t,
-                    "with": sym + "_with" in funcs,
+                    "with": sym + "_with" if sym + "_with" in funcs else "",
                     "propagate": usable,
                     "propagate_settings": bool(usable and prop[1][0] == "const void* settings")}
     return out, shapes
@@ -71,7 +71,7 @@ def render():
            "our $VERSION = '0.001';", "", "our %FORMS = (" ]
     for name, f in fm.items():
         args = ", ".join(q(a) for a in f["args"])
-        out.append(f"    {name} => {{ args => [{args}], out => {q(f['out'])}, with => {int(f['with'])}, "
+        out.append(f"    {name} => {{ args => [{args}], out => {q(f['out'])}, with => {q(f['with']) if f['with'] else 0}, "
                    f"propagate => {int(f['propagate'])}, propagate_settings => {int(f['propagate_settings'])} }},")
     out.append(");")
     out.append("")

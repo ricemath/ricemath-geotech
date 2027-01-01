@@ -95,7 +95,7 @@ sub _run {
     my ($plan, $size) =
         $form->{out} eq 'double' ? (undef, 8) : _layout($Math::RiceMath::Geotech::Functions::SHAPES{$form->{out}});
     my $out    = "\0" x $size;
-    my $symbol = $form->{with} ? "${name}_with" : $name;
+    my $symbol = $form->{with} || $name;
     my @lead   = $form->{with} ? ('opaque')     : ();
     my $status = fn($symbol, @lead, (('double') x @values), 'opaque', 'opaque')
         ->(($form->{with} ? $s->ptr : ()), @values, addr(\$out), addr(\$detail));
