@@ -298,7 +298,13 @@ fn run<const N: usize, const K: usize>(
     let std_dev = if var.is_finite() {
         libm::sqrt(var.max(0.0))
     } else {
-        standard_deviation(&g, std_devs, correlation)
+        let input_std_dev = standard_deviation(&g[..N], &std_devs[..N], correlation);
+        g.iter()
+            .zip(std_devs)
+            .skip(N)
+            .fold(input_std_dev, |total, (&gradient, &sd)| {
+                libm::hypot(total, gradient * sd)
+            })
     };
     if !std_dev.is_finite() {
         return Err(Error::NotFinite { argument: "result" }.into());
