@@ -9,6 +9,8 @@ import * as g from "../index.mjs";
 const dir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(dir, "..", "..");
 assert.throws(() => g.voidRatioFromPorosity(0.4), /init/);
+assert.throws(() => g.Settings.infoCount(), /init/);
+assert.throws(() => g.Settings.info(0), /init/);
 await g.init(readFileSync(join(dir, "ricemath_geotech.wasm")));
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${a} vs ${b}`);
 
@@ -97,6 +99,53 @@ s.validate();
 for (const t of [s, s2, s3]) t.free();
 assert.throws(() => s.get("unit_weight_water"), /freed/);
 
+// Given generated fractions, when setFraction runs, then the f64 bits and exactness replay.
+const fractions = new g.Settings();
+for (const line of readFileSync(join(root, "tests/fixtures/exact_numbers.tsv"), "utf8").trim().split("\n").slice(1)) {
+  const [id, num, den, bits] = line.split("\t");
+  if (num === "-" || BigInt(num) < 0n) continue;
+  fractions.set("unit_weight_water", fractions.get("unit_weight_water").value, 1);
+  assert.equal(fractions.setFraction("unit_weight_water", BigInt(num), BigInt(den)), fractions);
+  const value = fractions.get("unit_weight_water");
+  const bytes = new DataView(new ArrayBuffer(8));
+  bytes.setFloat64(0, value.value);
+  assert.equal(bytes.getBigUint64(0).toString(16).padStart(16, "0"), bits, id);
+  assert.equal(value.stdDev, 0);
+}
+const fractionFingerprint = fractions.fingerprint();
+for (const [num, den] of [[1n, 0n], [1n, -1n], [(1n << 63n) - 1n, 1n], [1n, (1n << 63n) - 1n]]) {
+  assert.throws(() => fractions.setFraction("unit_weight_water", num, den), (e) => e.kind === "CfgBadNumber");
+  assert.equal(fractions.fingerprint(), fractionFingerprint);
+}
+assert.throws(() => fractions.setFraction("no.such.key", 1n, 3n), (e) => e.kind === "CfgUnknownKey");
+assert.throws(() => fractions.setFraction("local_shear_fraction", 2n, 1n), (e) => e.kind === "CfgOutOfRange");
+assert.throws(() => fractions.setFraction("unit_weight_water", 1, 3n), TypeError);
+assert.throws(() => fractions.setFraction("unit_weight_water", 1n << 64n, 1n), RangeError);
+assert.equal(fractions.fingerprint(), fractionFingerprint);
+fractions.free();
+assert.throws(() => fractions.setFraction("unit_weight_water", 1n, 3n), /freed/);
+
+// Given the settings registry, when metadata is read, then every field matches the specification.
+const metadata = readFileSync(join(root, "spec/settings.tsv"), "utf8").trim().split("\n")
+  .filter((line) => line && !line.startsWith("#")).map((line) => line.split("\t"));
+const columns = metadata.shift();
+assert.equal(g.Settings.infoCount(), metadata.length);
+for (const [index, row] of metadata.entries()) {
+  const expected = Object.fromEntries(columns.map((name, i) => [name, row[i]]));
+  const info = g.Settings.info(index);
+  assert.equal(info.key, expected.key);
+  assert.equal(info.unit, expected.unit);
+  assert.equal(info.citation, expected.citation);
+  assert.equal(info.locator, expected.locator);
+  assert.equal(info.exact, expected.sd === "0");
+  assert.equal(info.text, expected.text);
+}
+assert.throws(() => g.Settings.info(g.Settings.infoCount()), (e) => e.kind === "BadIndex");
+assert.throws(() => g.Settings.info(-1), RangeError);
+assert.throws(() => g.Settings.info(0.5), RangeError);
+assert.throws(() => g.Settings.info(2 ** 32), RangeError);
+assert.throws(() => g.Settings.info(NaN), RangeError);
+
 // Memory goes back after each call, also after an error: the next block is at the same place.
 const x = g.wasmExports();
 const probe = () => { const p = x.rm_wasm_alloc(8); x.rm_wasm_free(p, 8); return p; };
@@ -107,7 +156,12 @@ for (let i = 0; i < 2000; i++) {
   try { g.voidRatioFromPorosity(2); } catch {}
   try { g.mohrCoulombShearStrengthBatch({ cohesion: [1], effective_stress: [3, 4], friction_angle: [0.5] }); } catch {}
   try { g.Settings.fromYaml("bad"); } catch {}
-  new g.Settings().free();
+  g.Settings.info(i % g.Settings.infoCount());
+  try { g.Settings.info(g.Settings.infoCount()); } catch {}
+  const exactSettings = new g.Settings();
+  exactSettings.setFraction("local_shear_fraction", 2n, 3n);
+  try { exactSettings.setFraction("local_shear_fraction", 1n, 0n); } catch {}
+  exactSettings.free();
 }
 assert.equal(probe(), before);
 assert.equal(x.memory.buffer.byteLength, pages);

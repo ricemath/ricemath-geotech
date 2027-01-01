@@ -7,6 +7,24 @@ is left out for a reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| go | critical_hydraulic_gradient_batch | the pure Go package has no foreign call to amortise: a batch call of the C library exists to cross the boundary once for an array, and Go code calls the scalar function `CriticalHydraulicGradient` in a loop |
+| go | darcy_velocity_batch | the pure Go package has no foreign call to amortise: a batch call of the C library exists to cross the boundary once for an array, and Go code calls the scalar function `DarcyVelocity` in a loop |
+| go | effective_vertical_stress_batch | the pure Go package has no foreign call to amortise: a batch call of the C library exists to cross the boundary once for an array, and Go code calls the scalar function `EffectiveVerticalStress` in a loop |
+| go | mohr_coulomb_shear_strength_batch | the pure Go package has no foreign call to amortise: a batch call of the C library exists to cross the boundary once for an array, and Go code calls the scalar function `MohrCoulombShearStrength` in a loop |
+| go | settings_apply_yaml | the name is Settings.ApplyYAML |
+| go | settings_default | the name is DefaultSettings |
+| go | settings_fingerprint | the name is Settings.Fingerprint |
+| go | settings_get | the name is Settings.Get |
+| go | settings_info | the name is Info |
+| go | settings_info_count | the count of the table is `len(Info())`; a Go slice has its own length, so no separate function exists |
+| go | settings_set | the name is Settings.Set |
+| go | settings_set_fraction | the name is Settings.SetFraction |
+| go | settings_set_named | the name is Settings.SetNamed |
+| go | settings_validate | the name is Settings.Validate |
+| go | settings_yaml | the name is Settings.YAML |
+| go | unit_weight_dry_batch | the pure Go package has no foreign call to amortise: a batch call of the C library exists to cross the boundary once for an array, and Go code calls the scalar function `UnitWeightDry` in a loop |
+| go | unit_weight_saturated_batch | the pure Go package has no foreign call to amortise: a batch call of the C library exists to cross the boundary once for an array, and Go code calls the scalar function `UnitWeightSaturated` in a loop |
+| go | void_ratio_from_porosity_batch | the pure Go package has no foreign call to amortise: a batch call of the C library exists to cross the boundary once for an array, and Go code calls the scalar function `VoidRatioFromPorosity` in a loop |
 | matlab | critical_hydraulic_gradient_batch | the name is ricemath.geotech.critical_hydraulic_gradient with array inputs |
 | matlab | cyclic_stress_ratio_with | the name is ricemath.geotech.cyclic_stress_ratio with the 'settings' option |
 | matlab | cyclic_stress_ratio_with_u | the name is ricemath.geotech.cyclic_stress_ratio with measured inputs, two outputs and the 'settings' option |
