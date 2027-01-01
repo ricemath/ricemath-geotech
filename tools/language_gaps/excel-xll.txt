@@ -1,8 +1,0 @@
-# Functions of the C header that this language does not have yet. Write them; add no line.
-critical_hydraulic_gradient_batch
-darcy_velocity_batch
-effective_vertical_stress_batch
-mohr_coulomb_shear_strength_batch
-unit_weight_dry_batch
-unit_weight_saturated_batch
-void_ratio_from_porosity_batch

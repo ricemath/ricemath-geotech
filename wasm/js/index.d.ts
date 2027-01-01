@@ -38,16 +38,32 @@ export class GeotechError extends Error {
 /** The constants of the argument `shape`. */
 export const Shape: { readonly Continuous: 0; readonly Square: 1; readonly Circular: 2 };
 
+/** The description and default exactness of one setting. */
+export interface SettingInfo {
+  key: string;
+  unit: string;
+  citation: string;
+  locator: string;
+  text: string;
+  exact: boolean;
+}
+
 /** The settings of the library: a block of WebAssembly memory. Call `free()` when done. */
 export class Settings {
   /** The default settings. */
   constructor();
+  /** Number of entries in the settings description. */
+  static infoCount(): number;
+  /** Description of one entry; an invalid index throws. */
+  static info(index: number): SettingInfo;
   static fromYaml(text: string): Settings;
   static fromEnvText(text: string): Settings;
   /** The value and the standard deviation of a key. */
   get(key: string): Measured;
   /** Set a key; the standard deviation is 0 when not given. Returns this. */
   set(key: string, value: number, stdDev?: number): this;
+  /** Set an exact fraction; numerator magnitude and positive denominator are at most 2^53. */
+  setFraction(key: string, numerator: bigint, denominator: bigint): this;
   /** Select a named calibration set for a key. Returns this. */
   setNamed(key: string, setKey: string): this;
   /** Apply the text of a .yml file; returns the count of applied keys. */

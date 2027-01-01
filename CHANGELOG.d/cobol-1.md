@@ -1,0 +1,1 @@
+- Document the COBOL CALL forms and ABI storage for explicit settings, batch functions and settings validation, fractions, named sets and fingerprints; close the corresponding 20 language coverage gaps.

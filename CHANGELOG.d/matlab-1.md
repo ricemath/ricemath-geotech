@@ -1,0 +1,1 @@
+- MATLAB: add exact fraction settings, document 18 existing array and option names for C functions, and extend oracle replays for those forms.
