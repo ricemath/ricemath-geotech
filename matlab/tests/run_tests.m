@@ -87,6 +87,10 @@ end
 
 % --- 2. replay of the reference data
 compared = 0;
+batch_names = {'critical_hydraulic_gradient', 'darcy_velocity', 'effective_vertical_stress', ...
+    'mohr_coulomb_shear_strength', 'unit_weight_dry', 'unit_weight_saturated', 'void_ratio_from_porosity'};
+batch_replayed = zeros(size(batch_names));
+csr_replayed = 0;
 files = dir(fullfile(root, 'tests', 'data', '*.tsv'));
 for i = 1:numel(files)
     lines = strsplit(fileread(fullfile(files(i).folder, files(i).name)), "\n");
@@ -98,38 +102,79 @@ for i = 1:numel(files)
         a = str2double(strsplit(f{2}, ';'));
         want = str2double(f{3});
         info = ricemath_geotech_mex('arity', f{1});
+        opts = {};
+        is_csr = strcmp(f{1}, 'cyclic_stress_ratio');
+        if is_csr && numel(a) == info(1) + 1
+            % The oracle includes the equivalent-stress setting before the four inputs.
+            setting_sd = a(1) / 10;
+            settings = ricemath.geotech.settings_set(ricemath.geotech.settings_defaults(), ...
+                'equivalent_stress_fraction', a(1), setting_sd);
+            opts = {'settings', settings};
+            a = a(2:end);
+        end
         if isnan(want) || numel(a) ~= info(1)
             continue
         end
         c = num2cell(a);
-        got = ricemath.geotech.(f{1})(c{:});
+        got = ricemath.geotech.(f{1})(c{:}, opts{:});
         assert(abs(got - want) <= 1e-9 * max(abs(want), 1e-300), sprintf('%s %s: %.17g vs %.17g', files(i).name, f{1}, got, want));
+        % Given an oracle row, when passed as arrays, then both elements retain its result.
+        k = find(strcmp(batch_names, f{1}), 1);
+        if ~isempty(k)
+            arrays = cellfun(@(v) [v v; v v], c, 'UniformOutput', false);
+            batched = ricemath.geotech.(f{1})(arrays{:});
+            assert(isequal(size(batched), [2 2]));
+            assert(all(abs(batched(:) - want) <= 1e-9 * max(abs(want), 1e-300)));
+            arrays{end} = arrays{end}(1);
+            assert(isequal(ricemath.geotech.(f{1})(arrays{:}), batched));
+            arrays{end} = zeros(1, 3);
+            assert(strcmp(error_id(@() ricemath.geotech.(f{1})(arrays{:})), 'ricemath:geotech:length'));
+            batch_replayed(k) = batch_replayed(k) + 1;
+        end
+        if info(2) && ~is_csr
+            % Halving the water unit weight must halve each phase-relation result.
+            settings = ricemath.geotech.settings_defaults();
+            water = ricemath.geotech.settings_get(settings, 'unit_weight_water');
+            settings = ricemath.geotech.settings_set(settings, 'unit_weight_water', water / 2);
+            changed = ricemath.geotech.(f{1})(c{:}, 'settings', settings);
+            assert(abs(changed - want / 2) <= 1e-9 * max(abs(want), 1e-300));
+        elseif is_csr
+            % Given setting uncertainty, when two outputs are requested, then the oracle derivative propagates it.
+            measured = cellfun(@(v) ricemath.geotech.measured(v, 0), c, 'UniformOutput', false);
+            [value, uncertainty] = ricemath.geotech.(f{1})(measured{:}, opts{:});
+            gradient = str2double(strsplit(f{4}, ';'));
+            assert(abs(value - want) <= 1e-9 * abs(want));
+            assert(abs(uncertainty.std_dev - abs(gradient(1)) * setting_sd) <= 1e-9 * abs(want));
+            csr_replayed = csr_replayed + 1;
+        end
         compared = compared + 1;
     end
 end
 assert(compared >= 50, sprintf('only %d reference rows compared', compared));
+assert(all(batch_replayed > 0) && csr_replayed > 0, 'an array or CSR alias has no oracle replay');
 fprintf('replay: %d reference rows\n', compared);
 
 % --- 2b. replay of the reference data for the functions with arrays, choices and records
 % Each row of tests/data/ names a number of one function; here is the function and the field that gives it.
 fld = @(s, k) s.(k);
+defaults = ricemath.geotech.settings_defaults();
 col = @(a) reshape(a, 6, [])';
 slices = @(a) {a(1:6:end)', a(2:6:end)', a(3:6:end)', a(4:6:end)', a(5:6:end)', a(6:6:end)'};
 cs = @(a) ricemath.geotech.circle_slices(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9), a(10), a(11), a(12));
 rowmap = {
-    'terzaghi_strip', 5, @(a) fld(ricemath.geotech.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'continuous', 0), 'q_ult')
+    'terzaghi_strip', 5, @(a) fld(ricemath.geotech.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'continuous', 0, 'settings', defaults, 'calibration', 'ufc_table_5_2'), 'q_ult')
     'terzaghi_square_local', 5, @(a) fld(ricemath.geotech.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'square', 1), 'q_ult')
     'terzaghi_circle', 5, @(a) fld(ricemath.geotech.terzaghi_bearing_capacity(a(1), a(2), a(3), a(4), a(5), 'circular', 0), 'q_ult')
     'meyerhof', 8, @(a) fld(ricemath.geotech.meyerhof_bearing_capacity(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8)), 'q_ult')
     'general', 10, @(a) fld(ricemath.geotech.general_bearing_capacity(a(1), a(2), a(3), a(4), a(5), a(6), a(7), a(8), a(9), a(10)), 'q_ult')
-    'groundwater_surcharge', 5, @(a) fld(ricemath.geotech.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5)), 'surcharge')
-    'groundwater_weight', 5, @(a) fld(ricemath.geotech.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5)), 'weight')
+    'groundwater_surcharge', 5, @(a) fld(ricemath.geotech.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5), 'settings', defaults), 'surcharge')
+    'groundwater_weight', 5, @(a) fld(ricemath.geotech.groundwater_bearing_correction(a(1), a(2), a(3), a(4), a(5), 'settings', defaults), 'weight')
     'effective_footing_b', 4, @(a) fld(ricemath.geotech.effective_footing(a(1), a(2), a(3), a(4)), 'b')
     'effective_footing_l', 4, @(a) fld(ricemath.geotech.effective_footing(a(1), a(2), a(3), a(4)), 'l')
-    'unit_weight_dry', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0), 'dry')
-    'unit_weight_moist', 3, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), a(3)), 'moist')
-    'unit_weight_saturated', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0), 'saturated')
-    'unit_weight_buoyant', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0), 'buoyant')
+    'unit_weight_dry', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0, 'settings', defaults), 'dry')
+    'unit_weight_moist', 3, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), a(3), 'settings', defaults), 'moist')
+    'unit_weight_saturated', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0, 'settings', defaults), 'saturated')
+    'unit_weight_buoyant', 2, @(a) fld(ricemath.geotech.unit_weights(a(1), a(2), 0, 'settings', defaults), 'buoyant')
     'relative_density_value', 3, @(a) fld(ricemath.geotech.relative_density(a(1), a(2), a(3)), 'value')
     'darcy_velocity', 2, @(a) fld(ricemath.geotech.darcy_seepage(a(1), a(2), 1, 0.5), 'velocity')
     'darcy_flow', 3, @(a) fld(ricemath.geotech.darcy_seepage(a(1), a(2), a(3), 0.5), 'flow')
