@@ -150,7 +150,7 @@ fn swift_guide_compiles_in_one_frontend() {
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import runpy
 from pathlib import Path
 
@@ -169,7 +169,7 @@ assert '-whole-module-optimization' in commands[0], commands[0]
 assert '-num-threads' in commands[0], commands[0]
 threads = commands[0].index('-num-threads')
 assert commands[0][threads + 1] == '2', commands[0]
-"#,
+",
         ])
         .current_dir(root())
         .output()
