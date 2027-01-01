@@ -239,7 +239,12 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
     # A program of a later step can need a change of PATH, and no text shows that.
-    out -= {i for i in out if PATH.search(parts[i][1])}
+    # A step of one language sets a PATH for its own tools only.
+    out -= {
+        i
+        for i in out
+        if PATH.search(parts[i][1]) and not step_language(parts[i][0])
+    }
     # A step that sets a name or fills a build folder for a later step stays in the gate.
     for i in reversed(range(len(parts))):
         later = "".join(
