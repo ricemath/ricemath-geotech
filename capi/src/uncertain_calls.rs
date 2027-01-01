@@ -4,19 +4,12 @@
 //! has the status `RM_GEOTECH_ERR_UNAVAILABLE` and the reason in the detail struct. After an error the outputs
 //! are unchanged. `tools/gen_capi.py` reads the table `forms_table!` of this file for the header.
 
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::wildcard_imports,
-        reason = "kept to keep the result bits and the C boundary as they are"
-    )
-)]
-#![expect(
-    clippy::indexing_slicing,
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-use super::*;
+use super::{
+    Measured, RM_GEOTECH_ERR_NULL_POINTER, RM_GEOTECH_ERR_OUT_OF_RANGE, RM_GEOTECH_OK, Settings,
+    Uncertain, UncertainError, c_void, fail, finish, guard, out_ptr, rm_geotech_detail,
+    rm_geotech_measured, rm_geotech_uncertain, settings_ref, slice, uncertain_error_status,
+    uncertain_to_c,
+};
 use ricemath_geotech::uncertain::Propagated;
 use ricemath_geotech::{bearing, liquefaction, pile, settlement, slope, soil, wall};
 
@@ -68,9 +61,15 @@ unsafe fn propagate_call<const N: usize>(
     let mut v = [0.0; N];
     let mut s = [0.0; N];
     // SAFETY: the caller gives N readable doubles at `values` and at `std_devs`.
-    unsafe {
-        v.copy_from_slice(slice::from_raw_parts(values, N));
-        s.copy_from_slice(slice::from_raw_parts(std_devs, N));
+    {
+        v.copy_from_slice(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { slice::from_raw_parts(values, N) },
+        );
+        s.copy_from_slice(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { slice::from_raw_parts(std_devs, N) },
+        );
     }
     let mut c = [[0.0; N]; N];
     if !correlation.is_null() {
@@ -91,10 +90,12 @@ unsafe fn propagate_call<const N: usize>(
     ) {
         Ok(p) => {
             // SAFETY: `out` is not null (checked); `gradient` is null or has N writable doubles.
-            unsafe {
-                out.write(uncertain_to_c(&p.output));
+            {
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe { out.write(uncertain_to_c(&p.output)) };
                 if !gradient.is_null() {
-                    slice::from_raw_parts_mut(gradient, N).copy_from_slice(&p.gradient);
+                    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                    unsafe { slice::from_raw_parts_mut(gradient, N) }.copy_from_slice(&p.gradient);
                 }
             }
             RM_GEOTECH_OK
@@ -111,20 +112,30 @@ unsafe fn propagate_call<const N: usize>(
 macro_rules! export_u {
     ($name:ident, $doc:expr, $f:path, [$($a:ident),+]) => {
         #[doc = $doc]
+        /// # Safety
+        /// Non-null input pointers must be aligned and readable for their stated lengths; settings
+        /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             $($a: rm_geotech_measured,)+
             out: *mut rm_geotech_uncertain,
             detail: *mut rm_geotech_detail,
         ) -> i32 {
-            // SAFETY: the contract of this export is in the header.
-            unsafe {
-                guard(detail, || {
-                    let o = tri!(out_ptr(out), detail);
+
+ let call = || {
+                    let o = tri!(
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { out_ptr(out) }
+, detail);
                     let r = (|| $f($(to_measured($a, stringify!($a))?),+))();
-                    report_u(r, o, detail)
-                })
-            }
+
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { report_u(r, o, detail) }
+
+                };
+// SAFETY: detail is null or a live writable detail record under the export contract.
+unsafe { guard(detail, call) }
+
         }
     };
 }
@@ -133,6 +144,9 @@ macro_rules! export_u {
 macro_rules! export_u_with {
     ($name:ident, $doc:expr, $f:path, [$($a:ident),+]) => {
         #[doc = $doc]
+        /// # Safety
+        /// Non-null input pointers must be aligned and readable for their stated lengths; settings
+        /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             settings: *const c_void,
@@ -140,15 +154,25 @@ macro_rules! export_u_with {
             out: *mut rm_geotech_uncertain,
             detail: *mut rm_geotech_detail,
         ) -> i32 {
-            // SAFETY: the contract of this export is in the header.
-            unsafe {
-                guard(detail, || {
-                    let st = tri!(settings_ref(settings), detail);
-                    let o = tri!(out_ptr(out), detail);
+
+ let call = || {
+                    let st = tri!(
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { settings_ref(settings) }
+, detail);
+                    let o = tri!(
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { out_ptr(out) }
+, detail);
                     let r = (|| $f(st, $(to_measured($a, stringify!($a))?),+))();
-                    report_u(r, o, detail)
-                })
-            }
+
+// SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+unsafe { report_u(r, o, detail) }
+
+                };
+// SAFETY: detail is null or a live writable detail record under the export contract.
+unsafe { guard(detail, call) }
+
         }
     };
 }
@@ -157,6 +181,9 @@ macro_rules! export_u_with {
 macro_rules! export_propagate {
     ($name:ident, $doc:expr, $f:path, $n:expr) => {
         #[doc = $doc]
+        /// # Safety
+        /// Non-null input pointers must be aligned and readable for their stated lengths; settings
+        /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             values: *const f64,
@@ -166,20 +193,26 @@ macro_rules! export_propagate {
             gradient: *mut f64,
             detail: *mut rm_geotech_detail,
         ) -> i32 {
-            // SAFETY: the contract of this export is in the header.
-            unsafe {
-                guard(detail, || {
-                    propagate_call::<{ $n }>(
-                        values,
-                        std_devs,
-                        correlation,
-                        out,
-                        gradient,
-                        detail,
-                        |v, s, c| $f(v, s, c),
-                    )
-                })
-            }
+
+                        let call = ||
+
+                                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                                unsafe {
+                                    propagate_call::<{ $n }>(
+                                        values,
+                                        std_devs,
+                                        correlation,
+                                        out,
+                                        gradient,
+                                        detail,
+                                        |v, s, c| $f(v, s, c),
+                                    )
+                                }
+
+                        ;
+                        // SAFETY: detail is null or a live writable detail record under the export contract.
+                        unsafe { guard(detail, call) }
+
         }
     };
 }
@@ -188,6 +221,9 @@ macro_rules! export_propagate {
 macro_rules! export_propagate_with {
     ($name:ident, $doc:expr, $f:path, $n:expr) => {
         #[doc = $doc]
+        /// # Safety
+        /// Non-null input pointers must be aligned and readable for their stated lengths; settings
+        /// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             settings: *const c_void,
@@ -198,10 +234,15 @@ macro_rules! export_propagate_with {
             gradient: *mut f64,
             detail: *mut rm_geotech_detail,
         ) -> i32 {
-            // SAFETY: the contract of this export is in the header.
-            unsafe {
-                guard(detail, || {
-                    let st = tri!(settings_ref(settings), detail);
+            let call = || {
+                let st = tri!(
+                    // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                    unsafe { settings_ref(settings) },
+                    detail
+                );
+
+                // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+                unsafe {
                     propagate_call::<{ $n }>(
                         values,
                         std_devs,
@@ -211,8 +252,10 @@ macro_rules! export_propagate_with {
                         detail,
                         |v, s, c| $f(st, v, s, c),
                     )
-                })
-            }
+                }
+            };
+            // SAFETY: detail is null or a live writable detail record under the export contract.
+            unsafe { guard(detail, call) }
         }
     };
 }
@@ -266,7 +309,7 @@ macro_rules! forms_table {
                     let s: [f64; { [$(stringify!($a)),+].len() }] = std_devs.try_into().ok()?;
                     return Some($fp(&v, &s, None).map(|p| {
                         let mut g = [0.0; MAX_INPUTS];
-                        g[..p.gradient.len()].copy_from_slice(&p.gradient);
+                        for (slot, value) in g.iter_mut().zip(p.gradient) { *slot = value; }
                         (p.output, g)
                     }));
                 }
@@ -277,7 +320,7 @@ macro_rules! forms_table {
                     let s: [f64; { [$(stringify!($wa)),+].len() }] = std_devs.try_into().ok()?;
                     return Some($wfp(&Settings::DEFAULT, &v, &s, None).map(|p| {
                         let mut g = [0.0; MAX_INPUTS];
-                        g[..p.gradient.len()].copy_from_slice(&p.gradient);
+                        for (slot, value) in g.iter_mut().zip(p.gradient) { *slot = value; }
                         (p.output, g)
                     }));
                 }
@@ -435,6 +478,9 @@ fn terzaghi_shape(shape: i32) -> Result<bearing::TerzaghiShape, i32> {
 
 /// `_u` form of `terzaghi_bearing_capacity`: `shape` is 0 (continuous), 1 (square) or 2 (circular);
 /// `local_shear` is 0 or not 0. A friction angle above the table gives the warning `outside_calibration`.
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_u(
     settings: *const c_void,
@@ -448,31 +494,43 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_u(
     out: *mut rm_geotech_uncertain,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let st = tri!(settings_ref(settings), detail);
-            let o = tri!(out_ptr(out), detail);
-            let sh = tri!(terzaghi_shape(shape), detail);
-            let r = (|| {
-                bearing::terzaghi_bearing_capacity_u(
-                    st,
-                    to_measured(c, "c")?,
-                    to_measured(q, "q")?,
-                    to_measured(gamma, "gamma")?,
-                    to_measured(b, "b")?,
-                    to_measured(phi, "phi")?,
-                    sh,
-                    local_shear != 0,
-                )
-            })();
-            report_u(r, o, detail)
-        })
-    }
+    let call = || {
+        let st = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { settings_ref(settings) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_ptr(out) },
+            detail
+        );
+        let sh = tri!(terzaghi_shape(shape), detail);
+        let r = (|| {
+            bearing::terzaghi_bearing_capacity_u(
+                st,
+                to_measured(c, "c")?,
+                to_measured(q, "q")?,
+                to_measured(gamma, "gamma")?,
+                to_measured(b, "b")?,
+                to_measured(phi, "phi")?,
+                sh,
+                local_shear != 0,
+            )
+        })();
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        unsafe { report_u(r, o, detail) }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 /// `_propagate` form of `terzaghi_bearing_capacity`: 5 inputs (c, q, gamma, b, phi); `correlation` has 5x5
 /// numbers row by row or is null; `gradient` has 5 numbers or is null.
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
     settings: *const c_void,
@@ -485,11 +543,16 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
     gradient: *mut f64,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let st = tri!(settings_ref(settings), detail);
-            let sh = tri!(terzaghi_shape(shape), detail);
+    let call = || {
+        let st = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { settings_ref(settings) },
+            detail
+        );
+        let sh = tri!(terzaghi_shape(shape), detail);
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        unsafe {
             propagate_call::<5>(
                 values,
                 std_devs,
@@ -501,8 +564,10 @@ pub unsafe extern "C" fn rm_geotech_terzaghi_bearing_capacity_propagate(
                     bearing::terzaghi_bearing_capacity_propagate(st, v, s, c, sh, local_shear != 0)
                 },
             )
-        })
-    }
+        }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 // ---------------------------------------------------------------------------------------------------------

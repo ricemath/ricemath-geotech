@@ -5,18 +5,11 @@
 //! element has NaN in the result buffer and the status is the error of the plain call. After a length
 //! or pointer error the result buffer is unchanged.
 
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::wildcard_imports,
-        reason = "kept to keep the result bits and the C boundary as they are"
-    )
-)]
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-use super::*;
+use super::{
+    RM_GEOTECH_ERR_LENGTH, RM_GEOTECH_ERR_MISALIGNED, RM_GEOTECH_ERR_NULL_POINTER, RM_GEOTECH_OK,
+    align_of, c_void, error_status, fail, finish, guard, rm_geotech_detail, settings_ref, size_of,
+    slice,
+};
 use ricemath_geotech::batch::{self, BatchResult};
 
 unsafe fn in_slice<'a>(p: *const f64, len: usize) -> Result<&'a [f64], i32> {
@@ -76,6 +69,9 @@ unsafe fn batch_status(
 }
 
 /// Void ratio from the porosity for `len` elements.
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_void_ratio_from_porosity_batch(
     porosity: *const f64,
@@ -84,21 +80,35 @@ pub unsafe extern "C" fn rm_geotech_void_ratio_from_porosity_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let a = tri!(in_slice(porosity, len), detail);
-            let o = tri!(out_slice(out, len), detail);
+    let call = || {
+        let a = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(porosity, len) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_slice(out, len) },
+            detail
+        );
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        unsafe {
             batch_status(
                 batch::void_ratio_from_porosity_batch(a, o),
                 bad_index,
                 detail,
             )
-        })
-    }
+        }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 /// Effective vertical stress for `len` elements.
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_effective_vertical_stress_batch(
     total_stress: *const f64,
@@ -108,22 +118,40 @@ pub unsafe extern "C" fn rm_geotech_effective_vertical_stress_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let a = tri!(in_slice(total_stress, len), detail);
-            let b = tri!(in_slice(pore_pressure, len), detail);
-            let o = tri!(out_slice(out, len), detail);
+    let call = || {
+        let a = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(total_stress, len) },
+            detail
+        );
+        let b = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(pore_pressure, len) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_slice(out, len) },
+            detail
+        );
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        unsafe {
             batch_status(
                 batch::effective_vertical_stress_batch(a, b, o),
                 bad_index,
                 detail,
             )
-        })
-    }
+        }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 /// Darcy velocity for `len` elements.
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_darcy_velocity_batch(
     permeability: *const f64,
@@ -133,18 +161,34 @@ pub unsafe extern "C" fn rm_geotech_darcy_velocity_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let a = tri!(in_slice(permeability, len), detail);
-            let b = tri!(in_slice(gradient, len), detail);
-            let o = tri!(out_slice(out, len), detail);
-            batch_status(batch::darcy_velocity_batch(a, b, o), bad_index, detail)
-        })
-    }
+    let call = || {
+        let a = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(permeability, len) },
+            detail
+        );
+        let b = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(gradient, len) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_slice(out, len) },
+            detail
+        );
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        unsafe { batch_status(batch::darcy_velocity_batch(a, b, o), bad_index, detail) }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 /// Critical hydraulic gradient for `len` elements.
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_critical_hydraulic_gradient_batch(
     specific_gravity: *const f64,
@@ -154,22 +198,40 @@ pub unsafe extern "C" fn rm_geotech_critical_hydraulic_gradient_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let a = tri!(in_slice(specific_gravity, len), detail);
-            let b = tri!(in_slice(void_ratio, len), detail);
-            let o = tri!(out_slice(out, len), detail);
+    let call = || {
+        let a = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(specific_gravity, len) },
+            detail
+        );
+        let b = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(void_ratio, len) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_slice(out, len) },
+            detail
+        );
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        unsafe {
             batch_status(
                 batch::critical_hydraulic_gradient_batch(a, b, o),
                 bad_index,
                 detail,
             )
-        })
-    }
+        }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 /// Dry unit weight for `len` elements, with settings.
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_unit_weight_dry_batch(
     settings: *const c_void,
@@ -180,19 +242,39 @@ pub unsafe extern "C" fn rm_geotech_unit_weight_dry_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_ref(settings), detail);
-            let a = tri!(in_slice(specific_gravity, len), detail);
-            let b = tri!(in_slice(void_ratio, len), detail);
-            let o = tri!(out_slice(out, len), detail);
-            batch_status(batch::unit_weight_dry_batch(s, a, b, o), bad_index, detail)
-        })
-    }
+    let call = || {
+        let s = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { settings_ref(settings) },
+            detail
+        );
+        let a = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(specific_gravity, len) },
+            detail
+        );
+        let b = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(void_ratio, len) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_slice(out, len) },
+            detail
+        );
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        unsafe { batch_status(batch::unit_weight_dry_batch(s, a, b, o), bad_index, detail) }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 /// Saturated unit weight for `len` elements, with settings.
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_unit_weight_saturated_batch(
     settings: *const c_void,
@@ -203,23 +285,45 @@ pub unsafe extern "C" fn rm_geotech_unit_weight_saturated_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let s = tri!(settings_ref(settings), detail);
-            let a = tri!(in_slice(specific_gravity, len), detail);
-            let b = tri!(in_slice(void_ratio, len), detail);
-            let o = tri!(out_slice(out, len), detail);
+    let call = || {
+        let s = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { settings_ref(settings) },
+            detail
+        );
+        let a = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(specific_gravity, len) },
+            detail
+        );
+        let b = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(void_ratio, len) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_slice(out, len) },
+            detail
+        );
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        unsafe {
             batch_status(
                 batch::unit_weight_saturated_batch(s, a, b, o),
                 bad_index,
                 detail,
             )
-        })
-    }
+        }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }
 
 /// Mohr-Coulomb shear strength for `len` elements.
+/// # Safety
+/// Non-null input pointers must be aligned and readable for their stated lengths; settings
+/// must be initialized. Non-null outputs must be aligned, writable and exclusive for the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_geotech_mohr_coulomb_shear_strength_batch(
     cohesion: *const f64,
@@ -230,18 +334,37 @@ pub unsafe extern "C" fn rm_geotech_mohr_coulomb_shear_strength_batch(
     bad_index: *mut usize,
     detail: *mut rm_geotech_detail,
 ) -> i32 {
-    // SAFETY: the contract of this export is in the header.
-    unsafe {
-        guard(detail, || {
-            let a = tri!(in_slice(cohesion, len), detail);
-            let b = tri!(in_slice(effective_stress, len), detail);
-            let c = tri!(in_slice(friction_angle, len), detail);
-            let o = tri!(out_slice(out, len), detail);
+    let call = || {
+        let a = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(cohesion, len) },
+            detail
+        );
+        let b = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(effective_stress, len) },
+            detail
+        );
+        let c = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { in_slice(friction_angle, len) },
+            detail
+        );
+        let o = tri!(
+            // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+            unsafe { out_slice(out, len) },
+            detail
+        );
+
+        // SAFETY: the export contract requires valid, aligned buffers of the stated lengths and exclusive writable outputs.
+        unsafe {
             batch_status(
                 batch::mohr_coulomb_shear_strength_batch(a, b, c, o),
                 bad_index,
                 detail,
             )
-        })
-    }
+        }
+    };
+    // SAFETY: detail is null or a live writable detail record under the export contract.
+    unsafe { guard(detail, call) }
 }

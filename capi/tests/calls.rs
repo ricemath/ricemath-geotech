@@ -1,21 +1,6 @@
 //! The C calls of the modules soil, bearing and wall: the reference files (tests/data/*.tsv) through the
 //! exports give the bits of the Rust calls; each call has an invalid input; a changed setting changes a
 //! `_with` result as in Rust.
-#![expect(
-    clippy::cognitive_complexity,
-    clippy::indexing_slicing,
-    clippy::manual_let_else,
-    clippy::multiple_unsafe_ops_per_block,
-    clippy::single_match_else,
-    clippy::undocumented_unsafe_blocks,
-    reason = "kept to keep the result bits and the C boundary as they are"
-)]
-#![expect(
-    clippy::float_cmp,
-    clippy::too_many_lines,
-    unused_assignments,
-    reason = "The tests compare exact result bits of the C calls, assign out-parameters that the call overwrites, and keep each case table in one function."
-)]
 use core::ffi::c_void;
 use ricemath_geotech::bearing::{self, TerzaghiShape};
 use ricemath_geotech::settings::Settings;
@@ -50,8 +35,17 @@ fn rows(file: &str) -> Rows {
         .skip(usize::from(file == "soil" || file == "wall"))
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            let x = f[1].split(';').map(str::parse).collect::<Result<_, _>>()?;
-            Ok((f[0].to_string(), x, f[2].parse()?))
+            let x = f
+                .get(1)
+                .ok_or("missing arguments")?
+                .split(';')
+                .map(str::parse)
+                .collect::<Result<_, _>>()?;
+            Ok((
+                f.first().ok_or("missing name")?.to_string(),
+                x,
+                f.get(2).ok_or("missing result")?.parse()?,
+            ))
         })
         .collect()
 }
@@ -68,8 +62,9 @@ macro_rules! both {
     ($c:path, $r:path, $x:expr, [$($i:literal),+]) => {{
         let mut out = f64::NAN;
         let mut d = blank();
-        let st = unsafe { $c($($x[$i],)+ &raw mut out, &raw mut d) };
-        let want = $r($($x[$i]),+).unwrap();
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe { $c($(*$x.get($i).ok_or("missing argument")?,)+ &raw mut out, &raw mut d) };
+        let want = $r($(*$x.get($i).ok_or("missing argument")?),+).unwrap();
         assert_eq!(st, RM_GEOTECH_OK, "{} {:?}", stringify!($c), $x);
         same(out, want, stringify!($c));
         want
@@ -79,7 +74,7 @@ macro_rules! both {
 fn close(got: f64, want: f64, name: &str) {
     assert!(
         (got - want).abs() <= 1e-9 * want.abs().max(1e-300)
-            || got == want
+            || got.to_bits() == want.to_bits()
             || (got.is_nan() && want.is_nan()),
         "{name}: {got} vs {want}"
     );
@@ -90,108 +85,14 @@ fn soil_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::
     let mut n = 0;
     for (name, x, value) in rows("soil")? {
         let got = match name.as_str() {
-            "void_ratio_from_porosity" => both!(
-                rm_geotech_void_ratio_from_porosity,
-                soil::void_ratio_from_porosity,
-                x,
-                [0]
-            ),
-            "porosity_from_void_ratio" => both!(
-                rm_geotech_porosity_from_void_ratio,
-                soil::porosity_from_void_ratio,
-                x,
-                [0]
-            ),
-            "void_ratio_from_volumes" => both!(
-                rm_geotech_void_ratio_from_volumes,
-                soil::void_ratio_from_volumes,
-                x,
-                [0, 1]
-            ),
-            "porosity_from_volumes" => both!(
-                rm_geotech_porosity_from_volumes,
-                soil::porosity_from_volumes,
-                x,
-                [0, 1]
-            ),
-            "degree_of_saturation" => both!(
-                rm_geotech_degree_of_saturation,
-                soil::degree_of_saturation,
-                x,
-                [0, 1]
-            ),
-            "water_content" => both!(rm_geotech_water_content, soil::water_content, x, [0, 1]),
-            "saturation_from_water_content" => both!(
-                rm_geotech_saturation_from_water_content,
-                soil::saturation_from_water_content,
-                x,
-                [0, 1, 2]
-            ),
-            "unit_weight_dry" => {
-                both!(rm_geotech_unit_weight_dry, soil::unit_weight_dry, x, [0, 1])
+            _ if SOIL_CASES.iter().any(|(key, _)| *key == name) => {
+                let (_, call) = SOIL_CASES
+                    .iter()
+                    .find(|(key, _)| *key == name)
+                    .ok_or("missing scalar case")?;
+                call(&x)?
             }
-            "unit_weight_moist" => both!(
-                rm_geotech_unit_weight_moist,
-                soil::unit_weight_moist,
-                x,
-                [0, 1, 2]
-            ),
-            "unit_weight_saturated" => both!(
-                rm_geotech_unit_weight_saturated,
-                soil::unit_weight_saturated,
-                x,
-                [0, 1]
-            ),
-            "unit_weight_buoyant" => both!(
-                rm_geotech_unit_weight_buoyant,
-                soil::unit_weight_buoyant,
-                x,
-                [0, 1]
-            ),
-            "relative_density_value" => both!(
-                rm_geotech_relative_density_value,
-                soil::relative_density_value,
-                x,
-                [0, 1, 2]
-            ),
-            "effective_vertical_stress" => both!(
-                rm_geotech_effective_vertical_stress,
-                soil::effective_vertical_stress,
-                x,
-                [0, 1]
-            ),
-            "darcy_velocity" => both!(rm_geotech_darcy_velocity, soil::darcy_velocity, x, [0, 1]),
-            "darcy_flow" => both!(rm_geotech_darcy_flow, soil::darcy_flow, x, [0, 1, 2]),
-            "seepage_velocity" => both!(
-                rm_geotech_seepage_velocity,
-                soil::seepage_velocity,
-                x,
-                [0, 1, 2]
-            ),
-            "critical_hydraulic_gradient" => both!(
-                rm_geotech_critical_hydraulic_gradient,
-                soil::critical_hydraulic_gradient,
-                x,
-                [0, 1]
-            ),
-            "exit_gradient_safety" => both!(
-                rm_geotech_exit_gradient_safety,
-                soil::exit_gradient_safety,
-                x,
-                [0, 1]
-            ),
-            "mohr_coulomb_shear_strength" => both!(
-                rm_geotech_mohr_coulomb_shear_strength,
-                soil::mohr_coulomb_shear_strength,
-                x,
-                [0, 1, 2]
-            ),
-            "mohr_coulomb_safety" => both!(
-                rm_geotech_mohr_coulomb_safety,
-                soil::mohr_coulomb_safety,
-                x,
-                [0, 1, 2, 3]
-            ),
+
             other => panic!("soil.tsv: unknown name {other}"),
         };
         close(got, value, &name);
@@ -210,6 +111,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
         buoyant: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weights(2.7, 0.6, 0.5, &raw mut w, &raw mut d) },
         0
     );
@@ -219,16 +121,23 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
     same(w.saturated, r.saturated, "saturated");
     same(w.buoyant, r.buoyant, "buoyant");
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weights_with(sp(&S), 2.7, 0.6, 0.5, &raw mut w, &raw mut d) },
         0
     );
     same(w.buoyant, r.buoyant, "buoyant with");
 
+    Ok(())
+}
+#[test]
+fn soil_density_and_seepage_records() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
     let mut rd = rm_geotech_relative_density_result {
         value: 0.0,
         outside_limits: 9,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_relative_density(1.0, 0.9, 0.4, &raw mut rd, &raw mut d) },
         0
     );
@@ -245,6 +154,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
         seepage_velocity: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_darcy_seepage(1e-5, 0.5, 2.0, 0.5, &raw mut sp_out, &raw mut d) },
         0
     );
@@ -256,6 +166,11 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
         "seepage velocity",
     );
 
+    Ok(())
+}
+#[test]
+fn soil_layer_and_permeability_records() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
     let (t, g) = ([2.0, 3.0], [18000.0, 20000.0]);
     let mut p = rm_geotech_stress_profile {
         total: 0.0,
@@ -263,6 +178,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
         effective: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress(
                 t.as_ptr(),
@@ -280,6 +196,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
     same(p.total, r.total, "total");
     same(p.pore, r.pore, "pore");
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress_with(
                 sp(&S),
@@ -302,6 +219,7 @@ fn soil_records_and_slices_equal_rust() -> Result<(), Box<dyn core::error::Error
     };
     let k = [1e-4, 1e-6];
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_equivalent_permeability(
                 [1.0, 1.0].as_ptr(),
@@ -323,65 +241,14 @@ fn wall_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::
     let mut n = 0;
     for (name, x, value) in rows("wall")? {
         let got = match name.as_str() {
-            "rankine_ka" => both!(rm_geotech_rankine_ka, wall::rankine_ka, x, [0, 1]),
-            "rankine_kp" => both!(rm_geotech_rankine_kp, wall::rankine_kp, x, [0, 1]),
-            "rankine_tension_crack_depth" => both!(
-                rm_geotech_rankine_tension_crack_depth,
-                wall::rankine_tension_crack_depth,
-                x,
-                [0, 1, 2]
-            ),
-            "coulomb_ka" => both!(rm_geotech_coulomb_ka, wall::coulomb_ka, x, [0, 1, 2, 3]),
-            "coulomb_kp" => both!(rm_geotech_coulomb_kp, wall::coulomb_kp, x, [0, 1, 2, 3]),
-            "at_rest_coefficient" => both!(
-                rm_geotech_at_rest_coefficient,
-                wall::at_rest_coefficient,
-                x,
-                [0, 1]
-            ),
-            "mononobe_okabe_ka" => both!(
-                rm_geotech_mononobe_okabe_ka,
-                wall::mononobe_okabe_ka,
-                x,
-                [0, 1, 2, 3, 4, 5]
-            ),
-            "mononobe_okabe_kp" => both!(
-                rm_geotech_mononobe_okabe_kp,
-                wall::mononobe_okabe_kp,
-                x,
-                [0, 1, 2, 3, 4, 5]
-            ),
-            "mononobe_okabe_force" => both!(
-                rm_geotech_mononobe_okabe_force,
-                wall::mononobe_okabe_force,
-                x,
-                [0, 1, 2, 3, 4, 5, 6, 7]
-            ),
-            "overturning_safety_factor" => both!(
-                rm_geotech_overturning_safety_factor,
-                wall::overturning_safety_factor,
-                x,
-                [0, 1]
-            ),
-            "sliding_safety_factor" => both!(
-                rm_geotech_sliding_safety_factor,
-                wall::sliding_safety_factor,
-                x,
-                [0, 1, 2, 3, 4, 5]
-            ),
-            "eccentricity" => both!(rm_geotech_eccentricity, wall::eccentricity, x, [0, 1, 2, 3]),
-            "base_pressure_max" => both!(
-                rm_geotech_base_pressure_max,
-                wall::base_pressure_max,
-                x,
-                [0, 1, 2]
-            ),
-            "base_pressure_min" => both!(
-                rm_geotech_base_pressure_min,
-                wall::base_pressure_min,
-                x,
-                [0, 1, 2]
-            ),
+            _ if WALL_CASES.iter().any(|(key, _)| *key == name) => {
+                let (_, call) = WALL_CASES
+                    .iter()
+                    .find(|(key, _)| *key == name)
+                    .ok_or("missing scalar case")?;
+                call(&x)?
+            }
+
             l if l.starts_with("lateral_") => {
                 let active = l.ends_with("_active");
                 let mut o = rm_geotech_lateral_force {
@@ -395,26 +262,31 @@ fn wall_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::
                     arm_cut: 0.0,
                 };
                 let mut d = blank();
+                // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
                 let st = unsafe {
                     rm_geotech_rankine_lateral_force(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
+                        *x.first().ok_or("missing fixture input")?,
+                        *x.get(1).ok_or("missing fixture input")?,
+                        *x.get(2).ok_or("missing fixture input")?,
+                        *x.get(3).ok_or("missing fixture input")?,
+                        *x.get(4).ok_or("missing fixture input")?,
                         i32::from(active),
                         &raw mut o,
                         &raw mut d,
                     )
                 };
-                let r = wall::rankine_lateral_force(x[0], x[1], x[2], x[3], x[4], active);
-                let r = match r {
-                    Ok(r) => r,
-                    Err(_) => {
-                        assert_ne!(st, 0, "{l}");
-                        n += 1;
-                        continue;
-                    }
+                let r = wall::rankine_lateral_force(
+                    *x.first().ok_or("missing fixture input")?,
+                    *x.get(1).ok_or("missing fixture input")?,
+                    *x.get(2).ok_or("missing fixture input")?,
+                    *x.get(3).ok_or("missing fixture input")?,
+                    *x.get(4).ok_or("missing fixture input")?,
+                    active,
+                );
+                let Ok(r) = r else {
+                    assert_ne!(st, 0, "{l}");
+                    n += 1;
+                    continue;
                 };
                 assert_eq!(st, 0, "{l} {x:?}");
                 same(o.top_pressure, r.top_pressure, l);
@@ -446,6 +318,7 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
     let mut k = rm_geotech_earth_pressure_coefficients { ka: 0.0, kp: 0.0 };
     let phi = 30f64.to_radians();
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_rankine_coefficients(phi, 0.0, &raw mut k, &raw mut d) },
         0
     );
@@ -453,6 +326,7 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
     same(k.ka, r.ka, "ka");
     same(k.kp, r.kp, "kp");
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_coulomb_coefficients(phi, 0.2, 0.0, 0.0, &raw mut k, &raw mut d) },
         0
     );
@@ -460,6 +334,11 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
     same(k.ka, r.ka, "coulomb ka");
     same(k.kp, r.kp, "coulomb kp");
 
+    Ok(())
+}
+#[test]
+fn wall_force_records_equal_rust() {
+    let mut d = blank();
     let f = [
         rm_geotech_wall_force {
             vertical: 100e3,
@@ -499,6 +378,7 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
         q_max: 0.0,
         q_min: 0.0,
     };
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_retaining_wall_stability(
             f.as_ptr(),
@@ -522,6 +402,7 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
         Err(_) => assert_ne!(st, 0),
     }
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_retaining_wall_stability(
                 f.as_ptr(),
@@ -536,220 +417,26 @@ fn wall_records_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
         },
         RM_GEOTECH_ERR_OUT_OF_RANGE
     );
-    Ok(())
 }
 #[test]
 fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::error::Error>> {
     let mut n = 0;
     for (name, x, value) in rows("bearing")? {
-        let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
-        let mut d = blank();
-        let bits = match name.as_str() {
+        match name.as_str() {
             "terzaghi_strip" | "terzaghi_square_local" | "terzaghi_circle" => {
-                let (shape, c_shape, local) = match name.as_str() {
-                    "terzaghi_strip" => (
-                        TerzaghiShape::Continuous,
-                        RM_GEOTECH_SHAPE_CONTINUOUS,
-                        false,
-                    ),
-                    "terzaghi_square_local" => {
-                        (TerzaghiShape::Square, RM_GEOTECH_SHAPE_SQUARE, true)
-                    }
-                    _ => (TerzaghiShape::Circular, RM_GEOTECH_SHAPE_CIRCULAR, false),
-                };
-                let st = unsafe {
-                    rm_geotech_terzaghi_bearing_capacity(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
-                        c_shape,
-                        i32::from(local),
-                        o.as_mut_ptr(),
-                        &raw mut d,
-                    )
-                };
-                assert_eq!(st, 0);
-                let mut o2 = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
-                let st = unsafe {
-                    rm_geotech_terzaghi_bearing_capacity_table(
-                        sp(&S),
-                        b"ufc_table_5_2".as_ptr().cast(),
-                        13,
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
-                        c_shape,
-                        i32::from(local),
-                        o2.as_mut_ptr(),
-                        &raw mut d,
-                    )
-                };
-                assert_eq!(st, 0);
-                let (a, b) = unsafe { (o.assume_init(), o2.assume_init()) };
-                same(a.q_ult, b.q_ult, "table form equals default set");
-                bearing::terzaghi_bearing_capacity(x[0], x[1], x[2], x[3], x[4], shape, local)?
+                terzaghi_reference(&name, &x, value)?;
             }
-            "meyerhof" => {
-                let st = unsafe {
-                    rm_geotech_meyerhof_bearing_capacity(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
-                        x[5],
-                        x[6],
-                        x[7],
-                        o.as_mut_ptr(),
-                        &raw mut d,
-                    )
-                };
-                assert_eq!(st, 0);
-                bearing::meyerhof_bearing_capacity(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7])?
-            }
-            "hansen" => {
-                let st = unsafe {
-                    rm_geotech_hansen_bearing_capacity(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
-                        x[5],
-                        x[6],
-                        x[7],
-                        x[8],
-                        x[9],
-                        x[10],
-                        x[11],
-                        o.as_mut_ptr(),
-                        &raw mut d,
-                    )
-                };
-                assert_eq!(st, 0);
-                bearing::hansen_bearing_capacity(
-                    x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11],
-                )?
-            }
-            "general" => {
-                let st = unsafe {
-                    rm_geotech_general_bearing_capacity(
-                        x[0],
-                        x[1],
-                        x[2],
-                        x[3],
-                        x[4],
-                        x[5],
-                        x[6],
-                        x[7],
-                        x[8],
-                        x[9],
-                        o.as_mut_ptr(),
-                        &raw mut d,
-                    )
-                };
-                assert_eq!(st, 0);
-                bearing::general_bearing_capacity(
-                    x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9],
-                )?
-            }
+            "meyerhof" => meyerhof_reference(&name, &x, value)?,
+            "hansen" => hansen_reference(&name, &x, value)?,
+            "general" => general_bearing_reference(&name, &x, value)?,
             "groundwater_surcharge" | "groundwater_weight" => {
-                let mut g = rm_geotech_groundwater_correction {
-                    surcharge: 0.0,
-                    weight: 0.0,
-                };
-                assert_eq!(
-                    unsafe {
-                        rm_geotech_groundwater_bearing_correction(
-                            x[0], x[1], x[2], x[3], x[4], &raw mut g, &raw mut d,
-                        )
-                    },
-                    0
-                );
-                let r = bearing::groundwater_bearing_correction(x[0], x[1], x[2], x[3], x[4])?;
-                same(g.surcharge, r.surcharge, &name);
-                same(g.weight, r.weight, &name);
-                let mut g2 = g;
-                assert_eq!(
-                    unsafe {
-                        rm_geotech_groundwater_bearing_correction_with(
-                            sp(&S),
-                            x[0],
-                            x[1],
-                            x[2],
-                            x[3],
-                            x[4],
-                            &raw mut g2,
-                            &raw mut d,
-                        )
-                    },
-                    0
-                );
-                assert_eq!(g, g2);
-                close(
-                    if name.ends_with("weight") {
-                        g.weight
-                    } else {
-                        g.surcharge
-                    },
-                    value,
-                    &name,
-                );
-                n += 1;
-                continue;
+                groundwater_reference(&name, &x, value)?;
             }
-            "effective_footing_b" | "effective_footing_l" => {
-                let mut e = rm_geotech_effective_footing_result { b: 0.0, l: 0.0 };
-                assert_eq!(
-                    unsafe {
-                        rm_geotech_effective_footing(x[0], x[1], x[2], x[3], &raw mut e, &raw mut d)
-                    },
-                    0
-                );
-                let r = bearing::effective_footing(x[0], x[1], x[2], x[3])?;
-                same(e.b, r.b, &name);
-                same(e.l, r.l, &name);
-                close(if name.ends_with('b') { e.b } else { e.l }, value, &name);
-                n += 1;
-                continue;
-            }
-            "gross_factor_of_safety" => {
-                let r = both!(
-                    rm_geotech_gross_factor_of_safety,
-                    bearing::gross_factor_of_safety,
-                    x,
-                    [0, 1]
-                );
-                close(r, value, &name);
-                n += 1;
-                continue;
-            }
-            "net_factor_of_safety" => {
-                let r = both!(
-                    rm_geotech_net_factor_of_safety,
-                    bearing::net_factor_of_safety,
-                    x,
-                    [0, 1, 2]
-                );
-                close(r, value, &name);
-                n += 1;
-                continue;
-            }
+            "effective_footing_b" | "effective_footing_l" => footing_reference(&name, &x, value)?,
+            "gross_factor_of_safety" => gross_safety_reference(&name, &x, value)?,
+            "net_factor_of_safety" => net_safety_reference(&name, &x, value)?,
             other => panic!("bearing.tsv: unknown name {other}"),
-        };
-        let c = unsafe { o.assume_init() };
-        same(c.q_ult, bits.q_ult, &name);
-        same(c.term_c, bits.term_c, &name);
-        same(c.term_q, bits.term_q, &name);
-        same(c.term_g, bits.term_g, &name);
-        same(c.nc, bits.nc, &name);
-        same(c.nq, bits.nq, &name);
-        same(c.ng, bits.ng, &name);
-        close(c.q_ult, value, &name);
+        }
         n += 1;
     }
     assert!(n >= 30);
@@ -757,6 +444,7 @@ fn bearing_reference_rows_through_the_exports() -> Result<(), Box<dyn core::erro
 }
 fn set(s: &mut Settings, key: &str, v: f64) {
     let mut d = blank();
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_settings_set(
             core::ptr::from_mut(s).cast(),
@@ -777,6 +465,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     set(&mut s, "unit_weight_water", 10_000.0);
     let mut out = 0.0;
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weight_buoyant_with(sp(&s), 2.7, 0.6, &raw mut out, &raw mut d) },
         0
     );
@@ -790,6 +479,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         soil::unit_weight_buoyant(2.7, 0.6)?.to_bits()
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_unit_weight_saturated_with(sp(&s), 2.7, 0.6, &raw mut out, &raw mut d)
         },
@@ -801,11 +491,13 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         "saturated",
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weight_dry_with(sp(&s), 2.7, 0.6, &raw mut out, &raw mut d) },
         0
     );
     same(out, soil::unit_weight_dry_with(&s, 2.7, 0.6)?, "dry");
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_unit_weight_moist_with(sp(&s), 2.7, 0.6, 0.5, &raw mut out, &raw mut d)
         },
@@ -823,6 +515,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         buoyant: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weights_with(sp(&s), 2.7, 0.6, 0.5, &raw mut w, &raw mut d) },
         0
     );
@@ -830,6 +523,14 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         w.buoyant.to_bits(),
         soil::unit_weights(2.7, 0.6, 0.5)?.buoyant.to_bits()
     );
+
+    Ok(())
+}
+#[test]
+fn changed_groundwater_settings_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
+    let mut s = Settings::DEFAULT;
+    set(&mut s, "unit_weight_water", 10_000.0);
     let (t, g) = ([2.0, 3.0], [18000.0, 20000.0]);
     let mut p = rm_geotech_stress_profile {
         total: 0.0,
@@ -837,6 +538,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         effective: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress_with(
                 sp(&s),
@@ -868,6 +570,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         weight: 0.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_groundwater_bearing_correction_with(
                 sp(&s),
@@ -886,11 +589,17 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
     same(gw.surcharge, r.surcharge, "surcharge");
     same(gw.weight, r.weight, "weight");
 
+    Ok(())
+}
+#[test]
+fn changed_local_shear_equal_rust() -> Result<(), Box<dyn core::error::Error>> {
+    let mut d = blank();
     let mut s2 = Settings::DEFAULT;
     set(&mut s2, "local_shear_fraction", 0.5);
     let mut b = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
     let args = (10_000.0, 18_000.0, 18_000.0, 2.0, 0.5);
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_terzaghi_bearing_capacity_with(
                 sp(&s2),
@@ -907,6 +616,7 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
         },
         0
     );
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let c = unsafe { b.assume_init() };
     let r = bearing::terzaghi_bearing_capacity_with(
         &s2,
@@ -935,14 +645,13 @@ fn a_changed_setting_changes_a_with_call_as_in_rust() -> Result<(), Box<dyn core
 fn invalid_inputs_give_a_status_and_leave_the_output() {
     let nan = f64::NAN;
     let mut d = blank();
-    let mut out = 7.0;
     // One invalid input (NaN) for each scalar call: the status is not 0 and the output is unchanged.
     macro_rules! bad {
         ($c:path, [$($a:expr),+]) => {{
-            out = 7.0;
+            let mut out = 7.0;
+                    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
             let st = unsafe { $c($($a,)+ &raw mut out, &raw mut d) };
-            assert_ne!(st, 0, "{}", stringify!($c));
-            assert_eq!(out, 7.0, "{}", stringify!($c));
+            invalid_scalar_status(st, out, stringify!($c));
         }};
     }
     bad!(rm_geotech_void_ratio_from_porosity, [nan]);
@@ -987,13 +696,22 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     bad!(rm_geotech_base_pressure_min, [nan, 2.0, 0.1]);
     bad!(rm_geotech_gross_factor_of_safety, [nan, 1.0]);
     bad!(rm_geotech_net_factor_of_safety, [nan, 1.0, 0.0]);
+}
+#[test]
+fn invalid_with_calls_keep_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
+    let mut out = 7.0;
     // settings in the with-calls
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_unit_weight_dry_with(core::ptr::null(), 2.7, 0.6, &raw mut out, &raw mut d)
     };
     assert_eq!(st, RM_GEOTECH_ERR_NULL_POINTER);
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe { rm_geotech_unit_weight_dry_with(sp(&S), nan, 0.6, &raw mut out, &raw mut d) };
     assert_ne!(st, 0);
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe { rm_geotech_unit_weight_dry(2.7, 0.6, core::ptr::null_mut(), &raw mut d) };
     assert_eq!(st, RM_GEOTECH_ERR_NULL_POINTER);
 
@@ -1005,11 +723,13 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         buoyant: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weights(nan, 0.6, 0.5, &raw mut w, &raw mut d) },
         0
     );
     assert_eq!(w.dry, 1.0);
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_unit_weights_with(sp(&S), nan, 0.6, 0.5, &raw mut w, &raw mut d) },
         0
     );
@@ -1018,6 +738,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         outside_limits: 0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_relative_density(nan, 0.9, 0.4, &raw mut rd, &raw mut d) },
         0
     );
@@ -1027,16 +748,22 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         seepage_velocity: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_darcy_seepage(nan, 0.5, 1.0, 0.4, &raw mut sp_out, &raw mut d) },
         0
     );
+}
+#[test]
+fn invalid_stress_profiles_keep_output() {
     let (t, g) = ([2.0, 3.0], [18000.0, 20000.0]);
+    let mut d = blank();
     let mut p = rm_geotech_stress_profile {
         total: 1.0,
         pore: 1.0,
         effective: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress(
                 t.as_ptr(),
@@ -1051,6 +778,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress(
                 core::ptr::null(),
@@ -1065,6 +793,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         RM_GEOTECH_ERR_NULL_POINTER
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_layered_vertical_stress_with(
                 sp(&S),
@@ -1085,17 +814,25 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         across: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_equivalent_permeability(t.as_ptr(), g.as_ptr(), 0, &raw mut ep, &raw mut d)
         },
         0
     );
+}
+#[test]
+fn invalid_wall_records_keep_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
     let mut k = rm_geotech_earth_pressure_coefficients { ka: 1.0, kp: 1.0 };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_rankine_coefficients(nan, 0.0, &raw mut k, &raw mut d) },
         0
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_coulomb_coefficients(nan, 0.1, 0.0, 1.5, &raw mut k, &raw mut d) },
         0
     );
@@ -1111,12 +848,18 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         arm_cut: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_rankine_lateral_force(nan, 18e3, 5.0, 0.0, 0.0, 1, &raw mut lf, &raw mut d)
         },
         0
     );
     assert_eq!(lf.top_pressure, 1.0);
+}
+#[test]
+fn invalid_wall_stability_keeps_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
     let mut ws = rm_geotech_wall_stability {
         vertical: 1.0,
         horizontal: 1.0,
@@ -1129,6 +872,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         q_min: 1.0,
     };
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_retaining_wall_stability(
                 core::ptr::null(),
@@ -1150,6 +894,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         arm_y: 0.0,
     }];
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_retaining_wall_stability(
                 f.as_ptr(),
@@ -1167,9 +912,15 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     assert_eq!(ws.vertical, 1.0);
 
     // bearing
+}
+#[test]
+fn invalid_bearing_records_keep_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
     let mut b = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
     let bp = b.as_mut_ptr();
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_meyerhof_bearing_capacity(
                 nan, 1.0, 1.0, 1.0, 1.0, 0.0, 0.3, 0.0, bp, &raw mut d,
@@ -1178,6 +929,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_hansen_bearing_capacity(
                 nan, 1.0, 1.0, 1.0, 1.0, 0.0, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, bp, &raw mut d,
@@ -1186,6 +938,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_general_bearing_capacity(
                 nan, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, bp, &raw mut d,
@@ -1194,6 +947,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_terzaghi_bearing_capacity(
                 nan,
@@ -1209,7 +963,15 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         },
         0
     );
+}
+#[test]
+fn invalid_bearing_selectors_keep_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
+    let mut b = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let bp = b.as_mut_ptr();
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_terzaghi_bearing_capacity_with(
                 sp(&S),
@@ -1228,6 +990,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     );
     // an enum value that is not named
     assert_eq!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_terzaghi_bearing_capacity(0.0, 1.0, 1.0, 1.0, 0.3, 99, 0, bp, &raw mut d)
         },
@@ -1235,6 +998,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     );
     // an unknown calibration set key gives the status of an unknown set
     let key = b"no_such_set";
+    // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
     let st = unsafe {
         rm_geotech_terzaghi_bearing_capacity_table(
             sp(&S),
@@ -1253,6 +1017,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
     };
     assert_eq!(st, RM_GEOTECH_ERR_CFG_UNKNOWN_SET);
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_terzaghi_bearing_capacity_table(
                 sp(&S),
@@ -1271,11 +1036,17 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         },
         0
     );
+}
+#[test]
+fn invalid_groundwater_keeps_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
     let mut gw = rm_geotech_groundwater_correction {
         surcharge: 1.0,
         weight: 1.0,
     };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_groundwater_bearing_correction(
                 nan,
@@ -1290,6 +1061,7 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         0
     );
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe {
             rm_geotech_groundwater_bearing_correction_with(
                 sp(&S),
@@ -1304,10 +1076,413 @@ fn invalid_inputs_give_a_status_and_leave_the_output() {
         },
         0
     );
+}
+#[test]
+fn invalid_footing_keeps_output() {
+    let nan = f64::NAN;
+    let mut d = blank();
     let mut ef = rm_geotech_effective_footing_result { b: 1.0, l: 1.0 };
     assert_ne!(
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
         unsafe { rm_geotech_effective_footing(nan, 3.0, 0.1, 0.1, &raw mut ef, &raw mut d) },
         0
     );
     assert_eq!(ef.b, 1.0);
+}
+
+macro_rules! scalar_table {
+    ($table:ident; $($key:literal => ($c:path, $r:path, [$($i:literal),+]);)+) => {
+        const $table: &[ScalarCase] = &[
+            $(($key, |x| Ok(both!($c, $r, x, [$($i),+]))),)+
+        ];
+    };
+}
+
+type ScalarCase = (
+    &'static str,
+    fn(&[f64]) -> Result<f64, Box<dyn core::error::Error>>,
+);
+scalar_table! { WALL_CASES;
+
+        "rankine_ka" => (rm_geotech_rankine_ka, wall::rankine_ka, [0, 1]);
+
+        "rankine_kp" => (rm_geotech_rankine_kp, wall::rankine_kp, [0, 1]);
+
+        "rankine_tension_crack_depth" => (rm_geotech_rankine_tension_crack_depth, wall::rankine_tension_crack_depth, [0, 1, 2]);
+
+        "coulomb_ka" => (rm_geotech_coulomb_ka, wall::coulomb_ka, [0, 1, 2, 3]);
+
+        "coulomb_kp" => (rm_geotech_coulomb_kp, wall::coulomb_kp, [0, 1, 2, 3]);
+
+        "at_rest_coefficient" => (rm_geotech_at_rest_coefficient, wall::at_rest_coefficient, [0, 1]);
+
+        "mononobe_okabe_ka" => (rm_geotech_mononobe_okabe_ka, wall::mononobe_okabe_ka, [0, 1, 2, 3, 4, 5]);
+
+        "mononobe_okabe_kp" => (rm_geotech_mononobe_okabe_kp, wall::mononobe_okabe_kp, [0, 1, 2, 3, 4, 5]);
+
+        "mononobe_okabe_force" => (rm_geotech_mononobe_okabe_force, wall::mononobe_okabe_force, [0, 1, 2, 3, 4, 5, 6, 7]);
+
+        "overturning_safety_factor" => (rm_geotech_overturning_safety_factor, wall::overturning_safety_factor, [0, 1]);
+
+        "sliding_safety_factor" => (rm_geotech_sliding_safety_factor, wall::sliding_safety_factor, [0, 1, 2, 3, 4, 5]);
+
+        "eccentricity" => (rm_geotech_eccentricity, wall::eccentricity, [0, 1, 2, 3]);
+
+        "base_pressure_max" => (rm_geotech_base_pressure_max, wall::base_pressure_max, [0, 1, 2]);
+
+        "base_pressure_min" => (rm_geotech_base_pressure_min, wall::base_pressure_min, [0, 1, 2]);
+}
+
+scalar_table! { SOIL_CASES;
+
+        "void_ratio_from_porosity" => (rm_geotech_void_ratio_from_porosity, soil::void_ratio_from_porosity, [0]);
+
+        "porosity_from_void_ratio" => (rm_geotech_porosity_from_void_ratio, soil::porosity_from_void_ratio, [0]);
+
+        "void_ratio_from_volumes" => (rm_geotech_void_ratio_from_volumes, soil::void_ratio_from_volumes, [0, 1]);
+
+        "porosity_from_volumes" => (rm_geotech_porosity_from_volumes, soil::porosity_from_volumes, [0, 1]);
+
+        "degree_of_saturation" => (rm_geotech_degree_of_saturation, soil::degree_of_saturation, [0, 1]);
+
+        "water_content" => (rm_geotech_water_content, soil::water_content, [0, 1]);
+
+        "saturation_from_water_content" => (rm_geotech_saturation_from_water_content, soil::saturation_from_water_content, [0, 1, 2]);
+
+        "unit_weight_dry" => (rm_geotech_unit_weight_dry, soil::unit_weight_dry, [0, 1]);
+
+        "unit_weight_moist" => (rm_geotech_unit_weight_moist, soil::unit_weight_moist, [0, 1, 2]);
+
+        "unit_weight_saturated" => (rm_geotech_unit_weight_saturated, soil::unit_weight_saturated, [0, 1]);
+
+        "unit_weight_buoyant" => (rm_geotech_unit_weight_buoyant, soil::unit_weight_buoyant, [0, 1]);
+
+        "relative_density_value" => (rm_geotech_relative_density_value, soil::relative_density_value, [0, 1, 2]);
+
+        "effective_vertical_stress" => (rm_geotech_effective_vertical_stress, soil::effective_vertical_stress, [0, 1]);
+
+        "darcy_velocity" => (rm_geotech_darcy_velocity, soil::darcy_velocity, [0, 1]);
+
+        "darcy_flow" => (rm_geotech_darcy_flow, soil::darcy_flow, [0, 1, 2]);
+
+        "seepage_velocity" => (rm_geotech_seepage_velocity, soil::seepage_velocity, [0, 1, 2]);
+
+        "critical_hydraulic_gradient" => (rm_geotech_critical_hydraulic_gradient, soil::critical_hydraulic_gradient, [0, 1]);
+
+        "exit_gradient_safety" => (rm_geotech_exit_gradient_safety, soil::exit_gradient_safety, [0, 1]);
+
+        "mohr_coulomb_shear_strength" => (rm_geotech_mohr_coulomb_shear_strength, soil::mohr_coulomb_shear_strength, [0, 1, 2]);
+
+        "mohr_coulomb_safety" => (rm_geotech_mohr_coulomb_safety, soil::mohr_coulomb_safety, [0, 1, 2, 3]);
+}
+
+fn invalid_scalar_status(status: i32, output: f64, name: &str) {
+    assert_ne!(status, 0, "{name}");
+    assert_eq!(output.to_bits(), 7.0_f64.to_bits(), "{name}");
+}
+
+fn terzaghi_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, a4, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let bits = {
+        let (shape, c_shape, local) = match name {
+            "terzaghi_strip" => (
+                TerzaghiShape::Continuous,
+                RM_GEOTECH_SHAPE_CONTINUOUS,
+                false,
+            ),
+            "terzaghi_square_local" => (TerzaghiShape::Square, RM_GEOTECH_SHAPE_SQUARE, true),
+            _ => (TerzaghiShape::Circular, RM_GEOTECH_SHAPE_CIRCULAR, false),
+        };
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe {
+            rm_geotech_terzaghi_bearing_capacity(
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                c_shape,
+                i32::from(local),
+                o.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(st, 0);
+        let mut o2 = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe {
+            rm_geotech_terzaghi_bearing_capacity_table(
+                sp(&S),
+                b"ufc_table_5_2".as_ptr().cast(),
+                13,
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                c_shape,
+                i32::from(local),
+                o2.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(st, 0);
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let (a, b) = {
+            (
+                // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
+                unsafe { o.assume_init() },
+                // SAFETY: the call uses live local buffers or a deliberate null input tested by the export.
+                unsafe { o2.assume_init() },
+            )
+        };
+        same(a.q_ult, b.q_ult, "table form equals default set");
+        bearing::terzaghi_bearing_capacity(a0, a1, a2, a3, a4, shape, local)?
+    };
+    // SAFETY: the successful C call initialized the complete result.
+    let c = unsafe { o.assume_init() };
+    same_bearing(&c, &bits, name);
+    close(c.q_ult, value, name);
+    Ok(())
+}
+
+fn meyerhof_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, a4, a5, a6, a7, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let bits = {
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe {
+            rm_geotech_meyerhof_bearing_capacity(
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                a5,
+                a6,
+                a7,
+                o.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(st, 0);
+        bearing::meyerhof_bearing_capacity(a0, a1, a2, a3, a4, a5, a6, a7)?
+    };
+    // SAFETY: the successful C call initialized the complete result.
+    let c = unsafe { o.assume_init() };
+    same_bearing(&c, &bits, name);
+    close(c.q_ult, value, name);
+    Ok(())
+}
+
+fn hansen_reference(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let bits = {
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe {
+            rm_geotech_hansen_bearing_capacity(
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                a5,
+                a6,
+                a7,
+                a8,
+                a9,
+                a10,
+                a11,
+                o.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(st, 0);
+        bearing::hansen_bearing_capacity(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11)?
+    };
+    // SAFETY: the successful C call initialized the complete result.
+    let c = unsafe { o.assume_init() };
+    same_bearing(&c, &bits, name);
+    close(c.q_ult, value, name);
+    Ok(())
+}
+
+fn general_bearing_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    let mut o = core::mem::MaybeUninit::<rm_geotech_bearing>::zeroed();
+    let bits = {
+        // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+        let st = unsafe {
+            rm_geotech_general_bearing_capacity(
+                a0,
+                a1,
+                a2,
+                a3,
+                a4,
+                a5,
+                a6,
+                a7,
+                a8,
+                a9,
+                o.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(st, 0);
+        bearing::general_bearing_capacity(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9)?
+    };
+    // SAFETY: the successful C call initialized the complete result.
+    let c = unsafe { o.assume_init() };
+    same_bearing(&c, &bits, name);
+    close(c.q_ult, value, name);
+    Ok(())
+}
+
+fn groundwater_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, a4, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    {
+        let mut g = rm_geotech_groundwater_correction {
+            surcharge: 0.0,
+            weight: 0.0,
+        };
+        assert_eq!(
+            // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+            unsafe {
+                rm_geotech_groundwater_bearing_correction(
+                    a0, a1, a2, a3, a4, &raw mut g, &raw mut d,
+                )
+            },
+            0
+        );
+        let r = bearing::groundwater_bearing_correction(a0, a1, a2, a3, a4)?;
+        same(g.surcharge, r.surcharge, name);
+        same(g.weight, r.weight, name);
+        let mut g2 = g;
+        assert_eq!(
+            // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+            unsafe {
+                rm_geotech_groundwater_bearing_correction_with(
+                    sp(&S),
+                    a0,
+                    a1,
+                    a2,
+                    a3,
+                    a4,
+                    &raw mut g2,
+                    &raw mut d,
+                )
+            },
+            0
+        );
+        assert_eq!(g, g2);
+        close(
+            if name.ends_with("weight") {
+                g.weight
+            } else {
+                g.surcharge
+            },
+            value,
+            name,
+        );
+
+        Ok(())
+    }
+}
+
+fn footing_reference(name: &str, x: &[f64], value: f64) -> Result<(), Box<dyn core::error::Error>> {
+    let &[a0, a1, a2, a3, ..] = x else {
+        return Err("missing fixture input".into());
+    };
+    let mut d = blank();
+    {
+        let mut e = rm_geotech_effective_footing_result { b: 0.0, l: 0.0 };
+        assert_eq!(
+            // SAFETY: inputs are live test values or deliberate null pointers; outputs are writable local buffers.
+            unsafe { rm_geotech_effective_footing(a0, a1, a2, a3, &raw mut e, &raw mut d,) },
+            0
+        );
+        let r = bearing::effective_footing(a0, a1, a2, a3)?;
+        same(e.b, r.b, name);
+        same(e.l, r.l, name);
+        close(if name.ends_with('b') { e.b } else { e.l }, value, name);
+
+        Ok(())
+    }
+}
+
+fn gross_safety_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
+    {
+        let r = both!(
+            rm_geotech_gross_factor_of_safety,
+            bearing::gross_factor_of_safety,
+            x,
+            [0, 1]
+        );
+        close(r, value, name);
+    }
+    Ok(())
+}
+
+fn net_safety_reference(
+    name: &str,
+    x: &[f64],
+    value: f64,
+) -> Result<(), Box<dyn core::error::Error>> {
+    {
+        let r = both!(
+            rm_geotech_net_factor_of_safety,
+            bearing::net_factor_of_safety,
+            x,
+            [0, 1, 2]
+        );
+        close(r, value, name);
+    }
+    Ok(())
+}
+
+fn same_bearing(c: &rm_geotech_bearing, r: &bearing::Bearing, name: &str) {
+    same(c.q_ult, r.q_ult, name);
+    same(c.term_c, r.term_c, name);
+    same(c.term_q, r.term_q, name);
+    same(c.term_g, r.term_g, name);
+    same(c.nc, r.nc, name);
+    same(c.nq, r.nq, name);
+    same(c.ng, r.ng, name);
 }

@@ -45,6 +45,7 @@ test_that("each case of spec/config_cases.tsv gives its result", {
 
 test_that("reference files replay with the bits of the C call", {
   replayed <- 0
+  seen <- character()
   for (f in list.files(file.path(root, "tests", "data"), full.names = TRUE)) {
     for (row in readLines(f, encoding = "UTF-8")) {
       cols <- strsplit(row, "\t", fixed = TRUE)[[1]]
@@ -64,10 +65,14 @@ test_that("reference files replay with the bits of the C call", {
         expect_identical(writeBin(u$value, raw()), writeBin(got, raw()), info = cols[1])
         expect_identical(u$std_dev, 0, info = cols[1])
       }
+      seen <- union(seen, cols[1])
       replayed <- replayed + 1
     }
   }
   expect_gte(replayed, 40)
+  expect_true(all(c("critical_hydraulic_gradient", "darcy_velocity", "effective_vertical_stress",
+                    "mohr_coulomb_shear_strength", "unit_weight_dry", "unit_weight_saturated",
+                    "void_ratio_from_porosity") %in% seen))
 })
 
 test_that("each function rejects one invalid input with a ricemath_geotech_error", {
