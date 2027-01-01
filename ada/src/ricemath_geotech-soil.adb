@@ -209,6 +209,139 @@ package body Ricemath_Geotech.Soil is
      return Uncertain_Result is
      (Propagate (Settings.Default, Values, Std_Dev, Correlation, "major_stress,minor_stress,cohesion,friction_angle", [Pos, Pos, Pos, Friction], Soil_Core.Eval_Mohr_Coulomb_Safety'Access));
 
+   procedure Void_Ratio_From_Porosity_Batch (Porosity : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural) is
+   begin
+      Bad_Index := 0;
+      if Porosity'Length /= Output'Length then
+         Item := (Out_Of_Range, Names.To_Bounded_String ("length"), 0.0);
+         return;
+      end if;
+      Item := (others => <>);
+      for Offset in 0 .. Output'Length - 1 loop
+         Item := Void_Ratio_From_Porosity (Porosity (Porosity'First + Offset));
+         if Item.Status /= Ok then
+            Bad_Index := Porosity'First + Offset;
+            return;
+         end if;
+         Output (Output'First + Offset) := Item.Value;
+      end loop;
+   end Void_Ratio_From_Porosity_Batch;
+
+   procedure Unit_Weight_Dry_Batch (S : Settings_Type; Specific_Gravity : Real_Array; Void_Ratio : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural) is
+   begin
+      Bad_Index := 0;
+      if Specific_Gravity'Length /= Output'Length or else Void_Ratio'Length /= Output'Length then
+         Item := (Out_Of_Range, Names.To_Bounded_String ("length"), 0.0);
+         return;
+      end if;
+      Item := (others => <>);
+      for Offset in 0 .. Output'Length - 1 loop
+         Item := Unit_Weight_Dry_With (S, Specific_Gravity (Specific_Gravity'First + Offset), Void_Ratio (Void_Ratio'First + Offset));
+         if Item.Status /= Ok then
+            Bad_Index := Specific_Gravity'First + Offset;
+            return;
+         end if;
+         Output (Output'First + Offset) := Item.Value;
+      end loop;
+   end Unit_Weight_Dry_Batch;
+
+   procedure Unit_Weight_Saturated_Batch (S : Settings_Type; Specific_Gravity : Real_Array; Void_Ratio : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural) is
+   begin
+      Bad_Index := 0;
+      if Specific_Gravity'Length /= Output'Length or else Void_Ratio'Length /= Output'Length then
+         Item := (Out_Of_Range, Names.To_Bounded_String ("length"), 0.0);
+         return;
+      end if;
+      Item := (others => <>);
+      for Offset in 0 .. Output'Length - 1 loop
+         Item := Unit_Weight_Saturated_With (S, Specific_Gravity (Specific_Gravity'First + Offset), Void_Ratio (Void_Ratio'First + Offset));
+         if Item.Status /= Ok then
+            Bad_Index := Specific_Gravity'First + Offset;
+            return;
+         end if;
+         Output (Output'First + Offset) := Item.Value;
+      end loop;
+   end Unit_Weight_Saturated_Batch;
+
+   procedure Effective_Vertical_Stress_Batch (Total_Stress : Real_Array; Pore_Pressure : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural) is
+   begin
+      Bad_Index := 0;
+      if Total_Stress'Length /= Output'Length or else Pore_Pressure'Length /= Output'Length then
+         Item := (Out_Of_Range, Names.To_Bounded_String ("length"), 0.0);
+         return;
+      end if;
+      Item := (others => <>);
+      for Offset in 0 .. Output'Length - 1 loop
+         Item := Effective_Vertical_Stress (Total_Stress (Total_Stress'First + Offset), Pore_Pressure (Pore_Pressure'First + Offset));
+         if Item.Status /= Ok then
+            Bad_Index := Total_Stress'First + Offset;
+            return;
+         end if;
+         Output (Output'First + Offset) := Item.Value;
+      end loop;
+   end Effective_Vertical_Stress_Batch;
+
+   procedure Darcy_Velocity_Batch (Permeability : Real_Array; Gradient : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural) is
+   begin
+      Bad_Index := 0;
+      if Permeability'Length /= Output'Length or else Gradient'Length /= Output'Length then
+         Item := (Out_Of_Range, Names.To_Bounded_String ("length"), 0.0);
+         return;
+      end if;
+      Item := (others => <>);
+      for Offset in 0 .. Output'Length - 1 loop
+         Item := Darcy_Velocity (Permeability (Permeability'First + Offset), Gradient (Gradient'First + Offset));
+         if Item.Status /= Ok then
+            Bad_Index := Permeability'First + Offset;
+            return;
+         end if;
+         Output (Output'First + Offset) := Item.Value;
+      end loop;
+   end Darcy_Velocity_Batch;
+
+   procedure Critical_Hydraulic_Gradient_Batch (Specific_Gravity : Real_Array; Void_Ratio : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural) is
+   begin
+      Bad_Index := 0;
+      if Specific_Gravity'Length /= Output'Length or else Void_Ratio'Length /= Output'Length then
+         Item := (Out_Of_Range, Names.To_Bounded_String ("length"), 0.0);
+         return;
+      end if;
+      Item := (others => <>);
+      for Offset in 0 .. Output'Length - 1 loop
+         Item := Critical_Hydraulic_Gradient (Specific_Gravity (Specific_Gravity'First + Offset), Void_Ratio (Void_Ratio'First + Offset));
+         if Item.Status /= Ok then
+            Bad_Index := Specific_Gravity'First + Offset;
+            return;
+         end if;
+         Output (Output'First + Offset) := Item.Value;
+      end loop;
+   end Critical_Hydraulic_Gradient_Batch;
+
+   procedure Mohr_Coulomb_Shear_Strength_Batch (Cohesion : Real_Array; Effective_Stress : Real_Array; Friction_Angle : Real_Array;
+      Output : in out Real_Array; Item : out Result; Bad_Index : out Natural) is
+   begin
+      Bad_Index := 0;
+      if Cohesion'Length /= Output'Length or else Effective_Stress'Length /= Output'Length or else Friction_Angle'Length /= Output'Length then
+         Item := (Out_Of_Range, Names.To_Bounded_String ("length"), 0.0);
+         return;
+      end if;
+      Item := (others => <>);
+      for Offset in 0 .. Output'Length - 1 loop
+         Item := Mohr_Coulomb_Shear_Strength (Cohesion (Cohesion'First + Offset), Effective_Stress (Effective_Stress'First + Offset), Friction_Angle (Friction_Angle'First + Offset));
+         if Item.Status /= Ok then
+            Bad_Index := Cohesion'First + Offset;
+            return;
+         end if;
+         Output (Output'First + Offset) := Item.Value;
+      end loop;
+   end Mohr_Coulomb_Shear_Strength_Batch;
+
    function Unit_Weights_With (S : Settings_Type; Gs, E, Sr : Real) return Unit_Weights_Result is
      (Soil_Core.Unit_Weights_With (S, Gs, E, Sr));
    function Unit_Weights (Gs, E, Sr : Real) return Unit_Weights_Result is
