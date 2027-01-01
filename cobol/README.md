@@ -232,6 +232,546 @@ its unit and the forms: plain, `with` (settings), `u` (uncertain), `propagate`, 
 | `cyclic_stress_ratio` | a_max_over_g, sigma_v, sigma_v_eff, r_d | Cyclic stress ratio (`sigma_v` and `sigma_v_eff` in Pa), the default `equivalent_stress_fraction` | dimensionless; stresses in Pa | plain, with, u, with u, propagate |
 | `magnitude_scaling_factor` | m, n | Magnitude scaling factor (M/7.5)^n | dimensionless | plain, u, propagate |
 | `liquefaction_safety` | crr75, msf, csr | Factor of safety against liquefaction crr75 msf / csr | dimensionless | plain, u, propagate |
+
+### Explicit settings and batch calls
+
+Use the following CALL forms with the copybooks above. Items named `ARG-...` are
+caller storage: declare them with the types below and fill the inputs before the call.
+For an array, pass its first element and allocate at least `len` (or `n`) elements;
+the lengths count elements. A batch result has `len` elements; `bad_index` is a
+zero-based index on error. Text lengths count bytes and exclude a terminating zero.
+Initialize `GT-SETTINGS-BUF` with `rm_geotech_settings_default` before using it.
+`GT-STATUS` and `GT-DETAIL` report success or the error as described above.
+
+#### `settings_set_fraction`
+
+Set an exact number by key from the fraction `num / den`.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-KEY` | PIC X of the byte length |
+| `ARG-KEY-LEN` | PIC 9(18) COMP-5 |
+| `ARG-NUM` | PIC S9(18) COMP-5 |
+| `ARG-DEN` | PIC S9(18) COMP-5 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_settings_set_fraction" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY REFERENCE ARG-KEY
+    BY VALUE ARG-KEY-LEN
+    BY VALUE ARG-NUM
+    BY VALUE ARG-DEN
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `settings_set_named`
+
+Set a field from a named set (for example `constants` from `codata2022`).
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-KEY` | PIC X of the byte length |
+| `ARG-KEY-LEN` | PIC 9(18) COMP-5 |
+| `ARG-SET-KEY` | PIC X of the byte length |
+| `ARG-SET-KEY-LEN` | PIC 9(18) COMP-5 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_settings_set_named" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY REFERENCE ARG-KEY
+    BY VALUE ARG-KEY-LEN
+    BY REFERENCE ARG-SET-KEY
+    BY VALUE ARG-SET-KEY-LEN
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `settings_fingerprint`
+
+The fingerprint (FNV-1a, 64 bit) of the config text of the settings.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-OUT` | PIC 9(18) COMP-5 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_settings_fingerprint" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY REFERENCE ARG-OUT
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `settings_validate`
+
+Check that all settings are in their ranges.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_settings_validate" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `void_ratio_from_porosity_batch`
+
+Void ratio from the porosity for `len` elements.
+
+| Item | Storage |
+| --- | --- |
+| `ARG-POROSITY` | COMP-2 array (pass first element) |
+| `ARG-LEN` | PIC 9(18) COMP-5 |
+| `ARG-OUT` | COMP-2 array (pass first element) |
+| `ARG-BAD-INDEX` | PIC 9(18) COMP-5 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_void_ratio_from_porosity_batch" USING
+    BY REFERENCE ARG-POROSITY
+    BY VALUE ARG-LEN
+    BY REFERENCE ARG-OUT
+    BY REFERENCE ARG-BAD-INDEX
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `effective_vertical_stress_batch`
+
+Effective vertical stress for `len` elements.
+
+| Item | Storage |
+| --- | --- |
+| `ARG-TOTAL-STRESS` | COMP-2 array (pass first element) |
+| `ARG-PORE-PRESSURE` | COMP-2 array (pass first element) |
+| `ARG-LEN` | PIC 9(18) COMP-5 |
+| `ARG-OUT` | COMP-2 array (pass first element) |
+| `ARG-BAD-INDEX` | PIC 9(18) COMP-5 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_effective_vertical_stress_batch" USING
+    BY REFERENCE ARG-TOTAL-STRESS
+    BY REFERENCE ARG-PORE-PRESSURE
+    BY VALUE ARG-LEN
+    BY REFERENCE ARG-OUT
+    BY REFERENCE ARG-BAD-INDEX
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `darcy_velocity_batch`
+
+Darcy velocity for `len` elements.
+
+| Item | Storage |
+| --- | --- |
+| `ARG-PERMEABILITY` | COMP-2 array (pass first element) |
+| `ARG-GRADIENT` | COMP-2 array (pass first element) |
+| `ARG-LEN` | PIC 9(18) COMP-5 |
+| `ARG-OUT` | COMP-2 array (pass first element) |
+| `ARG-BAD-INDEX` | PIC 9(18) COMP-5 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_darcy_velocity_batch" USING
+    BY REFERENCE ARG-PERMEABILITY
+    BY REFERENCE ARG-GRADIENT
+    BY VALUE ARG-LEN
+    BY REFERENCE ARG-OUT
+    BY REFERENCE ARG-BAD-INDEX
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `critical_hydraulic_gradient_batch`
+
+Critical hydraulic gradient for `len` elements.
+
+| Item | Storage |
+| --- | --- |
+| `ARG-SPECIFIC-GRAVITY` | COMP-2 array (pass first element) |
+| `ARG-VOID-RATIO` | COMP-2 array (pass first element) |
+| `ARG-LEN` | PIC 9(18) COMP-5 |
+| `ARG-OUT` | COMP-2 array (pass first element) |
+| `ARG-BAD-INDEX` | PIC 9(18) COMP-5 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_critical_hydraulic_gradient_batch" USING
+    BY REFERENCE ARG-SPECIFIC-GRAVITY
+    BY REFERENCE ARG-VOID-RATIO
+    BY VALUE ARG-LEN
+    BY REFERENCE ARG-OUT
+    BY REFERENCE ARG-BAD-INDEX
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `unit_weight_dry_batch`
+
+Dry unit weight for `len` elements, with settings.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-SPECIFIC-GRAVITY` | COMP-2 array (pass first element) |
+| `ARG-VOID-RATIO` | COMP-2 array (pass first element) |
+| `ARG-LEN` | PIC 9(18) COMP-5 |
+| `ARG-OUT` | COMP-2 array (pass first element) |
+| `ARG-BAD-INDEX` | PIC 9(18) COMP-5 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_unit_weight_dry_batch" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY REFERENCE ARG-SPECIFIC-GRAVITY
+    BY REFERENCE ARG-VOID-RATIO
+    BY VALUE ARG-LEN
+    BY REFERENCE ARG-OUT
+    BY REFERENCE ARG-BAD-INDEX
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `unit_weight_saturated_batch`
+
+Saturated unit weight for `len` elements, with settings.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-SPECIFIC-GRAVITY` | COMP-2 array (pass first element) |
+| `ARG-VOID-RATIO` | COMP-2 array (pass first element) |
+| `ARG-LEN` | PIC 9(18) COMP-5 |
+| `ARG-OUT` | COMP-2 array (pass first element) |
+| `ARG-BAD-INDEX` | PIC 9(18) COMP-5 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_unit_weight_saturated_batch" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY REFERENCE ARG-SPECIFIC-GRAVITY
+    BY REFERENCE ARG-VOID-RATIO
+    BY VALUE ARG-LEN
+    BY REFERENCE ARG-OUT
+    BY REFERENCE ARG-BAD-INDEX
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `mohr_coulomb_shear_strength_batch`
+
+Mohr-Coulomb shear strength for `len` elements.
+
+| Item | Storage |
+| --- | --- |
+| `ARG-COHESION` | COMP-2 array (pass first element) |
+| `ARG-EFFECTIVE-STRESS` | COMP-2 array (pass first element) |
+| `ARG-FRICTION-ANGLE` | COMP-2 array (pass first element) |
+| `ARG-LEN` | PIC 9(18) COMP-5 |
+| `ARG-OUT` | COMP-2 array (pass first element) |
+| `ARG-BAD-INDEX` | PIC 9(18) COMP-5 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_mohr_coulomb_shear_strength_batch" USING
+    BY REFERENCE ARG-COHESION
+    BY REFERENCE ARG-EFFECTIVE-STRESS
+    BY REFERENCE ARG-FRICTION-ANGLE
+    BY VALUE ARG-LEN
+    BY REFERENCE ARG-OUT
+    BY REFERENCE ARG-BAD-INDEX
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `layered_vertical_stress_with`
+
+The same with the settings of the caller.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-THICKNESS` | COMP-2 array (pass first element) |
+| `ARG-UNIT-WEIGHT` | COMP-2 array (pass first element) |
+| `ARG-N` | PIC 9(18) COMP-5 |
+| `ARG-WATER-DEPTH` | COMP-2 |
+| `ARG-Z` | COMP-2 |
+| `GT-STRESS-PROFILE` | group in geotech-structs.cpy |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_layered_vertical_stress_with" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY REFERENCE ARG-THICKNESS
+    BY REFERENCE ARG-UNIT-WEIGHT
+    BY VALUE ARG-N
+    BY VALUE ARG-WATER-DEPTH
+    BY VALUE ARG-Z
+    BY REFERENCE GT-STRESS-PROFILE
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `terzaghi_bearing_capacity_with`
+
+Terzaghi bearing capacity with the settings (`local_shear_fraction`).
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-C` | COMP-2 |
+| `ARG-Q` | COMP-2 |
+| `ARG-GAMMA` | COMP-2 |
+| `ARG-B` | COMP-2 |
+| `ARG-PHI` | COMP-2 |
+| `ARG-SHAPE` | PIC S9(9) COMP-5 |
+| `ARG-LOCAL-SHEAR` | PIC S9(9) COMP-5 |
+| `GT-BEARING` | group in geotech-structs.cpy |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_terzaghi_bearing_capacity_with" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY VALUE ARG-C
+    BY VALUE ARG-Q
+    BY VALUE ARG-GAMMA
+    BY VALUE ARG-B
+    BY VALUE ARG-PHI
+    BY VALUE ARG-SHAPE
+    BY VALUE ARG-LOCAL-SHEAR
+    BY REFERENCE GT-BEARING
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `unit_weight_dry_with`
+
+Dry unit weight, N/m3, with the settings.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-SPECIFIC-GRAVITY` | COMP-2 |
+| `ARG-VOID-RATIO` | COMP-2 |
+| `ARG-OUT` | COMP-2 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_unit_weight_dry_with" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY VALUE ARG-SPECIFIC-GRAVITY
+    BY VALUE ARG-VOID-RATIO
+    BY REFERENCE ARG-OUT
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `unit_weight_moist_with`
+
+Moist unit weight, N/m3, with the settings.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-SPECIFIC-GRAVITY` | COMP-2 |
+| `ARG-VOID-RATIO` | COMP-2 |
+| `ARG-SATURATION` | COMP-2 |
+| `ARG-OUT` | COMP-2 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_unit_weight_moist_with" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY VALUE ARG-SPECIFIC-GRAVITY
+    BY VALUE ARG-VOID-RATIO
+    BY VALUE ARG-SATURATION
+    BY REFERENCE ARG-OUT
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `unit_weight_saturated_with`
+
+Saturated unit weight, N/m3, with the settings.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-SPECIFIC-GRAVITY` | COMP-2 |
+| `ARG-VOID-RATIO` | COMP-2 |
+| `ARG-OUT` | COMP-2 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_unit_weight_saturated_with" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY VALUE ARG-SPECIFIC-GRAVITY
+    BY VALUE ARG-VOID-RATIO
+    BY REFERENCE ARG-OUT
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `unit_weight_buoyant_with`
+
+Buoyant unit weight, N/m3, with the settings.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-SPECIFIC-GRAVITY` | COMP-2 |
+| `ARG-VOID-RATIO` | COMP-2 |
+| `ARG-OUT` | COMP-2 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_unit_weight_buoyant_with" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY VALUE ARG-SPECIFIC-GRAVITY
+    BY VALUE ARG-VOID-RATIO
+    BY REFERENCE ARG-OUT
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `unit_weights_with`
+
+The four unit weights with the settings.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-GS` | COMP-2 |
+| `ARG-E` | COMP-2 |
+| `ARG-S` | COMP-2 |
+| `GT-UNIT-WEIGHTS-RESULT` | group in geotech-structs.cpy |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_unit_weights_with" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY VALUE ARG-GS
+    BY VALUE ARG-E
+    BY VALUE ARG-S
+    BY REFERENCE GT-UNIT-WEIGHTS-RESULT
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `groundwater_bearing_correction_with`
+
+The same with the settings.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-GAMMA` | COMP-2 |
+| `ARG-GAMMA-SAT` | COMP-2 |
+| `ARG-DF` | COMP-2 |
+| `ARG-B` | COMP-2 |
+| `ARG-DW` | COMP-2 |
+| `GT-GROUNDWATER-CORRECTION` | group in geotech-structs.cpy |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_groundwater_bearing_correction_with" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY VALUE ARG-GAMMA
+    BY VALUE ARG-GAMMA-SAT
+    BY VALUE ARG-DF
+    BY VALUE ARG-B
+    BY VALUE ARG-DW
+    BY REFERENCE GT-GROUNDWATER-CORRECTION
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `cyclic_stress_ratio_with`
+
+Cyclic stress ratio with the settings (`equivalent_stress_fraction`).
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-A-MAX-OVER-G` | COMP-2 |
+| `ARG-SIGMA-V` | COMP-2 |
+| `ARG-SIGMA-V-EFF` | COMP-2 |
+| `ARG-R-D` | COMP-2 |
+| `ARG-OUT` | COMP-2 |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_cyclic_stress_ratio_with" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY VALUE ARG-A-MAX-OVER-G
+    BY VALUE ARG-SIGMA-V
+    BY VALUE ARG-SIGMA-V-EFF
+    BY VALUE ARG-R-D
+    BY REFERENCE ARG-OUT
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
+#### `cyclic_stress_ratio_with_u`
+
+`_u` form of `cyclic_stress_ratio_with`; the standard deviation of the setting counts.
+
+| Item | Storage |
+| --- | --- |
+| `GT-SETTINGS-BUF` | settings block |
+| `ARG-A-MAX-OVER-G` | group with two COMP-2 fields: value, standard deviation |
+| `ARG-SIGMA-V` | group with two COMP-2 fields: value, standard deviation |
+| `ARG-SIGMA-V-EFF` | group with two COMP-2 fields: value, standard deviation |
+| `ARG-R-D` | group with two COMP-2 fields: value, standard deviation |
+| `GT-UNCERTAIN` | group in geotech-structs.cpy |
+| `GT-DETAIL` | group in geotech-structs.cpy |
+
+```cobol
+CALL "rm_geotech_cobol_cyclic_stress_ratio_with_u" USING
+    BY REFERENCE GT-SETTINGS-BUF
+    BY REFERENCE ARG-A-MAX-OVER-G
+    BY REFERENCE ARG-SIGMA-V
+    BY REFERENCE ARG-SIGMA-V-EFF
+    BY REFERENCE ARG-R-D
+    BY REFERENCE GT-UNCERTAIN
+    BY REFERENCE GT-DETAIL
+    RETURNING GT-STATUS
+END-CALL
+```
+
 <!-- /functions -->
 
 The full text for each function is in [docs/pages/functions.md](../docs/pages/functions.md).
