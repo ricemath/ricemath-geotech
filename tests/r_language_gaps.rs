@@ -11,7 +11,10 @@ fn r_requested_exports_have_bindings_or_documented_vector_names()
         return Ok(());
     }
     let output = Command::new("python3")
-        .args(["-I", "-c", r"
+        .args([
+            "-I",
+            "-c",
+            r"
 import importlib.util
 spec = importlib.util.spec_from_file_location('coverage', 'tools/check_language_functions.py')
 m = importlib.util.module_from_spec(spec)
@@ -26,10 +29,15 @@ lost = m.absent(sorted(requested), {'r': m.names(m.ROOT, 'r')})
 assert not m.check(lost, [r for r in m.exceptions(m.ROOT) if r[0] == 'r'], set())
 gaps = {n for lang, n in m.read_gaps(m.ROOT / m.GAPS) if lang == 'r'}
 assert not requested & gaps, sorted(requested & gaps)
-"])
+",
+        ])
         .current_dir(root)
         .output()?;
-    assert!(output.status.success(), "{}{}",
-            String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
     Ok(())
 }
