@@ -16,5 +16,10 @@ types. The acceptance tolerance is relative 1e-9 for the affected numerical repl
 The checks also cover invalid fractions, the exact-integer boundary, array shapes,
 broadcasting and mismatched array lengths.
 
+The focused run passed 189 scalar oracle rows (maximum relative error 1.82e-10),
+104 record rows and 41 config cases, including eight direct fraction setter
+replays. All seven array aliases and both CSR settings rows were exercised.
+The README checks passed. The two focused test scripts completed in under two seconds.
+
 No Rust results, C exports or unrelated language gaps change. The full repository
 gate remains a merge check.
