@@ -95,6 +95,7 @@ A function that uses a constant of a paper takes the option `'settings', s`. Wit
 | `ricemath.geotech.settings_apply_yaml(s, text)` | Apply the text of a `.yml` file. |
 | `ricemath.geotech.settings_apply_env_text(s, text)` | Apply the lines of a `.env` file. |
 | `ricemath.geotech.settings_set(s, key, value, std_dev)` | A new settings value with one number changed. A text instead of the number takes a named set. |
+| `ricemath.geotech.settings_set_fraction(s, key, num, den)` | A new settings value with the exact fraction `num/den` and zero standard deviation. Use real scalar double integers or `int64`, at most 2^53 in magnitude, with a positive denominator. |
 | `ricemath.geotech.settings_get(s, key)` | The value and standard deviation of a key. |
 | `ricemath.geotech.settings_yaml(s)` | The settings as the text of a `.yml` file. |
 | `ricemath.geotech.settings_fingerprint(s)` | A fingerprint of the settings (16 hex digits). |
