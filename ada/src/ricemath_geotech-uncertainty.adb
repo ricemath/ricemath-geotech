@@ -118,7 +118,7 @@ package body Ricemath_Geotech.Uncertainty is
       E   : Eval;
       Var, From_Water, From_Local, Std : Real;
       Seam_Warning : Boolean := False;
-      Bad_Std_Dev : Boolean := False;
+      Has_Bad_Std_Dev : Boolean := False;
 
       function Variance (G : Gradient_Array) return Real is
          Sum : Real := 0.0;
@@ -162,7 +162,7 @@ package body Ricemath_Geotech.Uncertainty is
             Scale := Real'Max (Scale, abs (G (I) * Std_Dev (Std_Dev'First + I - 1)));
          end loop;
          if not Is_Finite (Scale) then
-            Bad_Std_Dev := True;
+            Has_Bad_Std_Dev := True;
             return 0.0;
          end if;
          for I in 1 .. N loop
@@ -184,7 +184,7 @@ package body Ricemath_Geotech.Uncertainty is
             Result : constant Real := Scale * Sqrt (Real'Max (Scaled, 0.0));
          begin
             if not Is_Finite (Result) then
-               Bad_Std_Dev := True;
+               Has_Bad_Std_Dev := True;
                return 0.0;
             end if;
             return Result;
@@ -198,14 +198,14 @@ package body Ricemath_Geotech.Uncertainty is
             return 0.0;
          end if;
          if not Is_Finite (Scale) then
-            Bad_Std_Dev := True;
+            Has_Bad_Std_Dev := True;
             return 0.0;
          end if;
          declare
             Result : constant Real := Scale * Sqrt ((A / Scale) ** 2 + (B / Scale) ** 2 + (C / Scale) ** 2);
          begin
             if not Is_Finite (Result) then
-               Bad_Std_Dev := True;
+               Has_Bad_Std_Dev := True;
                return 0.0;
             end if;
             return Result;
@@ -285,7 +285,7 @@ package body Ricemath_Geotech.Uncertainty is
       Res.Output.Value := E.Value;
       Res.Output.Std_Dev := Std;
       Res.Gradient := E.Grad;
-      if Bad_Std_Dev or else not Is_Finite (Res.Output.Std_Dev) then
+      if Has_Bad_Std_Dev or else not Is_Finite (Res.Output.Std_Dev) then
          Res.Status := Not_Finite;
          Res.Argument := Names.To_Bounded_String ("result");
          return Res;
