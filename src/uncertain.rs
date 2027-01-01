@@ -369,7 +369,7 @@ pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(),
     Ok(())
 }
 
-/// Sum in the original row-major order, including zero correlations.
+/// Sum in the original row-major order, preserving finite results and rescaling only after overflow.
 pub(crate) fn variance<const N: usize>(
     gradient: &[f64],
     std_devs: &[f64],
@@ -379,10 +379,30 @@ pub(crate) fn variance<const N: usize>(
         .copied()
         .unwrap_or_else(|| core::array::from_fn(|i| core::array::from_fn(|j| f64::from(i == j))));
     let mut var = 0.0;
+    let mut scale: f64 = 0.0;
     for ((&gi, &si), row) in gradient.iter().zip(std_devs).zip(matrix) {
         for ((&gj, &sj), r) in gradient.iter().zip(std_devs).zip(row) {
+            if si == 0.0 || sj == 0.0 || r == 0.0 {
+                continue;
+            }
             var += gi * gj * si * sj * r;
+            scale = scale.max((gi * si).abs()).max((gj * sj).abs());
         }
     }
-    var
+    if var.is_finite() {
+        return var;
+    }
+    if !scale.is_finite() {
+        return f64::NAN;
+    }
+    let mut scaled = 0.0;
+    for ((&gi, &si), row) in gradient.iter().zip(std_devs).zip(matrix) {
+        for ((&gj, &sj), r) in gradient.iter().zip(std_devs).zip(row) {
+            if si == 0.0 || sj == 0.0 || r == 0.0 {
+                continue;
+            }
+            scaled += (gi * si / scale) * (gj * sj / scale) * r;
+        }
+    }
+    scaled * scale * scale
 }
