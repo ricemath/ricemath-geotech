@@ -102,7 +102,10 @@ fn propagate<const N: usize>(
     let std_dev = if var.is_finite() {
         libm::sqrt(var.max(0.0))
     } else {
-        libm::hypot(standard_deviation(&e.grad, std_devs, correlation), from_water)
+        libm::hypot(
+            standard_deviation(&e.grad, std_devs, correlation),
+            from_water,
+        )
     };
     if !std_dev.is_finite() {
         return Err(Error::NotFinite { argument: "result" }.into());
