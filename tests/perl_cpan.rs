@@ -35,7 +35,19 @@ fn missing_library_reports_install_packages_and_variable() {
         eprintln!("perl/ is absent from the Rust crate; loader contract skipped");
         return;
     }
-    let output = std::process::Command::new("prove")
+    let mut command = std::process::Command::new("prove");
+    // Match the Perl module search path of the gate, which runs Rust tests first.
+    if let Some(home) = std::env::var_os("HOME") {
+        let mut paths = vec![Path::new(&home).join("perl5/lib/perl5")];
+        if let Some(existing) = std::env::var_os("PERL5LIB") {
+            paths.extend(std::env::split_paths(&existing));
+        }
+        command.env(
+            "PERL5LIB",
+            std::env::join_paths(paths).expect("Perl module search paths can be joined"),
+        );
+    }
+    let output = command
         .args(["-I", "perl/lib", "perl/t/09-loader.t"])
         .current_dir(root)
         .output()
