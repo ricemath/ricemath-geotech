@@ -1,0 +1,1 @@
+- Excel: expose nine settings operations as worksheet functions, document eight existing formula names with optional settings, and replay their settings and oracle data.
