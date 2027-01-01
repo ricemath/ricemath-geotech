@@ -1,3 +1,5 @@
 I will inspect the retained guide implementation and reproduce the example compilation failure.
 I will keep the task scope and acceptance criteria, correcting the guide and its focused checks.
 I will run focused tests and the packaged-crate test; the whole gate is reserved for merge tests.
+The existing test launcher selected an unsupported collect-only option; retrying with --full. Added an isolated no-default-features regression to reproduce the retained compile failure.
+The regression failed with the exact E0277 conversions reported in review (5.97 s). Changed the generator to return UncertainError and regenerated the page; running all four focused Rust tests.

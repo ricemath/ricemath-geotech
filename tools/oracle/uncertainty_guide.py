@@ -34,8 +34,8 @@ def render() -> str:
         "rust": """use ricemath_geotech::soil::{
     effective_vertical_stress, effective_vertical_stress_u,
 };
-use ricemath_geotech::uncertain::Measured;
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+use ricemath_geotech::uncertain::{Measured, UncertainError};
+fn main() -> Result<(), UncertainError> {
     let plain = effective_vertical_stress(@T@, @P@)?;
     let u = effective_vertical_stress_u(Measured::new(@T@, @A@)?, Measured::new(@P@, @B@)?)?;
     println!("{plain:.0} Pa");
