@@ -86,6 +86,27 @@ static void replay_batch(const char *name, const xarg *plain, int n, double want
             fail("batch settings", batch_name);
         }
         rt_ret_free(&r);
+        {
+            char settings[128];
+            const xl_udf *scalar = find(name);
+            xarg single[4];
+            double changed;
+            for (k = 0; k < n; k++) single[k] = plain[k];
+            snprintf(settings, sizeof settings, "geotech:\n  unit_weight_water: %.17g\n", want);
+            single[n] = a[n] = text(settings);
+            rc = scalar->core(single, n + 1, &r);
+            if (rc != XL_OK) {
+                fail("batch reference settings", batch_name);
+            } else {
+                changed = r.cells[0].num;
+                rt_ret_free(&r);
+                rc = u->core(a, n + 1, &r);
+                if (rc != XL_OK || r.rows != 2 || !close_to(r.cells[1].num, changed)) {
+                    fail("batch changed settings", batch_name);
+                }
+            }
+            rt_ret_free(&r);
+        }
     }
     if (n > 1) {
         a[n - 1].cols = 1;
@@ -106,6 +127,15 @@ static void replay_batch(const char *name, const xarg *plain, int n, double want
     a[0].rows = -1;
     rc = u->core(a, n, &r);
     if (rc != XL_VALUE) fail("batch negative range", batch_name);
+    rt_ret_free(&r);
+    a[0].rows = a[0].cols = -1;
+    rc = u->core(a, n, &r);
+    if (rc != XL_VALUE) fail("batch negative dimensions", batch_name);
+    rt_ret_free(&r);
+    a[0].rows = 1048577;
+    a[0].cols = 1;
+    rc = u->core(a, n, &r);
+    if (rc != XL_VALUE) fail("batch too large", batch_name);
     rt_ret_free(&r);
     rc = u->core(plain, n, &r);
     if (rc != XL_OK || r.rows != 1 || r.cols != 1 || !close_to(r.cells[0].num, want)) {

@@ -254,6 +254,7 @@ static int core_void_ratio_from_porosity_batch(const xarg *a, int na, xret *r)
     if (na > 1) return XL_VALUE;
     for (i = 0; i < 1; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
     for (i = 0; i < 1; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
     ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }
     st = rm_geotech_void_ratio_from_porosity_batch(p0, n0, ob, NULL, &d);
@@ -274,7 +275,9 @@ static int core_effective_vertical_stress_batch(const xarg *a, int na, xret *r)
     if (na > 2) return XL_VALUE;
     for (i = 0; i < 2; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
     for (i = 0; i < 2; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
     if (n1 != n0) return XL_VALUE;
     ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }
@@ -296,7 +299,9 @@ static int core_darcy_velocity_batch(const xarg *a, int na, xret *r)
     if (na > 2) return XL_VALUE;
     for (i = 0; i < 2; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
     for (i = 0; i < 2; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
     if (n1 != n0) return XL_VALUE;
     ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }
@@ -318,7 +323,9 @@ static int core_critical_hydraulic_gradient_batch(const xarg *a, int na, xret *r
     if (na > 2) return XL_VALUE;
     for (i = 0; i < 2; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
     for (i = 0; i < 2; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
     if (n1 != n0) return XL_VALUE;
     ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }
@@ -341,7 +348,9 @@ static int core_unit_weight_dry_batch(const xarg *a, int na, xret *r)
     if (na > 3) return XL_VALUE;
     for (i = 0; i < 3; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
     for (i = 0; i < 2; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
     if (n1 != n0) return XL_VALUE;
     if (!rt_settings_arg(&L[2], &sp, &owned)) return rt_map(RM_GEOTECH_ERR_CFG_BAD_SYNTAX, &rt_last_detail);
@@ -366,7 +375,9 @@ static int core_unit_weight_saturated_batch(const xarg *a, int na, xret *r)
     if (na > 3) return XL_VALUE;
     for (i = 0; i < 3; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
     for (i = 0; i < 2; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
     if (n1 != n0) return XL_VALUE;
     if (!rt_settings_arg(&L[2], &sp, &owned)) return rt_map(RM_GEOTECH_ERR_CFG_BAD_SYNTAX, &rt_last_detail);
@@ -391,9 +402,12 @@ static int core_mohr_coulomb_shear_strength_batch(const xarg *a, int na, xret *r
     if (na > 3) return XL_VALUE;
     for (i = 0; i < 3; i++) { memset(&L[i], 0, sizeof(xarg)); if (i < na) L[i] = a[i]; }
     for (i = 0; i < 3; i++) { if (L[i].kind == XA_MISSING || L[i].kind == XA_BAD) return XL_VALUE; }
+    if (L[0].kind == XA_RANGE && (L[0].rows <= 0 || L[0].cols <= 0 || L[0].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[0], &p0, &n0) || n0 == 0 || n0 > 1048576) return XL_VALUE;
+    if (L[1].kind == XA_RANGE && (L[1].rows <= 0 || L[1].cols <= 0 || L[1].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[1], &p1, &n1) || n1 == 0 || n1 > 1048576) return XL_VALUE;
     if (n1 != n0) return XL_VALUE;
+    if (L[2].kind == XA_RANGE && (L[2].rows <= 0 || L[2].cols <= 0 || L[2].data == NULL)) return XL_VALUE;
     if (!rt_range(&L[2], &p2, &n2) || n2 == 0 || n2 > 1048576) return XL_VALUE;
     if (n2 != n0) return XL_VALUE;
     ob = (double *)calloc(n0, sizeof(double)); if (ob == NULL) { rc = XL_VALUE; goto done; }

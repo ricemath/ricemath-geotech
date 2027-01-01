@@ -109,6 +109,7 @@ class Gen:
             elif typ == "double" and ptr and const:
                 k = self.ws("r", name)
                 self.decl.append(f"const double *p{k}; size_t n{k};")
+                self.dec.append(f"if (L[{k}].kind == XA_RANGE && (L[{k}].rows <= 0 || L[{k}].cols <= 0 || L[{k}].data == NULL)) return XL_VALUE;")
                 self.dec.append(f"if (!rt_range(&L[{k}], &p{k}, &n{k}) || n{k} == 0 || n{k} > 1048576) return XL_VALUE;")
                 if self.same_as is not None:
                     self.dec.append(f"if (n{k} != n{self.same_as}) return XL_VALUE;")
