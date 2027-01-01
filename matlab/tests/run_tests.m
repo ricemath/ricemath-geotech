@@ -87,6 +87,7 @@ end
 
 % --- 2. replay of the reference data
 compared = 0;
+max_relative_error = 0;
 batch_names = {'critical_hydraulic_gradient', 'darcy_velocity', 'effective_vertical_stress', ...
     'mohr_coulomb_shear_strength', 'unit_weight_dry', 'unit_weight_saturated', 'void_ratio_from_porosity'};
 batch_replayed = zeros(size(batch_names));
@@ -118,6 +119,7 @@ for i = 1:numel(files)
         c = num2cell(a);
         got = ricemath.geotech.(f{1})(c{:}, opts{:});
         assert(abs(got - want) <= 1e-9 * max(abs(want), 1e-300), sprintf('%s %s: %.17g vs %.17g', files(i).name, f{1}, got, want));
+        max_relative_error = max(max_relative_error, abs(got - want) / max(abs(want), 1e-300));
         % Given an oracle row, when passed as arrays, then both elements retain its result.
         k = find(strcmp(batch_names, f{1}), 1);
         if ~isempty(k)
@@ -155,6 +157,8 @@ end
 assert(compared >= 50, sprintf('only %d reference rows compared', compared));
 assert(all(batch_replayed > 0) && csr_replayed > 0, 'an array or CSR alias has no oracle replay');
 fprintf('replay: %d reference rows\n', compared);
+fprintf('replay maximum relative error: %.3g\n', max_relative_error);
+fprintf('array aliases: %d; CSR settings rows: %d\n', numel(batch_names), csr_replayed);
 
 % --- 2b. replay of the reference data for the functions with arrays, choices and records
 % Each row of tests/data/ names a number of one function; here is the function and the field that gives it.
@@ -418,6 +422,7 @@ assert(strcmp(ricemath.geotech.settings_fingerprint(s0), before));
 % --- 7. replay of spec/config_cases.tsv
 lines = strsplit(fileread(fullfile(root, 'spec', 'config_cases.tsv')), "\n");
 cases = 0;
+fraction_replayed = 0;
 for j = 1:numel(lines)
     if isempty(lines{j}) || lines{j}(1) == '#'
         continue
@@ -450,6 +455,7 @@ for j = 1:numel(lines)
                 exact = ricemath.geotech.settings_set_fraction(prior, fraction{1}, pair{1}, pair{2});
                 [actual, actual_sd] = ricemath.geotech.settings_get(exact, fraction{1});
                 assert(actual == ricemath.geotech.settings_get(s, fraction{1}) && actual_sd == 0);
+                fraction_replayed = fraction_replayed + 1;
             end
         end
     else
@@ -468,5 +474,7 @@ for j = 1:numel(lines)
     cases = cases + 1;
 end
 assert(cases >= 41, sprintf('only %d config cases', cases));
+assert(fraction_replayed >= 6, 'fraction setter cases were not replayed');
 fprintf('config cases: %d\n', cases);
+fprintf('fraction setter replays: %d\n', fraction_replayed);
 fprintf('matlab tests passed\n');
