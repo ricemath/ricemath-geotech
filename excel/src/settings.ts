@@ -69,7 +69,106 @@ function yamlOf(arg: Arg): string {
   }
 }
 
+/** Resolve a temporary copy for one worksheet call and release it even on an error. */
+function withSettings<T>(arg: Arg, work: (settings: g.Settings) => T): T {
+  const settings = resolveSettings(arg) ?? new g.Settings();
+  try {
+    return work(settings);
+  } finally {
+    settings.free();
+  }
+}
+
+function textArg(name: string, value: Arg): string {
+  if (typeof value !== "string") throw new TypeError(`argument ${name} must be text`);
+  return value;
+}
+
+function numberArg(name: string, value: Arg): number {
+  if (typeof value !== "number") throw new TypeError(`argument ${name} must be a number`);
+  return value;
+}
+
+type InfoExports = {
+  memory: WebAssembly.Memory;
+  rm_wasm_alloc: (size: number) => number;
+  rm_wasm_free: (ptr: number, size: number) => void;
+  rm_geotech_settings_info_count: () => number;
+  rm_geotech_settings_info: (index: number, field: number, buf: number, cap: number,
+    needed: number, exact: number, detail: number) => number;
+};
+const infoExports = (): InfoExports => g.wasmExports() as unknown as InfoExports;
+
+/** A zero-based C description entry, as a header row and a value row. */
+function infoRows(index: Arg): Out {
+  const x = infoExports();
+  const i = numberArg("index", index);
+  if (!Number.isInteger(i) || i < 0 || i >= x.rm_geotech_settings_info_count()) {
+    throw new TypeError("argument index must name a settings description entry (zero-based)");
+  }
+  const outputs = x.rm_wasm_alloc(8);
+  if (!outputs) throw new Error("settings description: out of memory");
+  const values: (string | boolean)[] = [];
+  try {
+    // The header defines fields 0 through 4: key, unit, citation, locator and text.
+    for (let field = 0; field < 5; field += 1) {
+      const status = x.rm_geotech_settings_info(i, field, 0, 0, outputs, outputs + 4, 0);
+      // RM_GEOTECH_ERR_BUFFER is the size-query result of the C text boundary.
+      if (status !== 10) throw new Error(`settings description: status ${status}`);
+      const size = new DataView(x.memory.buffer).getUint32(outputs, true);
+      const buf = x.rm_wasm_alloc(size);
+      if (!buf) throw new Error("settings description: out of memory");
+      try {
+        const read = x.rm_geotech_settings_info(i, field, buf, size, outputs, outputs + 4, 0);
+        if (read !== 0) throw new Error(`settings description: status ${read}`);
+        values.push(new TextDecoder().decode(new Uint8Array(x.memory.buffer, buf, size - 1)));
+      } finally {
+        x.rm_wasm_free(buf, size);
+      }
+    }
+    values.push(new DataView(x.memory.buffer).getInt32(outputs + 4, true) !== 0);
+    return [["key", "unit", "citation", "locator", "text", "exact"], values];
+  } finally {
+    x.rm_wasm_free(outputs, 8);
+  }
+}
+
 export const SETTINGS_FUNCTIONS: Record<string, (...args: Arg[]) => Promise<Out>> = {
+  SETTINGS_APPLY_YAML: (settings, text) => guarded(() => withSettings(settings, (s) => {
+    s.applyYaml(textArg("text", text));
+    return s.yaml();
+  })),
+  SETTINGS_FINGERPRINT: (settings) => guarded(() => withSettings(settings, (s) => s.fingerprint().toString(16))),
+  SETTINGS_GET: (settings, key) => guarded(() => withSettings(settings, (s) => {
+    const value = s.get(textArg("key", key));
+    return [[value.value, value.stdDev]];
+  })),
+  SETTINGS_SET: (settings, key, value, stdDev) => guarded(() => withSettings(settings, (s) => {
+    s.set(textArg("key", key), numberArg("value", value), stdDev === undefined ? 0 : numberArg("std_dev", stdDev));
+    return s.yaml();
+  })),
+  SETTINGS_SET_NAMED: (settings, key, setKey) => guarded(() => withSettings(settings, (s) => {
+    s.setNamed(textArg("key", key), textArg("set_key", setKey));
+    return s.yaml();
+  })),
+  SETTINGS_SET_FRACTION: (settings, key, numerator, denominator) => guarded(() => withSettings(settings, (s) => {
+    const name = textArg("key", key);
+    s.get(name); // Check a numeric key before putting it into config text.
+    const num = numberArg("numerator", numerator);
+    const den = numberArg("denominator", denominator);
+    if (!Number.isInteger(num) || Math.abs(num) > 2 ** 53 ||
+        !Number.isInteger(den) || den < 1 || den > 2 ** 53) {
+      throw new TypeError("arguments numerator and denominator must be exact integers; denominator must be positive, both at most 2^53 in size");
+    }
+    s.applyYaml(`geotech:\n  ${name}: ${num}/${den}\n`);
+    return s.yaml();
+  })),
+  SETTINGS_VALIDATE: (settings) => guarded(() => withSettings(settings, (s) => {
+    s.validate();
+    return "valid";
+  })),
+  SETTINGS_INFO_COUNT: () => guarded(() => infoExports().rm_geotech_settings_info_count()),
+  SETTINGS_INFO: (index) => guarded(() => infoRows(index)),
   SETTINGS_DEFAULT: () => guarded(() => applyText("yaml", "").yaml),
   SETTINGS_YAML: (settings) => guarded(() => yamlOf(settings)),
   SETTINGS_FROM_FILE: (text) => guarded(() => {
