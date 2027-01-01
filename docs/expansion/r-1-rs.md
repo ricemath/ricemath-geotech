@@ -24,6 +24,7 @@ now require all seven names to have replayed. The coverage table and R README na
 No duplicate batch wrapper or new formula was added. Other missing R uncertainty forms
 are outside this task.
 
-The R package installed successfully and both focused R test files passed. The Rust
+The R package installed successfully and both focused R test files passed: the new settings
+tests took 5.266 seconds and the existing package tests took 12.677 seconds. The Rust
 coverage regression passed through `mw-test`; generator freshness, language coverage and
 lint checks passed. The whole project gate is reserved for merge tests by the session rules.
